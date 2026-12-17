@@ -78,6 +78,7 @@ describe('Bradley Awodu Platform-Agnostic Multi-Page Portfolio', () => {
       const html = renderPortfolioHtml('/', page.id);
       assert.ok(html.includes('Direct Contact Information'), `Expected persistent contact strip on ${page.id}`);
       assert.ok(html.includes('https://www.linkedin.com/in/bradley-awodu/'), `Expected LinkedIn contact on ${page.id}`);
+      assert.ok(html.includes('Technical Terminology — Formal Definitions &amp; Plain-English Guide'), `Expected glossary reference on ${page.id}`);
     }
   });
 

@@ -1,0 +1,70 @@
+/** Formal expansion and plain-English explanation for an engineering or domain term. */
+export interface PortfolioGlossaryEntry {
+  term: string;
+  formalExpansion: string;
+  plainLanguage: string;
+}
+
+/** Authoritative client-platform, cloud, streaming, and regulated-domain glossary. */
+export const PORTFOLIO_GLOSSARY_TERMS: ReadonlyArray<PortfolioGlossaryEntry> = Object.freeze([
+  {
+    term: 'Build-Once SPA',
+    formalExpansion: 'Runtime Base-Path Single-Page Application',
+    plainLanguage: 'A web app compiled once whose asset paths resolve at runtime, so one verified bundle runs at /, /previews/pr-42/, hospital subpaths, or local file:// with zero rebuilds.',
+  },
+  {
+    term: 'S3 OAC',
+    formalExpansion: 'Amazon S3 Origin Access Control',
+    plainLanguage: 'Keeps static web files in a private AWS storage bucket that only your CloudFront CDN can read — never exposed publicly.',
+  },
+  {
+    term: 'NAT Gateway',
+    formalExpansion: 'Network Address Translation Gateway',
+    plainLanguage: 'A fixed-cost cloud network router (~$32–$45/mo per zone before data charges) that serverless S3 + CloudFront + DynamoDB architectures eliminate completely.',
+  },
+  {
+    term: 'IAM LeadingKeys (ABAC)',
+    formalExpansion: 'AWS Attribute-Based Access Control on DynamoDB Partition Keys',
+    plainLanguage: 'Locks each caller session at the AWS infrastructure layer to one tenant prefix (e.g. TENANT#hospital-north), blocking cross-tenant reads even if application code has a bug.',
+  },
+  {
+    term: 'JWKS & KMS ES256',
+    formalExpansion: 'JSON Web Key Set & AWS Key Management Service Elliptic-Curve Signing',
+    plainLanguage: 'Public verification keys paired with hardware-backed AWS private keys that never leave KMS, letting edge services verify tokens without storing secrets in app servers.',
+  },
+  {
+    term: 'OAuth 2.1 + PKCE & RFC 8628',
+    formalExpansion: 'Proof Key for Code Exchange & Device Authorization Grant',
+    plainLanguage: 'Modern passwordless sign-in flows: PKCE prevents token interception in browsers, and RFC 8628 lets Smart TVs sign in via a QR code or short code on your phone.',
+  },
+  {
+    term: 'LRUD Spatial Focus',
+    formalExpansion: 'Left / Right / Up / Down Directional Navigation',
+    plainLanguage: 'Geometry-based remote-control focus engine so living-room TV remotes and gamepads move smoothly across cards and carousels without getting trapped.',
+  },
+  {
+    term: '0.00 CLS & Viewport Reclamation',
+    formalExpansion: 'Zero Cumulative Layout Shift & Off-Screen Memory Eviction',
+    plainLanguage: 'Unloads off-screen images and video buffers on low-RAM Smart TVs while locking element height so the screen never jumps as you scroll.',
+  },
+  {
+    term: 'FMV & EO / IR',
+    formalExpansion: 'Full-Motion Video & Electro-Optical / Infrared Telemetry',
+    plainLanguage: 'Aircraft daylight (EO) and thermal (IR) sensor video played frame-by-frame alongside synchronized altitude, airspeed, and attitude telemetry — 100% offline.',
+  },
+  {
+    term: 'ATO, NIPR & SCIF',
+    formalExpansion: 'Authority to Operate, Unclassified Network & Air-Gapped Secure Facility',
+    plainLanguage: 'Defense deployment chain: build on unclassified NIPR, pass security approval (ATO), and transfer the exact same SHA-256 verified file into a disconnected SCIF without rebuilding.',
+  },
+  {
+    term: 'HIPAA BAA',
+    formalExpansion: 'Health Insurance Portability and Accountability Act Business Associate Agreement',
+    plainLanguage: 'Legal compliance contract required whenever healthcare patient data touches a vendor — hosting inside your own private AWS account avoids expensive third-party PaaS BAA markups.',
+  },
+  {
+    term: 'Executable RFCs',
+    formalExpansion: 'Machine-Enforced Architecture Standards (rfc-score)',
+    plainLanguage: 'Engineering standards backed by automated AST and dependency-graph checks in CI so every pull request gets an objective 0–100 compliance scorecard.',
+  },
+]);
