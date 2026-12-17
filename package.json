@@ -8,7 +8,7 @@
     "node": ">=22.18.0"
   },
   "scripts": {
-    "typecheck": "tsc --noEmit",
+    "typecheck": "tsc --noEmit && tsc -p tsconfig.test.json --noEmit",
     "lint": "npx build-once-spa lint --no-frameworks --root .",
     "rfc:score": "npx build-once-spa rfc-score --root . --ref v2.7 --base origin/main --format markdown",
     "dev": "vite",
@@ -17,7 +17,7 @@
     "stamp:cloudflare": "npx build-once-spa stamp-static --dist dist --platform cloudflare-pages --base-path /",
     "stamp:netlify": "npx build-once-spa stamp-static --dist dist --platform netlify --base-path /",
     "stamp:aws": "npx build-once-spa stamp-static --dist dist --platform generic --base-path /",
-    "test": "npm run build && node --test tests/*.test.mjs",
+    "test": "npm run build && node --test --test-reporter=spec tests/*.test.ts",
     "preview": "vite preview"
   },
   "dependencies": {

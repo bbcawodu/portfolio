@@ -3,6 +3,7 @@ import { execFile } from 'node:child_process';
 import fs from 'node:fs';
 import fsp from 'node:fs/promises';
 import http from 'node:http';
+import type { AddressInfo } from 'node:net';
 import path from 'node:path';
 import { describe, it } from 'node:test';
 import { fileURLToPath } from 'node:url';
@@ -12,7 +13,7 @@ const execFileAsync = promisify(execFile);
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const DIST_DIR = path.resolve(__dirname, '../dist');
 
-const MIME_TYPES = {
+const MIME_TYPES: Readonly<Record<string, string>> = {
   '.html': 'text/html; charset=utf-8',
   '.js': 'text/javascript; charset=utf-8',
   '.json': 'application/json; charset=utf-8',
@@ -20,14 +21,14 @@ const MIME_TYPES = {
   '.svg': 'image/svg+xml',
 };
 
-function findChromeBinary() {
+function findChromeBinary(): string | null {
   const candidates = [
     process.env['CHROME_BIN'],
     '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
     '/usr/bin/google-chrome',
     '/usr/bin/chromium',
     '/usr/bin/chromium-browser',
-  ].filter(Boolean);
+  ].filter((candidate): candidate is string => Boolean(candidate));
 
   return candidates.find((p) => fs.existsSync(p)) ?? null;
 }
@@ -40,9 +41,9 @@ describe('Portfolio Live Headless Browser Multi-Page & Subpath E2E (RFC-001 §10
       return;
     }
 
-    const unexpected404s = [];
+    const unexpected404s: string[] = [];
     const server = http.createServer(async (req, res) => {
-      const pathname = (req.url || '/').split('?')[0];
+      const pathname = (req.url || '/').split('?')[0] ?? '/';
       const isSubpath = pathname.startsWith('/previews/pr-42');
       const mountBase = isSubpath ? '/previews/pr-42' : '/';
       const rel = (isSubpath ? pathname.slice('/previews/pr-42'.length) : pathname).replace(/^\/+/, '');
@@ -81,14 +82,16 @@ describe('Portfolio Live Headless Browser Multi-Page & Subpath E2E (RFC-001 §10
       res.end(indexHtml);
     });
 
-    await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
-    const { port } = server.address();
+    await new Promise<void>((resolve) => {
+      server.listen(0, '127.0.0.1', () => resolve());
+    });
+    const { port } = server.address() as AddressInfo;
 
     try {
-      const dump = async (urlPath) => {
+      const dump = async (urlPath: string): Promise<string> => {
         const { stdout } = await execFileAsync(
           chrome,
-          ['--headless=new', '--disable-gpu', '--no-sandbox', '--virtual-time-budget=3000', '--dump-dom', `http://127.0.0.1:${port}${urlPath}`],
+          ['--headless=new', '--disable-gpu', '--no-sandbox', '--disable-dev-shm-usage', '--virtual-time-budget=3000', '--dump-dom', `http://127.0.0.1:${port}${urlPath}`],
           { encoding: 'utf8', timeout: 20_000, maxBuffer: 4 * 1024 * 1024 },
         );
         return stdout;
@@ -111,7 +114,9 @@ describe('Portfolio Live Headless Browser Multi-Page & Subpath E2E (RFC-001 §10
 
       assert.deepEqual(unexpected404s, [], `Expected 0 asset 404s across all routes and subpaths, got: ${unexpected404s.join(', ')}`);
     } finally {
-      await new Promise((resolve) => server.close(resolve));
+      await new Promise<void>((resolve) => {
+        server.close(() => resolve());
+      });
     }
   });
 });
