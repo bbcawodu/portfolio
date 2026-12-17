@@ -19,6 +19,9 @@ const MIME_TYPES: Readonly<Record<string, string>> = {
   '.json': 'application/json; charset=utf-8',
   '.css': 'text/css; charset=utf-8',
   '.svg': 'image/svg+xml',
+  '.jpg': 'image/jpeg',
+  '.jpeg': 'image/jpeg',
+  '.png': 'image/png',
 };
 
 function findChromeBinary(): string | null {
@@ -48,7 +51,7 @@ describe('Portfolio Live Headless Browser Multi-Page & Subpath E2E (RFC-001 §10
       const mountBase = isSubpath ? '/previews/pr-42' : '/';
       const rel = (isSubpath ? pathname.slice('/previews/pr-42'.length) : pathname).replace(/^\/+/, '');
       const candidate = path.join(DIST_DIR, rel || 'index.html');
-      const isAsset = rel.startsWith('assets/') || rel.endsWith('.js') || rel.endsWith('.json') || rel.endsWith('.css');
+      const isAsset = rel.startsWith('assets/') || rel.startsWith('previews/') || rel.endsWith('.js') || rel.endsWith('.json') || rel.endsWith('.css') || rel.endsWith('.jpg');
 
       try {
         const stat = await fsp.stat(candidate);
@@ -107,6 +110,8 @@ describe('Portfolio Live Headless Browser Multi-Page & Subpath E2E (RFC-001 §10
 
       const systemsDom = await dump('/systems');
       assert.ok(systemsDom.includes('Sky-High Admin'), 'Direct /systems route must hydrate Systems page');
+      assert.ok(systemsDom.includes('previews/clinical-portal.jpg'), 'Systems page must render embedded 16:9 preview images');
+      assert.ok(systemsDom.includes('btn-verify-aws-jwks'), 'Systems page must expose Live AWS KMS JWKS verifier');
 
       const subpathPackagesDom = await dump('/previews/pr-42/packages');
       assert.ok(subpathPackagesDom.includes('All 22 Published npm Packages'), 'Subpath /previews/pr-42/packages must hydrate Packages page');

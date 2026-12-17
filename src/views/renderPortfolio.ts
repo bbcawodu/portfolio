@@ -14,6 +14,7 @@ import { PORTFOLIO_ALL_STYLES } from '../styles/index.ts';
 import { renderPortfolioGlossaryHtml } from './renderGlossary.ts';
 import {
   renderCareerDeliverablesHtml,
+  renderLiveAwsJwksBarHtml,
   renderPublishedPackagesHtml,
   renderSkillGroupsHtml,
   renderSystemsCardsHtml,
@@ -127,7 +128,8 @@ function renderActivePageBody(pageId: PortfolioPageId, basePath: string, isFile:
           <button type="button" class="filter-btn" data-filter="security">Zero-Trust Security (2)</button>
           <button type="button" class="filter-btn" data-filter="systems">RFCs &amp; CS Rigor (2)</button>
         </div>
-        <div class="systems-grid">${renderSystemsCardsHtml()}</div>
+        ${renderLiveAwsJwksBarHtml()}
+        <div class="systems-grid">${renderSystemsCardsHtml(basePath)}</div>
       </div>
     </section>`;
   }
