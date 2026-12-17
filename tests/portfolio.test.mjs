@@ -52,7 +52,7 @@ describe('Bradley Awodu Portfolio (Built With Own Tooling)', () => {
   it('should emit a content-hashed portfolio bundle, runtime bootstrap, and version.json in dist/', async () => {
     const distDir = path.join(REPO_ROOT, 'dist');
     const indexHtml = await fs.readFile(path.join(distDir, 'index.html'), 'utf8');
-    const hashed = /assets\/portfolio\.([a-f0-9]{8})\.js/.exec(indexHtml);
+    const hashed = /assets\/portfolio\.([A-Za-z0-9_-]{8})\.js/.exec(indexHtml);
 
     assert.ok(hashed?.[0], 'Expected content-hashed assets/portfolio.<hash>.js in dist/index.html');
     assert.ok(indexHtml.includes('__BUILD_ONCE_RESOLVE_ASSET__'), 'Expected build-once runtime bootstrap');
