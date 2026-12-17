@@ -41,9 +41,9 @@ function renderActivePageBody(pageId: PortfolioPageId, basePath: string, isFile:
         <p class="section-intro">Architectural breakdown of multi-OEM unification, playback reliability, and CI/CD leverage across Funimation &amp; Crunchyroll, paired with conservative before-vs-after ROI ($100/hr baseline). Audit footnote: 4,224 commits across 35 production repos. <a href="${briefUrl}" target="_blank" rel="noopener">Download 1-Page Principal Brief (PDF) ↗</a></p>
         ${renderStreamingUnificationDiagramHtml()}
         <div class="filter-bar" role="tablist" aria-label="Filter career deliverables by company">
-          <button type="button" class="filter-btn active" data-company-filter="all">All Sony Streaming (8)</button>
-          <button type="button" class="filter-btn" data-company-filter="crunchyroll">Crunchyroll (4)</button>
-          <button type="button" class="filter-btn" data-company-filter="funimation">Funimation (4)</button>
+          <button type="button" role="tab" aria-selected="true" class="filter-btn active" data-company-filter="all">All Sony Streaming (8)</button>
+          <button type="button" role="tab" aria-selected="false" class="filter-btn" data-company-filter="crunchyroll">Crunchyroll (4)</button>
+          <button type="button" role="tab" aria-selected="false" class="filter-btn" data-company-filter="funimation">Funimation (4)</button>
         </div>
         ${renderCareerDeliverablesHtml()}
       </div>
@@ -59,13 +59,13 @@ function renderActivePageBody(pageId: PortfolioPageId, basePath: string, isFile:
         ${renderEcosystemTopologyDiagramHtml()}
         ${renderExecutiveWalkthroughHtml(basePath)}
         <div class="filter-bar" role="tablist" aria-label="Filter systems by domain">
-          <button type="button" class="filter-btn active" data-filter="all">All (8)</button>
-          <button type="button" class="filter-btn" data-filter="streaming">Streaming &amp; Smart TV (2)</button>
-          <button type="button" class="filter-btn" data-filter="healthcare">Healthcare / HIPAA (2)</button>
-          <button type="button" class="filter-btn" data-filter="defense">Defense / GovCloud (2)</button>
-          <button type="button" class="filter-btn" data-filter="edge">Edge &amp; Build-Once (2)</button>
-          <button type="button" class="filter-btn" data-filter="security">Zero-Trust Security (2)</button>
-          <button type="button" class="filter-btn" data-filter="systems">RFCs &amp; CS Rigor (2)</button>
+          <button type="button" role="tab" aria-selected="true" class="filter-btn active" data-filter="all">All (8)</button>
+          <button type="button" role="tab" aria-selected="false" class="filter-btn" data-filter="streaming">Streaming &amp; Smart TV (2)</button>
+          <button type="button" role="tab" aria-selected="false" class="filter-btn" data-filter="healthcare">Healthcare / HIPAA (2)</button>
+          <button type="button" role="tab" aria-selected="false" class="filter-btn" data-filter="defense">Defense / GovCloud (2)</button>
+          <button type="button" role="tab" aria-selected="false" class="filter-btn" data-filter="edge">Edge &amp; Build-Once (2)</button>
+          <button type="button" role="tab" aria-selected="false" class="filter-btn" data-filter="security">Zero-Trust Security (2)</button>
+          <button type="button" role="tab" aria-selected="false" class="filter-btn" data-filter="systems">RFCs &amp; CS Rigor (2)</button>
         </div>
         ${renderLiveAwsJwksBarHtml()}
         <div class="systems-grid">${renderSystemsCardsHtml(basePath)}</div>

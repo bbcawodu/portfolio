@@ -24,7 +24,12 @@ export function mountPortfolio(rootEl: HTMLElement | null): void {
   const isFile = typeof location !== 'undefined' && location.protocol === 'file:';
   const loadVersion = () => fetchVersionManifest(resolveStaticAssetUrl('version.json', { basePath }));
 
+  let teardownRoute: (() => void) | null = null;
+
   const renderRoute = (pageId: PortfolioPageId, pushUrl: boolean): void => {
+    teardownRoute?.();
+    teardownRoute = null;
+
     const pageMeta = PORTFOLIO_PAGES.find((p) => p.id === pageId) ?? PORTFOLIO_PAGES[0]!;
     if (typeof document !== 'undefined') document.title = pageMeta.title;
 
@@ -35,13 +40,13 @@ export function mountPortfolio(rootEl: HTMLElement | null): void {
     }
 
     rootEl.innerHTML = renderPortfolioHtml(basePath, pageId, isFile);
-    bindPortfolioInteractions(
+    teardownRoute = bindPortfolioInteractions(
       rootEl,
       loadVersion,
       (nextId) => {
         renderRoute(nextId, true);
         if (typeof window !== 'undefined' && typeof window.scrollTo === 'function') {
-          window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
+          window.scrollTo(0, 0);
         }
       },
       () => probeAwsJwksEndpoint(),

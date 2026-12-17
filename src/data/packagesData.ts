@@ -29,8 +29,8 @@ export const BUILD_ONCE_PACKAGES: ReadonlyArray<PublishedNpmPackage> = Object.fr
 
 /** All published packages in the `@openwebclient/*` living-room & zero-framework UI suite. */
 export const OPENCLIENT_PACKAGES: ReadonlyArray<PublishedNpmPackage> = Object.freeze([
-  makePkg('shared-browser-client-components', '0.1.11', 'Root convenience entry exporting all 64 Web Components, media engines & legacy ES2017 builds.'),
-  makePkg('@openwebclient/all', '0.1.11', 'Unified umbrella re-exporting all @openwebclient/* packages and COMPONENT_REGISTRY.'),
+  makePkg('shared-browser-client-components', '0.1.12', 'Root convenience entry exporting all 64 Web Components, media engines & legacy ES2017 builds.'),
+  makePkg('@openwebclient/all', '0.1.12', 'Unified umbrella re-exporting all @openwebclient/* packages and COMPONENT_REGISTRY.'),
   makePkg('@openwebclient/core', '0.1.6', 'EventBus, reactive signals/store, router, i18n, viewport memory reclaimer, PWA SW & WCAG audit.'),
   makePkg('@openwebclient/platform', '0.1.6', '14-target DeviceContext, LRUD spatial nav, gamepad/remote input, OEM hooks & billing.'),
   makePkg('@openwebclient/backend-contract', '0.1.8', 'MediaBackendContract, HTTP retry/errors, open stream/IPTV catalog & InMemory adapter.'),
@@ -40,10 +40,10 @@ export const OPENCLIENT_PACKAGES: ReadonlyArray<PublishedNpmPackage> = Object.fr
   makePkg('@openwebclient/media-shaka', '0.1.7', 'Opt-in Shaka MSE/EME engine, live DVR caption sync, Widevine/FairPlay/HDCP DRM & Tizen AVPlay driver.'),
   makePkg('@openwebclient/media-ads', '0.1.6', 'Opt-in VAST/VMAP/IMA/OMID/SSAI/PAL ad-insertion modules.'),
   makePkg('@openwebclient/media-books', '0.1.6', 'Zero-dependency binary CBZ/EPUB/PDF archive decoders with ZIP-slip protection.'),
-  makePkg('@openwebclient/ui-kit', '0.1.8', 'BaseElement, theme engine, adaptive top-bar/rail/drawer nav, Cold-Start UX primitives & DevTools overlay.'),
-  makePkg('@openwebclient/ui-player', '0.1.7', 'Zero-iframe <sbc-video-player>, live subtitle tracks, universal <sbc-source-launcher>, skip button & QoS HUD.'),
-  makePkg('@openwebclient/ui-catalog', '0.1.9', 'Full-bleed cinema hero, borderless scrim carousels, virtualized TV recycler rail, search & auth/paywall flows.'),
-  makePkg('@openwebclient/ui-ecosystem', '0.1.8', 'Live TV IPTV M3U guide, SyncPlay room, Music hub, Comics/Manga reader & Admin console.'),
+  makePkg('@openwebclient/ui-kit', '0.1.9', 'BaseElement, theme engine, adaptive top-bar/rail/drawer nav, Cold-Start UX primitives & DevTools overlay.'),
+  makePkg('@openwebclient/ui-player', '0.1.8', 'Zero-iframe <sbc-video-player>, live subtitle tracks, universal <sbc-source-launcher>, skip button & QoS HUD.'),
+  makePkg('@openwebclient/ui-catalog', '0.1.10', 'Full-bleed cinema hero, borderless scrim carousels, virtualized TV recycler rail, search & auth/paywall flows.'),
+  makePkg('@openwebclient/ui-ecosystem', '0.1.9', 'Live TV IPTV M3U guide, SyncPlay room, Music hub, Comics/Manga reader & Admin console.'),
 ]);
 
 /** Derived single-source package counts preventing stale hardcoded numbers across routes and cards. */

@@ -27,12 +27,14 @@ function toggleThemeWithTransition(btn: HTMLButtonElement): void {
   const radius = Math.hypot(Math.max(x, window.innerWidth - x), Math.max(y, window.innerHeight - y));
 
   const vt = doc.startViewTransition(apply);
-  void vt.ready.then(() => {
-    document.documentElement.animate(
-      { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${radius}px at ${x}px ${y}px)`] },
-      { duration: 480, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', pseudoElement: '::view-transition-new(root)' },
-    );
-  });
+  void vt.ready
+    .then(() => {
+      document.documentElement.animate(
+        { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${radius}px at ${x}px ${y}px)`] },
+        { duration: 480, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', pseudoElement: '::view-transition-new(root)' },
+      );
+    })
+    .catch(() => { /* ignore aborted rapid transitions */ });
 }
 
 /** Wires multi-page SPA navigation, light/dark transitions, filters, mobile drawer, and live version proof. */
@@ -41,7 +43,9 @@ export function bindPortfolioInteractions(
   loadVersion: () => Promise<PortfolioVersionManifest | null>,
   onNavigate?: (pageId: PortfolioPageId) => void,
   verifyAwsJwks?: () => Promise<AwsJwksProbeResult>,
-): void {
+): () => void {
+  let disposed = false;
+  let io: IntersectionObserver | null = null;
   if (onNavigate) {
     rootEl.querySelectorAll<HTMLAnchorElement>('a[data-route-id]').forEach((link) => {
       link.addEventListener('click', (event) => {
@@ -79,14 +83,18 @@ export function bindPortfolioInteractions(
   closeBtn?.addEventListener('click', () => setDrawer(false));
   backdrop?.addEventListener('click', () => setDrawer(false));
   drawer?.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => setDrawer(false)));
-  window.addEventListener('keydown', (e) => { if (e.key === 'Escape') setDrawer(false); });
+  const onEscapeKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setDrawer(false); };
+  window.addEventListener('keydown', onEscapeKey);
 
   const filterButtons = Array.from(rootEl.querySelectorAll<HTMLButtonElement>('button[data-filter]'));
   const cards = Array.from(rootEl.querySelectorAll<HTMLElement>('.sys-card[data-categories]'));
   filterButtons.forEach((btn) => {
     btn.addEventListener('click', () => {
       const target = btn.dataset['filter'] || 'all';
-      filterButtons.forEach((b) => b.classList.toggle('active', b === btn));
+      filterButtons.forEach((b) => {
+        b.classList.toggle('active', b === btn);
+        b.setAttribute('aria-selected', b === btn ? 'true' : 'false');
+      });
       cards.forEach((c) => {
         const cats = (c.dataset['categories'] || '').split(',');
         c.hidden = target !== 'all' && !cats.includes(target);
@@ -99,25 +107,28 @@ export function bindPortfolioInteractions(
   companyButtons.forEach((btn) => {
     btn.addEventListener('click', () => {
       const target = btn.dataset['companyFilter'] || 'all';
-      companyButtons.forEach((b) => b.classList.toggle('active', b === btn));
+      companyButtons.forEach((b) => {
+        b.classList.toggle('active', b === btn);
+        b.setAttribute('aria-selected', b === btn ? 'true' : 'false');
+      });
       delivCards.forEach((c) => { c.hidden = target !== 'all' && c.dataset['company'] !== target; });
     });
   });
 
   const revealEls = Array.from(rootEl.querySelectorAll<HTMLElement>('.reveal'));
   if ('IntersectionObserver' in window) {
-    const io = new IntersectionObserver(
+    io = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) {
           if (entry.isIntersecting) {
             entry.target.classList.add('in');
-            io.unobserve(entry.target);
+            io?.unobserve(entry.target);
           }
         }
       },
       { threshold: 0.08 },
     );
-    revealEls.forEach((el) => io.observe(el));
+    revealEls.forEach((el) => io?.observe(el));
   } else {
     revealEls.forEach((el) => el.classList.add('in'));
   }
@@ -140,10 +151,14 @@ export function bindPortfolioInteractions(
 
   const shaEl = rootEl.querySelector('#rt-sha');
   void loadVersion().then((data) => {
-    if (shaEl && data) {
-      shaEl.textContent = `${(data.commitSha || '').slice(0, 8)} · ${data.releaseId || 'live'}`;
-    } else if (shaEl) {
-      shaEl.textContent = 'immutable build-once bundle';
-    }
+    if (disposed || !shaEl) return;
+    shaEl.textContent = data ? `${(data.commitSha || '').slice(0, 8)} · ${data.releaseId || 'live'}` : 'immutable build-once bundle';
   });
+
+  return () => {
+    disposed = true;
+    window.removeEventListener('keydown', onEscapeKey);
+    io?.disconnect();
+    io = null;
+  };
 }

@@ -70,7 +70,7 @@ export const PORTFOLIO_SYSTEMS: ReadonlyArray<PortfolioSystemItem> = Object.free
     impact: 'Zero React/Vue · LRUD D-pad focus · 0.00 CLS TV memory reclamation',
     summary:
       'Strict-TypeScript Custom Elements for Smart TV, desktop, and mobile: spatial remote navigation, Shaka HLS/DASH playback, local/IPTV streaming, and Cold-Start UX primitives.',
-    proof: '263/263 tests · 15 published @openwebclient/* npm packages',
+    proof: '273/273 tests · 15 published @openwebclient/* npm packages · <= 175 KB TV budget',
     stack: ['Web Components', 'Shaka Player', 'Spatial LRUD', 'HLS / DASH'],
     previewImage: 'previews/openwebclient-workbench.jpg',
     previewAlt: 'OpenClient Component Workbench showcasing 64 zero-framework Web Components',
@@ -85,7 +85,7 @@ export const PORTFOLIO_SYSTEMS: ReadonlyArray<PortfolioSystemItem> = Object.free
     impact: 'Web, Mobile, Samsung Tizen .wgt, LG webOS .ipk & SSR from one core',
     summary:
       'Complete streaming client supporting self-hosted Jellyfin (QuickConnect, ASS subtitles, intro auto-skip), commercial OTT adapters via DI, comics/manga, and SSR hydration.',
-    proof: '86/86 dual-mode wire + headless Chromium E2E + visual diff baselines',
+    proof: '87/87 dual-mode wire + headless Chromium E2E + 0 WCAG errors',
     stack: ['Dependency Injection', 'Jellyfin API', 'Tizen / webOS', 'SSR Hydration'],
     previewImage: 'previews/media-composer.jpg',
     previewAlt: 'OpenClient Media Composer multi-device streaming application',
@@ -95,13 +95,13 @@ export const PORTFOLIO_SYSTEMS: ReadonlyArray<PortfolioSystemItem> = Object.free
   {
     id: 'build-once-spa',
     categories: ['edge', 'defense'],
-    tag: 'Edge Delivery, Governance & AWS CDK',
+    tag: 'Edge Delivery, Multi-Agent Harness & AWS CDK',
     title: 'Build-Once-SPA-Platform (Core Open-Source Platform)',
-    impact: '8 @build-once-spa/* npm packages · 1 immutable SHA → any host',
+    impact: '8 @build-once-spa/* npm packages · Deterministic AI-agent verification harness',
     summary:
-      'Eliminates rebuild-per-environment CI sprawl with runtime base-path adapters, AWS CDK S3 OAC + CloudFront JS 2.0 previews, parameterized @build-once-spa/governance, and executable RFC gates.',
-    proof: '150+ unit, CDK, governance & live Chrome E2E tests · Live on npmjs.org',
-    stack: ['TypeScript', 'AWS CDK', 'CloudFront JS 2.0', 'Governance CLI'],
+      'Eliminates rebuild-per-environment CI sprawl and governs parallel multi-agent engineering with runtime base-path adapters, AWS CDK S3 OAC previews, @build-once-spa/governance, and executable RFC gates.',
+    proof: '150+ unit, CDK, governance & live Chrome E2E tests · Multi-org GitHub App sync',
+    stack: ['TypeScript', 'AWS CDK', 'Multi-Agent Harness', 'Governance CLI'],
     repoUrl: 'https://github.com/build-once-spa/Build-Once-SPA-Platform',
   },
   {
@@ -119,13 +119,13 @@ export const PORTFOLIO_SYSTEMS: ReadonlyArray<PortfolioSystemItem> = Object.free
   {
     id: 'engineering-rfcs',
     categories: ['systems'],
-    tag: 'Executable Architecture Governance',
+    tag: 'Executable Architecture & AI-Agent Governance',
     title: `Engineering RFCs (RFC-001 – RFC-00${ACTIVE_RFC_COUNT})`,
-    impact: `${EXECUTABLE_RFC_RULE_COUNT} machine-enforced AST, AI-governance, coverage, PR/ticket-sync & DAG rules`,
+    impact: `${EXECUTABLE_RFC_RULE_COUNT} deterministic AST, AI-stub, coverage, PR/ticket-sync & DAG rules`,
     summary:
-      'Versioned engineering and AI-governance standards compiled into a JSON manifest consumed by CI gates—scoring every PR 0–100 to prevent architectural drift, AI stubs, and circular imports.',
-    proof: `Pinned ${LATEST_RFC_MANIFEST_VERSION} manifest · Spec-to-manifest parity CI · 0 circular deps`,
-    stack: ['RFC Governance', 'AST Linting', 'DAG Cycles', 'SARIF'],
+      'Versioned engineering and multi-agent AI governance standards (RFC-004) compiled into a JSON manifest consumed by CI gates—preventing parallel-agent drift, placeholder stubs, and circular imports without flaky LLM judges.',
+    proof: `Pinned ${LATEST_RFC_MANIFEST_VERSION} manifest · Deterministic CI hard gates · 0 circular deps`,
+    stack: ['AI Governance (RFC-004)', 'AST Linting', 'DAG Cycles', 'SARIF'],
     repoUrl: 'https://github.com/bbcawodu/engineering-rfcs',
   },
   {

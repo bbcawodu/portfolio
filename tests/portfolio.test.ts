@@ -80,7 +80,7 @@ describe('Bradley Awodu Platform-Agnostic Multi-Page Portfolio', () => {
     for (const tool of SELF_TOOLING_STACK) {
       assert.ok(toolingHtml.includes(tool.pkg), `Expected tooling package: ${tool.pkg}`);
     }
-    assert.equal(BUILD_ONCE_ROI_ROWS.length, 5);
+    assert.equal(BUILD_ONCE_ROI_ROWS.length, 6);
 
     const packagesHtml = renderPortfolioHtml('/', 'packages');
     const allPackages = [...BUILD_ONCE_PACKAGES, ...OPENCLIENT_PACKAGES];
