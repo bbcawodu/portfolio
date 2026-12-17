@@ -1,0 +1,14 @@
+# AGENTS.md — Bradley Awodu Platform-Agnostic Multi-Page Portfolio
+
+Follow **RFC-001**, **RFC-002**, and **RFC-003** (`bbcawodu/engineering-rfcs`) across every edit:
+
+- **100% Platform-Agnostic Build (`MUST`):** Keep `dist/` completely host-neutral (zero `.nojekyll`, zero hardcoded hostnames or base paths in `vite.config.ts`). Delegate host-specific stamping to `npx build-once-spa stamp-static --platform <target>` at deploy time.
+- **Multi-Page Cold-Start UX (`MUST` / `SHOULD`):** Preserve real URL routing (`/` through `/skills`) across root, subpath mounts, and offline `file://` hashes; keep the persistent Direct Contact Bar and **Page X of 6 · Where to Go Next** footer on every page; keep Healthcare/HIPAA and Defense/GovCloud as separate domain cards.
+- **Strict TypeScript & Modularity (`MUST` / `SHOULD`):** Zero `: any` or `@ts-*` suppressions; `<= 150 LOC` soft / `<= 250 LOC` hard ceiling; JSDoc on exported interfaces and constants.
+- **Verified, Non-Compressed Manual UI / Console Walkthroughs (`MUST`):** When documenting manual cloud/web UI steps (AWS Console, Cloudflare, DNS, GitHub), never guess or fabricate button names or radio options from memory — verify current live official docs and list every screen, required field, email/MFA pause, and success cue explicitly.
+
+## Required Verification Before Completing Changes
+
+```bash
+npm run typecheck && npm run lint && npm test
+```
