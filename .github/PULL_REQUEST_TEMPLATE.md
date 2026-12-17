@@ -39,7 +39,6 @@
 
 ## Operational Readiness Checklist
 
-- [ ] `npm run quality:check` passes (`@build-once-spa/deploy-cli`).
-- [ ] `npm run build:all-targets` and `npm test` pass with zero failures.
-- [ ] Live preview verified via `@build-once-spa/deploy-cli verify --browser` (0 console/page/network errors).
-- [ ] Packaged TV targets (`tizen` `config.xml`, `webos` `appinfo.json`) emit valid manifests alongside `version.json`.
+- [ ] `npm run typecheck`, `npm run lint`, `npm test` (including live headless Chromium E2E), and `npm run build` pass with zero failures.
+- [ ] Live canonical site (`https://bbcawodu.github.io/version.json`) verified against the merged source SHA after deploy.
+- [ ] **AI-Assisted Review & Verification (`RFC-004`):** Any AI-assisted code was reviewed line-by-line by the PR author, verified post-edit, and contains zero leaked secrets, fabricated career/metric claims, or placeholder stubs.

@@ -7,6 +7,7 @@ Follow **RFC-001**, **RFC-002**, and **RFC-003** (`bbcawodu/engineering-rfcs`) a
 - **Strict TypeScript & Modularity (`MUST` / `SHOULD`):** Zero `: any` or `@ts-*` suppressions; `<= 150 LOC` soft / `<= 250 LOC` hard ceiling; JSDoc on exported interfaces and constants.
 - **Verified, Non-Compressed Manual UI / Console Walkthroughs (`MUST`):** When documenting manual cloud/web UI steps (AWS Console, Cloudflare, DNS, GitHub), never guess or fabricate button names or radio options from memory — verify current live official docs and list every screen, required field, email/MFA pause, and success cue explicitly.
 - **Quantitative Comparative Analysis — Adoption & Pedagogical (`SHOULD` — RFC-001 Section 10.7):** Pair Before-vs-After comparative analysis with assumption-stated dollar (`$/yr`), engineering-time (`eng-hrs/yr`), and concrete operational metrics across portfolio impact/tooling sections, keeping card copy concise and scannable.
+- **AI Governance & Zero-Stub/Zero-Fabrication Discipline (`MUST` — [RFC-004](https://github.com/bbcawodu/engineering-rfcs/blob/main/rfcs/rfc-004/README.md)):** Never claim build/test/deploy checks pass without running them *after* the final edit; zero fabricated career/biographical history, metrics, or URLs; zero unimplemented `TODO: implement` stubs in production code; keep blocking CI gates strictly deterministic (`FM-2`).
 
 ## Required Verification Before Completing Changes
 
