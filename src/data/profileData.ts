@@ -91,8 +91,8 @@ export const PORTFOLIO_SYSTEMS: ReadonlyArray<PortfolioSystemItem> = Object.free
     title: 'Regulated Clinical & Air-Gapped Enclave Portal Architecture',
     impact: '100% Private AWS BAA / GovCloud residency · $0.05–$1.50/mo vs $3K/mo PaaS',
     summary:
-      'Regulated multi-institution clinical & air-gapped enclave portal blueprint eliminating third-party edge SaaS transit (Vercel/Netlify): one SHA-audited bundle deploys across hospital subpaths, gated ?preview_token clinical QA previews, or low-to-high GovCloud/air-gapped enclaves behind private S3 OAC, enforceSSL, split KMS keys, and DynamoDB LeadingKeys tenant isolation—backed by Care Advisors healthcare leadership and Northwestern Pre-Med/BME foundations.',
-    proof: 'Live interactive non-PHI portal demo · 13 automated AWS CDK IAM/compliance assertions · 0 wildcard IAM · 0 NAT Gateways',
+      'Regulated multi-institution clinical & air-gapped enclave portal blueprint eliminating third-party edge SaaS transit (Vercel/Netlify): one SHA-audited bundle deploys across hospital subpaths, gated ?preview_token clinical QA previews, or low-to-high GovCloud/air-gapped enclaves behind private S3 OAC, enforceSSL, split KMS keys, and DynamoDB LeadingKeys tenant isolation—featuring a live Sky-High Admin → Isolated Site/Role ABAC Boundary Simulator and automated 7-probe verification suite.',
+    proof: 'Live Sky-High -> Isolated ABAC Simulator · 138+ unit/E2E/CDK tests · 0 wildcard IAM · 0 NAT Gateways',
     stack: ['AWS BAA / GovCloud', 'Air-Gap Safe', 'Private S3 OAC', 'AWS KMS', 'DynamoDB ABAC', 'Care Advisors / Pre-Med'],
     liveUrl: 'https://build-once-spa.github.io/Build-Once-SPA-Platform/',
     secondaryUrl: 'https://github.com/openwebclient/openclient-security-plane',
@@ -106,8 +106,8 @@ export const PORTFOLIO_SYSTEMS: ReadonlyArray<PortfolioSystemItem> = Object.free
     title: 'Build-Once-SPA-Platform',
     impact: '1 immutable SHA-verified bundle → root, PR previews, GovCloud/air-gap & TVs',
     summary:
-      'Eliminates rebuild-per-environment CI sprawl by resolving base paths at runtime—ideal for Smart TVs, HIPAA AWS BAA accounts, and defense low-to-high / GovCloud air-gapped promotion where rebuilding breaks SHA provenance. Pairs private S3 OAC + CloudFront JS 2.0 with gated previews, canaries, and offline-capable RFC compliance gates.',
-    proof: '129+ unit/integration tests · 6 AWS CDK IAM assertions · Published on npmjs.org under @build-once-spa/*',
+      'Eliminates rebuild-per-environment CI sprawl by resolving base paths at runtime—ideal for Smart TVs, HIPAA AWS BAA accounts, and defense low-to-high / GovCloud air-gapped promotion where rebuilding breaks SHA provenance. Includes a live Sky-High 4-Enclave Matrix + offline EO/IR flight-test FMV console, private S3 OAC + CloudFront JS 2.0, gated previews, canaries, and offline-capable RFC compliance gates.',
+    proof: '138+ unit/E2E/CDK tests · Live headless Chrome subpath gate · Published on npmjs.org under @build-once-spa/*',
     stack: ['TypeScript', 'AWS CDK', 'CloudFront Functions', 'S3 OAC', 'GovCloud / Air-Gap', 'Node.js'],
     liveUrl: 'https://build-once-spa.github.io/Build-Once-SPA-Platform/',
     secondaryUrl: 'https://build-once-spa.github.io/Build-Once-SPA-Platform/defense/',
