@@ -1,3 +1,5 @@
+import { TOTAL_PUBLISHED_PACKAGES } from './data/index.ts';
+
 /** Supported top-level routes in Bradley Awodu's platform-agnostic multi-page portfolio. */
 export type PortfolioPageId = 'home' | 'impact' | 'systems' | 'tooling' | 'packages' | 'skills';
 
@@ -24,7 +26,7 @@ export const PORTFOLIO_PAGES: ReadonlyArray<PortfolioPageMeta> = Object.freeze([
     path: '/impact',
     navLabel: 'Impact',
     title: 'Funimation & Crunchyroll Impact — Bradley Awodu',
-    summary: '4,224 commits across 35 production repos with quantified before-vs-after ROI.',
+    summary: 'Multi-OEM Smart TV unification, playback reliability & quantified ROI across Funimation & Crunchyroll.',
   },
   {
     id: 'systems',
@@ -43,8 +45,8 @@ export const PORTFOLIO_PAGES: ReadonlyArray<PortfolioPageMeta> = Object.freeze([
   {
     id: 'packages',
     path: '/packages',
-    navLabel: '22 Packages',
-    title: '22 Published npm Packages — Bradley Awodu',
+    navLabel: `${TOTAL_PUBLISHED_PACKAGES} Packages`,
+    title: `${TOTAL_PUBLISHED_PACKAGES} Published npm Packages — Bradley Awodu`,
     summary: 'Every live npmjs.org release across @build-once-spa/* and @openwebclient/*.',
   },
   {

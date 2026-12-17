@@ -1,8 +1,10 @@
 import { resolveStaticAssetUrl } from '@build-once-spa/runtime-base-path';
 import { escapeHtml } from '@openwebclient/ui-kit/dom-utils';
 import {
+  BUILD_ONCE_PACKAGE_COUNT,
   BUILD_ONCE_PACKAGES,
   BUILD_ONCE_ROI_ROWS,
+  OPENCLIENT_PACKAGE_COUNT,
   OPENCLIENT_PACKAGES,
   PORTFOLIO_SYSTEMS,
   PRIOR_CAREER_ROLES,
@@ -11,6 +13,7 @@ import {
   STREAMING_CAREER_DELIVERABLES,
   type PublishedNpmPackage,
 } from '../data/index.ts';
+import { PORTFOLIO_ICONS, renderSkillIconSvg } from './icons.ts';
 
 /** Renders a 1-click live AWS KMS JWKS verification banner for the deployed Node.js 24 Security Plane. */
 export function renderLiveAwsJwksBarHtml(): string {
@@ -21,7 +24,7 @@ export function renderLiveAwsJwksBarHtml(): string {
         <div class="jwks-title">Verify Deployed AWS KMS <abbr title="Elliptic Curve Digital Signature Algorithm on P-256">ES256</abbr> Public Key (<abbr title="JSON Web Key Set">JWKS</abbr>)</div>
         <div id="aws-jwks-status" class="jwks-status" role="status" aria-live="polite">Click to fetch live <code>/.well-known/jwks.json</code> directly from deployed AWS API Gateway.</div>
       </div>
-      <button id="btn-verify-aws-jwks" class="btn primary" type="button">▶ Verify Live AWS KMS Key</button>
+      <button id="btn-verify-aws-jwks" class="btn primary" type="button">${PORTFOLIO_ICONS.shield} Verify Live AWS KMS Key</button>
     </div>
   `;
 }
@@ -100,12 +103,12 @@ function renderPackageGrid(packages: ReadonlyArray<PublishedNpmPackage>): string
     .join('');
 }
 
-/** Renders all 22 published npm packages as direct clickable npmjs.com links. */
+/** Renders all published npm packages as direct clickable npmjs.com links. */
 export function renderPublishedPackagesHtml(): string {
   return `
-    <div class="pkg-group-title">@build-once-spa/* — Edge Delivery, AWS CDK &amp; Governance (7 Published Packages)</div>
+    <div class="pkg-group-title">@build-once-spa/* — Edge Delivery, AWS CDK &amp; Governance (${BUILD_ONCE_PACKAGE_COUNT} Published Packages)</div>
     <div class="pkg-grid">${renderPackageGrid(BUILD_ONCE_PACKAGES)}</div>
-    <div class="pkg-group-title">@openwebclient/* — Zero-Framework Living-Room UI &amp; Streaming (15 Published Packages)</div>
+    <div class="pkg-group-title">@openwebclient/* — Zero-Framework Living-Room UI &amp; Streaming (${OPENCLIENT_PACKAGE_COUNT} Published Packages)</div>
     <div class="pkg-grid">${renderPackageGrid(OPENCLIENT_PACKAGES)}</div>
   `;
 }
@@ -145,12 +148,12 @@ export function renderCareerDeliverablesHtml(): string {
   return `<div class="deliverables-grid">${deliverables}</div><div class="prior-grid">${prior}</div>`;
 }
 
-/** Renders the core-highlighted inline skill matrix. */
+/** Renders the core-highlighted inline skill matrix with monochrome SVG icons. */
 export function renderSkillGroupsHtml(): string {
   return SKILL_GROUPS.map(
     (g) => `
       <div class="skill-group reveal">
-        <h3><span aria-hidden="true">${escapeHtml(g.icon)}</span>${escapeHtml(g.title)}</h3>
+        <h3>${renderSkillIconSvg(g.icon)}<span>${escapeHtml(g.title)}</span></h3>
         <ul>${g.items.map((it) => `<li class="${it.core ? 'core' : ''}">${escapeHtml(it.label)}</li>`).join('')}</ul>
       </div>
     `,

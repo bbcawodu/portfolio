@@ -12,6 +12,7 @@ import {
   PORTFOLIO_SYSTEMS,
   SELF_TOOLING_STACK,
   STREAMING_CAREER_DELIVERABLES,
+  TOTAL_PUBLISHED_PACKAGES,
   buildPortfolioHref,
   renderPortfolioHtml,
   resolvePortfolioRoute,
@@ -34,7 +35,8 @@ describe('Bradley Awodu Platform-Agnostic Multi-Page Portfolio', () => {
   it('should render each dedicated page cleanly with active nav state and Where-to-Go-Next footer', () => {
     const homeHtml = renderPortfolioHtml('/', 'home');
     assert.ok(homeHtml.includes('Bradley Awodu'));
-    assert.ok(homeHtml.includes('Platform-Agnostic · Build Once'));
+    assert.ok(homeHtml.includes('Structural Impact &amp; Leverage'));
+    assert.ok(homeHtml.includes('Build Provenance'));
     assert.ok(homeHtml.includes('<sbc-app-version'));
     assert.ok(homeHtml.includes('aria-current="page"'));
     assert.ok(homeHtml.includes('Page 1 of 6'));
@@ -66,7 +68,8 @@ describe('Bradley Awodu Platform-Agnostic Multi-Page Portfolio', () => {
 
     const packagesHtml = renderPortfolioHtml('/', 'packages');
     const allPackages = [...BUILD_ONCE_PACKAGES, ...OPENCLIENT_PACKAGES];
-    assert.equal(allPackages.length, 22);
+    assert.equal(allPackages.length, TOTAL_PUBLISHED_PACKAGES);
+    assert.equal(TOTAL_PUBLISHED_PACKAGES, 23);
     for (const pkg of allPackages) {
       assert.ok(
         packagesHtml.includes(`href="https://www.npmjs.com/package/${pkg.name}"`),

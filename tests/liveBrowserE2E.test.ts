@@ -114,7 +114,8 @@ describe('Portfolio Live Headless Browser Multi-Page & Subpath E2E (RFC-001 §10
       assert.ok(systemsDom.includes('btn-verify-aws-jwks'), 'Systems page must expose Live AWS KMS JWKS verifier');
 
       const subpathPackagesDom = await dump('/previews/pr-42/packages');
-      assert.ok(subpathPackagesDom.includes('All 22 Published npm Packages'), 'Subpath /previews/pr-42/packages must hydrate Packages page');
+      assert.ok(subpathPackagesDom.includes('Published npm Packages'), 'Subpath /previews/pr-42/packages must hydrate Packages page');
+      assert.ok(subpathPackagesDom.includes('@build-once-spa/governance'), 'Packages page must include @build-once-spa/governance');
       assert.ok(subpathPackagesDom.includes('Page 5 of 6'));
 
       assert.deepEqual(unexpected404s, [], `Expected 0 asset 404s across all routes and subpaths, got: ${unexpected404s.join(', ')}`);

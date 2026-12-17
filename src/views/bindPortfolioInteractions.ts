@@ -1,22 +1,16 @@
 import type { PortfolioPageId } from '../router.ts';
 import type { AwsJwksProbeResult, PortfolioVersionManifest } from '../services/index.ts';
 import { bindAwsJwksProbe } from './bindAwsJwksProbe.ts';
+import { PORTFOLIO_ICONS } from './icons.ts';
 
 const THEME_KEY = 'ba-portfolio-theme';
-
-const EASTER_EGG_MESSAGES: ReadonlyArray<string> = Object.freeze([
-  '⚡ Zero React · Zero Vue · Pure Web Components',
-  '📦 1 immutable bundle → root, PR previews, or TV file://',
-  '🛡 RFC-001 v2.7 DAG cycle gate: 0 cycles · 100/100',
-  '🎬 Tested on 2018 Smart TVs & modern 4K browsers',
-]);
 
 function toggleThemeWithTransition(btn: HTMLButtonElement): void {
   const root = document.documentElement;
   const next = root.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
   const apply = () => {
     root.setAttribute('data-theme', next);
-    btn.textContent = next === 'light' ? '☾' : '☀';
+    btn.innerHTML = next === 'light' ? PORTFOLIO_ICONS.moon : PORTFOLIO_ICONS.sun;
     try { localStorage.setItem(THEME_KEY, next); } catch { /* ignore */ }
   };
 
@@ -63,7 +57,10 @@ export function bindPortfolioInteractions(
 
   const themeBtn = rootEl.querySelector('#theme-toggle') as HTMLButtonElement | null;
   if (themeBtn) {
-    themeBtn.textContent = document.documentElement.getAttribute('data-theme') === 'light' ? '☾' : '☀';
+    themeBtn.innerHTML =
+      document.documentElement.getAttribute('data-theme') === 'light'
+        ? PORTFOLIO_ICONS.moon
+        : PORTFOLIO_ICONS.sun;
     themeBtn.addEventListener('click', () => toggleThemeWithTransition(themeBtn));
   }
 
@@ -105,13 +102,6 @@ export function bindPortfolioInteractions(
       companyButtons.forEach((b) => b.classList.toggle('active', b === btn));
       delivCards.forEach((c) => { c.hidden = target !== 'all' && c.dataset['company'] !== target; });
     });
-  });
-
-  let eggIdx = 0;
-  const eggBtn = rootEl.querySelector('#status-easter-egg') as HTMLButtonElement | null;
-  eggBtn?.addEventListener('click', () => {
-    eggIdx = (eggIdx + 1) % EASTER_EGG_MESSAGES.length;
-    eggBtn.textContent = EASTER_EGG_MESSAGES[eggIdx] ?? '';
   });
 
   const revealEls = Array.from(rootEl.querySelectorAll<HTMLElement>('.reveal'));

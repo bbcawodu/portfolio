@@ -1,0 +1,108 @@
+import { escapeHtml } from '@openwebclient/ui-kit/dom-utils';
+import {
+  getPublishedPackageVersion,
+  npmPackageUrl,
+  ORGANIZATIONS_AND_PLATFORMS,
+  PORTFOLIO_FACTS,
+  STRUCTURAL_IMPACT_HIGHLIGHTS,
+  TOTAL_PUBLISHED_PACKAGES,
+} from '../data/index.ts';
+import { buildPortfolioHref, type PortfolioPageId } from '../router.ts';
+
+function npmLink(name: string, label = name): string {
+  return `<a href="${escapeHtml(npmPackageUrl(name))}" target="_blank" rel="noopener">${escapeHtml(label)}</a>`;
+}
+
+/** Renders the progressive-disclosure build provenance footer drawer. */
+export function renderBuildProvenanceDrawer(basePath: string): string {
+  const uiKitVer = getPublishedPackageVersion('@openwebclient/ui-kit');
+  const govVer = getPublishedPackageVersion('@build-once-spa/governance');
+  const deployVer = getPublishedPackageVersion('@build-once-spa/deploy-cli');
+
+  return `
+    <details class="provenance-drawer">
+      <summary class="provenance-summary">
+        <span><strong>Build Provenance</strong> · Platform-Agnostic Zero-Framework Bundle</span>
+        <sbc-app-version id="portfolio-version"></sbc-app-version>
+      </summary>
+      <dl class="runtime-kv">
+        <div><dt>Runtime Base Path</dt><dd id="rt-base-path">${escapeHtml(basePath || '/')} (${npmLink('@build-once-spa/runtime-base-path', 'npm ↗')})</dd></div>
+        <div><dt>Release SHA</dt><dd id="rt-sha">loading version.json...</dd></div>
+        <div><dt>UI Engine</dt><dd>${npmLink('@openwebclient/ui-kit', `@openwebclient/ui-kit@${uiKitVer} ↗`)}</dd></div>
+        <div><dt>Governance &amp; Deploy CLI</dt><dd>${npmLink('@build-once-spa/governance', `@build-once-spa/governance@${govVer} ↗`)} · ${npmLink('@build-once-spa/deploy-cli', `deploy-cli@${deployVer} ↗`)}</dd></div>
+      </dl>
+    </details>
+  `;
+}
+
+/** Renders the Overview landing page featuring deep structural impact metrics and 30-second walk-in paths. */
+export function renderHomePage(basePath: string, isFile: boolean): string {
+  const href = (id: PortfolioPageId) => escapeHtml(buildPortfolioHref(id, basePath, isFile));
+
+  return `
+    <section class="hero">
+      <div class="wrap hero-grid">
+        <div>
+          <div class="kicker"><span class="kicker-dot" aria-hidden="true"></span>Staff Software Engineer · Client Platforms &amp; Streaming</div>
+          <h1>I build the client platforms behind the screen.</h1>
+          <p class="hero-lead">Multi-OEM Smart TV architectures, build-once edge delivery pipelines, adaptive video engines, and zero-framework web systems — unifying 14+ living-room platforms serving 20M+ viewers across Funimation &amp; Crunchyroll (Sony).</p>
+          <ul class="facts">${PORTFOLIO_FACTS.map((f) => `<li>${escapeHtml(f)}</li>`).join('')}</ul>
+          <div class="cta-row">
+            <a class="btn primary" href="${href('impact')}" data-route-id="impact">Funimation &amp; Crunchyroll Impact →</a>
+            <a class="btn" href="${href('systems')}" data-route-id="systems">Live Systems &amp; Demos →</a>
+            <a class="btn" href="${href('packages')}" data-route-id="packages">${TOTAL_PUBLISHED_PACKAGES} npm Packages →</a>
+            <a class="btn" href="https://www.linkedin.com/in/bradley-awodu/" target="_blank" rel="noopener">LinkedIn ↗</a>
+          </div>
+        </div>
+
+        <aside class="impact-panel" aria-label="Structural Engineering Impact Summary">
+          <div class="impact-panel-head">
+            <span>Structural Impact &amp; Leverage</span>
+            <span>Verified Record</span>
+          </div>
+          ${STRUCTURAL_IMPACT_HIGHLIGHTS.map(
+            (item) => `
+              <div class="impact-metric-row">
+                <span class="impact-metric-label">${escapeHtml(item.label)}</span>
+                <span class="impact-metric-val">${escapeHtml(item.metric)}</span>
+                <span class="impact-metric-detail">${escapeHtml(item.detail)}</span>
+              </div>
+            `,
+          ).join('')}
+          <div class="impact-footnote">Audit footnote: corroborated by 4,224 production commits across 35 Sony streaming repos (Funimation &amp; Crunchyroll).</div>
+        </aside>
+      </div>
+    </section>
+
+    <section class="marquee-band" aria-label="Organizations and Platforms">
+      <div class="wrap">
+        <div class="marquee-label">Organizations &amp; Platforms Shipped Across</div>
+        <div class="org-strip">${ORGANIZATIONS_AND_PLATFORMS.map((o) => `<span class="org-chip">${escapeHtml(o)}</span>`).join('')}</div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="wrap">
+        <div class="section-kicker">30-Second Guided Walk-In · Pick Your Path</div>
+        <h2>Explore by what matters most to you.</h2>
+        <div class="guide-grid">
+          <a class="guide-card" href="${href('impact')}" data-route-id="impact">
+            <span class="sys-tag">For Hiring Managers &amp; Engineering Leaders</span>
+            <h3>Funimation &amp; Crunchyroll Impact →</h3>
+            <p>8 verified production initiatives detailing architectural fan-out, complexity deleted, and before-vs-after ROI.</p>
+          </a>
+          <a class="guide-card" href="${href('systems')}" data-route-id="systems">
+            <span class="sys-tag">For Architects &amp; Technical Reviewers</span>
+            <h3>Live Interactive Systems &amp; Demos →</h3>
+            <p>Click through the Healthcare/<abbr title="Health Insurance Portability and Accountability Act — US healthcare data privacy standard">HIPAA</abbr> <abbr title="Attribute-Based Access Control — database-level tenant isolation">ABAC</abbr> Simulator, GovCloud 4-Enclave <abbr title="Full-Motion Video — frame-accurate flight-test video & sensor telemetry">FMV</abbr> Console, and Smart TV Media App.</p>
+          </a>
+          <a class="guide-card" href="${href('tooling')}" data-route-id="tooling">
+            <span class="sys-tag">For Platform &amp; Infra Engineers</span>
+            <h3>Built With My Tooling &amp; ${TOTAL_PUBLISHED_PACKAGES} Packages →</h3>
+            <p>See the cost &amp; engineering-time return (<abbr title="Return on Investment">ROI</abbr>) behind Build-Once-SPA and inspect every published npm package directly.</p>
+          </a>
+        </div>
+      </div>
+    </section>
+  `;
+}
