@@ -119,7 +119,7 @@ export const PORTFOLIO_SYSTEMS: ReadonlyArray<PortfolioSystemItem> = Object.free
     categories: ['systems'],
     tag: 'Executable Architecture Governance',
     title: 'Engineering RFCs (RFC-001, RFC-002, RFC-003)',
-    impact: '23 machine-enforced AST, coverage, PR/ticket-sync & DAG cycle rules',
+    impact: '25 machine-enforced AST, coverage, PR/ticket-sync, onboarding & DAG rules',
     summary:
       'Versioned engineering standards compiled into a JSON manifest consumed by CI gates—scoring every PR 0–100 to prevent architectural drift and circular imports.',
     proof: 'Pinned v2.7 manifest · Spec-to-manifest parity CI · 0 circular deps',
