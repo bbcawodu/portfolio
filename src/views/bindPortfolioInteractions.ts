@@ -122,6 +122,20 @@ export function bindPortfolioInteractions(
     revealEls.forEach((el) => el.classList.add('in'));
   }
 
+  const wtButtons = Array.from(rootEl.querySelectorAll<HTMLButtonElement>('button[data-walkthrough-step]'));
+  const wtPanels = Array.from(rootEl.querySelectorAll<HTMLElement>('[data-walkthrough-panel]'));
+  wtButtons.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const target = btn.dataset['walkthroughStep'] || '';
+      wtButtons.forEach((b) => {
+        const active = b === btn;
+        b.classList.toggle('active', active);
+        b.setAttribute('aria-selected', active ? 'true' : 'false');
+      });
+      wtPanels.forEach((p) => { p.hidden = p.dataset['walkthroughPanel'] !== target; });
+    });
+  });
+
   bindAwsJwksProbe(rootEl, verifyAwsJwks);
 
   const shaEl = rootEl.querySelector('#rt-sha');

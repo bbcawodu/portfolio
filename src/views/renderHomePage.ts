@@ -1,3 +1,4 @@
+import { resolveStaticAssetUrl } from '@build-once-spa/runtime-base-path';
 import { escapeHtml } from '@openwebclient/ui-kit/dom-utils';
 import {
   getPublishedPackageVersion,
@@ -38,6 +39,7 @@ export function renderBuildProvenanceDrawer(basePath: string): string {
 /** Renders the Overview landing page featuring deep structural impact metrics and 30-second walk-in paths. */
 export function renderHomePage(basePath: string, isFile: boolean): string {
   const href = (id: PortfolioPageId) => escapeHtml(buildPortfolioHref(id, basePath, isFile));
+  const briefPdfUrl = escapeHtml(resolveStaticAssetUrl('bradley-awodu-principal-brief.pdf', { basePath }));
 
   return `
     <section class="hero">
@@ -50,8 +52,8 @@ export function renderHomePage(basePath: string, isFile: boolean): string {
           <div class="cta-row">
             <a class="btn primary" href="${href('impact')}" data-route-id="impact">Funimation &amp; Crunchyroll Impact →</a>
             <a class="btn" href="${href('systems')}" data-route-id="systems">Live Systems &amp; Demos →</a>
+            <a class="btn" href="${briefPdfUrl}" target="_blank" rel="noopener">1-Page Principal Brief (PDF) ↗</a>
             <a class="btn" href="${href('packages')}" data-route-id="packages">${TOTAL_PUBLISHED_PACKAGES} npm Packages →</a>
-            <a class="btn" href="https://www.linkedin.com/in/bradley-awodu/" target="_blank" rel="noopener">LinkedIn ↗</a>
           </div>
         </div>
 
