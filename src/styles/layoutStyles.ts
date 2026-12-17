@@ -22,8 +22,23 @@ export const PORTFOLIO_LAYOUT_STYLES = `
   .header-nav a {
     text-decoration: none; color: var(--muted);
     font: 600 0.76rem/1 var(--font-mono); letter-spacing: 0.14em; text-transform: uppercase;
+    padding: 0.38rem 0.62rem; border-radius: 999px; transition: color 140ms ease, background 140ms ease;
   }
   .header-nav a:hover { color: var(--accent-strong); }
+  .header-nav a.active {
+    color: #140c05; background: linear-gradient(115deg, var(--accent), var(--accent-secondary)); font-weight: 700;
+  }
+  .guide-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1rem; margin-top: 1.25rem; }
+  .guide-card {
+    display: grid; gap: 0.45rem; text-decoration: none; color: var(--text);
+    background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 1.2rem;
+    transition: transform 150ms ease, border-color 150ms ease;
+  }
+  .guide-card:hover { transform: translateY(-2px); border-color: var(--accent); }
+  .guide-card h3 { margin: 0; font-size: 1.08rem; }
+  .guide-card p { margin: 0; font-size: 0.88rem; color: var(--muted); }
+  .page-footer { border-top: 1px solid var(--line-subtle); background: var(--bg-alt); padding: 1.8rem 0 2.6rem; }
+  .page-footer-row { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; }
   .header-actions { display: flex; align-items: center; gap: 0.6rem; }
   .icon-btn {
     display: inline-grid; place-items: center; width: 40px; height: 40px; border-radius: 50%;

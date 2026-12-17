@@ -1,3 +1,4 @@
+import type { PortfolioPageId } from '../router.ts';
 import type { PortfolioVersionManifest } from '../services/index.ts';
 
 const THEME_KEY = 'ba-portfolio-theme';
@@ -39,11 +40,25 @@ function toggleThemeWithTransition(btn: HTMLButtonElement): void {
   });
 }
 
-/** Wires light/dark transitions, category filters, mobile drawer, scroll reveals, and live version.json proof. */
+/** Wires multi-page SPA navigation, light/dark transitions, filters, mobile drawer, and live version proof. */
 export function bindPortfolioInteractions(
   rootEl: HTMLElement,
   loadVersion: () => Promise<PortfolioVersionManifest | null>,
+  onNavigate?: (pageId: PortfolioPageId) => void,
 ): void {
+  if (onNavigate) {
+    rootEl.querySelectorAll<HTMLAnchorElement>('a[data-route-id]').forEach((link) => {
+      link.addEventListener('click', (event) => {
+        if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        const pageId = link.dataset['routeId'] as PortfolioPageId | undefined;
+        if (!pageId) return;
+
+        event.preventDefault();
+        onNavigate(pageId);
+      });
+    });
+  }
+
   const themeBtn = rootEl.querySelector('#theme-toggle') as HTMLButtonElement | null;
   if (themeBtn) {
     themeBtn.textContent = document.documentElement.getAttribute('data-theme') === 'light' ? '☾' : '☀';

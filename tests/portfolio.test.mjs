@@ -8,48 +8,75 @@ import {
   BUILD_ONCE_PACKAGES,
   BUILD_ONCE_ROI_ROWS,
   OPENCLIENT_PACKAGES,
+  PORTFOLIO_PAGES,
   PORTFOLIO_SYSTEMS,
   SELF_TOOLING_STACK,
   STREAMING_CAREER_DELIVERABLES,
+  buildPortfolioHref,
   renderPortfolioHtml,
+  resolvePortfolioRoute,
 } from '../dist-lib/index.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = path.resolve(__dirname, '..');
 
-describe('Bradley Awodu Portfolio (Built With Own Tooling)', () => {
-  it('should render all flagship projects, Funimation/Crunchyroll cost impact cards, and all 22 clickable npm package links', () => {
-    const html = renderPortfolioHtml('/');
-    assert.ok(html.includes('Bradley Awodu'));
-    assert.ok(html.includes('Built With My Own Tooling'));
-    assert.ok(html.includes('<sbc-app-version'));
+describe('Bradley Awodu Platform-Agnostic Multi-Page Portfolio', () => {
+  it('should resolve routes cleanly across root /, subpaths, and offline file:// hashes', () => {
+    assert.equal(PORTFOLIO_PAGES.length, 6);
+    assert.equal(resolvePortfolioRoute('/', '', '/'), 'home');
+    assert.equal(resolvePortfolioRoute('/impact', '', '/'), 'impact');
+    assert.equal(resolvePortfolioRoute('/previews/pr-42/systems', '', '/previews/pr-42'), 'systems');
+    assert.equal(resolvePortfolioRoute('/opt/site/index.html', '#/packages', ''), 'packages');
+    assert.equal(buildPortfolioHref('impact', '/previews/pr-42', false), '/previews/pr-42/impact');
+    assert.equal(buildPortfolioHref('skills', '', true), '#/skills');
+  });
 
-    for (const sys of PORTFOLIO_SYSTEMS) {
-      assert.ok(html.includes(sys.title.replace(/&/g, '&amp;')), `Expected system title: ${sys.title}`);
-    }
-    for (const tool of SELF_TOOLING_STACK) {
-      assert.ok(html.includes(tool.pkg), `Expected tooling package: ${tool.pkg}`);
-    }
+  it('should render each dedicated page cleanly with active nav state and Where-to-Go-Next footer', () => {
+    const homeHtml = renderPortfolioHtml('/', 'home');
+    assert.ok(homeHtml.includes('Bradley Awodu'));
+    assert.ok(homeHtml.includes('Platform-Agnostic · Build Once'));
+    assert.ok(homeHtml.includes('<sbc-app-version'));
+    assert.ok(homeHtml.includes('aria-current="page"'));
+    assert.ok(homeHtml.includes('Page 1 of 6'));
+
+    const impactHtml = renderPortfolioHtml('/', 'impact');
     for (const deliv of STREAMING_CAREER_DELIVERABLES) {
-      assert.ok(html.includes(deliv.title.replace(/&/g, '&amp;')), `Expected deliverable: ${deliv.title}`);
+      assert.ok(impactHtml.includes(deliv.title.replace(/&/g, '&amp;')), `Expected deliverable: ${deliv.title}`);
     }
 
+    const systemsHtml = renderPortfolioHtml('/', 'systems');
+    for (const sys of PORTFOLIO_SYSTEMS) {
+      assert.ok(systemsHtml.includes(sys.title.replace(/&/g, '&amp;')), `Expected system title: ${sys.title}`);
+    }
+    assert.ok(systemsHtml.includes('data-filter="healthcare"'));
+    assert.ok(systemsHtml.includes('data-filter="defense"'));
+    assert.ok(systemsHtml.includes('Healthcare / HIPAA Private AWS Clinical Portal'));
+    assert.ok(systemsHtml.includes('Defense / GovCloud Air-Gapped Enclave'));
+    assert.ok(systemsHtml.includes('https://build-once-spa.github.io/Build-Once-SPA-Platform/'));
+    assert.ok(systemsHtml.includes('https://build-once-spa.github.io/Build-Once-SPA-Platform/defense/'));
+
+    const toolingHtml = renderPortfolioHtml('/', 'tooling');
+    for (const tool of SELF_TOOLING_STACK) {
+      assert.ok(toolingHtml.includes(tool.pkg), `Expected tooling package: ${tool.pkg}`);
+    }
+    assert.equal(BUILD_ONCE_ROI_ROWS.length, 5);
+
+    const packagesHtml = renderPortfolioHtml('/', 'packages');
     const allPackages = [...BUILD_ONCE_PACKAGES, ...OPENCLIENT_PACKAGES];
     assert.equal(allPackages.length, 22);
     for (const pkg of allPackages) {
       assert.ok(
-        html.includes(`href="https://www.npmjs.com/package/${pkg.name}"`),
+        packagesHtml.includes(`href="https://www.npmjs.com/package/${pkg.name}"`),
         `Expected direct npm link for ${pkg.name}`,
       );
     }
 
-    assert.ok(html.includes('data-filter="healthcare"'), 'Expected Healthcare / HIPAA filter tab');
-    assert.ok(html.includes('Regulated Clinical &amp; Air-Gapped Enclave Portal Architecture'));
-    assert.ok(html.includes('https://build-once-spa.github.io/Build-Once-SPA-Platform/'));
-    assert.equal(BUILD_ONCE_ROI_ROWS.length, 5);
+    const skillsHtml = renderPortfolioHtml('/', 'skills');
+    assert.ok(skillsHtml.includes('Page 6 of 6'));
+    assert.ok(skillsHtml.includes('Back to Overview'));
   });
 
-  it('should emit a content-hashed portfolio bundle, runtime bootstrap, and version.json in dist/', async () => {
+  it('should emit a host-neutral dist/ bundle (no hardcoded .nojekyll) with runtime bootstrap and version.json', async () => {
     const distDir = path.join(REPO_ROOT, 'dist');
     const indexHtml = await fs.readFile(path.join(distDir, 'index.html'), 'utf8');
     const hashed = /assets\/portfolio\.([A-Za-z0-9_-]{8})\.js/.exec(indexHtml);
@@ -58,7 +85,9 @@ describe('Bradley Awodu Portfolio (Built With Own Tooling)', () => {
     assert.ok(indexHtml.includes('__BUILD_ONCE_RESOLVE_ASSET__'), 'Expected build-once runtime bootstrap');
 
     await fs.access(path.join(distDir, hashed[0]));
+    await assert.rejects(() => fs.access(path.join(distDir, '.nojekyll')), 'Raw build must stay platform-agnostic (no .nojekyll)');
+
     const version = JSON.parse(await fs.readFile(path.join(distDir, 'version.json'), 'utf8'));
-    assert.equal(version.appName, 'bbcawodu-portfolio');
+    assert.equal(version.appName, 'bradley-awodu-portfolio');
   });
 });

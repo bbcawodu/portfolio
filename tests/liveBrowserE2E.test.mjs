@@ -32,8 +32,8 @@ function findChromeBinary() {
   return candidates.find((p) => fs.existsSync(p)) ?? null;
 }
 
-describe('Portfolio Live Headless Browser Hydration & Asset E2E (RFC-001 SHOULD Gate)', () => {
-  it('should hydrate portfolio DOM cleanly with 0 unexpected asset 404s', async (t) => {
+describe('Portfolio Live Headless Browser Multi-Page & Subpath E2E (RFC-001 §10.6)', () => {
+  it('should hydrate Overview, deep-link /impact & /systems, and subpath /previews/pr-42/packages with 0 asset 404s', async (t) => {
     const chrome = findChromeBinary();
     if (!chrome) {
       t.diagnostic('Headless Chrome unavailable; skipping live browser hydration check.');
@@ -43,7 +43,9 @@ describe('Portfolio Live Headless Browser Hydration & Asset E2E (RFC-001 SHOULD 
     const unexpected404s = [];
     const server = http.createServer(async (req, res) => {
       const pathname = (req.url || '/').split('?')[0];
-      const rel = pathname.replace(/^\/+/, '');
+      const isSubpath = pathname.startsWith('/previews/pr-42');
+      const mountBase = isSubpath ? '/previews/pr-42' : '/';
+      const rel = (isSubpath ? pathname.slice('/previews/pr-42'.length) : pathname).replace(/^\/+/, '');
       const candidate = path.join(DIST_DIR, rel || 'index.html');
       const isAsset = rel.startsWith('assets/') || rel.endsWith('.js') || rel.endsWith('.json') || rel.endsWith('.css');
 
@@ -51,8 +53,15 @@ describe('Portfolio Live Headless Browser Hydration & Asset E2E (RFC-001 SHOULD 
         const stat = await fsp.stat(candidate);
         if (stat.isFile()) {
           const ext = path.extname(candidate);
+          let body = await fsp.readFile(candidate);
+          if (ext === '.html') {
+            body = Buffer.from(
+              body.toString('utf8').replace('<head>', `<head>\n<meta name="app-base-path" content="${mountBase}" />`),
+              'utf8',
+            );
+          }
           res.writeHead(200, { 'Content-Type': MIME_TYPES[ext] || 'application/octet-stream' });
-          res.end(await fsp.readFile(candidate));
+          res.end(body);
           return;
         }
       } catch {
@@ -64,23 +73,43 @@ describe('Portfolio Live Headless Browser Hydration & Asset E2E (RFC-001 SHOULD 
         }
       }
 
+      const indexHtml = (await fsp.readFile(path.join(DIST_DIR, 'index.html'), 'utf8')).replace(
+        '<head>',
+        `<head>\n<meta name="app-base-path" content="${mountBase}" />`,
+      );
       res.writeHead(200, { 'Content-Type': MIME_TYPES['.html'] });
-      res.end(await fsp.readFile(path.join(DIST_DIR, 'index.html')));
+      res.end(indexHtml);
     });
 
     await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
     const { port } = server.address();
 
     try {
-      const { stdout } = await execFileAsync(
-        chrome,
-        ['--headless=new', '--disable-gpu', '--no-sandbox', '--virtual-time-budget=3000', '--dump-dom', `http://127.0.0.1:${port}/`],
-        { encoding: 'utf8', timeout: 20_000, maxBuffer: 4 * 1024 * 1024 },
-      );
+      const dump = async (urlPath) => {
+        const { stdout } = await execFileAsync(
+          chrome,
+          ['--headless=new', '--disable-gpu', '--no-sandbox', '--virtual-time-budget=3000', '--dump-dom', `http://127.0.0.1:${port}${urlPath}`],
+          { encoding: 'utf8', timeout: 20_000, maxBuffer: 4 * 1024 * 1024 },
+        );
+        return stdout;
+      };
 
-      assert.ok(stdout.includes('Bradley Awodu'), 'Portfolio DOM must hydrate header content');
-      assert.ok(stdout.includes('Sky-High Admin'), 'Portfolio DOM must reflect upgraded ABAC Simulator description');
-      assert.deepEqual(unexpected404s, [], `Expected 0 asset 404s, got: ${unexpected404s.join(', ')}`);
+      const homeDom = await dump('/');
+      assert.ok(homeDom.includes('30-Second Guided Walk-In'), 'Overview must render 30-second walk-in paths');
+      assert.ok(homeDom.includes('Page 1 of 6'), 'Overview must render Where-to-Go-Next footer');
+
+      const impactDom = await dump('/impact');
+      assert.ok(impactDom.includes('Funimation &amp; Crunchyroll Contributions'), 'Direct /impact route must hydrate Impact page');
+      assert.ok(impactDom.includes('Page 2 of 6'), 'Impact page must render linear progress footer');
+
+      const systemsDom = await dump('/systems');
+      assert.ok(systemsDom.includes('Sky-High Admin'), 'Direct /systems route must hydrate Systems page');
+
+      const subpathPackagesDom = await dump('/previews/pr-42/packages');
+      assert.ok(subpathPackagesDom.includes('All 22 Published npm Packages'), 'Subpath /previews/pr-42/packages must hydrate Packages page');
+      assert.ok(subpathPackagesDom.includes('Page 5 of 6'));
+
+      assert.deepEqual(unexpected404s, [], `Expected 0 asset 404s across all routes and subpaths, got: ${unexpected404s.join(', ')}`);
     } finally {
       await new Promise((resolve) => server.close(resolve));
     }

@@ -1,5 +1,11 @@
 import { resolveBasePath, resolveStaticAssetUrl } from '@build-once-spa/runtime-base-path';
 import { SbcAppVersion } from '@openwebclient/ui-kit';
+import {
+  buildPortfolioHref,
+  PORTFOLIO_PAGES,
+  resolvePortfolioRoute,
+  type PortfolioPageId,
+} from './router.ts';
 import { fetchVersionManifest } from './services/index.ts';
 import { bindPortfolioInteractions, renderPortfolioHtml } from './views/index.ts';
 
@@ -9,16 +15,46 @@ function registerAppVersionElement(): void {
   }
 }
 
+/** Mounts Bradley Awodu's platform-agnostic multi-page portfolio with real SPA history routing. */
 export function mountPortfolio(rootEl: HTMLElement | null): void {
   if (!rootEl) return;
 
   registerAppVersionElement();
   const basePath = resolveBasePath();
+  const isFile = typeof location !== 'undefined' && location.protocol === 'file:';
+  const loadVersion = () => fetchVersionManifest(resolveStaticAssetUrl('version.json', { basePath }));
 
-  rootEl.innerHTML = renderPortfolioHtml(basePath);
-  bindPortfolioInteractions(rootEl, () =>
-    fetchVersionManifest(resolveStaticAssetUrl('version.json', { basePath })),
-  );
+  const renderRoute = (pageId: PortfolioPageId, pushUrl: boolean): void => {
+    const pageMeta = PORTFOLIO_PAGES.find((p) => p.id === pageId) ?? PORTFOLIO_PAGES[0]!;
+    if (typeof document !== 'undefined') document.title = pageMeta.title;
+
+    if (pushUrl && typeof history !== 'undefined' && typeof history.pushState === 'function') {
+      const nextHref = buildPortfolioHref(pageId, basePath, isFile);
+      if (isFile && typeof location !== 'undefined') location.hash = nextHref;
+      else history.pushState({ pageId }, '', nextHref);
+    }
+
+    rootEl.innerHTML = renderPortfolioHtml(basePath, pageId, isFile);
+    bindPortfolioInteractions(rootEl, loadVersion, (nextId) => {
+      renderRoute(nextId, true);
+      if (typeof window !== 'undefined' && typeof window.scrollTo === 'function') {
+        window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
+      }
+    });
+  };
+
+  const syncFromLocation = (): void => {
+    const pathname = typeof location !== 'undefined' ? location.pathname : '/';
+    const hash = typeof location !== 'undefined' ? location.hash : '';
+    renderRoute(resolvePortfolioRoute(pathname, hash, basePath), false);
+  };
+
+  if (typeof window !== 'undefined') {
+    window.addEventListener('popstate', syncFromLocation);
+    window.addEventListener('hashchange', syncFromLocation);
+  }
+
+  syncFromLocation();
 }
 
 if (typeof document !== 'undefined') {

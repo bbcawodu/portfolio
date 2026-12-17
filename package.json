@@ -1,5 +1,5 @@
 {
-  "name": "bbcawodu-portfolio",
+  "name": "bradley-awodu-portfolio",
   "version": "1.0.0",
   "private": true,
   "description": "Bradley Awodu — Staff Software Engineer portfolio built and deployed with @build-once-spa/* and @openwebclient/* tooling.",
@@ -13,6 +13,10 @@
     "rfc:score": "npx build-once-spa rfc-score --root . --ref v2.7 --base origin/main --format markdown",
     "dev": "vite",
     "build": "tsc && vite build",
+    "stamp:github-pages": "npx build-once-spa stamp-static --dist dist --platform github-pages --base-path /portfolio",
+    "stamp:cloudflare": "npx build-once-spa stamp-static --dist dist --platform cloudflare-pages --base-path /",
+    "stamp:netlify": "npx build-once-spa stamp-static --dist dist --platform netlify --base-path /",
+    "stamp:aws": "npx build-once-spa stamp-static --dist dist --platform generic --base-path /",
     "test": "npm run build && node --test tests/*.test.mjs",
     "preview": "vite preview"
   },

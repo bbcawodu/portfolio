@@ -1,33 +1,65 @@
 <div align="center">
 
-# Bradley Awodu — Engineering Portfolio
+# Bradley Awodu — Engineering Portfolio (Platform-Agnostic Multi-Page SPA)
 
-**Staff Software Engineer · Living-Room Smart TV Platforms, Build-Once Edge Delivery &amp; Adaptive Video Systems**
+**Staff Software Engineer · Living-Room Smart TV Platforms, Build-Once Multi-Cloud Delivery &amp; Adaptive Video Systems**
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-ffd447.svg)](./LICENSE)
 [![Built With Build-Once-SPA](https://img.shields.io/badge/Built%20With-%40build--once--spa-ff4d7d.svg)](https://github.com/build-once-spa/Build-Once-SPA-Platform)
 [![UI Engine: OpenClient](https://img.shields.io/badge/UI-%40openwebclient%2Fui--kit-38d9f5.svg)](https://github.com/openwebclient/openwebclient)
 [![RFC-001 v2.7](https://img.shields.io/badge/RFC--001-v2.7%20100%2F100-22c55e.svg)](https://github.com/bbcawodu/engineering-rfcs)
 
-**Jump to:** [**Live Site ↗**](https://bbcawodu.github.io/) · [**Built With My Tooling →**](#built-with-my-own-tooling) · [**Local Dev →**](#local-development)
+**Jump to:** &nbsp; [**🌐 Live Site ↗**](https://bbcawodu.github.io/portfolio/) &nbsp;·&nbsp; [**🗺 Multi-Page Sitemap →**](#multi-page-architecture) &nbsp;·&nbsp; [**☁️ Deploy Anywhere →**](#deploy-anywhere-zero-vendor-lock-in) &nbsp;·&nbsp; [**🛠 Local Dev →**](#local-development--verification)
 
 </div>
 
 ---
 
-## Built With My Own Tooling
+## Multi-Page Architecture
 
-Instead of shipping a boilerplate portfolio template, this site runs live on my published open-source stack:
+Instead of one long scrolling page, the site routes cleanly across **6 focused pages** using `history.pushState()` (with automatic subpath adaptation via `@build-once-spa/runtime-base-path` and `#/` fallback on offline `file://`):
 
-- **`@build-once-spa/runtime-base-path`** — zero-rebuild runtime asset and base-path resolution.
-- **`@build-once-spa/deploy-cli@0.1.3`** — content-hashed release stamping (`version.json`), RFC-001 lint, and `rfc-score --ref v2.7` DAG cycle verification.
-- **`@openwebclient/ui-kit@0.1.5`** — live `<sbc-app-version>` zero-framework Custom Element.
-- **Zero React, zero Vue** — strict TypeScript + modern Web Components + circular View Transition light/dark theme toggle.
+- `/` — **Overview:** 30-second walk-in guide, audience paths, and live runtime proof.
+- `/impact` — **Funimation & Crunchyroll Impact:** 4,224 commits across 35 production repos with quantified before-vs-after ROI.
+- `/systems` — **Systems & Live Demos:** Interactive consoles across Streaming/Smart TV, Healthcare/HIPAA, Defense/GovCloud, and Security.
+- `/tooling` — **Built With My Tooling:** Live stack breakdown and 5 before-vs-after ROI comparisons.
+- `/packages` — **22 Published npm Packages:** Direct links to all live `@build-once-spa/*` and `@openwebclient/*` releases.
+- `/skills` — **Skills & Contact:** Technical depth grid and direct contact links.
 
-## Local Development
+---
+
+## Deploy Anywhere (Zero Vendor Lock-In)
+
+`npm run build` produces a **100% host-neutral `dist/` bundle** (zero GitHub-specific `.nojekyll`, zero hardcoded base paths, zero rebuilds per environment). Stamp the exact same `dist/` directory for any static host or CDN at deploy time:
+
+```bash
+# 1. Build once (neutral output in dist/)
+npm run build
+
+# 2. Stamp for your chosen host (pick one — zero code changes)
+npm run stamp:aws           # AWS S3 + CloudFront (root or /previews/pr-N/ subpath)
+npm run stamp:cloudflare    # Cloudflare Pages (_redirects)
+npm run stamp:netlify       # Netlify (_redirects)
+npm run stamp:github-pages  # GitHub Pages (404.html + .nojekyll)
+```
+
+---
+
+## Local Development & Verification
 
 ```bash
 npm install
-npm test
+npm run typecheck
+npm run lint
+npm test        # Unit tests + live headless Chrome multi-page & subpath E2E
 npm run preview
 ```
+
+---
+
+## Where to Go Next
+
+- **Status:** You now have the full sitemap, build-once multi-cloud deploy commands, and local verification guide for this portfolio.
+- **Next Logical Steps:**
+  - Explore the underlying delivery platform: [**Build-Once-SPA-Platform ↗**](https://github.com/build-once-spa/Build-Once-SPA-Platform)
+  - Inspect the governing engineering standards: [**OpenClient Engineering RFCs ↗**](https://github.com/bbcawodu/engineering-rfcs)

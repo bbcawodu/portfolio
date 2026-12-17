@@ -40,7 +40,7 @@ export const OPENCLIENT_PACKAGES: ReadonlyArray<PublishedNpmPackage> = Object.fr
   makePkg('@openwebclient/media-ads', '0.1.5', 'Opt-in VAST/VMAP/IMA/OMID/SSAI/PAL ad-insertion modules.'),
   makePkg('@openwebclient/media-books', '0.1.5', 'Zero-dependency binary CBZ/EPUB/PDF archive decoders with ZIP-slip protection.'),
   makePkg('@openwebclient/ui-kit', '0.1.5', 'BaseElement, Golden Wind theme engine, collapsible mobile <sbc-side-nav> & DevTools overlay.'),
-  makePkg('@openwebclient/ui-player', '0.1.5', 'Zero-iframe <sbc-video-player>, VLC-mode <sbc-source-launcher>, skip button & QoS HUD.'),
+  makePkg('@openwebclient/ui-player', '0.1.5', 'Zero-iframe <sbc-video-player>, universal local/network <sbc-source-launcher>, skip button & QoS HUD.'),
   makePkg('@openwebclient/ui-catalog', '0.1.5', 'Hero, carousels, virtualized TV recycler rail, search, profiles & auth/paywall flows.'),
   makePkg('@openwebclient/ui-ecosystem', '0.1.5', 'Live TV IPTV M3U guide, SyncPlay room, Music hub, Comics/Manga reader & Admin console.'),
 ]);
