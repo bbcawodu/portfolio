@@ -21,6 +21,7 @@ export interface StructuralImpactHighlight {
 /** Self-referential tooling component actually powering this live website. */
 export interface SelfToolingItem {
   pkg: string;
+  valueLabel: string;
   version: string;
   npmUrl?: string;
   role: string;
@@ -74,31 +75,35 @@ export const ORGANIZATIONS_AND_PLATFORMS: ReadonlyArray<string> = Object.freeze(
 export const SELF_TOOLING_STACK: ReadonlyArray<SelfToolingItem> = Object.freeze([
   {
     pkg: '@build-once-spa/runtime-base-path',
+    valueLabel: 'Zero Per-Env Rebuilds',
     version: getPublishedPackageVersion('@build-once-spa/runtime-base-path'),
     npmUrl: 'https://www.npmjs.com/package/@build-once-spa/runtime-base-path',
     role: 'Resolves every asset and route at runtime so this exact bundle deploys unchanged to root domains, PR subpaths, or offline file:// shells.',
-    repoUrl: 'https://github.com/build-once-spa/Build-Once-SPA-Platform',
+    repoUrl: 'https://github.com/build-once-spa/Build-Once-SPA-Platform/tree/main/packages/runtime-base-path',
   },
   {
     pkg: '@build-once-spa/governance',
+    valueLabel: 'Deterministic CI & AI Gates',
     version: getPublishedPackageVersion('@build-once-spa/governance'),
     npmUrl: 'https://www.npmjs.com/package/@build-once-spa/governance',
-    role: 'Parameterized .ts/.json config, composable presets, RFC-001 AST lint, PR/ticket sync gates, and vendor-neutral drift auditing.',
-    repoUrl: 'https://github.com/build-once-spa/Build-Once-SPA-Platform',
+    role: 'Enforces parameterized .ts/.json config, RFC-001/004 AST lint, zero placeholder stubs, PR/ticket sync gates, and vendor-neutral drift auditing.',
+    repoUrl: 'https://github.com/build-once-spa/Build-Once-SPA-Platform/tree/main/packages/governance',
   },
   {
     pkg: '@build-once-spa/deploy-cli',
+    valueLabel: 'Zero-Drift Release Verify',
     version: getPublishedPackageVersion('@build-once-spa/deploy-cli'),
     npmUrl: 'https://www.npmjs.com/package/@build-once-spa/deploy-cli',
     role: 'Stamps immutable release SHA metadata into version.json, emits portable static host fallbacks, and verifies live deployments in headless Chromium.',
-    repoUrl: 'https://github.com/build-once-spa/Build-Once-SPA-Platform',
+    repoUrl: 'https://github.com/build-once-spa/Build-Once-SPA-Platform/tree/main/packages/deploy-cli',
   },
   {
     pkg: '@openwebclient/ui-kit',
+    valueLabel: 'Zero-Framework UI (0 KB React)',
     version: getPublishedPackageVersion('@openwebclient/ui-kit'),
     npmUrl: 'https://www.npmjs.com/package/@openwebclient/ui-kit',
     role: 'Provides the live <sbc-app-version> Custom Element and strict zero-framework Web Component primitives with zero React or Vue runtime overhead.',
-    repoUrl: 'https://github.com/openwebclient/openwebclient',
+    repoUrl: 'https://github.com/openwebclient/openwebclient/tree/main/packages/ui-kit',
   },
 ]);
 

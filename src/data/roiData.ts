@@ -1,16 +1,46 @@
+import { getPublishedPackage } from './packagesData.ts';
+
+/** Package or open-source repository attribution linking an ROI row to its concrete implementation. */
+export interface ToolingPackageRef {
+  name: string;
+  githubUrl: string;
+  npmUrl?: string;
+}
+
 /** Problem-by-problem before/after money & engineering-time savings from Build-Once-SPA-Platform. */
 export interface ToolingRoiRow {
   problem: string;
+  deliveredBy: ReadonlyArray<ToolingPackageRef>;
   beforeCost: string;
   afterCost: string;
   annualSavings: string;
   timeSaved: string;
 }
 
+function pkgRef(pkgName: string): ToolingPackageRef {
+  const pkg = getPublishedPackage(pkgName);
+  if (!pkg) {
+    throw new Error(`Unknown published package reference in roiData.ts: ${pkgName}`);
+  }
+
+  return { name: pkg.name, githubUrl: pkg.githubUrl, npmUrl: pkg.npmUrl };
+}
+
+const ENGINEERING_RFCS_REF: ToolingPackageRef = Object.freeze({
+  name: 'bbcawodu/engineering-rfcs',
+  githubUrl: 'https://github.com/bbcawodu/engineering-rfcs',
+});
+
 /** Quantified before-vs-after ROI for a mid-size 12-engineer SPA/CTV team (transparent baseline). */
 export const BUILD_ONCE_ROI_ROWS: ReadonlyArray<ToolingRoiRow> = Object.freeze([
   {
     problem: '1. Rebuild-Per-Env CI Sprawl (5 targets × 20 deploys/day)',
+    deliveredBy: [
+      pkgRef('@build-once-spa/runtime-base-path'),
+      pkgRef('@build-once-spa/vite'),
+      pkgRef('@build-once-spa/react'),
+      pkgRef('@build-once-spa/vue'),
+    ],
     beforeCost: '~$680/mo CI runners + 42 eng-hrs/mo waiting & debugging drift',
     afterCost: '~$135/mo single build + <4 eng-hrs/mo artifact promotion',
     annualSavings: '~$6,540/yr infra + ~$45,600/yr eng time',
@@ -18,6 +48,10 @@ export const BUILD_ONCE_ROI_ROWS: ReadonlyArray<ToolingRoiRow> = Object.freeze([
   },
   {
     problem: '2. Regulated AWS Hosting vs Third-Party Enterprise PaaS',
+    deliveredBy: [
+      pkgRef('@build-once-spa/cdk-spa-preview'),
+      pkgRef('@build-once-spa/deploy-cli'),
+    ],
     beforeCost: '$2,500–$4,500/mo Vercel/Netlify Enterprise + BAA/SSO seats',
     afterCost: '$18–$65/mo inside existing AWS (S3 OAC + CloudFront + CDK)',
     annualSavings: '~$29,400–$53,200/yr direct SaaS savings',
@@ -25,6 +59,10 @@ export const BUILD_ONCE_ROI_ROWS: ReadonlyArray<ToolingRoiRow> = Object.freeze([
   },
   {
     problem: '3. Shared Staging Queue vs Gated Ephemeral PR Previews',
+    deliveredBy: [
+      pkgRef('@build-once-spa/cdk-spa-preview'),
+      pkgRef('@build-once-spa/runtime-base-path'),
+    ],
     beforeCost: '~65 eng/QA hrs/mo blocked on staging collisions + $450/mo extra envs',
     afterCost: '~$8/mo S3 lifecycle previews + instant ?preview_token links',
     annualSavings: '~$5,300/yr infra + ~$78,000/yr team velocity',
@@ -32,6 +70,10 @@ export const BUILD_ONCE_ROI_ROWS: ReadonlyArray<ToolingRoiRow> = Object.freeze([
   },
   {
     problem: '4. Big-Bang Releases vs Cache-Safe Canary Rollout & SHA Verify',
+    deliveredBy: [
+      pkgRef('@build-once-spa/deploy-cli'),
+      pkgRef('@openwebclient/ui-kit'),
+    ],
     beforeCost: '2–4 bad prod pushes/yr × 45–90m rollback + stale-cache incidents',
     afterCost: '5%→25%→100% CloudFront canary + automated version.json gate (<2m rollback)',
     annualSavings: '~$18,000–$40,000/yr avoided incident & churn impact',
@@ -39,6 +81,10 @@ export const BUILD_ONCE_ROI_ROWS: ReadonlyArray<ToolingRoiRow> = Object.freeze([
   },
   {
     problem: '5. Manual PR Architecture Review vs Executable RFC-001 DAG Gate',
+    deliveredBy: [
+      pkgRef('@build-once-spa/governance'),
+      ENGINEERING_RFCS_REF,
+    ],
     beforeCost: '~24 senior/staff hrs/mo policing cycles, drift & style nitpicks',
     afterCost: '$0/mo automated build-once-spa rfc-score + SARIF annotations',
     annualSavings: '~$34,500/yr Staff review leverage reclaimed',
@@ -46,6 +92,11 @@ export const BUILD_ONCE_ROI_ROWS: ReadonlyArray<ToolingRoiRow> = Object.freeze([
   },
   {
     problem: '6. Multi-Agent AI Drift & Stub Leakage vs Deterministic Harness (RFC-004)',
+    deliveredBy: [
+      pkgRef('@build-once-spa/governance'),
+      pkgRef('@build-once-spa/npm-publisher'),
+      ENGINEERING_RFCS_REF,
+    ],
     beforeCost: '~12–20 eng-hrs/mo fixing parallel-agent merge conflicts, TODO stubs & stale tickets',
     afterCost: '$0/mo deterministic RFC-004 CI gates, <=150 LOC boundaries & GitHub App ticket sync',
     annualSavings: '~$14,400–$24,000/yr multi-agent rework avoided (5–12 eng team)',

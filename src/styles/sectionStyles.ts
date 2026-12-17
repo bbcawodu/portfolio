@@ -28,7 +28,7 @@ export const PORTFOLIO_SECTION_STYLES = `
   }
   .ba-box.impact .ba-label { color: var(--accent-strong); }
 
-  .prior-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 1rem; }
+  .prior-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(270px, 100%), 1fr)); gap: 1rem; }
   .prior-card {
     background: var(--surface); border: 1px solid var(--line-subtle);
     border-radius: 14px; padding: 1.1rem 1.2rem; display: flex; flex-direction: column; gap: 0.38rem;
@@ -40,17 +40,27 @@ export const PORTFOLIO_SECTION_STYLES = `
     font: 700 0.78rem var(--font-mono); letter-spacing: 0.12em; text-transform: uppercase;
     color: var(--accent-cyan); margin: 1.5rem 0 0.75rem;
   }
-  .pkg-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 0.7rem; }
+  .pkg-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr)); gap: 0.75rem; }
   .pkg-link-card {
-    display: flex; flex-direction: column; gap: 0.3rem; text-decoration: none;
+    display: flex; flex-direction: column; gap: 0.36rem;
     background: var(--surface); border: 1px solid var(--line-subtle); border-radius: 12px;
-    padding: 0.82rem 0.95rem; transition: border-color 140ms ease, transform 140ms ease;
+    padding: 0.9rem 1rem; transition: border-color 140ms ease, transform 140ms ease;
   }
-  .pkg-link-card:hover { border-color: var(--accent); transform: translateY(-1px); }
+  @media (hover: hover) { .pkg-link-card:hover { border-color: var(--line); transform: translateY(-1px); } }
   .pkg-link-head { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; }
-  .pkg-name { font: 600 0.79rem var(--font-mono); color: var(--accent-strong); word-break: break-word; }
+  .pkg-name { font: 600 0.79rem var(--font-mono); color: var(--text); word-break: break-word; }
   .pkg-ver { font: 600 0.7rem var(--font-mono); color: var(--accent-cyan); flex-shrink: 0; }
+  .pkg-value { font: 600 0.69rem var(--font-mono); letter-spacing: 0.05em; text-transform: uppercase; color: var(--accent-strong); }
   .pkg-desc { font-size: 0.8rem; color: var(--muted); line-height: 1.45; }
+  .pkg-actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: auto; padding-top: 0.35rem; font: 600 0.76rem var(--font-mono); }
+  .roi-pkg-list { display: flex; flex-wrap: wrap; gap: 0.35rem; margin-top: 0.45rem; }
+  .roi-pkg-pill {
+    display: inline-flex; align-items: center; gap: 0.35rem; padding: 0.2rem 0.48rem; border-radius: 6px;
+    background: var(--bg-alt); border: 1px solid var(--line-subtle); font: 600 0.71rem var(--font-mono);
+  }
+  .roi-pkg-pill a { text-decoration: none; color: var(--accent-strong); }
+  .roi-pkg-pill a:hover { color: var(--text); text-decoration: underline; }
+  .roi-pkg-sub { color: var(--accent-cyan) !important; padding-inline-start: 0.35rem; border-inline-start: 1px solid var(--line-subtle); }
 
   .sys-preview {
     display: block; border-radius: 10px; overflow: hidden; margin-bottom: 0.35rem;
@@ -88,7 +98,7 @@ export const PORTFOLIO_SECTION_STYLES = `
     font: 700 0.7rem var(--font-mono); padding: 0.2rem 0.55rem; border-radius: 999px;
     border: 1px solid var(--line-subtle); color: var(--accent-cyan);
   }
-  .glossary-grid { margin-top: 0.85rem; display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 0.65rem; }
+  .glossary-grid { margin-top: 0.85rem; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(290px, 100%), 1fr)); gap: 0.65rem; }
   .glossary-card {
     background: var(--bg); border: 1px solid var(--line-subtle); border-radius: 10px;
     padding: 0.68rem 0.82rem; display: grid; gap: 0.24rem;

@@ -79,8 +79,16 @@ describe('Bradley Awodu Platform-Agnostic Multi-Page Portfolio', () => {
     const toolingHtml = renderPortfolioHtml('/', 'tooling');
     for (const tool of SELF_TOOLING_STACK) {
       assert.ok(toolingHtml.includes(tool.pkg), `Expected tooling package: ${tool.pkg}`);
+      assert.ok(toolingHtml.includes(tool.valueLabel.replace(/&/g, '&amp;')), `Expected value label for ${tool.pkg}`);
+      assert.ok(toolingHtml.includes(`href="${tool.repoUrl}"`), `Expected GitHub source link for ${tool.pkg}`);
     }
     assert.equal(BUILD_ONCE_ROI_ROWS.length, 6);
+    for (const row of BUILD_ONCE_ROI_ROWS) {
+      assert.ok(row.deliveredBy.length >= 1, `Expected package attribution on ROI row: ${row.problem}`);
+      for (const ref of row.deliveredBy) {
+        assert.ok(toolingHtml.includes(`href="${ref.githubUrl}"`), `Expected GitHub link for ${ref.name} on Tooling page`);
+      }
+    }
 
     const packagesHtml = renderPortfolioHtml('/', 'packages');
     const allPackages = [...BUILD_ONCE_PACKAGES, ...OPENCLIENT_PACKAGES];
@@ -91,6 +99,11 @@ describe('Bradley Awodu Platform-Agnostic Multi-Page Portfolio', () => {
         packagesHtml.includes(`href="https://www.npmjs.com/package/${pkg.name}"`),
         `Expected direct npm link for ${pkg.name}`,
       );
+      assert.ok(
+        packagesHtml.includes(`href="${pkg.githubUrl}"`),
+        `Expected direct GitHub source link for ${pkg.name}`,
+      );
+      assert.ok(packagesHtml.includes(pkg.valueLabel.replace(/&/g, '&amp;')), `Expected value label for ${pkg.name}`);
     }
 
     const skillsHtml = renderPortfolioHtml('/', 'skills');
