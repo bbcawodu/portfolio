@@ -52,6 +52,28 @@ export const PORTFOLIO_SECTION_STYLES = `
   .pkg-ver { font: 600 0.7rem var(--font-mono); color: var(--accent-cyan); flex-shrink: 0; }
   .pkg-desc { font-size: 0.8rem; color: var(--muted); line-height: 1.45; }
 
+  .sys-preview {
+    display: block; border-radius: 10px; overflow: hidden; margin-bottom: 0.35rem;
+    border: 1px solid var(--line-subtle); background: #050a11; aspect-ratio: 16 / 9;
+  }
+  .sys-preview img {
+    width: 100%; height: 100%; object-fit: cover; object-position: top center;
+    display: block; transition: transform 220ms ease;
+  }
+  .sys-preview:hover img { transform: scale(1.025); }
+  .systems-grid { gap: 1.35rem; }
+  .sys-card { padding: 1.3rem 1.4rem; gap: 0.72rem; }
+  .deliv-card { padding: 1.3rem 1.4rem; gap: 0.78rem; }
+  .jwks-bar {
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.9rem;
+    background: var(--surface); border: 1px solid var(--line-subtle); border-inline-start: 4px solid var(--accent-cyan);
+    border-radius: 12px; padding: 0.95rem 1.15rem; margin-bottom: 1.25rem;
+  }
+  .jwks-copy { display: grid; gap: 0.2rem; }
+  .jwks-title { font-weight: 700; font-size: 0.92rem; color: var(--text); }
+  .jwks-status { font: 500 0.78rem var(--font-mono); color: var(--muted); word-break: break-word; }
+  .jwks-status.ok { color: #4ade80; }
+  .jwks-status.fail { color: #fbbf24; }
   abbr[title] { text-decoration: underline dotted var(--accent-cyan); text-underline-offset: 3px; cursor: help; }
   .glossary-panel {
     background: var(--surface); border: 1px solid var(--line-subtle); border-radius: 12px;

@@ -52,6 +52,9 @@ describe('Bradley Awodu Platform-Agnostic Multi-Page Portfolio', () => {
     assert.ok(systemsHtml.includes('data-filter="defense"'));
     assert.ok(systemsHtml.includes('Healthcare / HIPAA Private AWS Clinical Portal'));
     assert.ok(systemsHtml.includes('Defense / GovCloud Air-Gapped Enclave'));
+    assert.ok(systemsHtml.includes('previews/clinical-portal.jpg'), 'Expected embedded Clinical Portal preview image');
+    assert.ok(systemsHtml.includes('previews/defense-fmv.jpg'), 'Expected embedded Defense FMV preview image');
+    assert.ok(systemsHtml.includes('id="btn-verify-aws-jwks"'), 'Expected Live AWS KMS JWKS verification trigger');
     assert.ok(systemsHtml.includes('https://build-once-spa.github.io/Build-Once-SPA-Platform/'));
     assert.ok(systemsHtml.includes('https://build-once-spa.github.io/Build-Once-SPA-Platform/defense/'));
 

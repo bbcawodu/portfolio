@@ -1,5 +1,6 @@
 import type { PortfolioPageId } from '../router.ts';
-import type { PortfolioVersionManifest } from '../services/index.ts';
+import type { AwsJwksProbeResult, PortfolioVersionManifest } from '../services/index.ts';
+import { bindAwsJwksProbe } from './bindAwsJwksProbe.ts';
 
 const THEME_KEY = 'ba-portfolio-theme';
 
@@ -45,6 +46,7 @@ export function bindPortfolioInteractions(
   rootEl: HTMLElement,
   loadVersion: () => Promise<PortfolioVersionManifest | null>,
   onNavigate?: (pageId: PortfolioPageId) => void,
+  verifyAwsJwks?: () => Promise<AwsJwksProbeResult>,
 ): void {
   if (onNavigate) {
     rootEl.querySelectorAll<HTMLAnchorElement>('a[data-route-id]').forEach((link) => {
@@ -129,6 +131,8 @@ export function bindPortfolioInteractions(
   } else {
     revealEls.forEach((el) => el.classList.add('in'));
   }
+
+  bindAwsJwksProbe(rootEl, verifyAwsJwks);
 
   const shaEl = rootEl.querySelector('#rt-sha');
   void loadVersion().then((data) => {

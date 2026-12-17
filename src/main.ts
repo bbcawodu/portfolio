@@ -6,7 +6,7 @@ import {
   resolvePortfolioRoute,
   type PortfolioPageId,
 } from './router.ts';
-import { fetchVersionManifest } from './services/index.ts';
+import { fetchVersionManifest, probeAwsJwksEndpoint } from './services/index.ts';
 import { bindPortfolioInteractions, renderPortfolioHtml } from './views/index.ts';
 
 function registerAppVersionElement(): void {
@@ -35,12 +35,17 @@ export function mountPortfolio(rootEl: HTMLElement | null): void {
     }
 
     rootEl.innerHTML = renderPortfolioHtml(basePath, pageId, isFile);
-    bindPortfolioInteractions(rootEl, loadVersion, (nextId) => {
-      renderRoute(nextId, true);
-      if (typeof window !== 'undefined' && typeof window.scrollTo === 'function') {
-        window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
-      }
-    });
+    bindPortfolioInteractions(
+      rootEl,
+      loadVersion,
+      (nextId) => {
+        renderRoute(nextId, true);
+        if (typeof window !== 'undefined' && typeof window.scrollTo === 'function') {
+          window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
+        }
+      },
+      () => probeAwsJwksEndpoint(),
+    );
   };
 
   const syncFromLocation = (): void => {

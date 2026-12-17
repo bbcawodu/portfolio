@@ -1,3 +1,4 @@
+import { resolveStaticAssetUrl } from '@build-once-spa/runtime-base-path';
 import { escapeHtml } from '@openwebclient/ui-kit/dom-utils';
 import {
   BUILD_ONCE_PACKAGES,
@@ -11,11 +12,35 @@ import {
   type PublishedNpmPackage,
 } from '../data/index.ts';
 
-/** Renders filterable open-source architecture & live demo cards. */
-export function renderSystemsCardsHtml(): string {
-  return PORTFOLIO_SYSTEMS.map(
-    (item) => `
+/** Renders a 1-click live AWS KMS JWKS verification banner for the deployed Node.js 24 Security Plane. */
+export function renderLiveAwsJwksBarHtml(): string {
+  return `
+    <div class="jwks-bar" aria-label="Live AWS Security Plane Verification">
+      <div class="jwks-copy">
+        <span class="sys-tag">Live AWS Proof · Node.js 24 ARM64 (us-east-1)</span>
+        <div class="jwks-title">Verify Deployed AWS KMS <abbr title="Elliptic Curve Digital Signature Algorithm on P-256">ES256</abbr> Public Key (<abbr title="JSON Web Key Set">JWKS</abbr>)</div>
+        <div id="aws-jwks-status" class="jwks-status" role="status" aria-live="polite">Click to fetch live <code>/.well-known/jwks.json</code> directly from deployed AWS API Gateway.</div>
+      </div>
+      <button id="btn-verify-aws-jwks" class="btn primary" type="button">▶ Verify Live AWS KMS Key</button>
+    </div>
+  `;
+}
+
+/** Renders filterable open-source architecture & live demo cards with optional 16:9 previews. */
+export function renderSystemsCardsHtml(basePath = '/'): string {
+  return PORTFOLIO_SYSTEMS.map((item) => {
+    const imgSrc = item.previewImage
+      ? resolveStaticAssetUrl(item.previewImage, { basePath })
+      : undefined;
+    const previewHtml = imgSrc
+      ? `<a class="sys-preview" href="${escapeHtml(item.liveUrl || item.repoUrl)}" target="_blank" rel="noopener">
+          <img src="${escapeHtml(imgSrc)}" alt="${escapeHtml(item.previewAlt || item.title)}" loading="lazy" width="960" height="540" />
+        </a>`
+      : '';
+
+    return `
       <article class="sys-card reveal" data-categories="${escapeHtml(item.categories.join(','))}">
+        ${previewHtml}
         <span class="sys-tag">${escapeHtml(item.tag)}</span>
         <h3>${escapeHtml(item.title)}</h3>
         <div class="sys-impact">${escapeHtml(item.impact)}</div>
@@ -28,8 +53,8 @@ export function renderSystemsCardsHtml(): string {
           ${item.secondaryUrl ? `<a href="${escapeHtml(item.secondaryUrl)}" target="_blank" rel="noopener">${escapeHtml(item.secondaryLabel || 'Companion Stack ↗')}</a>` : ''}
         </div>
       </article>
-    `,
-  ).join('');
+    `;
+  }).join('');
 }
 
 /** Renders the clickable self-tooling stack cards and Build-Once before/after ROI grid. */
