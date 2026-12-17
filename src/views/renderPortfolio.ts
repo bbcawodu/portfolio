@@ -111,11 +111,12 @@ export function renderPortfolioHtml(basePath: string): string {
           <h2>Architecture you can run right now.</h2>
           <p class="section-intro">Every system below is MIT open source, strictly typed TypeScript, governed by executable RFCs, and verified with unit, wire-protocol, AWS CDK, and headless Chromium suites.</p>
           <div class="filter-bar" role="tablist" aria-label="Filter systems by domain">
-            <button type="button" class="filter-btn active" data-filter="all">All (6)</button>
-            <button type="button" class="filter-btn" data-filter="streaming">Streaming &amp; Smart TV</button>
-            <button type="button" class="filter-btn" data-filter="edge">Edge &amp; Build-Once</button>
-            <button type="button" class="filter-btn" data-filter="security">Zero-Trust Security</button>
-            <button type="button" class="filter-btn" data-filter="systems">RFCs &amp; CS Rigor</button>
+            <button type="button" class="filter-btn active" data-filter="all">All (7)</button>
+            <button type="button" class="filter-btn" data-filter="streaming">Streaming &amp; Smart TV (2)</button>
+            <button type="button" class="filter-btn" data-filter="healthcare">Healthcare / HIPAA · Private AWS (3)</button>
+            <button type="button" class="filter-btn" data-filter="edge">Edge &amp; Build-Once (2)</button>
+            <button type="button" class="filter-btn" data-filter="security">Zero-Trust Security (2)</button>
+            <button type="button" class="filter-btn" data-filter="systems">RFCs &amp; CS Rigor (2)</button>
           </div>
           <div class="systems-grid">${renderSystemsCardsHtml()}</div>
         </div>

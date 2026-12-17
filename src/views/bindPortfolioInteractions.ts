@@ -68,12 +68,15 @@ export function bindPortfolioInteractions(
   window.addEventListener('keydown', (e) => { if (e.key === 'Escape') setDrawer(false); });
 
   const filterButtons = Array.from(rootEl.querySelectorAll<HTMLButtonElement>('button[data-filter]'));
-  const cards = Array.from(rootEl.querySelectorAll<HTMLElement>('.sys-card[data-category]'));
+  const cards = Array.from(rootEl.querySelectorAll<HTMLElement>('.sys-card[data-categories]'));
   filterButtons.forEach((btn) => {
     btn.addEventListener('click', () => {
       const target = btn.dataset['filter'] || 'all';
       filterButtons.forEach((b) => b.classList.toggle('active', b === btn));
-      cards.forEach((c) => { c.hidden = target !== 'all' && c.dataset['category'] !== target; });
+      cards.forEach((c) => {
+        const cats = (c.dataset['categories'] || '').split(',');
+        c.hidden = target !== 'all' && !cats.includes(target);
+      });
     });
   });
 

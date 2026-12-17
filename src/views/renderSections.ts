@@ -15,7 +15,7 @@ import {
 export function renderSystemsCardsHtml(): string {
   return PORTFOLIO_SYSTEMS.map(
     (item) => `
-      <article class="sys-card reveal" data-category="${escapeHtml(item.category)}">
+      <article class="sys-card reveal" data-categories="${escapeHtml(item.categories.join(','))}">
         <span class="sys-tag">${escapeHtml(item.tag)}</span>
         <h3>${escapeHtml(item.title)}</h3>
         <div class="sys-impact">${escapeHtml(item.impact)}</div>
@@ -25,6 +25,7 @@ export function renderSystemsCardsHtml(): string {
         <div class="card-links">
           ${item.liveUrl ? `<a href="${escapeHtml(item.liveUrl)}" target="_blank" rel="noopener">Launch Live Demo ↗</a>` : ''}
           <a href="${escapeHtml(item.repoUrl)}" target="_blank" rel="noopener">Source &amp; Architecture ↗</a>
+          ${item.secondaryUrl ? `<a href="${escapeHtml(item.secondaryUrl)}" target="_blank" rel="noopener">${escapeHtml(item.secondaryLabel || 'Companion Stack ↗')}</a>` : ''}
         </div>
       </article>
     `,

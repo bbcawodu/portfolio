@@ -1,10 +1,10 @@
 /** Filter category for Bradley Awodu's interactive engineering systems showcase. */
-export type ProjectCategory = 'all' | 'streaming' | 'edge' | 'security' | 'systems';
+export type ProjectCategory = 'all' | 'streaming' | 'healthcare' | 'edge' | 'security' | 'systems';
 
 /** Featured architecture system or open-source engineering project. */
 export interface PortfolioSystemItem {
   id: string;
-  category: Exclude<ProjectCategory, 'all'>;
+  categories: ReadonlyArray<Exclude<ProjectCategory, 'all'>>;
   tag: string;
   title: string;
   impact: string;
@@ -12,16 +12,9 @@ export interface PortfolioSystemItem {
   proof: string;
   stack: ReadonlyArray<string>;
   liveUrl?: string;
+  secondaryUrl?: string;
+  secondaryLabel?: string;
   repoUrl: string;
-}
-
-/** Career experience milestone displayed in the executive timeline. */
-export interface ExperienceEntry {
-  period: string;
-  org: string;
-  role: string;
-  scope: string;
-  highlights: ReadonlyArray<string>;
 }
 
 /** Grouped skill category matching the high-scannability core-vs-breadth layout. */
@@ -92,8 +85,22 @@ export const SELF_TOOLING_STACK: ReadonlyArray<SelfToolingItem> = Object.freeze(
 
 export const PORTFOLIO_SYSTEMS: ReadonlyArray<PortfolioSystemItem> = Object.freeze([
   {
+    id: 'healthcare-hipaa-portals',
+    categories: ['healthcare', 'edge', 'security'],
+    tag: 'Healthcare / HIPAA · Private AWS Residency',
+    title: 'HIPAA-Aligned Client Portal Architecture (Private AWS)',
+    impact: '100% AWS BAA residency · Private S3 OAC + KMS · $0.05–$1.50/mo vs $3K/mo PaaS',
+    summary:
+      'Regulated multi-institution clinical & patient portal blueprint eliminating third-party edge SaaS transit (Vercel/Netlify): one SHA-audited bundle deploys across hospital/clinic subpaths behind private S3 OAC, enforceSSL, split KMS keys, DynamoDB LeadingKeys tenant isolation, and gated ?preview_token clinical QA links—backed by Care Advisors healthcare backend leadership and Northwestern Pre-Med/BME foundations.',
+    proof: '13 automated AWS CDK IAM/compliance assertions across Build-Once-SPA + Security Plane · 0 wildcard IAM · 0 NAT Gateways',
+    stack: ['AWS BAA Residency', 'Private S3 OAC', 'AWS KMS', 'DynamoDB ABAC', 'CloudFront OAC', 'Care Advisors / Pre-Med'],
+    secondaryUrl: 'https://github.com/openwebclient/openclient-security-plane',
+    secondaryLabel: 'Zero-Trust IAM & KMS Stack ↗',
+    repoUrl: 'https://github.com/build-once-spa/Build-Once-SPA-Platform',
+  },
+  {
     id: 'build-once-spa',
-    category: 'edge',
+    categories: ['edge', 'healthcare'],
     tag: 'Edge Delivery & AWS CDK',
     title: 'Build-Once-SPA-Platform',
     impact: '1 immutable bundle → root, PR previews, canaries & packaged TVs',
@@ -105,7 +112,7 @@ export const PORTFOLIO_SYSTEMS: ReadonlyArray<PortfolioSystemItem> = Object.free
   },
   {
     id: 'openwebclient',
-    category: 'streaming',
+    categories: ['streaming'],
     tag: 'Zero-Framework Living-Room UI & VLC Engine',
     title: 'OpenClient Component Workbench (61 Web Components)',
     impact: 'Zero React/Vue overhead · LRUD D-pad · VLC local files · Live IPTV',
@@ -118,7 +125,7 @@ export const PORTFOLIO_SYSTEMS: ReadonlyArray<PortfolioSystemItem> = Object.free
   },
   {
     id: 'media-composer',
-    category: 'streaming',
+    categories: ['streaming'],
     tag: 'Multi-Target OTT & Self-Hosted Media App',
     title: 'OpenClient Media Composer',
     impact: 'Desktop, Mobile, Samsung Tizen .wgt, LG webOS .ipk & SSR from one core',
@@ -131,19 +138,19 @@ export const PORTFOLIO_SYSTEMS: ReadonlyArray<PortfolioSystemItem> = Object.free
   },
   {
     id: 'security-plane',
-    category: 'security',
+    categories: ['security', 'healthcare'],
     tag: 'Zero-Trust Serverless Auth & KMS',
     title: 'OpenClient Security Plane',
-    impact: 'RFC 8628 TV activation · OAuth 2.1 replay protection · Least-privilege IAM',
+    impact: 'RFC 8628 activation · OAuth 2.1 replay protection · Least-privilege IAM',
     summary:
-      'AWS serverless control plane implementing TV device code activation, refresh-token family revocation on replay, DynamoDB conditional concurrency leases, split asymmetric/symmetric KMS keys, and zero wildcard IAM policies.',
+      'AWS serverless control plane implementing device code activation, refresh-token family revocation on replay, DynamoDB conditional concurrency leases, split asymmetric/symmetric KMS keys, and zero wildcard IAM policies.',
     proof: '77 unit + 7 CDK IAM security assertions + 5 wire-protocol HTTP tests',
     stack: ['AWS KMS', 'DynamoDB TTL', 'API Gateway v2', 'OAuth 2.1', 'RFC 8628', 'ABAC LeadingKeys'],
     repoUrl: 'https://github.com/openwebclient/openclient-security-plane',
   },
   {
     id: 'engineering-rfcs',
-    category: 'systems',
+    categories: ['systems'],
     tag: 'Executable Architecture Governance',
     title: 'Engineering RFCs (RFC-001, RFC-002, RFC-003)',
     impact: 'Specs backed by machine-verified AST, coverage & DAG cycle gates',
@@ -155,7 +162,7 @@ export const PORTFOLIO_SYSTEMS: ReadonlyArray<PortfolioSystemItem> = Object.free
   },
   {
     id: 'cs-guides',
-    category: 'systems',
+    categories: ['systems'],
     tag: 'First-Principles Systems & Theory',
     title: 'Computer Science & Principal Engineering Guides',
     impact: 'Algorithms, computability, distributed systems & executive RFC craft',
@@ -164,30 +171,6 @@ export const PORTFOLIO_SYSTEMS: ReadonlyArray<PortfolioSystemItem> = Object.free
     proof: 'Cross-audited diagrams, rigorous notation & open-source MIT repository',
     stack: ['Algorithms', 'Computability', 'System Design', 'Technical Strategy', 'Documentation'],
     repoUrl: 'https://github.com/bbcawodu/ComputerScienceGuide',
-  },
-]);
-
-export const EXPERIENCE_TIMELINE: ReadonlyArray<ExperienceEntry> = Object.freeze([
-  {
-    period: '2021 — 2025',
-    org: 'Crunchyroll (Sony Pictures)',
-    role: 'Staff Software Engineer · Living Room & Client Platform',
-    scope: '~20M paid subscribers · Samsung Tizen, LG webOS, Hisense VIDAA, Vizio, Sky, TitanOS',
-    highlights: [
-      'Architected platform-decoupling and dependency-injection layers across 180+ shared TypeScript/React/Redux packages so one client core shipped reliably across legacy and modern Smart TV OEMs.',
-      'Engineered build-once / deploy-anywhere SPA and AWS CloudFront/S3 delivery workflows enabling live PR preview environments and safer multi-platform releases.',
-      'Diagnosed and hardened dash.js MSE, ABR, Widevine/PlayReady DRM, and memory-constrained TV playback edge cases on legacy Chromium 53–70 hardware.',
-    ],
-  },
-  {
-    period: 'Prior Roles',
-    org: 'JPMorgan Chase · The Home Depot · Care Advisors',
-    role: 'Senior / Full-Stack Software Engineer',
-    scope: 'Regulated fintech, high-traffic retail web & healthcare navigation platforms',
-    highlights: [
-      'Built resilient React/TypeScript/Node.js/Python web platforms and AWS backend services under strict enterprise compliance and reliability requirements.',
-      'Delivered end-to-end healthcare benefits navigation software combining systems rigor with pre-med and biomedical engineering fluency from Northwestern University.',
-    ],
   },
 ]);
 
