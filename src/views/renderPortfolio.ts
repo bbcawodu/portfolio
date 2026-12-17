@@ -1,6 +1,6 @@
 import { resolveStaticAssetUrl } from '@build-once-spa/runtime-base-path';
 import { escapeHtml } from '@openwebclient/ui-kit/dom-utils';
-import { npmPackageUrl, TOTAL_PUBLISHED_PACKAGES } from '../data/index.ts';
+import { TOTAL_PUBLISHED_PACKAGES } from '../data/index.ts';
 import {
   buildPortfolioHref,
   getAdjacentPages,
@@ -24,10 +24,6 @@ import {
   renderSystemsCardsHtml,
   renderToolingAndRoiHtml,
 } from './renderSections.ts';
-
-function npmLink(name: string, label = name): string {
-  return `<a href="${escapeHtml(npmPackageUrl(name))}" target="_blank" rel="noopener">${escapeHtml(label)}</a>`;
-}
 
 function renderActivePageBody(pageId: PortfolioPageId, basePath: string, isFile: boolean): string {
   if (pageId === 'home') return renderHomePage(basePath, isFile);
@@ -76,9 +72,9 @@ function renderActivePageBody(pageId: PortfolioPageId, basePath: string, isFile:
   if (pageId === 'tooling') {
     return `<section id="tooling" class="section">
       <div class="wrap">
-        <div class="section-kicker">Dogfooded Production Proof · Before vs. After ROI</div>
+        <div class="section-kicker">Dogfooded Production Proof · Package-to-Value ROI Map</div>
         <h1>Built with my own tooling — and why teams adopt it.</h1>
-        <p class="section-intro">This site compiles and ships through my published ${npmLink('@build-once-spa/runtime-base-path')}, ${npmLink('@build-once-spa/governance')}, ${npmLink('@build-once-spa/deploy-cli')}, and ${npmLink('@openwebclient/ui-kit')} packages—designed to reclaim <strong>1,570+ eng-hrs/yr</strong> and <strong>$35K–$63K/yr</strong> in direct SaaS/CI costs for a 12-engineer team.</p>
+        <p class="section-intro">Every package below maps directly to a concrete CI, cloud-cost, or multi-agent governance problem—reclaiming <strong>1,570+ eng-hrs/yr</strong> and <strong>$35K–$63K/yr</strong> for a 12-engineer team. Inspect the monorepo on <a href="https://github.com/build-once-spa/Build-Once-SPA-Platform" target="_blank" rel="noopener">GitHub (Build-Once-SPA-Platform) ↗</a> or jump into individual package source directories below.</p>
         ${renderToolingAndRoiHtml()}
       </div>
     </section>`;
@@ -87,9 +83,9 @@ function renderActivePageBody(pageId: PortfolioPageId, basePath: string, isFile:
   if (pageId === 'packages') {
     return `<section id="packages" class="section alt">
       <div class="wrap">
-        <div class="section-kicker">Live on npmjs.org · Topological Multi-Package Architecture</div>
+        <div class="section-kicker">Live on npmjs.org &amp; GitHub · Topological Multi-Package Architecture</div>
         <h1>All ${TOTAL_PUBLISHED_PACKAGES} Published npm Packages.</h1>
-        <p class="section-intro">Click any package below to inspect its live registry release, exports, README, and version history directly on npmjs.com.</p>
+        <p class="section-intro">Every package lists the exact problem it solves plus direct links to its GitHub source directory and live npmjs.com release.</p>
         ${renderPublishedPackagesHtml()}
       </div>
     </section>`;

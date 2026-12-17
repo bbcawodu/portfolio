@@ -117,6 +117,7 @@ export function bindPortfolioInteractions(
 
   const revealEls = Array.from(rootEl.querySelectorAll<HTMLElement>('.reveal'));
   if ('IntersectionObserver' in window) {
+    const foldY = window.innerHeight || 900;
     io = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) {
@@ -126,9 +127,15 @@ export function bindPortfolioInteractions(
           }
         }
       },
-      { threshold: 0.08 },
+      { threshold: 0.01 },
     );
-    revealEls.forEach((el) => io?.observe(el));
+    revealEls.forEach((el) => {
+      if (el.getBoundingClientRect().top < foldY) {
+        el.classList.add('in');
+      } else {
+        io?.observe(el);
+      }
+    });
   } else {
     revealEls.forEach((el) => el.classList.add('in'));
   }

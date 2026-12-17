@@ -63,41 +63,70 @@ export function renderSystemsCardsHtml(basePath = '/'): string {
 /** Renders the clickable self-tooling stack cards and Build-Once before/after ROI grid. */
 export function renderToolingAndRoiHtml(): string {
   const stackCards = SELF_TOOLING_STACK.map((t) => {
-    const href = t.npmUrl || t.repoUrl;
-    const badge = t.npmUrl ? `npm · v${t.version}` : t.version;
+    const npmLink = t.npmUrl
+      ? `<a href="${escapeHtml(t.npmUrl)}" target="_blank" rel="noopener">npm v${escapeHtml(t.version)} ↗</a>`
+      : '';
     return `
-      <div class="tool-card reveal">
-        <a class="tool-pkg" href="${escapeHtml(href)}" target="_blank" rel="noopener">${escapeHtml(t.pkg)} (${escapeHtml(badge)}) ↗</a>
-        <p style="margin:0;font-size:0.86rem;color:var(--muted);">${escapeHtml(t.role)}</p>
-      </div>
+      <article class="tool-card reveal">
+        <span class="sys-tag">${escapeHtml(t.valueLabel)}</span>
+        <div class="tool-pkg">${escapeHtml(t.pkg)}</div>
+        <p class="tool-card-role">${escapeHtml(t.role)}</p>
+        <div class="pkg-actions">
+          <a href="${escapeHtml(t.repoUrl)}" target="_blank" rel="noopener">GitHub Source ↗</a>
+          ${npmLink}
+        </div>
+      </article>
     `;
   }).join('');
 
-  const roiRows = BUILD_ONCE_ROI_ROWS.map(
-    (row) => `
+  const roiRows = BUILD_ONCE_ROI_ROWS.map((row) => {
+    const pkgPills = row.deliveredBy
+      .map((ref) => {
+        const npmAnchor = ref.npmUrl
+          ? `<a class="roi-pkg-sub" href="${escapeHtml(ref.npmUrl)}" target="_blank" rel="noopener" aria-label="${escapeHtml(ref.name)} on npm">npm</a>`
+          : '';
+        return `<span class="roi-pkg-pill"><a href="${escapeHtml(ref.githubUrl)}" target="_blank" rel="noopener" title="View ${escapeHtml(ref.name)} on GitHub">${escapeHtml(ref.name)} ↗</a>${npmAnchor}</span>`;
+      })
+      .join('');
+
+    return `
       <div class="roi-row reveal">
-        <div><strong>${escapeHtml(row.problem)}</strong></div>
+        <div>
+          <strong>${escapeHtml(row.problem)}</strong>
+          <span class="roi-label">Delivered By (GitHub &amp; npm)</span>
+          <div class="roi-pkg-list">${pkgPills}</div>
+        </div>
         <div><span class="roi-label">Before</span>${escapeHtml(row.beforeCost)}</div>
         <div><span class="roi-label">After My Tooling</span>${escapeHtml(row.afterCost)}</div>
         <div><span class="roi-label">Annual Impact</span><span class="roi-save">${escapeHtml(row.annualSavings)}</span><br/><small>${escapeHtml(row.timeSaved)}</small></div>
       </div>
-    `,
-  ).join('');
+    `;
+  }).join('');
 
-  return `<div class="tooling-grid">${stackCards}</div><div class="roi-grid">${roiRows}</div>`;
+  return `
+    <div class="pkg-group-title">Powering This Live Site — Package Value &amp; Source (${SELF_TOOLING_STACK.length} Active Packages)</div>
+    <div class="tooling-grid">${stackCards}</div>
+    <div class="pkg-group-title">Problem → Package → Measured ROI (12-Engineer Team Baseline)</div>
+    <div class="roi-grid">${roiRows}</div>
+  `;
 }
 
 function renderPackageGrid(packages: ReadonlyArray<PublishedNpmPackage>): string {
   return packages
     .map(
       (pkg) => `
-        <a class="pkg-link-card reveal" href="${escapeHtml(pkg.npmUrl)}" target="_blank" rel="noopener">
+        <article class="pkg-link-card reveal">
           <div class="pkg-link-head">
-            <span class="pkg-name">${escapeHtml(pkg.name)} ↗</span>
+            <span class="pkg-name">${escapeHtml(pkg.name)}</span>
             <span class="pkg-ver">v${escapeHtml(pkg.version)}</span>
           </div>
+          <span class="pkg-value">${escapeHtml(pkg.valueLabel)}</span>
           <span class="pkg-desc">${escapeHtml(pkg.summary)}</span>
-        </a>
+          <div class="pkg-actions">
+            <a href="${escapeHtml(pkg.githubUrl)}" target="_blank" rel="noopener">GitHub Source ↗</a>
+            <a href="${escapeHtml(pkg.npmUrl)}" target="_blank" rel="noopener">npm Registry ↗</a>
+          </div>
+        </article>
       `,
     )
     .join('');

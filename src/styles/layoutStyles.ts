@@ -29,7 +29,7 @@ export const PORTFOLIO_LAYOUT_STYLES = `
   .header-nav a.active {
     color: var(--text); background: color-mix(in srgb, var(--text) 10%, transparent); font-weight: 600;
   }
-  .guide-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1.05rem; margin-top: 1.25rem; }
+  .guide-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr)); gap: 1.05rem; margin-top: 1.25rem; }
   .guide-card {
     display: grid; gap: 0.45rem; text-decoration: none; color: var(--text);
     background: var(--surface); border: 1px solid var(--line-subtle); border-radius: 14px; padding: 1.25rem;
@@ -134,7 +134,7 @@ export const PORTFOLIO_LAYOUT_STYLES = `
   }
   .filter-btn.active { background: var(--cta-bg); color: var(--cta-text); border-color: transparent; }
 
-  .systems-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap: 1.25rem; }
+  .systems-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(310px, 100%), 1fr)); gap: 1.25rem; }
   .sys-card {
     background: var(--surface); border: 1px solid var(--line-subtle); border-radius: 14px;
     padding: 1.3rem; display: flex; flex-direction: column; gap: 0.65rem;
@@ -151,15 +151,16 @@ export const PORTFOLIO_LAYOUT_STYLES = `
   .chip { font: 500 0.72rem var(--font-mono); padding: 0.22rem 0.52rem; border-radius: 6px; background: var(--bg-alt); border: 1px solid var(--line-subtle); color: var(--muted); }
   .card-links { display: flex; flex-wrap: wrap; gap: 0.85rem; margin-top: 0.35rem; font: 600 0.84rem var(--font-sans); }
 
-  .tooling-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1rem; margin-bottom: 1.75rem; }
-  .tool-card { background: var(--surface); border: 1px solid var(--line-subtle); border-radius: 14px; padding: 1.15rem; display: flex; flex-direction: column; gap: 0.45rem; }
-  .tool-pkg { font: 600 0.8rem var(--font-mono); color: var(--accent-strong); word-break: break-word; }
-  .roi-grid { display: grid; gap: 0.8rem; }
+  .tooling-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr)); gap: 1rem; margin-bottom: 1.75rem; }
+  .tool-card { background: var(--surface); border: 1px solid var(--line-subtle); border-radius: 14px; padding: 1.15rem; display: flex; flex-direction: column; gap: 0.5rem; }
+  .tool-pkg { font: 600 0.82rem var(--font-mono); color: var(--text); word-break: break-word; }
+  .tool-card-role { margin: 0; font-size: 0.85rem; color: var(--muted); line-height: 1.5; }
+  .roi-grid { display: grid; gap: 0.85rem; }
   .roi-row {
     background: var(--surface); border: 1px solid var(--line-subtle); border-radius: 12px;
-    padding: 1rem 1.15rem; display: grid; grid-template-columns: 1.35fr 1fr 1fr 1fr; gap: 0.85rem; align-items: start;
+    padding: 1rem 1.15rem; display: grid; grid-template-columns: 1.55fr 1fr 1fr 1fr; gap: 0.9rem; align-items: start;
   }
-  .roi-row strong { display: block; font-size: 0.92rem; margin-bottom: 0.2rem; }
+  .roi-row strong { display: block; font-size: 0.92rem; margin-bottom: 0.35rem; }
   .roi-label { display: block; font: 600 0.68rem var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin-bottom: 0.2rem; }
   .roi-save { color: var(--accent-strong); font-weight: 700; font-size: 0.88rem; }
 
