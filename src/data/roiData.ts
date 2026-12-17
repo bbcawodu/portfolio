@@ -44,4 +44,11 @@ export const BUILD_ONCE_ROI_ROWS: ReadonlyArray<ToolingRoiRow> = Object.freeze([
     annualSavings: '~$34,500/yr Staff review leverage reclaimed',
     timeSaved: '~288 hrs/yr saved',
   },
+  {
+    problem: '6. Multi-Agent AI Drift & Stub Leakage vs Deterministic Harness (RFC-004)',
+    beforeCost: '~12–20 eng-hrs/mo fixing parallel-agent merge conflicts, TODO stubs & stale tickets',
+    afterCost: '$0/mo deterministic RFC-004 CI gates, <=150 LOC boundaries & GitHub App ticket sync',
+    annualSavings: '~$14,400–$24,000/yr multi-agent rework avoided (5–12 eng team)',
+    timeSaved: '~144–240 hrs/yr saved',
+  },
 ]);

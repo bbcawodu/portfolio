@@ -2,7 +2,7 @@
 export const ECOSYSTEM_RFC_STATS = Object.freeze({
   activeRfcCount: 4,
   executableRuleCount: 28,
-  latestManifestVersion: 'v2.7',
+  latestManifestVersion: 'v2.8',
 });
 
 export const ACTIVE_RFC_COUNT = ECOSYSTEM_RFC_STATS.activeRfcCount;

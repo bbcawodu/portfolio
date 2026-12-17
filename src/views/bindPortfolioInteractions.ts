@@ -91,7 +91,10 @@ export function bindPortfolioInteractions(
   filterButtons.forEach((btn) => {
     btn.addEventListener('click', () => {
       const target = btn.dataset['filter'] || 'all';
-      filterButtons.forEach((b) => b.classList.toggle('active', b === btn));
+      filterButtons.forEach((b) => {
+        b.classList.toggle('active', b === btn);
+        b.setAttribute('aria-selected', b === btn ? 'true' : 'false');
+      });
       cards.forEach((c) => {
         const cats = (c.dataset['categories'] || '').split(',');
         c.hidden = target !== 'all' && !cats.includes(target);
@@ -104,7 +107,10 @@ export function bindPortfolioInteractions(
   companyButtons.forEach((btn) => {
     btn.addEventListener('click', () => {
       const target = btn.dataset['companyFilter'] || 'all';
-      companyButtons.forEach((b) => b.classList.toggle('active', b === btn));
+      companyButtons.forEach((b) => {
+        b.classList.toggle('active', b === btn);
+        b.setAttribute('aria-selected', b === btn ? 'true' : 'false');
+      });
       delivCards.forEach((c) => { c.hidden = target !== 'all' && c.dataset['company'] !== target; });
     });
   });
