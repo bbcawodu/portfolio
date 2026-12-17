@@ -1,0 +1,132 @@
+import { escapeHtml } from '@openwebclient/ui-kit/dom-utils';
+import {
+  BUILD_ONCE_PACKAGES,
+  BUILD_ONCE_ROI_ROWS,
+  OPENCLIENT_PACKAGES,
+  PORTFOLIO_SYSTEMS,
+  PRIOR_CAREER_ROLES,
+  SELF_TOOLING_STACK,
+  SKILL_GROUPS,
+  STREAMING_CAREER_DELIVERABLES,
+  type PublishedNpmPackage,
+} from '../data/index.ts';
+
+/** Renders filterable open-source architecture & live demo cards. */
+export function renderSystemsCardsHtml(): string {
+  return PORTFOLIO_SYSTEMS.map(
+    (item) => `
+      <article class="sys-card reveal" data-category="${escapeHtml(item.category)}">
+        <span class="sys-tag">${escapeHtml(item.tag)}</span>
+        <h3>${escapeHtml(item.title)}</h3>
+        <div class="sys-impact">${escapeHtml(item.impact)}</div>
+        <p>${escapeHtml(item.summary)}</p>
+        <div class="sys-proof">${escapeHtml(item.proof)}</div>
+        <div class="chip-row">${item.stack.map((s) => `<span class="chip">${escapeHtml(s)}</span>`).join('')}</div>
+        <div class="card-links">
+          ${item.liveUrl ? `<a href="${escapeHtml(item.liveUrl)}" target="_blank" rel="noopener">Launch Live Demo ↗</a>` : ''}
+          <a href="${escapeHtml(item.repoUrl)}" target="_blank" rel="noopener">Source &amp; Architecture ↗</a>
+        </div>
+      </article>
+    `,
+  ).join('');
+}
+
+/** Renders the clickable self-tooling stack cards and Build-Once before/after ROI grid. */
+export function renderToolingAndRoiHtml(): string {
+  const stackCards = SELF_TOOLING_STACK.map((t) => {
+    const href = t.npmUrl || t.repoUrl;
+    const badge = t.npmUrl ? `npm · v${t.version}` : t.version;
+    return `
+      <div class="tool-card reveal">
+        <a class="tool-pkg" href="${escapeHtml(href)}" target="_blank" rel="noopener">${escapeHtml(t.pkg)} (${escapeHtml(badge)}) ↗</a>
+        <p style="margin:0;font-size:0.86rem;color:var(--muted);">${escapeHtml(t.role)}</p>
+      </div>
+    `;
+  }).join('');
+
+  const roiRows = BUILD_ONCE_ROI_ROWS.map(
+    (row) => `
+      <div class="roi-row reveal">
+        <div><strong>${escapeHtml(row.problem)}</strong></div>
+        <div><span class="roi-label">Before</span>${escapeHtml(row.beforeCost)}</div>
+        <div><span class="roi-label">After My Tooling</span>${escapeHtml(row.afterCost)}</div>
+        <div><span class="roi-label">Annual Impact</span><span class="roi-save">${escapeHtml(row.annualSavings)}</span><br/><small>${escapeHtml(row.timeSaved)}</small></div>
+      </div>
+    `,
+  ).join('');
+
+  return `<div class="tooling-grid">${stackCards}</div><div class="roi-grid">${roiRows}</div>`;
+}
+
+function renderPackageGrid(packages: ReadonlyArray<PublishedNpmPackage>): string {
+  return packages
+    .map(
+      (pkg) => `
+        <a class="pkg-link-card reveal" href="${escapeHtml(pkg.npmUrl)}" target="_blank" rel="noopener">
+          <div class="pkg-link-head">
+            <span class="pkg-name">${escapeHtml(pkg.name)} ↗</span>
+            <span class="pkg-ver">v${escapeHtml(pkg.version)}</span>
+          </div>
+          <span class="pkg-desc">${escapeHtml(pkg.summary)}</span>
+        </a>
+      `,
+    )
+    .join('');
+}
+
+/** Renders all 22 published npm packages as direct clickable npmjs.com links. */
+export function renderPublishedPackagesHtml(): string {
+  return `
+    <div class="pkg-group-title">@build-once-spa/* — Edge Delivery, AWS CDK &amp; Governance (7 Published Packages)</div>
+    <div class="pkg-grid">${renderPackageGrid(BUILD_ONCE_PACKAGES)}</div>
+    <div class="pkg-group-title">@openwebclient/* — Zero-Framework Living-Room UI &amp; Streaming (15 Published Packages)</div>
+    <div class="pkg-grid">${renderPackageGrid(OPENCLIENT_PACKAGES)}</div>
+  `;
+}
+
+/** Renders Funimation & Crunchyroll deliverables with explicit before-vs-after cost & time impact. */
+export function renderCareerDeliverablesHtml(): string {
+  const deliverables = STREAMING_CAREER_DELIVERABLES.map((d) => {
+    const coKey = d.company.startsWith('Crunchyroll') ? 'crunchyroll' : 'funimation';
+    return `
+      <article class="deliv-card reveal" data-company="${coKey}">
+        <div class="deliv-top">
+          <span class="deliv-co">${escapeHtml(d.company)} · ${escapeHtml(d.role)} (${escapeHtml(d.period)})</span>
+          <span class="deliv-scope">${escapeHtml(d.evidenceScope)}</span>
+        </div>
+        <h3>${escapeHtml(d.title)}</h3>
+        <p class="deliv-desc">${escapeHtml(d.whatIDelivered)}</p>
+        <div class="ba-grid">
+          <div class="ba-box"><span class="ba-label">Before</span>${escapeHtml(d.beforeState)}</div>
+          <div class="ba-box"><span class="ba-label">After My Delivery</span>${escapeHtml(d.afterState)}</div>
+          <div class="ba-box impact"><span class="ba-label">Cost &amp; Time Impact</span><strong>${escapeHtml(d.costAndTimeImpact)}</strong></div>
+        </div>
+      </article>
+    `;
+  }).join('');
+
+  const prior = PRIOR_CAREER_ROLES.map(
+    (r) => `
+      <div class="prior-card reveal">
+        <span class="exp-meta">${escapeHtml(r.period)} · ${escapeHtml(r.org)}</span>
+        <h4>${escapeHtml(r.role)}</h4>
+        <span class="deliv-scope">${escapeHtml(r.scope)}</span>
+        <p>${escapeHtml(r.summary)}</p>
+      </div>
+    `,
+  ).join('');
+
+  return `<div class="deliverables-grid">${deliverables}</div><div class="prior-grid">${prior}</div>`;
+}
+
+/** Renders the core-highlighted inline skill matrix. */
+export function renderSkillGroupsHtml(): string {
+  return SKILL_GROUPS.map(
+    (g) => `
+      <div class="skill-group reveal">
+        <h3><span aria-hidden="true">${escapeHtml(g.icon)}</span>${escapeHtml(g.title)}</h3>
+        <ul>${g.items.map((it) => `<li class="${it.core ? 'core' : ''}">${escapeHtml(it.label)}</li>`).join('')}</ul>
+      </div>
+    `,
+  ).join('');
+}

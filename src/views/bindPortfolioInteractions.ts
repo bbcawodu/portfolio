@@ -77,6 +77,16 @@ export function bindPortfolioInteractions(
     });
   });
 
+  const companyButtons = Array.from(rootEl.querySelectorAll<HTMLButtonElement>('button[data-company-filter]'));
+  const delivCards = Array.from(rootEl.querySelectorAll<HTMLElement>('.deliv-card[data-company]'));
+  companyButtons.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const target = btn.dataset['companyFilter'] || 'all';
+      companyButtons.forEach((b) => b.classList.toggle('active', b === btn));
+      delivCards.forEach((c) => { c.hidden = target !== 'all' && c.dataset['company'] !== target; });
+    });
+  });
+
   let eggIdx = 0;
   const eggBtn = rootEl.querySelector('#status-easter-egg') as HTMLButtonElement | null;
   eggBtn?.addEventListener('click', () => {

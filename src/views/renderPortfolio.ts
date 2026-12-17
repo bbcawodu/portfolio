@@ -1,45 +1,20 @@
 import { escapeHtml } from '@openwebclient/ui-kit/dom-utils';
 import {
-  BUILD_ONCE_ROI_ROWS,
-  EXPERIENCE_TIMELINE,
+  npmPackageUrl,
   ORGANIZATIONS_AND_PLATFORMS,
   PORTFOLIO_FACTS,
-  PORTFOLIO_SYSTEMS,
-  SELF_TOOLING_STACK,
-  SKILL_GROUPS,
 } from '../data/index.ts';
 import { PORTFOLIO_ALL_STYLES } from '../styles/index.ts';
+import {
+  renderCareerDeliverablesHtml,
+  renderPublishedPackagesHtml,
+  renderSkillGroupsHtml,
+  renderSystemsCardsHtml,
+  renderToolingAndRoiHtml,
+} from './renderSections.ts';
 
-function renderSystemsCards(): string {
-  return PORTFOLIO_SYSTEMS.map(
-    (item) => `
-      <article class="sys-card reveal" data-category="${escapeHtml(item.category)}">
-        <span class="sys-tag">${escapeHtml(item.tag)}</span>
-        <h3>${escapeHtml(item.title)}</h3>
-        <div class="sys-impact">${escapeHtml(item.impact)}</div>
-        <p>${escapeHtml(item.summary)}</p>
-        <div class="sys-proof">${escapeHtml(item.proof)}</div>
-        <div class="chip-row">${item.stack.map((s) => `<span class="chip">${escapeHtml(s)}</span>`).join('')}</div>
-        <div class="card-links">
-          ${item.liveUrl ? `<a href="${escapeHtml(item.liveUrl)}" target="_blank" rel="noopener">Launch Live Demo ↗</a>` : ''}
-          <a href="${escapeHtml(item.repoUrl)}" target="_blank" rel="noopener">Source &amp; Architecture ↗</a>
-        </div>
-      </article>
-    `,
-  ).join('');
-}
-
-function renderRoiRows(): string {
-  return BUILD_ONCE_ROI_ROWS.map(
-    (row) => `
-      <div class="roi-row reveal">
-        <div><strong>${escapeHtml(row.problem)}</strong></div>
-        <div><span class="roi-label">Before</span>${escapeHtml(row.beforeCost)}</div>
-        <div><span class="roi-label">After My Tooling</span>${escapeHtml(row.afterCost)}</div>
-        <div><span class="roi-label">Annual Impact</span><span class="roi-save">${escapeHtml(row.annualSavings)}</span><br/><small>${escapeHtml(row.timeSaved)}</small></div>
-      </div>
-    `,
-  ).join('');
+function npmLink(name: string, label = name): string {
+  return `<a href="${escapeHtml(npmPackageUrl(name))}" target="_blank" rel="noopener">${escapeHtml(label)}</a>`;
 }
 
 /** Renders Bradley Awodu's complete zero-framework portfolio markup backed by his own tooling. */
@@ -50,9 +25,10 @@ export function renderPortfolioHtml(basePath: string): string {
       <div class="wrap header-row">
         <a class="brand-link" href="#top"><span class="brand-mark" aria-hidden="true">BA</span><span>Bradley Awodu</span></a>
         <nav class="header-nav" aria-label="Primary Navigation">
+          <a href="#experience">Impact</a>
           <a href="#systems">Systems</a>
           <a href="#tooling">My Tooling</a>
-          <a href="#experience">Experience</a>
+          <a href="#packages">22 Packages</a>
           <a href="#skills">Skills</a>
           <a href="#contact">Contact</a>
         </nav>
@@ -66,9 +42,10 @@ export function renderPortfolioHtml(basePath: string): string {
     <div id="mobile-backdrop" class="mobile-drawer-backdrop" aria-hidden="true"></div>
     <aside id="mobile-drawer" class="mobile-drawer" aria-label="Mobile Navigation">
       <button id="mobile-close-btn" class="icon-btn" type="button" aria-label="Close navigation menu" style="align-self:flex-end;">✕</button>
-      <a href="#systems">Systems &amp; Demos</a>
-      <a href="#tooling">Built With My Tooling</a>
-      <a href="#experience">Experience</a>
+      <a href="#experience">Funimation &amp; Crunchyroll Impact</a>
+      <a href="#systems">Systems &amp; Live Demos</a>
+      <a href="#tooling">Built With My Tooling &amp; ROI</a>
+      <a href="#packages">22 Published npm Packages</a>
       <a href="#skills">Technical Skills</a>
       <a href="#contact">Contact</a>
     </aside>
@@ -79,13 +56,14 @@ export function renderPortfolioHtml(basePath: string): string {
           <div>
             <div class="kicker"><span class="kicker-dot" aria-hidden="true"></span>Staff Software Engineer · Client Platforms &amp; Streaming</div>
             <h1>I build the client platforms behind the screen.</h1>
-            <p class="hero-lead">Living-room Smart TV architectures, build-once AWS CloudFront delivery pipelines, adaptive video engines, and zero-framework web systems — built to stay fast on 2018 TV silicon and scale cleanly to 20M+ viewers.</p>
+            <p class="hero-lead">Living-room Smart TV architectures, build-once AWS CloudFront delivery pipelines, adaptive video engines, and zero-framework web systems — backed by 4,224 production commits across Funimation &amp; Crunchyroll (Sony) serving 20M+ viewers.</p>
             <ul class="facts">${PORTFOLIO_FACTS.map((f) => `<li>${escapeHtml(f)}</li>`).join('')}</ul>
             <div class="cta-row">
-              <a class="btn primary" href="#systems">Explore Systems &amp; Live Demos</a>
+              <a class="btn primary" href="#experience">Funimation &amp; Crunchyroll Impact</a>
+              <a class="btn" href="#systems">Live Systems &amp; Demos</a>
+              <a class="btn" href="#packages">22 npm Packages</a>
               <a class="btn" href="https://github.com/bbcawodu" target="_blank" rel="noopener">GitHub</a>
               <a class="btn" href="https://www.linkedin.com/in/bradley-awodu/" target="_blank" rel="noopener">LinkedIn</a>
-              <a class="btn" href="#tooling">How This Site Was Built</a>
             </div>
           </div>
 
@@ -96,10 +74,10 @@ export function renderPortfolioHtml(basePath: string): string {
             </div>
             <p style="margin:0;font-size:0.86rem;color:var(--muted);">This portfolio runs live on my own published npm packages — zero React, zero Vue, zero rebuild-per-environment sprawl.</p>
             <dl class="runtime-kv">
-              <div><dt>Runtime Base Path</dt><dd id="rt-base-path">${escapeHtml(basePath || '/')}</dd></div>
+              <div><dt>Runtime Base Path</dt><dd id="rt-base-path">${escapeHtml(basePath || '/')} (${npmLink('@build-once-spa/runtime-base-path', 'npm ↗')})</dd></div>
               <div><dt>Release SHA</dt><dd id="rt-sha">loading version.json...</dd></div>
-              <div><dt>UI Engine</dt><dd>@openwebclient/ui-kit@0.1.5</dd></div>
-              <div><dt>CI &amp; RFC Gate</dt><dd>rfc-score v2.7 · 0 cycles</dd></div>
+              <div><dt>UI Engine</dt><dd>${npmLink('@openwebclient/ui-kit', '@openwebclient/ui-kit@0.1.5 ↗')}</dd></div>
+              <div><dt>CI &amp; RFC Gate</dt><dd>${npmLink('@build-once-spa/deploy-cli', '@build-once-spa/deploy-cli@0.1.3 ↗')}</dd></div>
             </dl>
             <button id="status-easter-egg" class="status-pill" type="button">⚡ Build once, run anywhere · Click to inspect</button>
           </aside>
@@ -113,7 +91,21 @@ export function renderPortfolioHtml(basePath: string): string {
         </div>
       </section>
 
-      <section id="systems" class="section">
+      <section id="experience" class="section">
+        <div class="wrap">
+          <div class="section-kicker">Verified Delivery Record · 4,224 Commits Across 35 Production Repos</div>
+          <h2>Funimation &amp; Crunchyroll Contributions — Before vs. After Impact.</h2>
+          <p class="section-intro">Detailed architectural breakdown of what I shipped at Funimation (1,852 commits / 14 repos) and Crunchyroll (2,372 commits / 21 repos), paired with transparent before-and-after cost and engineering-time savings (conservative $100/hr blended team baseline).</p>
+          <div class="filter-bar" role="tablist" aria-label="Filter career deliverables by company">
+            <button type="button" class="filter-btn active" data-company-filter="all">All Sony Streaming (8)</button>
+            <button type="button" class="filter-btn" data-company-filter="crunchyroll">Crunchyroll (4)</button>
+            <button type="button" class="filter-btn" data-company-filter="funimation">Funimation (4)</button>
+          </div>
+          ${renderCareerDeliverablesHtml()}
+        </div>
+      </section>
+
+      <section id="systems" class="section alt">
         <div class="wrap">
           <div class="section-kicker">Selected Open-Source Systems &amp; Live Production Demos</div>
           <h2>Architecture you can run right now.</h2>
@@ -125,58 +117,34 @@ export function renderPortfolioHtml(basePath: string): string {
             <button type="button" class="filter-btn" data-filter="security">Zero-Trust Security</button>
             <button type="button" class="filter-btn" data-filter="systems">RFCs &amp; CS Rigor</button>
           </div>
-          <div class="systems-grid">${renderSystemsCards()}</div>
+          <div class="systems-grid">${renderSystemsCardsHtml()}</div>
         </div>
       </section>
 
-      <section id="tooling" class="section alt">
+      <section id="tooling" class="section">
         <div class="wrap">
           <div class="section-kicker">Dogfooded Production Proof · Before vs. After ROI</div>
           <h2>Built with my own tooling — and why teams adopt it.</h2>
-          <p class="section-intro">I didn&rsquo;t build this site with a boilerplate template. It compiles and ships through my own published <code>@build-once-spa/*</code> and <code>@openwebclient/*</code> packages—the same stack designed to cut enterprise SPA infrastructure &amp; CI waste by <strong>$150K+/year</strong> for a 12-engineer team.</p>
-          <div class="tooling-grid">
-            ${SELF_TOOLING_STACK.map(
-              (t) => `<div class="tool-card reveal"><a class="tool-pkg" href="${escapeHtml(t.repoUrl)}" target="_blank" rel="noopener">${escapeHtml(t.pkg)} ↗</a><p style="margin:0;font-size:0.86rem;color:var(--muted);">${escapeHtml(t.role)}</p></div>`,
-            ).join('')}
-          </div>
-          <div class="roi-grid">${renderRoiRows()}</div>
+          <p class="section-intro">This site compiles and ships through my published ${npmLink('@build-once-spa/runtime-base-path')}, ${npmLink('@build-once-spa/deploy-cli')}, and ${npmLink('@openwebclient/ui-kit')} packages—the same stack designed to reclaim <strong>1,570+ eng-hrs/yr</strong> and <strong>$35K–$63K/yr</strong> in direct SaaS/CI costs for a 12-engineer team.</p>
+          ${renderToolingAndRoiHtml()}
         </div>
       </section>
 
-      <section id="experience" class="section">
+      <section id="packages" class="section alt">
         <div class="wrap">
-          <div class="section-kicker">Career Track Record</div>
-          <h2>Production scale, constrained hardware, calm execution.</h2>
-          <div class="exp-list">
-            ${EXPERIENCE_TIMELINE.map(
-              (e) => `
-                <article class="exp-item reveal">
-                  <div class="exp-meta">${escapeHtml(e.period)} · ${escapeHtml(e.org)}</div>
-                  <h3>${escapeHtml(e.role)}</h3>
-                  <div class="exp-scope">${escapeHtml(e.scope)}</div>
-                  <ul>${e.highlights.map((h) => `<li>${escapeHtml(h)}</li>`).join('')}</ul>
-                </article>
-              `,
-            ).join('')}
-          </div>
+          <div class="section-kicker">Live on npmjs.org · Topological Multi-Package Architecture</div>
+          <h2>All 22 Published npm Packages.</h2>
+          <p class="section-intro">Click any package below to inspect its live registry release, exports, README, and version history directly on npmjs.com.</p>
+          ${renderPublishedPackagesHtml()}
         </div>
       </section>
 
-      <section id="skills" class="section alt">
+      <section id="skills" class="section">
         <div class="wrap">
           <div class="section-kicker">Technical Depth</div>
           <h2>From the browser frame buffer to the edge CDN.</h2>
           <p class="section-intro">Core daily strengths are highlighted; supporting breadth reflects production systems shipped across streaming, fintech, retail, and healthcare.</p>
-          <div class="skills-grid">
-            ${SKILL_GROUPS.map(
-              (g) => `
-                <div class="skill-group reveal">
-                  <h3><span aria-hidden="true">${escapeHtml(g.icon)}</span>${escapeHtml(g.title)}</h3>
-                  <ul>${g.items.map((it) => `<li class="${it.core ? 'core' : ''}">${escapeHtml(it.label)}</li>`).join('')}</ul>
-                </div>
-              `,
-            ).join('')}
-          </div>
+          <div class="skills-grid">${renderSkillGroupsHtml()}</div>
         </div>
       </section>
 
@@ -191,7 +159,7 @@ export function renderPortfolioHtml(basePath: string): string {
             <a class="btn" href="https://openwebclient.github.io/openwebclient/" target="_blank" rel="noopener">OpenClient Workbench ↗</a>
             <a class="btn" href="https://openwebclient.github.io/best-media-software-system-ever/" target="_blank" rel="noopener">OpenClient Media App ↗</a>
           </div>
-          <p class="footer-note">Built &amp; shipped with @build-once-spa/runtime-base-path · @build-once-spa/deploy-cli · @openwebclient/ui-kit · RFC-001 v2.7</p>
+          <p class="footer-note">Built &amp; shipped with ${npmLink('@build-once-spa/runtime-base-path')} · ${npmLink('@build-once-spa/deploy-cli')} · ${npmLink('@openwebclient/ui-kit')} · <a href="https://github.com/bbcawodu/engineering-rfcs" target="_blank" rel="noopener">RFC-001 v2.7</a></p>
         </div>
       </section>
     </main>

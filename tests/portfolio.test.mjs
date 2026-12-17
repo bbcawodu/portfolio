@@ -5,9 +5,12 @@ import { describe, it } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
 import {
+  BUILD_ONCE_PACKAGES,
   BUILD_ONCE_ROI_ROWS,
+  OPENCLIENT_PACKAGES,
   PORTFOLIO_SYSTEMS,
   SELF_TOOLING_STACK,
+  STREAMING_CAREER_DELIVERABLES,
   renderPortfolioHtml,
 } from '../dist-lib/index.js';
 
@@ -15,7 +18,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = path.resolve(__dirname, '..');
 
 describe('Bradley Awodu Portfolio (Built With Own Tooling)', () => {
-  it('should render all flagship projects, ROI proof rows, and self-tooling badges cleanly', () => {
+  it('should render all flagship projects, Funimation/Crunchyroll cost impact cards, and all 22 clickable npm package links', () => {
     const html = renderPortfolioHtml('/');
     assert.ok(html.includes('Bradley Awodu'));
     assert.ok(html.includes('Built With My Own Tooling'));
@@ -27,6 +30,19 @@ describe('Bradley Awodu Portfolio (Built With Own Tooling)', () => {
     for (const tool of SELF_TOOLING_STACK) {
       assert.ok(html.includes(tool.pkg), `Expected tooling package: ${tool.pkg}`);
     }
+    for (const deliv of STREAMING_CAREER_DELIVERABLES) {
+      assert.ok(html.includes(deliv.title.replace(/&/g, '&amp;')), `Expected deliverable: ${deliv.title}`);
+    }
+
+    const allPackages = [...BUILD_ONCE_PACKAGES, ...OPENCLIENT_PACKAGES];
+    assert.equal(allPackages.length, 22);
+    for (const pkg of allPackages) {
+      assert.ok(
+        html.includes(`href="https://www.npmjs.com/package/${pkg.name}"`),
+        `Expected direct npm link for ${pkg.name}`,
+      );
+    }
+
     assert.equal(BUILD_ONCE_ROI_ROWS.length, 5);
   });
 

@@ -34,6 +34,8 @@ export interface SkillGroup {
 /** Self-referential tooling component actually powering this live website. */
 export interface SelfToolingItem {
   pkg: string;
+  version: string;
+  npmUrl?: string;
   role: string;
   repoUrl: string;
 }
@@ -61,21 +63,28 @@ export const ORGANIZATIONS_AND_PLATFORMS: ReadonlyArray<string> = Object.freeze(
 export const SELF_TOOLING_STACK: ReadonlyArray<SelfToolingItem> = Object.freeze([
   {
     pkg: '@build-once-spa/runtime-base-path',
+    version: '0.1.0',
+    npmUrl: 'https://www.npmjs.com/package/@build-once-spa/runtime-base-path',
     role: 'Resolves every asset and route at runtime so this exact bundle deploys unchanged to root domains, PR subpaths, or offline file:// shells.',
     repoUrl: 'https://github.com/build-once-spa/Build-Once-SPA-Platform',
   },
   {
-    pkg: '@build-once-spa/deploy-cli@0.1.3',
+    pkg: '@build-once-spa/deploy-cli',
+    version: '0.1.3',
+    npmUrl: 'https://www.npmjs.com/package/@build-once-spa/deploy-cli',
     role: 'Stamps immutable release SHA metadata into version.json, enforces RFC-001 lint + DAG cycle checks, and emits GitHub Pages SPA fallbacks.',
     repoUrl: 'https://github.com/build-once-spa/Build-Once-SPA-Platform',
   },
   {
-    pkg: '@openwebclient/ui-kit@0.1.5',
+    pkg: '@openwebclient/ui-kit',
+    version: '0.1.5',
+    npmUrl: 'https://www.npmjs.com/package/@openwebclient/ui-kit',
     role: 'Provides the live <sbc-app-version> Custom Element and strict zero-framework Web Component primitives with zero React or Vue runtime overhead.',
     repoUrl: 'https://github.com/openwebclient/openwebclient',
   },
   {
-    pkg: 'bbcawodu/engineering-rfcs@v2.7',
+    pkg: 'bbcawodu/engineering-rfcs',
+    version: 'v2.7',
     role: 'Executable RFC-001/002/003 governance manifest scored automatically on every push with deterministic AST & dependency-graph gates.',
     repoUrl: 'https://github.com/bbcawodu/engineering-rfcs',
   },
