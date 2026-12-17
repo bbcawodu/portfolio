@@ -1,23 +1,23 @@
-/** Editorial dark-first & warm-light dual theme tokens with circular view-transition support. */
+/** Editorial cinema dark-first & crisp-light dual theme tokens (RFC-001 §10.8). */
 export const PORTFOLIO_THEME_STYLES = `
   :root {
     color-scheme: dark;
-    --bg: #07070c;
-    --bg-alt: #0d0d16;
-    --surface: #12121f;
-    --surface-elevated: #181829;
-    --accent: #f5b942;
-    --accent-strong: #ffd26a;
-    --accent-secondary: #ff4d7d;
-    --accent-cyan: #38d9f5;
-    --on-accent: #120d05;
-    --text: #f5f2eb;
-    --muted: #a6a3b5;
-    --line: rgba(245, 185, 66, 0.18);
+    --bg: #0b0c10;
+    --bg-alt: #0f1117;
+    --surface: #13161f;
+    --surface-elevated: #181c27;
+    --accent: #e5a93c;
+    --accent-strong: #f2be5c;
+    --accent-cyan: #7dd3fc;
+    --on-accent: #0b0c10;
+    --cta-bg: #ffffff;
+    --cta-text: #0b0c10;
+    --text: #f5f7fa;
+    --muted: #98a2b3;
+    --line: rgba(255, 255, 255, 0.14);
     --line-subtle: rgba(255, 255, 255, 0.08);
-    --hero-wash: radial-gradient(ellipse 75% 55% at 72% 18%, rgba(245, 185, 66, 0.14), transparent 62%),
-      radial-gradient(ellipse 55% 45% at 15% 82%, rgba(255, 77, 125, 0.1), transparent 58%);
-    --shadow: 0 22px 60px rgba(0, 0, 0, 0.45);
+    --hero-wash: radial-gradient(ellipse 68% 48% at 78% 12%, rgba(229, 169, 60, 0.08), transparent 64%);
+    --shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
     --font-display: 'Cormorant Garamond', Georgia, serif;
     --font-sans: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
     --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
@@ -25,22 +25,22 @@ export const PORTFOLIO_THEME_STYLES = `
 
   :root[data-theme="light"] {
     color-scheme: light;
-    --bg: #fbf9f5;
-    --bg-alt: #f3ede2;
+    --bg: #fafafa;
+    --bg-alt: #f3f4f6;
     --surface: #ffffff;
-    --surface-elevated: #fffdf9;
-    --accent: #b5650d;
-    --accent-strong: #8f4d06;
-    --accent-secondary: #c92a5b;
-    --accent-cyan: #0b6f8c;
+    --surface-elevated: #ffffff;
+    --accent: #b45309;
+    --accent-strong: #92400e;
+    --accent-cyan: #0369a1;
     --on-accent: #ffffff;
-    --text: #1c1917;
-    --muted: #5c5552;
-    --line: rgba(181, 101, 13, 0.24);
-    --line-subtle: rgba(28, 25, 23, 0.1);
-    --hero-wash: radial-gradient(ellipse 75% 55% at 75% 15%, rgba(245, 185, 66, 0.22), transparent 60%),
-      radial-gradient(ellipse 55% 45% at 15% 85%, rgba(201, 42, 91, 0.09), transparent 55%);
-    --shadow: 0 18px 42px rgba(28, 25, 23, 0.08);
+    --cta-bg: #0f172a;
+    --cta-text: #ffffff;
+    --text: #0f172a;
+    --muted: #475569;
+    --line: rgba(15, 23, 42, 0.14);
+    --line-subtle: rgba(15, 23, 42, 0.08);
+    --hero-wash: radial-gradient(ellipse 68% 48% at 78% 10%, rgba(180, 83, 9, 0.06), transparent 64%);
+    --shadow: 0 18px 40px rgba(15, 23, 42, 0.07);
   }
 
   *, *::before, *::after { box-sizing: border-box; }
@@ -49,7 +49,7 @@ export const PORTFOLIO_THEME_STYLES = `
     margin: 0;
     background: var(--bg);
     color: var(--text);
-    font: 400 16.5px/1.68 var(--font-sans);
+    font: 400 16px/1.65 var(--font-sans);
     -webkit-font-smoothing: antialiased;
   }
   a { color: var(--accent-strong); text-underline-offset: 3px; }
@@ -58,7 +58,7 @@ export const PORTFOLIO_THEME_STYLES = `
   ::view-transition-old(root),
   ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
 
-  .js .reveal { opacity: 0; transform: translateY(18px); transition: opacity 0.65s ease, transform 0.65s ease; }
+  .js .reveal { opacity: 0; transform: translateY(14px); transition: opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1), transform 0.45s cubic-bezier(0.22, 1, 0.36, 1); }
   .js .reveal.in { opacity: 1; transform: none; }
   @media (prefers-reduced-motion: reduce) {
     html { scroll-behavior: auto; }

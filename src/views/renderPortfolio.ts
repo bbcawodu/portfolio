@@ -1,8 +1,11 @@
 import { escapeHtml } from '@openwebclient/ui-kit/dom-utils';
 import {
+  getPublishedPackageVersion,
   npmPackageUrl,
   ORGANIZATIONS_AND_PLATFORMS,
   PORTFOLIO_FACTS,
+  STRUCTURAL_IMPACT_HIGHLIGHTS,
+  TOTAL_PUBLISHED_PACKAGES,
 } from '../data/index.ts';
 import {
   buildPortfolioHref,
@@ -11,6 +14,7 @@ import {
   type PortfolioPageId,
 } from '../router.ts';
 import { PORTFOLIO_ALL_STYLES } from '../styles/index.ts';
+import { PORTFOLIO_ICONS } from './icons.ts';
 import { renderPortfolioGlossaryHtml } from './renderGlossary.ts';
 import {
   renderCareerDeliverablesHtml,
@@ -25,6 +29,27 @@ function npmLink(name: string, label = name): string {
   return `<a href="${escapeHtml(npmPackageUrl(name))}" target="_blank" rel="noopener">${escapeHtml(label)}</a>`;
 }
 
+function renderBuildProvenanceDrawer(basePath: string): string {
+  const uiKitVer = getPublishedPackageVersion('@openwebclient/ui-kit');
+  const govVer = getPublishedPackageVersion('@build-once-spa/governance');
+  const deployVer = getPublishedPackageVersion('@build-once-spa/deploy-cli');
+
+  return `
+    <details class="provenance-drawer">
+      <summary class="provenance-summary">
+        <span><strong>Build Provenance</strong> · Platform-Agnostic Zero-Framework Bundle</span>
+        <sbc-app-version id="portfolio-version"></sbc-app-version>
+      </summary>
+      <dl class="runtime-kv">
+        <div><dt>Runtime Base Path</dt><dd id="rt-base-path">${escapeHtml(basePath || '/')} (${npmLink('@build-once-spa/runtime-base-path', 'npm ↗')})</dd></div>
+        <div><dt>Release SHA</dt><dd id="rt-sha">loading version.json...</dd></div>
+        <div><dt>UI Engine</dt><dd>${npmLink('@openwebclient/ui-kit', `@openwebclient/ui-kit@${uiKitVer} ↗`)}</dd></div>
+        <div><dt>Governance &amp; Deploy CLI</dt><dd>${npmLink('@build-once-spa/governance', `@build-once-spa/governance@${govVer} ↗`)} · ${npmLink('@build-once-spa/deploy-cli', `deploy-cli@${deployVer} ↗`)}</dd></div>
+      </dl>
+    </details>
+  `;
+}
+
 function renderHomePage(basePath: string, isFile: boolean): string {
   const href = (id: PortfolioPageId) => escapeHtml(buildPortfolioHref(id, basePath, isFile));
 
@@ -34,29 +59,31 @@ function renderHomePage(basePath: string, isFile: boolean): string {
         <div>
           <div class="kicker"><span class="kicker-dot" aria-hidden="true"></span>Staff Software Engineer · Client Platforms &amp; Streaming</div>
           <h1>I build the client platforms behind the screen.</h1>
-          <p class="hero-lead">Living-room Smart TV architectures, build-once multi-cloud delivery pipelines, adaptive video engines, and zero-framework web systems — backed by 4,224 production commits across Funimation &amp; Crunchyroll (Sony) serving 20M+ viewers.</p>
+          <p class="hero-lead">Multi-OEM Smart TV architectures, build-once edge delivery pipelines, adaptive video engines, and zero-framework web systems — unifying 14+ living-room platforms serving 20M+ viewers across Funimation &amp; Crunchyroll (Sony).</p>
           <ul class="facts">${PORTFOLIO_FACTS.map((f) => `<li>${escapeHtml(f)}</li>`).join('')}</ul>
           <div class="cta-row">
             <a class="btn primary" href="${href('impact')}" data-route-id="impact">Funimation &amp; Crunchyroll Impact →</a>
             <a class="btn" href="${href('systems')}" data-route-id="systems">Live Systems &amp; Demos →</a>
-            <a class="btn" href="${href('packages')}" data-route-id="packages">22 npm Packages →</a>
+            <a class="btn" href="${href('packages')}" data-route-id="packages">${TOTAL_PUBLISHED_PACKAGES} npm Packages →</a>
             <a class="btn" href="https://www.linkedin.com/in/bradley-awodu/" target="_blank" rel="noopener">LinkedIn ↗</a>
           </div>
         </div>
 
-        <aside class="runtime-card" aria-label="Live Platform-Agnostic Tooling Proof">
-          <div class="runtime-head">
-            <span class="runtime-badge">Platform-Agnostic · Build Once</span>
-            <sbc-app-version id="portfolio-version"></sbc-app-version>
+        <aside class="impact-panel" aria-label="Structural Engineering Impact Summary">
+          <div class="impact-panel-head">
+            <span>Structural Impact &amp; Leverage</span>
+            <span>Verified Record</span>
           </div>
-          <p style="margin:0;font-size:0.86rem;color:var(--muted);">One compiled bundle runs unchanged on AWS S3/CloudFront, Cloudflare Pages, Netlify, Nginx, GitHub Pages, or local <code>file://</code> — zero React, zero Vue.</p>
-          <dl class="runtime-kv">
-            <div><dt>Runtime Base Path</dt><dd id="rt-base-path">${escapeHtml(basePath || '/')} (${npmLink('@build-once-spa/runtime-base-path', 'npm ↗')})</dd></div>
-            <div><dt>Release SHA</dt><dd id="rt-sha">loading version.json...</dd></div>
-            <div><dt>UI Engine</dt><dd>${npmLink('@openwebclient/ui-kit', '@openwebclient/ui-kit@0.1.5 ↗')}</dd></div>
-            <div><dt>CI &amp; RFC Gate</dt><dd>${npmLink('@build-once-spa/deploy-cli', '@build-once-spa/deploy-cli@0.1.3 ↗')}</dd></div>
-          </dl>
-          <button id="status-easter-egg" class="status-pill" type="button">⚡ Build once, run anywhere · Click to inspect</button>
+          ${STRUCTURAL_IMPACT_HIGHLIGHTS.map(
+            (item) => `
+              <div class="impact-metric-row">
+                <span class="impact-metric-label">${escapeHtml(item.label)}</span>
+                <span class="impact-metric-val">${escapeHtml(item.metric)}</span>
+                <span class="impact-metric-detail">${escapeHtml(item.detail)}</span>
+              </div>
+            `,
+          ).join('')}
+          <div class="impact-footnote">Audit footnote: corroborated by 4,224 production commits across 35 Sony streaming repos (Funimation &amp; Crunchyroll).</div>
         </aside>
       </div>
     </section>
@@ -76,7 +103,7 @@ function renderHomePage(basePath: string, isFile: boolean): string {
           <a class="guide-card" href="${href('impact')}" data-route-id="impact">
             <span class="sys-tag">For Hiring Managers &amp; Engineering Leaders</span>
             <h3>Funimation &amp; Crunchyroll Impact →</h3>
-            <p>8 verified production deliverables across 4,224 commits with before-vs-after cost and schedule impact.</p>
+            <p>8 verified production initiatives detailing architectural fan-out, complexity deleted, and before-vs-after ROI.</p>
           </a>
           <a class="guide-card" href="${href('systems')}" data-route-id="systems">
             <span class="sys-tag">For Architects &amp; Technical Reviewers</span>
@@ -85,7 +112,7 @@ function renderHomePage(basePath: string, isFile: boolean): string {
           </a>
           <a class="guide-card" href="${href('tooling')}" data-route-id="tooling">
             <span class="sys-tag">For Platform &amp; Infra Engineers</span>
-            <h3>Built With My Tooling &amp; 22 Packages →</h3>
+            <h3>Built With My Tooling &amp; ${TOTAL_PUBLISHED_PACKAGES} Packages →</h3>
             <p>See the cost &amp; engineering-time return (<abbr title="Return on Investment">ROI</abbr>) behind Build-Once-SPA and inspect every published npm package directly.</p>
           </a>
         </div>
@@ -100,9 +127,9 @@ function renderActivePageBody(pageId: PortfolioPageId, basePath: string, isFile:
   if (pageId === 'impact') {
     return `<section id="experience" class="section">
       <div class="wrap">
-        <div class="section-kicker">Verified Delivery Record · 4,224 Commits Across 35 Production Repos</div>
+        <div class="section-kicker">Structural Impact &amp; Delivery Record · Sony Streaming (Funimation &amp; Crunchyroll)</div>
         <h1>Funimation &amp; Crunchyroll Contributions.</h1>
-        <p class="section-intro">Detailed architectural breakdown of what I shipped at Funimation (1,852 commits / 14 repos) and Crunchyroll (2,372 commits / 21 repos), paired with transparent before-and-after cost and engineering-time savings (conservative $100/hr blended team baseline).</p>
+        <p class="section-intro">Architectural breakdown of multi-OEM unification, playback reliability, and CI/CD leverage across Funimation &amp; Crunchyroll, paired with conservative before-vs-after ROI ($100/hr baseline). Audit footnote: 4,224 commits across 35 production repos.</p>
         <div class="filter-bar" role="tablist" aria-label="Filter career deliverables by company">
           <button type="button" class="filter-btn active" data-company-filter="all">All Sony Streaming (8)</button>
           <button type="button" class="filter-btn" data-company-filter="crunchyroll">Crunchyroll (4)</button>
@@ -139,7 +166,7 @@ function renderActivePageBody(pageId: PortfolioPageId, basePath: string, isFile:
       <div class="wrap">
         <div class="section-kicker">Dogfooded Production Proof · Before vs. After ROI</div>
         <h1>Built with my own tooling — and why teams adopt it.</h1>
-        <p class="section-intro">This site compiles and ships through my published ${npmLink('@build-once-spa/runtime-base-path')}, ${npmLink('@build-once-spa/deploy-cli')}, and ${npmLink('@openwebclient/ui-kit')} packages—designed to reclaim <strong>1,570+ eng-hrs/yr</strong> and <strong>$35K–$63K/yr</strong> in direct SaaS/CI costs for a 12-engineer team.</p>
+        <p class="section-intro">This site compiles and ships through my published ${npmLink('@build-once-spa/runtime-base-path')}, ${npmLink('@build-once-spa/governance')}, ${npmLink('@build-once-spa/deploy-cli')}, and ${npmLink('@openwebclient/ui-kit')} packages—designed to reclaim <strong>1,570+ eng-hrs/yr</strong> and <strong>$35K–$63K/yr</strong> in direct SaaS/CI costs for a 12-engineer team.</p>
         ${renderToolingAndRoiHtml()}
       </div>
     </section>`;
@@ -149,7 +176,7 @@ function renderActivePageBody(pageId: PortfolioPageId, basePath: string, isFile:
     return `<section id="packages" class="section alt">
       <div class="wrap">
         <div class="section-kicker">Live on npmjs.org · Topological Multi-Package Architecture</div>
-        <h1>All 22 Published npm Packages.</h1>
+        <h1>All ${TOTAL_PUBLISHED_PACKAGES} Published npm Packages.</h1>
         <p class="section-intro">Click any package below to inspect its live registry release, exports, README, and version history directly on npmjs.com.</p>
         ${renderPublishedPackagesHtml()}
       </div>
@@ -179,7 +206,7 @@ function renderActivePageBody(pageId: PortfolioPageId, basePath: string, isFile:
     </section>`;
 }
 
-/** Renders Bradley Awodu's platform-agnostic, multi-page portfolio with active nav and Where-to-Go-Next footer. */
+/** Renders Bradley Awodu's platform-agnostic, multi-page portfolio with active nav and progressive provenance. */
 export function renderPortfolioHtml(
   basePath: string,
   activePageId: PortfolioPageId = 'home',
@@ -200,15 +227,15 @@ export function renderPortfolioHtml(
           }).join('')}
         </nav>
         <div class="header-actions">
-          <button id="theme-toggle" class="icon-btn" type="button" aria-label="Toggle light and dark theme">☀</button>
-          <button id="mobile-menu-btn" class="icon-btn mobile-toggle" type="button" aria-label="Open navigation menu" aria-expanded="false">☰</button>
+          <button id="theme-toggle" class="icon-btn" type="button" aria-label="Toggle light and dark theme">${PORTFOLIO_ICONS.sun}</button>
+          <button id="mobile-menu-btn" class="icon-btn mobile-toggle" type="button" aria-label="Open navigation menu" aria-expanded="false">${PORTFOLIO_ICONS.menu}</button>
         </div>
       </div>
     </header>
 
     <div id="mobile-backdrop" class="mobile-drawer-backdrop" aria-hidden="true"></div>
     <aside id="mobile-drawer" class="mobile-drawer" aria-label="Mobile Navigation">
-      <button id="mobile-close-btn" class="icon-btn" type="button" aria-label="Close navigation menu" style="align-self:flex-end;">✕</button>
+      <button id="mobile-close-btn" class="icon-btn" type="button" aria-label="Close navigation menu" style="align-self:flex-end;">${PORTFOLIO_ICONS.close}</button>
       ${PORTFOLIO_PAGES.map((p) => `<a href="${href(p.id)}" data-route-id="${p.id}" class="${p.id === activePageId ? 'active' : ''}">${escapeHtml(p.navLabel)}</a>`).join('')}
     </aside>
 
@@ -223,10 +250,11 @@ export function renderPortfolioHtml(
           </div>
           <div class="cta-row">
             ${nav.prev ? `<a class="btn" href="${href(nav.prev.id)}" data-route-id="${nav.prev.id}">← ${escapeHtml(nav.prev.navLabel)}</a>` : ''}
-            ${nav.next ? `<a class="btn primary" href="${href(nav.next.id)}" data-route-id="${nav.next.id}">Next: ${escapeHtml(nav.next.navLabel)} →</a>` : `<a class="btn primary" href="${href('home')}" data-route-id="home">🏠 Back to Overview</a>`}
+            ${nav.next ? `<a class="btn primary" href="${href(nav.next.id)}" data-route-id="${nav.next.id}">Next: ${escapeHtml(nav.next.navLabel)} →</a>` : `<a class="btn primary" href="${href('home')}" data-route-id="home">Back to Overview →</a>`}
           </div>
         </div>
         ${renderPortfolioGlossaryHtml()}
+        ${renderBuildProvenanceDrawer(basePath)}
         <div class="contact-strip" aria-label="Direct Contact Information">
           <div>
             <strong>Bradley Awodu</strong> · Staff / Principal Client Platform, Streaming &amp; Systems Engineer · <span>Remote US / Chicago / Global</span>

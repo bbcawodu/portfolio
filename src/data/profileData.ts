@@ -1,8 +1,20 @@
+import { getPublishedPackageVersion, TOTAL_PUBLISHED_PACKAGES } from './packagesData.ts';
+
+/** Monochrome SVG icon key for skill domain headers (RFC-001 §10.8 zero raw emojis). */
+export type SkillIconKey = 'tv' | 'video' | 'cloud' | 'terminal';
+
 /** Grouped skill category matching the high-scannability core-vs-breadth layout. */
 export interface SkillGroup {
   title: string;
-  icon: string;
+  icon: SkillIconKey;
   items: ReadonlyArray<{ label: string; core?: boolean }>;
+}
+
+/** Deep structural systems-impact highlight surfaced above the fold (RFC-001 §10.7). */
+export interface StructuralImpactHighlight {
+  metric: string;
+  label: string;
+  detail: string;
 }
 
 /** Self-referential tooling component actually powering this live website. */
@@ -15,10 +27,34 @@ export interface SelfToolingItem {
 }
 
 export const PORTFOLIO_FACTS: ReadonlyArray<string> = Object.freeze([
-  '10+ years shipping production systems',
+  '10+ years shipping production platforms',
   '20M+ subscriber Smart TV & streaming footprint',
   'Remote US · Chicago / Global',
   'Northwestern CS & Pre-Med foundations',
+]);
+
+/** Deep structural & architectural impact signals replacing surface commit/LOC vanity metrics. */
+export const STRUCTURAL_IMPACT_HIGHLIGHTS: ReadonlyArray<StructuralImpactHighlight> = Object.freeze([
+  {
+    metric: '20M+ Viewers · 14+ Targets',
+    label: 'Multi-OEM Architectural Fan-Out',
+    detail: 'Unified Samsung Tizen, LG webOS, Hisense VIDAA, Vizio & consoles behind one capability-contract core.',
+  },
+  {
+    metric: '180+ Packages · 75K+ LOC Deleted',
+    label: 'Complexity Reduction & Leverage',
+    detail: 'Collapsed 4–6 forked TV codebases into inverted shared packages, cutting OEM launch cycles 60–70%.',
+  },
+  {
+    metric: '>99th-Pct Playback Reliability',
+    label: 'Hardening & Incident MTTR',
+    detail: 'Resolved dash.js MSE/ABR/DRM and 2018 Smart TV OOM defects across Funimation & Crunchyroll.',
+  },
+  {
+    metric: `${TOTAL_PUBLISHED_PACKAGES} Live npm Packages · 0 Cycles`,
+    label: 'Open-Source Delivery & Governance',
+    detail: 'Build-Once-SPA + OpenClient suites governed by 23 executable RFC-001/002/003 AST & DAG rules.',
+  },
 ]);
 
 export const ORGANIZATIONS_AND_PLATFORMS: ReadonlyArray<string> = Object.freeze([
@@ -37,37 +73,38 @@ export const ORGANIZATIONS_AND_PLATFORMS: ReadonlyArray<string> = Object.freeze(
 export const SELF_TOOLING_STACK: ReadonlyArray<SelfToolingItem> = Object.freeze([
   {
     pkg: '@build-once-spa/runtime-base-path',
-    version: '0.1.0',
+    version: getPublishedPackageVersion('@build-once-spa/runtime-base-path'),
     npmUrl: 'https://www.npmjs.com/package/@build-once-spa/runtime-base-path',
     role: 'Resolves every asset and route at runtime so this exact bundle deploys unchanged to root domains, PR subpaths, or offline file:// shells.',
     repoUrl: 'https://github.com/build-once-spa/Build-Once-SPA-Platform',
   },
   {
+    pkg: '@build-once-spa/governance',
+    version: getPublishedPackageVersion('@build-once-spa/governance'),
+    npmUrl: 'https://www.npmjs.com/package/@build-once-spa/governance',
+    role: 'Parameterized .ts/.json config, composable presets, RFC-001 AST lint, PR/ticket sync gates, and vendor-neutral drift auditing.',
+    repoUrl: 'https://github.com/build-once-spa/Build-Once-SPA-Platform',
+  },
+  {
     pkg: '@build-once-spa/deploy-cli',
-    version: '0.1.3',
+    version: getPublishedPackageVersion('@build-once-spa/deploy-cli'),
     npmUrl: 'https://www.npmjs.com/package/@build-once-spa/deploy-cli',
-    role: 'Stamps immutable release SHA metadata into version.json, enforces RFC-001 lint + DAG cycle checks, and emits GitHub Pages SPA fallbacks.',
+    role: 'Stamps immutable release SHA metadata into version.json, emits portable static host fallbacks, and verifies live deployments in headless Chromium.',
     repoUrl: 'https://github.com/build-once-spa/Build-Once-SPA-Platform',
   },
   {
     pkg: '@openwebclient/ui-kit',
-    version: '0.1.5',
+    version: getPublishedPackageVersion('@openwebclient/ui-kit'),
     npmUrl: 'https://www.npmjs.com/package/@openwebclient/ui-kit',
     role: 'Provides the live <sbc-app-version> Custom Element and strict zero-framework Web Component primitives with zero React or Vue runtime overhead.',
     repoUrl: 'https://github.com/openwebclient/openwebclient',
-  },
-  {
-    pkg: 'bbcawodu/engineering-rfcs',
-    version: 'v2.7',
-    role: 'Executable RFC-001/002/003 governance manifest scored automatically on every push with deterministic AST & dependency-graph gates.',
-    repoUrl: 'https://github.com/bbcawodu/engineering-rfcs',
   },
 ]);
 
 export const SKILL_GROUPS: ReadonlyArray<SkillGroup> = Object.freeze([
   {
     title: 'Client & Living Room',
-    icon: '📺',
+    icon: 'tv',
     items: [
       { label: 'TypeScript (Strict)', core: true },
       { label: 'Web Components', core: true },
@@ -81,7 +118,7 @@ export const SKILL_GROUPS: ReadonlyArray<SkillGroup> = Object.freeze([
   },
   {
     title: 'Video & Streaming',
-    icon: '🎬',
+    icon: 'video',
     items: [
       { label: 'Shaka Player', core: true },
       { label: 'dash.js / MSE', core: true },
@@ -94,7 +131,7 @@ export const SKILL_GROUPS: ReadonlyArray<SkillGroup> = Object.freeze([
   },
   {
     title: 'Cloud & Edge Delivery',
-    icon: '☁',
+    icon: 'cloud',
     items: [
       { label: 'AWS CDK', core: true },
       { label: 'CloudFront & S3 OAC', core: true },
@@ -108,7 +145,7 @@ export const SKILL_GROUPS: ReadonlyArray<SkillGroup> = Object.freeze([
   },
   {
     title: 'Backend & Tooling',
-    icon: '⚙',
+    icon: 'terminal',
     items: [
       { label: 'Node.js', core: true },
       { label: 'Python', core: true },

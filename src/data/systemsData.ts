@@ -93,13 +93,13 @@ export const PORTFOLIO_SYSTEMS: ReadonlyArray<PortfolioSystemItem> = Object.free
   {
     id: 'build-once-spa',
     categories: ['edge', 'defense'],
-    tag: 'Edge Delivery & AWS CDK Platform',
+    tag: 'Edge Delivery, Governance & AWS CDK',
     title: 'Build-Once-SPA-Platform (Core Open-Source Platform)',
-    impact: '7 @build-once-spa/* npm packages · 1 immutable SHA → any host',
+    impact: '8 @build-once-spa/* npm packages · 1 immutable SHA → any host',
     summary:
-      'Eliminates rebuild-per-environment CI sprawl with runtime base-path adapters, AWS CDK S3 OAC + CloudFront JS 2.0 previews, static host stamping, and executable RFC gates.',
-    proof: '139/139 unit, CDK & E2E tests · Live on npmjs.org',
-    stack: ['TypeScript', 'AWS CDK', 'CloudFront JS 2.0', 'Vite 8'],
+      'Eliminates rebuild-per-environment CI sprawl with runtime base-path adapters, AWS CDK S3 OAC + CloudFront JS 2.0 previews, parameterized @build-once-spa/governance, and executable RFC gates.',
+    proof: '150+ unit, CDK, governance & live Chrome E2E tests · Live on npmjs.org',
+    stack: ['TypeScript', 'AWS CDK', 'CloudFront JS 2.0', 'Governance CLI'],
     repoUrl: 'https://github.com/build-once-spa/Build-Once-SPA-Platform',
   },
   {
@@ -119,7 +119,7 @@ export const PORTFOLIO_SYSTEMS: ReadonlyArray<PortfolioSystemItem> = Object.free
     categories: ['systems'],
     tag: 'Executable Architecture Governance',
     title: 'Engineering RFCs (RFC-001, RFC-002, RFC-003)',
-    impact: '21 machine-enforced AST, coverage, Cold-Start UX & DAG cycle rules',
+    impact: '23 machine-enforced AST, coverage, PR/ticket-sync & DAG cycle rules',
     summary:
       'Versioned engineering standards compiled into a JSON manifest consumed by CI gates—scoring every PR 0–100 to prevent architectural drift and circular imports.',
     proof: 'Pinned v2.7 manifest · Spec-to-manifest parity CI · 0 circular deps',

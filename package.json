@@ -18,6 +18,7 @@
     "stamp:netlify": "npx build-once-spa stamp-static --dist dist --platform netlify --base-path /",
     "stamp:aws": "npx build-once-spa stamp-static --dist dist --platform generic --base-path /",
     "test": "npm run build && node --test --test-reporter=spec tests/*.test.ts",
+    "sync:ecosystem": "node scripts/sync-ecosystem-manifest.ts",
     "preview": "vite preview"
   },
   "dependencies": {
