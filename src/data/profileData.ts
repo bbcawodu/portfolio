@@ -110,6 +110,8 @@ export const PORTFOLIO_SYSTEMS: ReadonlyArray<PortfolioSystemItem> = Object.free
     proof: '129+ unit/integration tests · 6 AWS CDK IAM assertions · Published on npmjs.org under @build-once-spa/*',
     stack: ['TypeScript', 'AWS CDK', 'CloudFront Functions', 'S3 OAC', 'GovCloud / Air-Gap', 'Node.js'],
     liveUrl: 'https://build-once-spa.github.io/Build-Once-SPA-Platform/',
+    secondaryUrl: 'https://build-once-spa.github.io/Build-Once-SPA-Platform/defense/',
+    secondaryLabel: 'Defense / FMV Console POC ↗',
     repoUrl: 'https://github.com/build-once-spa/Build-Once-SPA-Platform',
   },
   {
