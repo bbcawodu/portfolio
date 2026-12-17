@@ -35,7 +35,7 @@ export const PORTFOLIO_LAYOUT_STYLES = `
     background: var(--surface); border: 1px solid var(--line-subtle); border-radius: 14px; padding: 1.25rem;
     transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1), border-color 150ms ease;
   }
-  .guide-card:hover { transform: translateY(-2px); border-color: var(--line); }
+  @media (hover: hover) { .guide-card:hover { transform: translateY(-2px); border-color: var(--line); } }
   .guide-card h3 { margin: 0; font-size: 1.05rem; font-weight: 650; }
   .guide-card p { margin: 0; font-size: 0.88rem; color: var(--muted); }
   .page-footer { border-top: 1px solid var(--line-subtle); background: var(--bg-alt); padding: 2rem 0 2.75rem; }
@@ -81,7 +81,7 @@ export const PORTFOLIO_LAYOUT_STYLES = `
     background: var(--surface); color: var(--text); font: 600 0.86rem/1 var(--font-sans);
     cursor: pointer; transition: transform 150ms cubic-bezier(0.22, 1, 0.36, 1), border-color 140ms ease, background 140ms ease;
   }
-  .btn:hover { transform: translateY(-1px); border-color: var(--line); background: var(--surface-elevated); color: var(--text); }
+  @media (hover: hover) { .btn:hover { transform: translateY(-1px); border-color: var(--line); background: var(--surface-elevated); color: var(--text); } }
   .btn.primary { background: var(--cta-bg); color: var(--cta-text); border-color: transparent; font-weight: 650; }
   .btn.primary:hover { opacity: 0.92; color: var(--cta-text); background: var(--cta-bg); }
 
@@ -140,7 +140,7 @@ export const PORTFOLIO_LAYOUT_STYLES = `
     padding: 1.3rem; display: flex; flex-direction: column; gap: 0.65rem;
     transition: border-color 160ms ease, transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
   }
-  .sys-card:hover { border-color: var(--line); transform: translateY(-2px); }
+  @media (hover: hover) { .sys-card:hover { border-color: var(--line); transform: translateY(-2px); } }
   .sys-card[hidden] { display: none; }
   .sys-tag { font: 600 0.7rem var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent-strong); }
   .sys-card h3 { margin: 0; font-size: 1.14rem; font-weight: 650; line-height: 1.28; }
@@ -179,10 +179,10 @@ export const PORTFOLIO_LAYOUT_STYLES = `
   .contact-section .cta-row { justify-content: center; margin-top: 1.2rem; }
   .footer-note { margin-top: 0.25rem; font: 500 0.8rem var(--font-mono); color: var(--muted); }
 
-  .mobile-drawer-backdrop { display: none; position: fixed; inset: 0; z-index: 80; background: rgba(4, 5, 10, 0.72); backdrop-filter: blur(4px); }
+  .mobile-drawer-backdrop { display: none; position: fixed; inset: 0; z-index: 80; background: rgba(4, 5, 10, 0.72); backdrop-filter: blur(4px); overscroll-behavior: contain; }
   .mobile-drawer {
     display: none; position: fixed; inset-block: 0; inset-inline-end: 0; z-index: 81;
-    width: min(290px, 84vw); background: var(--surface); border-inline-start: 1px solid var(--line-subtle);
+    width: min(290px, 84vw); overflow-y: auto; overscroll-behavior: contain; background: var(--surface); border-inline-start: 1px solid var(--line-subtle);
     padding: 1.25rem; flex-direction: column; gap: 0.85rem;
   }
   .mobile-drawer.open { display: flex; }
