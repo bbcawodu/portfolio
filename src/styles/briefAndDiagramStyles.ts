@@ -1,0 +1,70 @@
+/** Styles for inline SVG architecture diagrams, 90-second executive walkthrough, and tabular-nums tactility. */
+export const PORTFOLIO_BRIEF_AND_DIAGRAM_STYLES = `
+  .impact-metric-val, .pkg-ver, .wt-time, .arch-badge, .deliv-scope {
+    font-variant-numeric: tabular-nums;
+  }
+  .btn, .guide-card, .sys-card, .pkg-link-card {
+    transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1), border-color 180ms ease, background 180ms ease;
+  }
+  .btn:active { transform: scale(0.985); }
+  .arch-diagram-card, .walkthrough-shell {
+    background: var(--surface);
+    border: 1px solid var(--line-subtle);
+    border-radius: 16px;
+    padding: 1.25rem 1.35rem;
+    margin: 0 0 1.45rem;
+    display: grid;
+    gap: 0.95rem;
+  }
+  .arch-diagram-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+  .arch-diagram-head h3 { margin: 0.2rem 0 0; font-size: 1.08rem; letter-spacing: -0.015em; }
+  .arch-badge {
+    font: 600 0.72rem var(--font-mono);
+    padding: 0.28rem 0.68rem;
+    border-radius: 999px;
+    background: var(--bg-alt);
+    border: 1px solid var(--line);
+    color: var(--accent-strong);
+    white-space: nowrap;
+  }
+  .arch-svg {
+    width: 100%;
+    height: auto;
+    display: block;
+    border-radius: 12px;
+    background: #0a0c12;
+    border: 1px solid var(--line-subtle);
+  }
+  .wt-tabs { display: flex; flex-wrap: wrap; gap: 0.42rem; }
+  .wt-panel {
+    display: grid;
+    grid-template-columns: 1.15fr 0.95fr;
+    gap: 1.25rem;
+    align-items: center;
+  }
+  .wt-panel[hidden] { display: none; }
+  .wt-media {
+    display: block;
+    border-radius: 12px;
+    overflow: hidden;
+    border: 1px solid var(--line-subtle);
+    background: #090a0f;
+    aspect-ratio: 16 / 9;
+  }
+  .wt-media img { width: 100%; height: 100%; object-fit: cover; object-position: top center; display: block; }
+  .wt-copy { display: grid; gap: 0.6rem; }
+  .wt-time { font: 600 0.72rem var(--font-mono); text-transform: uppercase; letter-spacing: 0.1em; color: var(--accent-strong); }
+  .wt-copy h4 { margin: 0; font-size: 1.12rem; line-height: 1.28; }
+  .wt-copy p { margin: 0; font-size: 0.89rem; color: var(--muted); line-height: 1.58; }
+  .wt-points { margin: 0; padding-left: 1.1rem; display: grid; gap: 0.26rem; font-size: 0.84rem; color: var(--text); }
+  @media (max-width: 860px) { .wt-panel { grid-template-columns: 1fr; } }
+  @media (prefers-reduced-motion: reduce) {
+    .btn, .guide-card, .sys-card, .pkg-link-card { transition: none; }
+  }
+`;

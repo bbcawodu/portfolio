@@ -1,3 +1,5 @@
+import { ACTIVE_RFC_COUNT, EXECUTABLE_RFC_RULE_COUNT, LATEST_RFC_MANIFEST_VERSION } from './ecosystemStats.ts';
+
 /** Filter category for Bradley Awodu's interactive engineering systems showcase. */
 export type ProjectCategory =
   | 'all'
@@ -118,11 +120,11 @@ export const PORTFOLIO_SYSTEMS: ReadonlyArray<PortfolioSystemItem> = Object.free
     id: 'engineering-rfcs',
     categories: ['systems'],
     tag: 'Executable Architecture Governance',
-    title: 'Engineering RFCs (RFC-001, RFC-002, RFC-003)',
-    impact: '25 machine-enforced AST, coverage, PR/ticket-sync, onboarding & DAG rules',
+    title: `Engineering RFCs (RFC-001 – RFC-00${ACTIVE_RFC_COUNT})`,
+    impact: `${EXECUTABLE_RFC_RULE_COUNT} machine-enforced AST, AI-governance, coverage, PR/ticket-sync & DAG rules`,
     summary:
-      'Versioned engineering standards compiled into a JSON manifest consumed by CI gates—scoring every PR 0–100 to prevent architectural drift and circular imports.',
-    proof: 'Pinned v2.7 manifest · Spec-to-manifest parity CI · 0 circular deps',
+      'Versioned engineering and AI-governance standards compiled into a JSON manifest consumed by CI gates—scoring every PR 0–100 to prevent architectural drift, AI stubs, and circular imports.',
+    proof: `Pinned ${LATEST_RFC_MANIFEST_VERSION} manifest · Spec-to-manifest parity CI · 0 circular deps`,
     stack: ['RFC Governance', 'AST Linting', 'DAG Cycles', 'SARIF'],
     repoUrl: 'https://github.com/bbcawodu/engineering-rfcs',
   },

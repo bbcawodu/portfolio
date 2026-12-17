@@ -1,3 +1,4 @@
+import { ACTIVE_RFC_COUNT, EXECUTABLE_RFC_RULE_COUNT } from './ecosystemStats.ts';
 import { getPublishedPackageVersion, TOTAL_PUBLISHED_PACKAGES } from './packagesData.ts';
 
 /** Monochrome SVG icon key for skill domain headers (RFC-001 §10.8 zero raw emojis). */
@@ -53,7 +54,7 @@ export const STRUCTURAL_IMPACT_HIGHLIGHTS: ReadonlyArray<StructuralImpactHighlig
   {
     metric: `${TOTAL_PUBLISHED_PACKAGES} Live npm Packages · 0 Cycles`,
     label: 'Open-Source Delivery & Governance',
-    detail: 'Build-Once-SPA + OpenClient suites governed by 25 executable RFC-001/002/003 AST & DAG rules.',
+    detail: `Build-Once-SPA + OpenClient suites governed by ${EXECUTABLE_RFC_RULE_COUNT} executable RFC-001..00${ACTIVE_RFC_COUNT} AST, stub & DAG rules.`,
   },
 ]);
 

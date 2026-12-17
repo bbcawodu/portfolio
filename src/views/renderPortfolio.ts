@@ -1,3 +1,4 @@
+import { resolveStaticAssetUrl } from '@build-once-spa/runtime-base-path';
 import { escapeHtml } from '@openwebclient/ui-kit/dom-utils';
 import { npmPackageUrl, TOTAL_PUBLISHED_PACKAGES } from '../data/index.ts';
 import {
@@ -8,6 +9,11 @@ import {
 } from '../router.ts';
 import { PORTFOLIO_ALL_STYLES } from '../styles/index.ts';
 import { PORTFOLIO_ICONS } from './icons.ts';
+import {
+  renderEcosystemTopologyDiagramHtml,
+  renderStreamingUnificationDiagramHtml,
+} from './renderArchitectureDiagrams.ts';
+import { renderExecutiveWalkthroughHtml } from './renderExecutiveWalkthrough.ts';
 import { renderPortfolioGlossaryHtml } from './renderGlossary.ts';
 import { renderBuildProvenanceDrawer, renderHomePage } from './renderHomePage.ts';
 import {
@@ -27,11 +33,13 @@ function renderActivePageBody(pageId: PortfolioPageId, basePath: string, isFile:
   if (pageId === 'home') return renderHomePage(basePath, isFile);
 
   if (pageId === 'impact') {
+    const briefUrl = escapeHtml(resolveStaticAssetUrl('bradley-awodu-principal-brief.pdf', { basePath }));
     return `<section id="experience" class="section">
       <div class="wrap">
         <div class="section-kicker">Structural Impact &amp; Delivery Record · Sony Streaming (Funimation &amp; Crunchyroll)</div>
         <h1>Funimation &amp; Crunchyroll Contributions.</h1>
-        <p class="section-intro">Architectural breakdown of multi-OEM unification, playback reliability, and CI/CD leverage across Funimation &amp; Crunchyroll, paired with conservative before-vs-after ROI ($100/hr baseline). Audit footnote: 4,224 commits across 35 production repos.</p>
+        <p class="section-intro">Architectural breakdown of multi-OEM unification, playback reliability, and CI/CD leverage across Funimation &amp; Crunchyroll, paired with conservative before-vs-after ROI ($100/hr baseline). Audit footnote: 4,224 commits across 35 production repos. <a href="${briefUrl}" target="_blank" rel="noopener">Download 1-Page Principal Brief (PDF) ↗</a></p>
+        ${renderStreamingUnificationDiagramHtml()}
         <div class="filter-bar" role="tablist" aria-label="Filter career deliverables by company">
           <button type="button" class="filter-btn active" data-company-filter="all">All Sony Streaming (8)</button>
           <button type="button" class="filter-btn" data-company-filter="crunchyroll">Crunchyroll (4)</button>
@@ -48,6 +56,8 @@ function renderActivePageBody(pageId: PortfolioPageId, basePath: string, isFile:
         <div class="section-kicker">Selected Open-Source Systems &amp; Live Production Demos</div>
         <h1>Architecture you can run right now.</h1>
         <p class="section-intro">Every system below is MIT open source, strictly typed TypeScript, governed by executable RFCs, and verified with unit, wire-protocol, AWS CDK, and headless Chromium suites.</p>
+        ${renderEcosystemTopologyDiagramHtml()}
+        ${renderExecutiveWalkthroughHtml(basePath)}
         <div class="filter-bar" role="tablist" aria-label="Filter systems by domain">
           <button type="button" class="filter-btn active" data-filter="all">All (8)</button>
           <button type="button" class="filter-btn" data-filter="streaming">Streaming &amp; Smart TV (2)</button>
@@ -100,9 +110,9 @@ function renderActivePageBody(pageId: PortfolioPageId, basePath: string, isFile:
         <p class="section-intro" style="margin-inline:auto;">If your team ships living-room TV apps, adaptive video players, regulated web platforms, or developer delivery tooling, I&rsquo;d love to talk architecture.</p>
         <div class="cta-row">
           <a class="btn primary" href="https://www.linkedin.com/in/bradley-awodu/" target="_blank" rel="noopener">Connect on LinkedIn ↗</a>
+          <a class="btn" href="${escapeHtml(resolveStaticAssetUrl('bradley-awodu-principal-brief.pdf', { basePath }))}" target="_blank" rel="noopener">1-Page Principal Brief (PDF) ↗</a>
           <a class="btn" href="https://github.com/bbcawodu" target="_blank" rel="noopener">GitHub (@bbcawodu) ↗</a>
           <a class="btn" href="https://openwebclient.github.io/openwebclient/" target="_blank" rel="noopener">OpenClient Workbench ↗</a>
-          <a class="btn" href="https://openwebclient.github.io/best-media-software-system-ever/" target="_blank" rel="noopener">OpenClient Media App ↗</a>
         </div>
       </div>
     </section>`;

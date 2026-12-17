@@ -5,8 +5,10 @@ import { describe, it } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
 import {
+  ACTIVE_RFC_COUNT,
   BUILD_ONCE_PACKAGES,
   BUILD_ONCE_ROI_ROWS,
+  EXECUTABLE_RFC_RULE_COUNT,
   OPENCLIENT_PACKAGES,
   PORTFOLIO_PAGES,
   PORTFOLIO_SYSTEMS,
@@ -41,6 +43,9 @@ describe('Bradley Awodu Platform-Agnostic Multi-Page Portfolio', () => {
     assert.ok(homeHtml.includes('<sbc-app-version'));
     assert.ok(homeHtml.includes('aria-current="page"'));
     assert.ok(homeHtml.includes('Page 1 of 6'));
+    assert.ok(homeHtml.includes('bradley-awodu-principal-brief.pdf'), 'Overview must expose 1-Page Principal Brief PDF');
+    assert.equal(ACTIVE_RFC_COUNT, 4);
+    assert.ok(EXECUTABLE_RFC_RULE_COUNT >= 28);
 
     const impactHtml = renderPortfolioHtml('/', 'impact');
     for (const deliv of STREAMING_CAREER_DELIVERABLES) {
@@ -52,6 +57,7 @@ describe('Bradley Awodu Platform-Agnostic Multi-Page Portfolio', () => {
       'Prior career roles must match verified resume history with zero fabricated entries',
     );
     assert.ok(impactHtml.includes('Care Advisors'));
+    assert.ok(impactHtml.includes('Multi-OEM Platform Unification'), 'Impact page must embed inline SVG unification diagram');
     assert.ok(!/texas a&m/i.test(impactHtml), 'Portfolio must not contain unverified biographical entries');
 
     const systemsHtml = renderPortfolioHtml('/', 'systems');
@@ -65,6 +71,8 @@ describe('Bradley Awodu Platform-Agnostic Multi-Page Portfolio', () => {
     assert.ok(systemsHtml.includes('previews/clinical-portal.jpg'), 'Expected embedded Clinical Portal preview image');
     assert.ok(systemsHtml.includes('previews/defense-fmv.jpg'), 'Expected embedded Defense FMV preview image');
     assert.ok(systemsHtml.includes('id="btn-verify-aws-jwks"'), 'Expected Live AWS KMS JWKS verification trigger');
+    assert.ok(systemsHtml.includes('90-Second Executive Walkthrough'), 'Systems page must render interactive 90-second walkthrough');
+    assert.ok(systemsHtml.includes('From Executable RFCs to Multi-Cloud Delivery'), 'Systems page must embed inline SVG ecosystem diagram');
     assert.ok(systemsHtml.includes('https://build-once-spa.github.io/Build-Once-SPA-Platform/'));
     assert.ok(systemsHtml.includes('https://build-once-spa.github.io/Build-Once-SPA-Platform/defense/'));
 
@@ -105,6 +113,7 @@ describe('Bradley Awodu Platform-Agnostic Multi-Page Portfolio', () => {
     assert.ok(indexHtml.includes('__BUILD_ONCE_RESOLVE_ASSET__'), 'Expected build-once runtime bootstrap');
 
     await fs.access(path.join(distDir, hashed[0]));
+    await fs.access(path.join(distDir, 'bradley-awodu-principal-brief.pdf'));
     await assert.rejects(() => fs.access(path.join(distDir, '.nojekyll')), 'Raw build must stay platform-agnostic (no .nojekyll)');
 
     const version = JSON.parse(await fs.readFile(path.join(distDir, 'version.json'), 'utf8')) as {
