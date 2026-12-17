@@ -38,7 +38,13 @@ export const PORTFOLIO_LAYOUT_STYLES = `
   .guide-card h3 { margin: 0; font-size: 1.08rem; }
   .guide-card p { margin: 0; font-size: 0.88rem; color: var(--muted); }
   .page-footer { border-top: 1px solid var(--line-subtle); background: var(--bg-alt); padding: 1.8rem 0 2.6rem; }
+  .page-footer-stack { display: grid; gap: 1.25rem; }
   .page-footer-row { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; }
+  .contact-strip {
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.9rem;
+    padding-top: 1.15rem; border-top: 1px dashed var(--line-subtle); font-size: 0.88rem; color: var(--muted);
+  }
+  .contact-strip strong { color: var(--text); }
   .header-actions { display: flex; align-items: center; gap: 0.6rem; }
   .icon-btn {
     display: inline-grid; place-items: center; width: 40px; height: 40px; border-radius: 50%;

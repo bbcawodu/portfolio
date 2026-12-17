@@ -211,15 +211,27 @@ export function renderPortfolioHtml(
 
     <main id="top">${renderActivePageBody(activePageId, basePath, isFileProtocol)}</main>
 
-    <footer class="page-footer" aria-label="Where to Go Next">
-      <div class="wrap page-footer-row">
-        <div>
-          <div class="section-kicker" style="margin-bottom:0.25rem;">Page ${nav.index + 1} of ${nav.total} · ${escapeHtml(nav.current.navLabel)}</div>
-          <div class="footer-note" style="margin:0;">${nav.next ? `Next up: ${escapeHtml(nav.next.summary)}` : 'You have reached the end of the portfolio — connect directly on LinkedIn or return to Overview.'}</div>
+    <footer class="page-footer" aria-label="Contact and Where to Go Next">
+      <div class="wrap page-footer-stack">
+        <div class="page-footer-row">
+          <div>
+            <div class="section-kicker" style="margin-bottom:0.25rem;">Page ${nav.index + 1} of ${nav.total} · ${escapeHtml(nav.current.navLabel)}</div>
+            <div class="footer-note" style="margin:0;">${nav.next ? `Next up: ${escapeHtml(nav.next.summary)}` : 'You have reached the end of the portfolio — connect directly below or return to Overview.'}</div>
+          </div>
+          <div class="cta-row">
+            ${nav.prev ? `<a class="btn" href="${href(nav.prev.id)}" data-route-id="${nav.prev.id}">← ${escapeHtml(nav.prev.navLabel)}</a>` : ''}
+            ${nav.next ? `<a class="btn primary" href="${href(nav.next.id)}" data-route-id="${nav.next.id}">Next: ${escapeHtml(nav.next.navLabel)} →</a>` : `<a class="btn primary" href="${href('home')}" data-route-id="home">🏠 Back to Overview</a>`}
+          </div>
         </div>
-        <div class="cta-row">
-          ${nav.prev ? `<a class="btn" href="${href(nav.prev.id)}" data-route-id="${nav.prev.id}">← ${escapeHtml(nav.prev.navLabel)}</a>` : ''}
-          ${nav.next ? `<a class="btn primary" href="${href(nav.next.id)}" data-route-id="${nav.next.id}">Next: ${escapeHtml(nav.next.navLabel)} →</a>` : `<a class="btn primary" href="${href('home')}" data-route-id="home">🏠 Back to Overview</a>`}
+        <div class="contact-strip" aria-label="Direct Contact Information">
+          <div>
+            <strong>Bradley Awodu</strong> · Staff / Principal Client Platform, Streaming &amp; Systems Engineer · <span>Remote US / Chicago / Global</span>
+          </div>
+          <div class="cta-row">
+            <a class="btn primary" href="https://www.linkedin.com/in/bradley-awodu/" target="_blank" rel="noopener">LinkedIn ↗</a>
+            <a class="btn" href="https://github.com/bbcawodu" target="_blank" rel="noopener">GitHub (@bbcawodu) ↗</a>
+            <a class="btn" href="https://www.npmjs.com/~bbcawodu" target="_blank" rel="noopener">npm Packages ↗</a>
+          </div>
         </div>
       </div>
     </footer>

@@ -74,6 +74,11 @@ describe('Bradley Awodu Platform-Agnostic Multi-Page Portfolio', () => {
     const skillsHtml = renderPortfolioHtml('/', 'skills');
     assert.ok(skillsHtml.includes('Page 6 of 6'));
     assert.ok(skillsHtml.includes('Back to Overview'));
+    for (const page of PORTFOLIO_PAGES) {
+      const html = renderPortfolioHtml('/', page.id);
+      assert.ok(html.includes('Direct Contact Information'), `Expected persistent contact strip on ${page.id}`);
+      assert.ok(html.includes('https://www.linkedin.com/in/bradley-awodu/'), `Expected LinkedIn contact on ${page.id}`);
+    }
   });
 
   it('should emit a host-neutral dist/ bundle (no hardcoded .nojekyll) with runtime bootstrap and version.json', async () => {
