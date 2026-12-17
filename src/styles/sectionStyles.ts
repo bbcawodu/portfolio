@@ -52,6 +52,29 @@ export const PORTFOLIO_SECTION_STYLES = `
   .pkg-ver { font: 600 0.7rem var(--font-mono); color: var(--accent-cyan); flex-shrink: 0; }
   .pkg-desc { font-size: 0.8rem; color: var(--muted); line-height: 1.45; }
 
+  abbr[title] { text-decoration: underline dotted var(--accent-cyan); text-underline-offset: 3px; cursor: help; }
+  .glossary-panel {
+    background: var(--surface); border: 1px solid var(--line-subtle); border-radius: 12px;
+    padding: 0.85rem 1rem; font-size: 0.83rem;
+  }
+  .glossary-summary {
+    list-style: none; cursor: pointer; display: flex; justify-content: space-between;
+    align-items: center; flex-wrap: wrap; gap: 0.5rem; color: var(--text);
+  }
+  .glossary-summary::-webkit-details-marker { display: none; }
+  .glossary-chip {
+    font: 700 0.7rem var(--font-mono); padding: 0.2rem 0.55rem; border-radius: 999px;
+    border: 1px solid var(--line-subtle); color: var(--accent-cyan);
+  }
+  .glossary-grid { margin-top: 0.85rem; display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 0.65rem; }
+  .glossary-card {
+    background: var(--bg); border: 1px solid var(--line-subtle); border-radius: 10px;
+    padding: 0.68rem 0.82rem; display: grid; gap: 0.24rem;
+  }
+  .glossary-term { color: var(--accent-strong); font-size: 0.82rem; }
+  .glossary-formal { color: var(--text); font-weight: 600; }
+  .glossary-plain { color: var(--muted); font-size: 0.78rem; line-height: 1.48; }
+
   @media (max-width: 860px) {
     .ba-grid { grid-template-columns: 1fr; }
   }

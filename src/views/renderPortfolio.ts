@@ -11,6 +11,7 @@ import {
   type PortfolioPageId,
 } from '../router.ts';
 import { PORTFOLIO_ALL_STYLES } from '../styles/index.ts';
+import { renderPortfolioGlossaryHtml } from './renderGlossary.ts';
 import {
   renderCareerDeliverablesHtml,
   renderPublishedPackagesHtml,
@@ -79,12 +80,12 @@ function renderHomePage(basePath: string, isFile: boolean): string {
           <a class="guide-card" href="${href('systems')}" data-route-id="systems">
             <span class="sys-tag">For Architects &amp; Technical Reviewers</span>
             <h3>Live Interactive Systems &amp; Demos →</h3>
-            <p>Click through the Healthcare/HIPAA ABAC Simulator, GovCloud 4-Enclave FMV Console, and Smart TV Media App.</p>
+            <p>Click through the Healthcare/<abbr title="Health Insurance Portability and Accountability Act — US healthcare data privacy standard">HIPAA</abbr> <abbr title="Attribute-Based Access Control — database-level tenant isolation">ABAC</abbr> Simulator, GovCloud 4-Enclave <abbr title="Full-Motion Video — frame-accurate flight-test video & sensor telemetry">FMV</abbr> Console, and Smart TV Media App.</p>
           </a>
           <a class="guide-card" href="${href('tooling')}" data-route-id="tooling">
             <span class="sys-tag">For Platform &amp; Infra Engineers</span>
             <h3>Built With My Tooling &amp; 22 Packages →</h3>
-            <p>See the ROI math behind Build-Once-SPA and inspect every published npm package directly.</p>
+            <p>See the cost &amp; engineering-time return (<abbr title="Return on Investment">ROI</abbr>) behind Build-Once-SPA and inspect every published npm package directly.</p>
           </a>
         </div>
       </div>
@@ -223,6 +224,7 @@ export function renderPortfolioHtml(
             ${nav.next ? `<a class="btn primary" href="${href(nav.next.id)}" data-route-id="${nav.next.id}">Next: ${escapeHtml(nav.next.navLabel)} →</a>` : `<a class="btn primary" href="${href('home')}" data-route-id="home">🏠 Back to Overview</a>`}
           </div>
         </div>
+        ${renderPortfolioGlossaryHtml()}
         <div class="contact-strip" aria-label="Direct Contact Information">
           <div>
             <strong>Bradley Awodu</strong> · Staff / Principal Client Platform, Streaming &amp; Systems Engineer · <span>Remote US / Chicago / Global</span>
