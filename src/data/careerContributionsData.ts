@@ -135,14 +135,14 @@ export const PRIOR_CAREER_ROLES: ReadonlyArray<PriorRoleEntry> = Object.freeze([
     role: 'Associate Software Engineer',
     scope: 'Multi-Brand E-Commerce · ASP.NET · GraphQL · SQL Server · MongoDB',
     summary:
-      'Engineered multi-brand e-commerce backend APIs, GraphQL services, and checkout integrations serving high-volume retail storefronts.',
+      'Led development of the Blinds.com customer accounts page and in-house discount calculator, and co-led refactoring of the multi-brand ASP.NET platform powering Blinds.com, Blinds.ca, AmericanBlinds.com, JustBlinds, and HomeDepot.com.',
   },
   {
-    period: 'May 2016 — Aug 2018',
-    org: 'Texas A&M University — College Station',
-    role: 'B.S. Computer Engineering · Research & Teaching Assistant',
-    scope: 'Systems Architecture · Digital Design · Software Engineering',
+    period: 'Nov 2015 — Aug 2018',
+    org: 'Care Advisors',
+    role: 'Lead Backend Software Engineer',
+    scope: 'Healthcare Navigation · Node.js · Python · Illinois Healthcare Access',
     summary:
-      'Supported undergraduate systems courses and research labs focused on embedded software, algorithms, and computer architecture.',
+      'Led development of web applications enabling navigators to manage consumers and helping consumers across Illinois gain access to affordable healthcare.',
   },
 ]);

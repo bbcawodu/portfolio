@@ -1,0 +1,19 @@
+name: PR & Main Merge Gate (@build-once-spa/governance)
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+  pull-requests: read
+
+jobs:
+  merge-gate:
+    uses: build-once-spa/Build-Once-SPA-Platform/.github/workflows/reusable-pr-merge-gate.yml@main
+    with:
+      config-path: build-once-spa.config.ts
+      test-command: npm test
+      gov-cli: npx build-once-gov
