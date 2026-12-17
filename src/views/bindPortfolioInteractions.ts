@@ -1,0 +1,113 @@
+import type { PortfolioVersionManifest } from '../services/index.ts';
+
+const THEME_KEY = 'ba-portfolio-theme';
+
+const EASTER_EGG_MESSAGES: ReadonlyArray<string> = Object.freeze([
+  '⚡ Zero React · Zero Vue · Pure Web Components',
+  '📦 1 immutable bundle → root, PR previews, or TV file://',
+  '🛡 RFC-001 v2.7 DAG cycle gate: 0 cycles · 100/100',
+  '🎬 Tested on 2018 Smart TVs & modern 4K browsers',
+]);
+
+function toggleThemeWithTransition(btn: HTMLButtonElement): void {
+  const root = document.documentElement;
+  const next = root.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+  const apply = () => {
+    root.setAttribute('data-theme', next);
+    btn.textContent = next === 'light' ? '☾' : '☀';
+    try { localStorage.setItem(THEME_KEY, next); } catch { /* ignore */ }
+  };
+
+  const doc = document as Document & { startViewTransition?: (cb: () => void) => { ready: Promise<void> } };
+  const prefersReduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+  if (!doc.startViewTransition || prefersReduced) {
+    apply();
+    return;
+  }
+
+  const rect = btn.getBoundingClientRect();
+  const x = rect.left + rect.width / 2;
+  const y = rect.top + rect.height / 2;
+  const radius = Math.hypot(Math.max(x, window.innerWidth - x), Math.max(y, window.innerHeight - y));
+
+  const vt = doc.startViewTransition(apply);
+  void vt.ready.then(() => {
+    document.documentElement.animate(
+      { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${radius}px at ${x}px ${y}px)`] },
+      { duration: 480, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', pseudoElement: '::view-transition-new(root)' },
+    );
+  });
+}
+
+/** Wires light/dark transitions, category filters, mobile drawer, scroll reveals, and live version.json proof. */
+export function bindPortfolioInteractions(
+  rootEl: HTMLElement,
+  loadVersion: () => Promise<PortfolioVersionManifest | null>,
+): void {
+  const themeBtn = rootEl.querySelector('#theme-toggle') as HTMLButtonElement | null;
+  if (themeBtn) {
+    themeBtn.textContent = document.documentElement.getAttribute('data-theme') === 'light' ? '☾' : '☀';
+    themeBtn.addEventListener('click', () => toggleThemeWithTransition(themeBtn));
+  }
+
+  const menuBtn = rootEl.querySelector('#mobile-menu-btn') as HTMLButtonElement | null;
+  const closeBtn = rootEl.querySelector('#mobile-close-btn') as HTMLButtonElement | null;
+  const drawer = rootEl.querySelector('#mobile-drawer') as HTMLElement | null;
+  const backdrop = rootEl.querySelector('#mobile-backdrop') as HTMLElement | null;
+
+  const setDrawer = (open: boolean) => {
+    drawer?.classList.toggle('open', open);
+    backdrop?.classList.toggle('open', open);
+    menuBtn?.setAttribute('aria-expanded', open ? 'true' : 'false');
+  };
+
+  menuBtn?.addEventListener('click', () => setDrawer(true));
+  closeBtn?.addEventListener('click', () => setDrawer(false));
+  backdrop?.addEventListener('click', () => setDrawer(false));
+  drawer?.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => setDrawer(false)));
+  window.addEventListener('keydown', (e) => { if (e.key === 'Escape') setDrawer(false); });
+
+  const filterButtons = Array.from(rootEl.querySelectorAll<HTMLButtonElement>('button[data-filter]'));
+  const cards = Array.from(rootEl.querySelectorAll<HTMLElement>('.sys-card[data-category]'));
+  filterButtons.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const target = btn.dataset['filter'] || 'all';
+      filterButtons.forEach((b) => b.classList.toggle('active', b === btn));
+      cards.forEach((c) => { c.hidden = target !== 'all' && c.dataset['category'] !== target; });
+    });
+  });
+
+  let eggIdx = 0;
+  const eggBtn = rootEl.querySelector('#status-easter-egg') as HTMLButtonElement | null;
+  eggBtn?.addEventListener('click', () => {
+    eggIdx = (eggIdx + 1) % EASTER_EGG_MESSAGES.length;
+    eggBtn.textContent = EASTER_EGG_MESSAGES[eggIdx] ?? '';
+  });
+
+  const revealEls = Array.from(rootEl.querySelectorAll<HTMLElement>('.reveal'));
+  if ('IntersectionObserver' in window) {
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('in');
+            io.unobserve(entry.target);
+          }
+        }
+      },
+      { threshold: 0.08 },
+    );
+    revealEls.forEach((el) => io.observe(el));
+  } else {
+    revealEls.forEach((el) => el.classList.add('in'));
+  }
+
+  const shaEl = rootEl.querySelector('#rt-sha');
+  void loadVersion().then((data) => {
+    if (shaEl && data) {
+      shaEl.textContent = `${(data.commitSha || '').slice(0, 8)} · ${data.releaseId || 'live'}`;
+    } else if (shaEl) {
+      shaEl.textContent = 'immutable build-once bundle';
+    }
+  });
+}

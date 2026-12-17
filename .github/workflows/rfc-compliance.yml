@@ -1,0 +1,34 @@
+name: Executable RFC Compliance Gate
+
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pull-requests: write
+  security-events: write
+
+jobs:
+  rfc-compliance:
+    name: Score PR Diff Against Pinned RFC Manifest
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - name: Run build-once-spa rfc-score (v2.7)
+        run: |
+          npx build-once-spa rfc-score \
+            --root . \
+            --rfc-repo bbcawodu/engineering-rfcs \
+            --ref v2.7 \
+            --base "origin/${{ github.base_ref || 'main' }}" \
+            --fail-under 85 \
+            --warn-under 95

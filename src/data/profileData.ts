@@ -1,0 +1,240 @@
+/** Filter category for Bradley Awodu's interactive engineering systems showcase. */
+export type ProjectCategory = 'all' | 'streaming' | 'edge' | 'security' | 'systems';
+
+/** Featured architecture system or open-source engineering project. */
+export interface PortfolioSystemItem {
+  id: string;
+  category: Exclude<ProjectCategory, 'all'>;
+  tag: string;
+  title: string;
+  impact: string;
+  summary: string;
+  proof: string;
+  stack: ReadonlyArray<string>;
+  liveUrl?: string;
+  repoUrl: string;
+}
+
+/** Career experience milestone displayed in the executive timeline. */
+export interface ExperienceEntry {
+  period: string;
+  org: string;
+  role: string;
+  scope: string;
+  highlights: ReadonlyArray<string>;
+}
+
+/** Grouped skill category matching the high-scannability core-vs-breadth layout. */
+export interface SkillGroup {
+  title: string;
+  icon: string;
+  items: ReadonlyArray<{ label: string; core?: boolean }>;
+}
+
+/** Self-referential tooling component actually powering this live website. */
+export interface SelfToolingItem {
+  pkg: string;
+  role: string;
+  repoUrl: string;
+}
+
+export const PORTFOLIO_FACTS: ReadonlyArray<string> = Object.freeze([
+  '10+ years shipping production systems',
+  '20M+ subscriber Smart TV & streaming footprint',
+  'Remote US · Chicago / Global',
+  'Northwestern CS & Pre-Med foundations',
+]);
+
+export const ORGANIZATIONS_AND_PLATFORMS: ReadonlyArray<string> = Object.freeze([
+  'Crunchyroll · Sony',
+  'JPMorgan Chase',
+  'The Home Depot',
+  'Care Advisors',
+  'Samsung Tizen',
+  'LG webOS',
+  'Hisense VIDAA',
+  'Vizio SmartCast',
+  'AWS CloudFront & CDK',
+  'Northwestern University',
+]);
+
+export const SELF_TOOLING_STACK: ReadonlyArray<SelfToolingItem> = Object.freeze([
+  {
+    pkg: '@build-once-spa/runtime-base-path',
+    role: 'Resolves every asset and route at runtime so this exact bundle deploys unchanged to root domains, PR subpaths, or offline file:// shells.',
+    repoUrl: 'https://github.com/build-once-spa/Build-Once-SPA-Platform',
+  },
+  {
+    pkg: '@build-once-spa/deploy-cli@0.1.3',
+    role: 'Stamps immutable release SHA metadata into version.json, enforces RFC-001 lint + DAG cycle checks, and emits GitHub Pages SPA fallbacks.',
+    repoUrl: 'https://github.com/build-once-spa/Build-Once-SPA-Platform',
+  },
+  {
+    pkg: '@openwebclient/ui-kit@0.1.5',
+    role: 'Provides the live <sbc-app-version> Custom Element and strict zero-framework Web Component primitives with zero React or Vue runtime overhead.',
+    repoUrl: 'https://github.com/openwebclient/openwebclient',
+  },
+  {
+    pkg: 'bbcawodu/engineering-rfcs@v2.7',
+    role: 'Executable RFC-001/002/003 governance manifest scored automatically on every push with deterministic AST & dependency-graph gates.',
+    repoUrl: 'https://github.com/bbcawodu/engineering-rfcs',
+  },
+]);
+
+export const PORTFOLIO_SYSTEMS: ReadonlyArray<PortfolioSystemItem> = Object.freeze([
+  {
+    id: 'build-once-spa',
+    category: 'edge',
+    tag: 'Edge Delivery & AWS CDK',
+    title: 'Build-Once-SPA-Platform',
+    impact: '1 immutable bundle → root, PR previews, canaries & packaged TVs',
+    summary:
+      'Eliminates rebuild-per-environment CI sprawl by resolving base paths at runtime and pairing private S3 OAC + CloudFront Functions with token-gated PR previews, weighted canary splits, and an executable RFC compliance CLI.',
+    proof: '127+ unit/integration tests · 6 AWS CDK IAM assertions · Published on npmjs.org under @build-once-spa/*',
+    stack: ['TypeScript', 'AWS CDK', 'CloudFront Functions', 'S3 OAC', 'Vite', 'Node.js'],
+    repoUrl: 'https://github.com/build-once-spa/Build-Once-SPA-Platform',
+  },
+  {
+    id: 'openwebclient',
+    category: 'streaming',
+    tag: 'Zero-Framework Living-Room UI & VLC Engine',
+    title: 'OpenClient Component Workbench (61 Web Components)',
+    impact: 'Zero React/Vue overhead · LRUD D-pad · VLC local files · Live IPTV',
+    summary:
+      'Strict-TypeScript modular Custom Elements engineered for constrained Smart TVs, desktops, and mobile browsers: spatial D-pad navigation, Shaka adaptive HLS/DASH player, VLC-style local file + subtitle playback, and live 24/7 IPTV M3U tuning.',
+    proof: '256/256 tests passing · 15 granular @openwebclient/* packages on npmjs.org · Live GitHub Pages demo',
+    stack: ['Web Components', 'Shaka Player', 'Strict TS', 'Spatial LRUD', 'HLS / DASH', 'IPTV M3U'],
+    liveUrl: 'https://openwebclient.github.io/openwebclient/',
+    repoUrl: 'https://github.com/openwebclient/openwebclient',
+  },
+  {
+    id: 'media-composer',
+    category: 'streaming',
+    tag: 'Multi-Target OTT & Self-Hosted Media App',
+    title: 'OpenClient Media Composer',
+    impact: 'Desktop, Mobile, Samsung Tizen .wgt, LG webOS .ipk & SSR from one core',
+    summary:
+      'Composes granular @openwebclient/* packages into a complete streaming application supporting Jellyfin & generic OTT adapters via dependency injection, comics/manga reading, offline queue, and SSR hydration.',
+    proof: 'Dual-mode wire + headless Chromium E2E + content-hashed immutable releases',
+    stack: ['Dependency Injection', 'Jellyfin API', 'Tizen / webOS', 'SSR Hydration', 'Service Worker'],
+    liveUrl: 'https://openwebclient.github.io/best-media-software-system-ever/',
+    repoUrl: 'https://github.com/openwebclient/best-media-software-system-ever',
+  },
+  {
+    id: 'security-plane',
+    category: 'security',
+    tag: 'Zero-Trust Serverless Auth & KMS',
+    title: 'OpenClient Security Plane',
+    impact: 'RFC 8628 TV activation · OAuth 2.1 replay protection · Least-privilege IAM',
+    summary:
+      'AWS serverless control plane implementing TV device code activation, refresh-token family revocation on replay, DynamoDB conditional concurrency leases, split asymmetric/symmetric KMS keys, and zero wildcard IAM policies.',
+    proof: '77 unit + 7 CDK IAM security assertions + 5 wire-protocol HTTP tests',
+    stack: ['AWS KMS', 'DynamoDB TTL', 'API Gateway v2', 'OAuth 2.1', 'RFC 8628', 'ABAC LeadingKeys'],
+    repoUrl: 'https://github.com/openwebclient/openclient-security-plane',
+  },
+  {
+    id: 'engineering-rfcs',
+    category: 'systems',
+    tag: 'Executable Architecture Governance',
+    title: 'Engineering RFCs (RFC-001, RFC-002, RFC-003)',
+    impact: 'Specs backed by machine-verified AST, coverage & DAG cycle gates',
+    summary:
+      'Codifies modular client architecture, build-once delivery, and zero-trust security into a versioned JSON manifest consumed directly by CI gates—preventing architecture drift and circular workspace dependencies.',
+    proof: 'Pinned v2.7 manifest · Tier-1 spec-to-manifest parity CI · Zero circular dependencies',
+    stack: ['RFC Governance', 'AST Linting', 'DAG Cycle Detection', 'SARIF', 'GitHub Actions'],
+    repoUrl: 'https://github.com/bbcawodu/engineering-rfcs',
+  },
+  {
+    id: 'cs-guides',
+    category: 'systems',
+    tag: 'First-Principles Systems & Theory',
+    title: 'Computer Science & Principal Engineering Guides',
+    impact: 'Algorithms, computability, distributed systems & executive RFC craft',
+    summary:
+      'Open-source first-principles study guides covering computational theory, algorithmic complexity, Principal-level RFC writing, and translating architectural intuition into measurable business outcomes.',
+    proof: 'Cross-audited diagrams, rigorous notation & open-source MIT repository',
+    stack: ['Algorithms', 'Computability', 'System Design', 'Technical Strategy', 'Documentation'],
+    repoUrl: 'https://github.com/bbcawodu/ComputerScienceGuide',
+  },
+]);
+
+export const EXPERIENCE_TIMELINE: ReadonlyArray<ExperienceEntry> = Object.freeze([
+  {
+    period: '2021 — 2025',
+    org: 'Crunchyroll (Sony Pictures)',
+    role: 'Staff Software Engineer · Living Room & Client Platform',
+    scope: '~20M paid subscribers · Samsung Tizen, LG webOS, Hisense VIDAA, Vizio, Sky, TitanOS',
+    highlights: [
+      'Architected platform-decoupling and dependency-injection layers across 180+ shared TypeScript/React/Redux packages so one client core shipped reliably across legacy and modern Smart TV OEMs.',
+      'Engineered build-once / deploy-anywhere SPA and AWS CloudFront/S3 delivery workflows enabling live PR preview environments and safer multi-platform releases.',
+      'Diagnosed and hardened dash.js MSE, ABR, Widevine/PlayReady DRM, and memory-constrained TV playback edge cases on legacy Chromium 53–70 hardware.',
+    ],
+  },
+  {
+    period: 'Prior Roles',
+    org: 'JPMorgan Chase · The Home Depot · Care Advisors',
+    role: 'Senior / Full-Stack Software Engineer',
+    scope: 'Regulated fintech, high-traffic retail web & healthcare navigation platforms',
+    highlights: [
+      'Built resilient React/TypeScript/Node.js/Python web platforms and AWS backend services under strict enterprise compliance and reliability requirements.',
+      'Delivered end-to-end healthcare benefits navigation software combining systems rigor with pre-med and biomedical engineering fluency from Northwestern University.',
+    ],
+  },
+]);
+
+export const SKILL_GROUPS: ReadonlyArray<SkillGroup> = Object.freeze([
+  {
+    title: 'Client & Living Room',
+    icon: '📺',
+    items: [
+      { label: 'TypeScript (Strict)', core: true },
+      { label: 'Web Components', core: true },
+      { label: 'React & Redux', core: true },
+      { label: 'Samsung Tizen' },
+      { label: 'LG webOS' },
+      { label: 'Hisense VIDAA' },
+      { label: 'Spatial LRUD' },
+      { label: 'Legacy ES2017 TVs' },
+    ],
+  },
+  {
+    title: 'Video & Streaming',
+    icon: '🎬',
+    items: [
+      { label: 'Shaka Player', core: true },
+      { label: 'dash.js / MSE', core: true },
+      { label: 'HLS / DASH / ABR', core: true },
+      { label: 'Widevine / PlayReady DRM' },
+      { label: 'WebVTT / ASS Subtitles' },
+      { label: 'Live IPTV / M3U' },
+      { label: 'QoS Telemetry' },
+    ],
+  },
+  {
+    title: 'Cloud & Edge Delivery',
+    icon: '☁',
+    items: [
+      { label: 'AWS CDK', core: true },
+      { label: 'CloudFront & S3 OAC', core: true },
+      { label: 'Build-Once SPAs', core: true },
+      { label: 'DynamoDB' },
+      { label: 'AWS KMS & IAM' },
+      { label: 'API Gateway / Lambda' },
+      { label: 'Terraform' },
+      { label: 'GitHub Actions' },
+    ],
+  },
+  {
+    title: 'Backend & Tooling',
+    icon: '⚙',
+    items: [
+      { label: 'Node.js', core: true },
+      { label: 'Python', core: true },
+      { label: 'OpenAPI / REST', core: true },
+      { label: 'OAuth 2.1 / RFC 8628' },
+      { label: 'Monorepo Architecture' },
+      { label: 'AST & DAG CI Gates' },
+      { label: 'Headless Chromium E2E' },
+    ],
+  },
+]);
