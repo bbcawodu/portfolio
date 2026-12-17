@@ -1,4 +1,4 @@
-/** Styles for Funimation/Crunchyroll Before-vs-After impact cards and the 22-package npm directory. */
+/** Styles for Funimation/Crunchyroll Before-vs-After impact cards and the live published npm package directory. */
 export const PORTFOLIO_SECTION_STYLES = `
   .deliverables-grid { display: grid; gap: 1.15rem; margin-bottom: 2rem; }
   .deliv-card {

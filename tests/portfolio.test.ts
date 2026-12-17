@@ -10,6 +10,7 @@ import {
   OPENCLIENT_PACKAGES,
   PORTFOLIO_PAGES,
   PORTFOLIO_SYSTEMS,
+  PRIOR_CAREER_ROLES,
   SELF_TOOLING_STACK,
   STREAMING_CAREER_DELIVERABLES,
   TOTAL_PUBLISHED_PACKAGES,
@@ -45,6 +46,13 @@ describe('Bradley Awodu Platform-Agnostic Multi-Page Portfolio', () => {
     for (const deliv of STREAMING_CAREER_DELIVERABLES) {
       assert.ok(impactHtml.includes(deliv.title.replace(/&/g, '&amp;')), `Expected deliverable: ${deliv.title}`);
     }
+    assert.deepEqual(
+      PRIOR_CAREER_ROLES.map((r) => r.org),
+      ['JPMorgan Chase', 'The Home Depot (Blinds.com)', 'Care Advisors'],
+      'Prior career roles must match verified resume history with zero fabricated entries',
+    );
+    assert.ok(impactHtml.includes('Care Advisors'));
+    assert.ok(!/texas a&m/i.test(impactHtml), 'Portfolio must not contain unverified biographical entries');
 
     const systemsHtml = renderPortfolioHtml('/', 'systems');
     for (const sys of PORTFOLIO_SYSTEMS) {
