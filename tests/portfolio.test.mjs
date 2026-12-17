@@ -44,7 +44,8 @@ describe('Bradley Awodu Portfolio (Built With Own Tooling)', () => {
     }
 
     assert.ok(html.includes('data-filter="healthcare"'), 'Expected Healthcare / HIPAA filter tab');
-    assert.ok(html.includes('HIPAA-Aligned Client Portal Architecture (Private AWS)'));
+    assert.ok(html.includes('Regulated Clinical &amp; Air-Gapped Enclave Portal Architecture'));
+    assert.ok(html.includes('https://build-once-spa.github.io/Build-Once-SPA-Platform/'));
     assert.equal(BUILD_ONCE_ROI_ROWS.length, 5);
   });
 

@@ -113,7 +113,7 @@ export function renderPortfolioHtml(basePath: string): string {
           <div class="filter-bar" role="tablist" aria-label="Filter systems by domain">
             <button type="button" class="filter-btn active" data-filter="all">All (7)</button>
             <button type="button" class="filter-btn" data-filter="streaming">Streaming &amp; Smart TV (2)</button>
-            <button type="button" class="filter-btn" data-filter="healthcare">Healthcare / HIPAA · Private AWS (3)</button>
+            <button type="button" class="filter-btn" data-filter="healthcare">Healthcare / HIPAA &amp; GovCloud (3)</button>
             <button type="button" class="filter-btn" data-filter="edge">Edge &amp; Build-Once (2)</button>
             <button type="button" class="filter-btn" data-filter="security">Zero-Trust Security (2)</button>
             <button type="button" class="filter-btn" data-filter="systems">RFCs &amp; CS Rigor (2)</button>
