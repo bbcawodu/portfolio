@@ -63,3 +63,10 @@ npm run preview
 - **Next Logical Steps:**
   - Explore the underlying delivery platform: [**Build-Once-SPA-Platform ↗**](https://github.com/build-once-spa/Build-Once-SPA-Platform)
   - Inspect the governing engineering standards: [**OpenClient Engineering RFCs ↗**](https://github.com/bbcawodu/engineering-rfcs)
+
+
+---
+
+## AI-Assisted Contributions (`RFC-004`)
+
+All AI-assisted edits in this repository follow [**RFC-004 — AI Usage, Agentic Governance & Verification Invariants ↗**](https://github.com/bbcawodu/engineering-rfcs/blob/main/rfcs/rfc-004/README.md) and [`AGENTS.md`](./AGENTS.md): line-by-line human ownership, post-edit test/E2E verification, zero fabricated career or metric claims, and strictly deterministic CI gates (`FM-2`).
