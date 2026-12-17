@@ -92,7 +92,9 @@ describe('Bradley Awodu Platform-Agnostic Multi-Page Portfolio', () => {
     await fs.access(path.join(distDir, hashed[0]));
     await assert.rejects(() => fs.access(path.join(distDir, '.nojekyll')), 'Raw build must stay platform-agnostic (no .nojekyll)');
 
-    const version = JSON.parse(await fs.readFile(path.join(distDir, 'version.json'), 'utf8'));
+    const version = JSON.parse(await fs.readFile(path.join(distDir, 'version.json'), 'utf8')) as {
+      appName?: string;
+    };
     assert.equal(version.appName, 'bradley-awodu-portfolio');
   });
 });
