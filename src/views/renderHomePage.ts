@@ -4,6 +4,8 @@ import {
   getPublishedPackageVersion,
   npmPackageUrl,
   ORGANIZATIONS_AND_PLATFORMS,
+  PERSONA_HERO_LENSES,
+  PERSONA_LENS_ORDER,
   PORTFOLIO_FACTS,
   STRUCTURAL_IMPACT_HIGHLIGHTS,
   TOTAL_PUBLISHED_PACKAGES,
@@ -46,12 +48,21 @@ export function renderHomePage(basePath: string, isFile: boolean): string {
     <section class="hero">
       <div class="wrap hero-grid">
         <div>
-          <div class="kicker"><span class="kicker-dot" aria-hidden="true"></span>Staff Software Engineer · Client Platforms &amp; Streaming</div>
-          <h1>I build the client platforms behind the screen.</h1>
-          <p class="hero-lead">Multi-OEM Smart TV architectures, build-once edge delivery pipelines, adaptive video engines, and zero-framework web systems — unifying 14+ living-room platforms serving 20M+ viewers across Funimation &amp; Crunchyroll (Sony).</p>
+          <div id="hero-lens-kicker" class="kicker"><span class="kicker-dot" aria-hidden="true"></span>Staff Software Engineer · Client Platforms &amp; Streaming</div>
+          <h1 id="hero-lens-headline">I build the client platforms behind the screen.</h1>
+          <p id="hero-lens-lead" class="hero-lead">Multi-OEM Smart TV architectures, build-once edge delivery pipelines, adaptive video engines, and zero-framework web systems — unifying 14+ living-room platforms serving 20M+ viewers across Funimation &amp; Crunchyroll (Sony).</p>
+          <div class="persona-lens-wrap" aria-label="Role framing selector">
+            <span class="persona-lens-label">Viewing as:</span>
+            <div class="persona-lens-strip" role="tablist" aria-label="Tailor portfolio highlights by role">
+              ${PERSONA_LENS_ORDER.map((id, idx) => {
+                const entry = PERSONA_HERO_LENSES[id];
+                return `<button type="button" role="tab" tabindex="${idx === 0 ? '0' : '-1'}" aria-selected="${idx === 0 ? 'true' : 'false'}" class="persona-lens-pill${idx === 0 ? ' active' : ''}" data-hero-lens="${id}">${escapeHtml(entry.tabLabel)}</button>`;
+              }).join('')}
+            </div>
+          </div>
           <ul class="facts">${PORTFOLIO_FACTS.map((f) => `<li>${escapeHtml(f)}</li>`).join('')}</ul>
           <div class="cta-row">
-            <a class="btn primary" href="${href('impact')}" data-route-id="impact">Funimation &amp; Crunchyroll Impact →</a>
+            <a id="hero-primary-cta" class="btn primary" href="${href('impact')}" data-route-id="impact">Funimation &amp; Crunchyroll Impact →</a>
             <a class="btn" href="${href('systems')}" data-route-id="systems">Live Systems &amp; Demos →</a>
             <a class="btn" href="${briefPdfUrl}" target="_blank" rel="noopener">1-Page Principal Brief (PDF) ↗</a>
             <a class="btn" href="${href('packages')}" data-route-id="packages">${TOTAL_PUBLISHED_PACKAGES} npm Packages →</a>
@@ -60,18 +71,20 @@ export function renderHomePage(basePath: string, isFile: boolean): string {
 
         <aside class="impact-panel" aria-label="Structural Engineering Impact Summary">
           <div class="impact-panel-head">
-            <span>Structural Impact &amp; Leverage</span>
-            <span>Verified Record</span>
+            <span id="hero-panel-left">Structural Impact &amp; Leverage</span>
+            <span id="hero-panel-right">Verified Record</span>
           </div>
-          ${STRUCTURAL_IMPACT_HIGHLIGHTS.map(
-            (item) => `
-              <div class="impact-metric-row">
-                <span class="impact-metric-label">${escapeHtml(item.label)}</span>
-                <span class="impact-metric-val">${escapeHtml(item.metric)}</span>
-                <span class="impact-metric-detail">${escapeHtml(item.detail)}</span>
-              </div>
-            `,
-          ).join('')}
+          <div id="hero-impact-metrics">
+            ${STRUCTURAL_IMPACT_HIGHLIGHTS.map(
+              (item) => `
+                <div class="impact-metric-row">
+                  <span class="impact-metric-label">${escapeHtml(item.label)}</span>
+                  <span class="impact-metric-val">${escapeHtml(item.metric)}</span>
+                  <span class="impact-metric-detail">${escapeHtml(item.detail)}</span>
+                </div>
+              `,
+            ).join('')}
+          </div>
           <div class="impact-footnote">Audit footnote: corroborated by 4,224 production commits across 35 Sony streaming repos (Funimation &amp; Crunchyroll).</div>
         </aside>
       </div>

@@ -109,7 +109,7 @@ export function bindGuidedTour(
     bindEl(btn, 'click', () => {
       const stepId = btn.dataset['tourStep'] as GuidedTourStepId | undefined;
       if (stepId === 'role' || stepId === 'jwks') {
-        const sel = stepId === 'role' ? 'button[data-perspective-tab]' : '#btn-verify-aws-jwks';
+        const sel = stepId === 'role' ? 'button[data-hero-lens], button[data-perspective-tab]' : '#btn-verify-aws-jwks';
         const target = rootEl.querySelector<HTMLButtonElement>(sel);
         if (target) target.focus();
         else onNavigate?.('systems');
@@ -123,7 +123,7 @@ export function bindGuidedTour(
     });
   });
 
-  rootEl.querySelectorAll<HTMLButtonElement>('button[data-perspective-tab]').forEach((tab) => {
+  rootEl.querySelectorAll<HTMLButtonElement>('button[data-perspective-tab], button[data-hero-lens]').forEach((tab) => {
     bindEl(tab, 'click', () => markDone('role'));
     bindEl(tab, 'keydown', (ev: Event) => {
       const key = (ev as KeyboardEvent).key;

@@ -65,8 +65,12 @@ export function mountPortfolio(rootEl: HTMLElement | null): void {
 
     if (pushUrl && typeof history !== 'undefined' && typeof history.pushState === 'function') {
       const nextHref = buildPortfolioHref(pageId, basePath, isFile);
-      if (isFile && typeof location !== 'undefined') location.hash = nextHref;
-      else history.pushState({ pageId }, '', nextHref);
+      if (isFile && typeof location !== 'undefined') {
+        location.hash = nextHref;
+      } else {
+        const search = typeof location !== 'undefined' ? location.search : '';
+        history.pushState({ pageId }, '', `${nextHref}${search}`);
+      }
     }
 
     ensurePortfolioHeadStyles();
@@ -84,6 +88,8 @@ export function mountPortfolio(rootEl: HTMLElement | null): void {
       },
       () => probeAwsJwksEndpoint(),
       displayMatrix,
+      basePath,
+      isFile,
     );
   };
 
