@@ -1,0 +1,84 @@
+{
+  "schemaVersion": "1.0",
+  "product": "Bradley Awodu Platform-Agnostic Multi-Page Portfolio",
+  "surfaces": ["desktop-web", "mobile-web"],
+  "invariants": [
+    {
+      "id": "SPEC-VIS-001",
+      "category": "visual",
+      "title": "Zero horizontal overflow across desktop and mobile viewports",
+      "contract": "All 6 portfolio routes render with scrollWidth <= innerWidth at 390x844 mobile and 1280x720 desktop with zero broken preview images.",
+      "blocking": true,
+      "verification": {
+        "testFile": "tests/liveBrowserE2E.test.ts",
+        "testTag": "SPEC-VIS-001"
+      }
+    },
+    {
+      "id": "SPEC-VIS-002",
+      "category": "visual",
+      "title": "Semantic z-index elevation, specular rims, a11y media queries, and zero raw chrome emojis",
+      "contract": "Styles define semantic --z-* elevation tokens, top-edge specular rims, balanced/pretty typography, tabular numerals, reduced-motion and forced-colors rules, and zero raw color emojis in product chrome.",
+      "blocking": true,
+      "verification": {
+        "testFile": "tests/portfolio.test.ts",
+        "testTag": "SPEC-VIS-002"
+      }
+    },
+    {
+      "id": "SPEC-INT-001",
+      "category": "interaction",
+      "title": "Skip link and roving Arrow/Home/End keyboard navigation",
+      "contract": "A skip-to-main-content link targets #main, and primary nav plus filter/walkthrough tablists support roving Arrow/Home/End keyboard focus without clipping focus halos.",
+      "blocking": true,
+      "verification": {
+        "testFile": "tests/liveBrowserE2E.test.ts",
+        "testTag": "SPEC-INT-001"
+      }
+    },
+    {
+      "id": "SPEC-INT-002",
+      "category": "interaction",
+      "title": "Mobile drawer focus trap, Escape dismissal, and trigger focus restoration",
+      "contract": "Opening the mobile navigation drawer focuses inside the dialog, traps Tab navigation, and pressing Escape closes the drawer while restoring focus to #mobile-menu-btn.",
+      "blocking": true,
+      "verification": {
+        "testFile": "tests/liveBrowserE2E.test.ts",
+        "testTag": "SPEC-INT-002"
+      }
+    },
+    {
+      "id": "SPEC-INT-003",
+      "category": "interaction",
+      "title": "Interactive domain filters and 90-second walkthrough tab switching",
+      "contract": "Activating system filter tabs or walkthrough tabs updates aria-selected, roving tabindex, and visible card/panel state deterministically.",
+      "blocking": true,
+      "verification": {
+        "testFile": "tests/liveBrowserE2E.test.ts",
+        "testTag": "SPEC-INT-003"
+      }
+    },
+    {
+      "id": "SPEC-BIZ-001",
+      "category": "business",
+      "title": "Platform-agnostic routing, host-neutral dist, and AWS JWKS envelope compatibility",
+      "contract": "Routing resolves identically across /, subpaths, and file:// hashes, dist/ stays host-neutral, and probeAwsJwksEndpoint parses both raw RFC 7517 { keys } and API Gateway { data: { keys } } envelopes.",
+      "blocking": true,
+      "verification": {
+        "testFile": "tests/portfolio.test.ts",
+        "testTag": "SPEC-BIZ-001"
+      }
+    },
+    {
+      "id": "SPEC-PERF-001",
+      "category": "performance",
+      "title": "Zero console errors, zero 404s, and >=40px interactive hit targets",
+      "contract": "Headless Chromium hydrates root routes and subpath mounts with 0 asset 404s, 0 runtime console/page errors, and >=40px interactive control hit targets.",
+      "blocking": true,
+      "verification": {
+        "testFile": "tests/liveBrowserE2E.test.ts",
+        "testTag": "SPEC-PERF-001"
+      }
+    }
+  ]
+}

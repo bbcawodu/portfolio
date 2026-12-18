@@ -4,7 +4,7 @@ export const PORTFOLIO_SECTION_STYLES = `
   .deliv-card {
     background: var(--surface); border: 1px solid var(--line-subtle);
     border-inline-start: 3px solid var(--accent); border-radius: 16px;
-    padding: 1.3rem 1.35rem; display: grid; gap: 0.75rem;
+    box-shadow: var(--surface-rim); padding: 1.3rem 1.35rem; display: grid; gap: 0.75rem;
   }
   .deliv-card[hidden] { display: none; }
   .deliv-top { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 0.5rem; }
@@ -31,7 +31,7 @@ export const PORTFOLIO_SECTION_STYLES = `
   .prior-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(270px, 100%), 1fr)); gap: 1rem; }
   .prior-card {
     background: var(--surface); border: 1px solid var(--line-subtle);
-    border-radius: 14px; padding: 1.1rem 1.2rem; display: flex; flex-direction: column; gap: 0.38rem;
+    border-radius: 14px; box-shadow: var(--surface-rim); padding: 1.1rem 1.2rem; display: flex; flex-direction: column; gap: 0.38rem;
   }
   .prior-card h4 { margin: 0; font-size: 1rem; }
   .prior-card p { margin: 0; font-size: 0.86rem; color: var(--muted); }
@@ -44,7 +44,8 @@ export const PORTFOLIO_SECTION_STYLES = `
   .pkg-link-card {
     display: flex; flex-direction: column; gap: 0.36rem;
     background: var(--surface); border: 1px solid var(--line-subtle); border-radius: 12px;
-    padding: 0.9rem 1rem; transition: border-color 140ms ease, transform 140ms ease;
+    box-shadow: var(--surface-rim); padding: 0.9rem 1rem;
+    transition: border-color 140ms var(--ease-spring), transform 140ms var(--ease-spring);
   }
   @media (hover: hover) { .pkg-link-card:hover { border-color: var(--line); transform: translateY(-1px); } }
   .pkg-link-head { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; }
@@ -64,20 +65,20 @@ export const PORTFOLIO_SECTION_STYLES = `
 
   .sys-preview {
     display: block; border-radius: 10px; overflow: hidden; margin-bottom: 0.35rem;
-    border: 1px solid var(--line-subtle); background: #050a11; aspect-ratio: 16 / 9;
+    border: 1px solid var(--line-subtle); aspect-ratio: 16 / 9;
   }
   .sys-preview img {
     width: 100%; height: 100%; object-fit: cover; object-position: top center;
-    display: block; transition: transform 220ms ease;
+    display: block; transition: transform 220ms var(--ease-spring);
   }
-  .sys-preview:hover img { transform: scale(1.025); }
+  @media (hover: hover) { .sys-preview:hover img { transform: scale(1.025); } }
   .systems-grid { gap: 1.35rem; }
   .sys-card { padding: 1.3rem 1.4rem; gap: 0.72rem; }
   .deliv-card { padding: 1.3rem 1.4rem; gap: 0.78rem; }
   .jwks-bar {
     display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.9rem;
     background: var(--surface); border: 1px solid var(--line-subtle); border-inline-start: 4px solid var(--accent-cyan);
-    border-radius: 12px; padding: 0.95rem 1.15rem; margin-bottom: 1.25rem;
+    box-shadow: var(--surface-rim); border-radius: 12px; padding: 0.95rem 1.15rem; margin-bottom: 1.25rem;
   }
   .jwks-copy { display: grid; gap: 0.2rem; }
   .jwks-title { font-weight: 700; font-size: 0.92rem; color: var(--text); }
@@ -87,11 +88,11 @@ export const PORTFOLIO_SECTION_STYLES = `
   abbr[title] { text-decoration: underline dotted var(--accent-cyan); text-underline-offset: 3px; cursor: help; }
   .glossary-panel {
     background: var(--surface); border: 1px solid var(--line-subtle); border-radius: 12px;
-    padding: 0.85rem 1rem; font-size: 0.83rem;
+    box-shadow: var(--surface-rim); padding: 0.65rem 1rem; font-size: 0.83rem;
   }
   .glossary-summary {
     list-style: none; cursor: pointer; display: flex; justify-content: space-between;
-    align-items: center; flex-wrap: wrap; gap: 0.5rem; color: var(--text);
+    align-items: center; flex-wrap: wrap; gap: 0.5rem; min-height: 40px; color: var(--text);
   }
   .glossary-summary::-webkit-details-marker { display: none; }
   .glossary-chip {

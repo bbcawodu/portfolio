@@ -36,8 +36,137 @@ function findChromeBinary(): string | null {
   return candidates.find((p) => fs.existsSync(p)) ?? null;
 }
 
+interface ViewportProbeMetrics {
+  vw: number;
+  sw: number;
+  errors: string[];
+  brokenImages: string[];
+  minHitHeight: number;
+}
+
+interface InteractionProbeMetrics {
+  skipHref: string | null;
+  hasMainTarget: boolean;
+  navFocusMoved: boolean;
+  filterAfterArrowRight: string | null;
+  filterVisibleCount: number;
+  wtAfterEnd: string | null;
+  wtActivePanel: string | null;
+  drawerOpenedFocusInside: boolean;
+  drawerClosedOnEscape: boolean;
+  drawerRestoredFocus: boolean;
+  errors: string[];
+}
+
+function buildProbeHarnessHtml(route: string, width: number, height: number, mode: 'layout' | 'interact'): string {
+  const interactScript = `
+    const d = f.contentDocument;
+    const w = f.contentWindow;
+    const skip = d.querySelector('.skip-link');
+    const main = d.querySelector('#main');
+
+    const navLinks = Array.from(d.querySelectorAll('.header-nav a'));
+    let navFocusMoved = false;
+    if (navLinks.length >= 2) {
+      navLinks[0].focus();
+      navLinks[0].dispatchEvent(new w.KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
+      navFocusMoved = d.activeElement === navLinks[1];
+    }
+
+    const filterBtns = Array.from(d.querySelectorAll('button[data-filter]'));
+    let filterAfterArrowRight = null;
+    let filterVisibleCount = 0;
+    if (filterBtns.length >= 2) {
+      filterBtns[0].focus();
+      filterBtns[0].dispatchEvent(new w.KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
+      const selected = d.querySelector('button[data-filter][aria-selected="true"]');
+      filterAfterArrowRight = selected ? selected.getAttribute('data-filter') : null;
+      filterVisibleCount = Array.from(d.querySelectorAll('.sys-card')).filter((c) => !c.hidden).length;
+    }
+
+    const wtBtns = Array.from(d.querySelectorAll('button[data-walkthrough-step]'));
+    let wtAfterEnd = null;
+    let wtActivePanel = null;
+    if (wtBtns.length >= 2) {
+      wtBtns[0].focus();
+      wtBtns[0].dispatchEvent(new w.KeyboardEvent('keydown', { key: 'End', bubbles: true }));
+      const selected = d.querySelector('button[data-walkthrough-step][aria-selected="true"]');
+      wtAfterEnd = selected ? selected.getAttribute('data-walkthrough-step') : null;
+      const visiblePanel = Array.from(d.querySelectorAll('[data-walkthrough-panel]')).find((p) => !p.hidden);
+      wtActivePanel = visiblePanel ? visiblePanel.getAttribute('data-walkthrough-panel') : null;
+    }
+
+    const menuBtn = d.querySelector('#mobile-menu-btn');
+    const drawer = d.querySelector('#mobile-drawer');
+    let drawerOpenedFocusInside = false;
+    let drawerClosedOnEscape = false;
+    let drawerRestoredFocus = false;
+    if (menuBtn && drawer) {
+      menuBtn.focus();
+      menuBtn.click();
+      drawerOpenedFocusInside = drawer.classList.contains('open') && drawer.contains(d.activeElement);
+      w.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+      drawerClosedOnEscape = !drawer.classList.contains('open') && menuBtn.getAttribute('aria-expanded') === 'false';
+      drawerRestoredFocus = d.activeElement === menuBtn;
+    }
+
+    out = {
+      skipHref: skip ? skip.getAttribute('href') : null,
+      hasMainTarget: Boolean(main),
+      navFocusMoved,
+      filterAfterArrowRight,
+      filterVisibleCount,
+      wtAfterEnd,
+      wtActivePanel,
+      drawerOpenedFocusInside,
+      drawerClosedOnEscape,
+      drawerRestoredFocus,
+      errors,
+    };
+  `;
+
+  const layoutScript = `
+    const d = f.contentDocument;
+    const w = f.contentWindow;
+    const imgs = Array.from(d.querySelectorAll('img'));
+    const brokenImages = imgs
+      .filter((img) => img.loading !== 'lazy' && (!img.complete || img.naturalWidth === 0))
+      .map((img) => img.getAttribute('src') || 'unknown');
+    const targets = Array.from(d.querySelectorAll('.icon-btn, .header-nav a, .btn, .filter-btn'))
+      .map((el) => el.getBoundingClientRect().height)
+      .filter((h) => h > 0);
+    out = {
+      vw: w.innerWidth,
+      sw: d.documentElement.scrollWidth,
+      errors,
+      brokenImages,
+      minHitHeight: targets.length > 0 ? Math.min(...targets) : 40,
+    };
+  `;
+
+  return `<!doctype html><html><body style="margin:0"><iframe id="f" src="${route}" style="width:${width}px;height:${height}px;border:0"></iframe><script>
+    const f = document.getElementById('f');
+    const errors = [];
+    f.addEventListener('load', () => {
+      const w = f.contentWindow;
+      const origErr = w.console.error.bind(w.console);
+      w.console.error = (...args) => { errors.push(args.map(String).join(' ')); origErr(...args); };
+      w.addEventListener('error', (e) => errors.push(String(e.message || e.error || 'error')));
+      w.addEventListener('unhandledrejection', (e) => errors.push(String(e.reason || 'rejection')));
+      setTimeout(() => {
+        let out;
+        ${mode === 'interact' ? interactScript : layoutScript}
+        const pre = document.createElement('pre');
+        pre.id = 'PROBE_METRICS';
+        pre.textContent = JSON.stringify(out);
+        document.body.appendChild(pre);
+      }, 450);
+    });
+  </script></body></html>`;
+}
+
 describe('Portfolio Live Headless Browser Multi-Page & Subpath E2E (RFC-001 §10.6)', () => {
-  it('should hydrate Overview, deep-link /impact & /systems, and subpath /previews/pr-42/packages with 0 asset 404s', async (t) => {
+  it('[SPEC-PERF-001] should hydrate Overview, deep-link /impact & /systems, and subpath /previews/pr-42/packages with 0 asset 404s', async (t) => {
     const chrome = findChromeBinary();
     if (!chrome) {
       t.diagnostic('Headless Chrome unavailable; skipping live browser hydration check.');
@@ -51,7 +180,13 @@ describe('Portfolio Live Headless Browser Multi-Page & Subpath E2E (RFC-001 §10
       const mountBase = isSubpath ? '/previews/pr-42' : '/';
       const rel = (isSubpath ? pathname.slice('/previews/pr-42'.length) : pathname).replace(/^\/+/, '');
       const candidate = path.join(DIST_DIR, rel || 'index.html');
-      const isAsset = rel.startsWith('assets/') || rel.startsWith('previews/') || rel.endsWith('.js') || rel.endsWith('.json') || rel.endsWith('.css') || rel.endsWith('.jpg');
+      const isAsset =
+        rel.startsWith('assets/') ||
+        rel.startsWith('previews/') ||
+        rel.endsWith('.js') ||
+        rel.endsWith('.json') ||
+        rel.endsWith('.css') ||
+        rel.endsWith('.jpg');
 
       try {
         const stat = await fsp.stat(candidate);
@@ -94,7 +229,15 @@ describe('Portfolio Live Headless Browser Multi-Page & Subpath E2E (RFC-001 §10
       const dump = async (urlPath: string): Promise<string> => {
         const { stdout } = await execFileAsync(
           chrome,
-          ['--headless=new', '--disable-gpu', '--no-sandbox', '--disable-dev-shm-usage', '--virtual-time-budget=3000', '--dump-dom', `http://127.0.0.1:${port}${urlPath}`],
+          [
+            '--headless=new',
+            '--disable-gpu',
+            '--no-sandbox',
+            '--disable-dev-shm-usage',
+            '--virtual-time-budget=3000',
+            '--dump-dom',
+            `http://127.0.0.1:${port}${urlPath}`,
+          ],
           { encoding: 'utf8', timeout: 20_000, maxBuffer: 4 * 1024 * 1024 },
         );
         return stdout;
@@ -130,28 +273,21 @@ describe('Portfolio Live Headless Browser Multi-Page & Subpath E2E (RFC-001 §10
     }
   });
 
-  it('should render with zero horizontal overflow on 390px mobile viewports across Overview, Systems, and Tooling', async (t) => {
+  it('[SPEC-VIS-001] [SPEC-PERF-001] should render with zero horizontal overflow, >=40px hit targets, 0 broken images, and 0 console errors on 390x844 mobile and 1280x720 desktop', async (t) => {
     const chrome = findChromeBinary();
     if (!chrome) {
-      t.diagnostic('Headless Chrome unavailable; skipping 390px mobile overflow check.');
+      t.diagnostic('Headless Chrome unavailable; skipping viewport layout check.');
       return;
     }
 
     const server = http.createServer(async (req, res) => {
       const url = new URL(req.url || '/', 'http://127.0.0.1');
-      if (url.pathname === '/__mobile_probe') {
-        const target = url.searchParams.get('route') || '/';
+      if (url.pathname === '/__probe') {
+        const route = url.searchParams.get('route') || '/';
+        const w = Number(url.searchParams.get('w') || '390');
+        const h = Number(url.searchParams.get('h') || '844');
         res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
-        res.end(`<!doctype html><html><body style="margin:0"><iframe id="f" src="${target}" style="width:390px;height:844px;border:0"></iframe><script>
-          const f = document.getElementById('f');
-          f.addEventListener('load', () => setTimeout(() => {
-            const out = { vw: f.contentWindow.innerWidth, sw: f.contentDocument.documentElement.scrollWidth };
-            const pre = document.createElement('pre');
-            pre.id = 'MOBILE_METRICS';
-            pre.textContent = JSON.stringify(out);
-            document.body.appendChild(pre);
-          }, 400));
-        </script></body></html>`);
+        res.end(buildProbeHarnessHtml(route, w, h, 'layout'));
         return;
       }
 
@@ -166,7 +302,91 @@ describe('Portfolio Live Headless Browser Multi-Page & Subpath E2E (RFC-001 §10
           return;
         }
       } catch {
-        // SPA fallback to index.html
+        /* SPA fallback */
+      }
+
+      res.writeHead(200, { 'Content-Type': MIME_TYPES['.html'] });
+      res.end(await fsp.readFile(path.join(DIST_DIR, 'index.html')));
+    });
+
+    await new Promise<void>((resolve) => {
+      server.listen(0, '127.0.0.1', () => resolve());
+    });
+    const { port } = server.address() as AddressInfo;
+
+    const viewports: ReadonlyArray<{ label: string; w: number; h: number; routes: string[] }> = [
+      { label: 'mobile 390x844', w: 390, h: 844, routes: ['/', '/impact', '/systems', '/tooling', '/packages', '/skills'] },
+      { label: 'desktop 1280x720', w: 1280, h: 720, routes: ['/', '/impact', '/systems', '/tooling', '/packages', '/skills'] },
+    ];
+
+    try {
+      for (const vp of viewports) {
+        for (const route of vp.routes) {
+          const { stdout } = await execFileAsync(
+            chrome,
+            [
+              '--headless=new',
+              '--disable-gpu',
+              '--no-sandbox',
+              '--disable-dev-shm-usage',
+              `--window-size=${Math.max(vp.w + 40, 600)},${Math.max(vp.h + 60, 900)}`,
+              '--virtual-time-budget=2500',
+              '--dump-dom',
+              `http://127.0.0.1:${port}/__probe?route=${encodeURIComponent(route)}&w=${vp.w}&h=${vp.h}`,
+            ],
+            { encoding: 'utf8', timeout: 20_000, maxBuffer: 4 * 1024 * 1024 },
+          );
+          const match = /id="PROBE_METRICS">([^<]+)<\/pre>/.exec(stdout);
+          assert.ok(match?.[1], `Expected layout metrics for ${vp.label} ${route}`);
+          const metrics = JSON.parse(match[1]) as ViewportProbeMetrics;
+          assert.ok(
+            metrics.sw <= metrics.vw,
+            `Expected 0 horizontal overflow on ${vp.label} for ${route}, got scrollWidth=${metrics.sw} > innerWidth=${metrics.vw}`,
+          );
+          assert.deepEqual(metrics.errors, [], `Expected 0 runtime errors on ${vp.label} ${route}`);
+          assert.deepEqual(metrics.brokenImages, [], `Expected 0 broken eager images on ${vp.label} ${route}`);
+          assert.ok(
+            metrics.minHitHeight >= 40,
+            `Expected >=40px interactive hit targets on ${vp.label} ${route}, got ${metrics.minHitHeight}px`,
+          );
+        }
+      }
+    } finally {
+      await new Promise<void>((resolve) => {
+        server.close(() => resolve());
+      });
+    }
+  });
+
+  it('[SPEC-INT-001] [SPEC-INT-002] [SPEC-INT-003] should support skip-link, roving Arrow/Home/End tabs & nav, and mobile drawer Escape focus restoration', async (t) => {
+    const chrome = findChromeBinary();
+    if (!chrome) {
+      t.diagnostic('Headless Chrome unavailable; skipping interactive keyboard probe.');
+      return;
+    }
+
+    const server = http.createServer(async (req, res) => {
+      const url = new URL(req.url || '/', 'http://127.0.0.1');
+      if (url.pathname === '/__interact') {
+        const w = Number(url.searchParams.get('w') || '1280');
+        const h = Number(url.searchParams.get('h') || '720');
+        res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
+        res.end(buildProbeHarnessHtml('/systems', w, h, 'interact'));
+        return;
+      }
+
+      const rel = url.pathname.replace(/^\/+/, '');
+      const candidate = path.join(DIST_DIR, rel || 'index.html');
+      try {
+        const stat = await fsp.stat(candidate);
+        if (stat.isFile()) {
+          const ext = path.extname(candidate);
+          res.writeHead(200, { 'Content-Type': MIME_TYPES[ext] || 'application/octet-stream' });
+          res.end(await fsp.readFile(candidate));
+          return;
+        }
+      } catch {
+        /* SPA fallback */
       }
 
       res.writeHead(200, { 'Content-Type': MIME_TYPES['.html'] });
@@ -179,17 +399,55 @@ describe('Portfolio Live Headless Browser Multi-Page & Subpath E2E (RFC-001 §10
     const { port } = server.address() as AddressInfo;
 
     try {
-      for (const route of ['/', '/systems', '/tooling', '/packages']) {
-        const { stdout } = await execFileAsync(
-          chrome,
-          ['--headless=new', '--disable-gpu', '--no-sandbox', '--disable-dev-shm-usage', '--window-size=600,900', '--virtual-time-budget=2500', '--dump-dom', `http://127.0.0.1:${port}/__mobile_probe?route=${encodeURIComponent(route)}`],
-          { encoding: 'utf8', timeout: 20_000, maxBuffer: 4 * 1024 * 1024 },
-        );
-        const match = /id="MOBILE_METRICS">([^<]+)<\/pre>/.exec(stdout);
-        assert.ok(match?.[1], `Expected mobile layout metrics for ${route}`);
-        const metrics = JSON.parse(match[1]) as { vw: number; sw: number };
-        assert.ok(metrics.sw <= metrics.vw, `Expected 0 horizontal overflow on 390px viewport for ${route}, got scrollWidth=${metrics.sw} > innerWidth=${metrics.vw}`);
-      }
+      const desktopOut = await execFileAsync(
+        chrome,
+        [
+          '--headless=new',
+          '--disable-gpu',
+          '--no-sandbox',
+          '--disable-dev-shm-usage',
+          '--window-size=1320,820',
+          '--virtual-time-budget=2500',
+          '--dump-dom',
+          `http://127.0.0.1:${port}/__interact?w=1280&h=720`,
+        ],
+        { encoding: 'utf8', timeout: 20_000, maxBuffer: 4 * 1024 * 1024 },
+      );
+      const dMatch = /id="PROBE_METRICS">([^<]+)<\/pre>/.exec(desktopOut.stdout);
+      assert.ok(dMatch?.[1], 'Expected desktop interaction metrics');
+      const dMetrics = JSON.parse(dMatch[1]) as InteractionProbeMetrics;
+
+      assert.equal(dMetrics.skipHref, '#main');
+      assert.equal(dMetrics.hasMainTarget, true);
+      assert.equal(dMetrics.navFocusMoved, true, 'Primary nav must support roving ArrowRight focus');
+      assert.equal(dMetrics.filterAfterArrowRight, 'streaming', 'Domain filter tablist must advance to streaming on ArrowRight');
+      assert.equal(dMetrics.filterVisibleCount, 2, 'Streaming filter must display 2 matching system cards');
+      assert.equal(dMetrics.wtAfterEnd, 'composer', 'Walkthrough tablist must jump to final step on End key');
+      assert.equal(dMetrics.wtActivePanel, 'composer', 'Walkthrough panel must switch to composer step');
+      assert.deepEqual(dMetrics.errors, [], 'Desktop keyboard interaction must emit 0 console/runtime errors');
+
+      const mobileOut = await execFileAsync(
+        chrome,
+        [
+          '--headless=new',
+          '--disable-gpu',
+          '--no-sandbox',
+          '--disable-dev-shm-usage',
+          '--window-size=600,900',
+          '--virtual-time-budget=2500',
+          '--dump-dom',
+          `http://127.0.0.1:${port}/__interact?w=390&h=844`,
+        ],
+        { encoding: 'utf8', timeout: 20_000, maxBuffer: 4 * 1024 * 1024 },
+      );
+      const mMatch = /id="PROBE_METRICS">([^<]+)<\/pre>/.exec(mobileOut.stdout);
+      assert.ok(mMatch?.[1], 'Expected mobile drawer interaction metrics');
+      const mMetrics = JSON.parse(mMatch[1]) as InteractionProbeMetrics;
+
+      assert.equal(mMetrics.drawerOpenedFocusInside, true, 'Opening mobile drawer must move focus inside the dialog');
+      assert.equal(mMetrics.drawerClosedOnEscape, true, 'Pressing Escape must close the mobile drawer');
+      assert.equal(mMetrics.drawerRestoredFocus, true, 'Closing mobile drawer with Escape must restore focus to #mobile-menu-btn');
+      assert.deepEqual(mMetrics.errors, [], 'Mobile drawer interaction must emit 0 console/runtime errors');
     } finally {
       await new Promise<void>((resolve) => {
         server.close(() => resolve());

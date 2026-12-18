@@ -7,13 +7,10 @@ import {
   OPENCLIENT_PACKAGE_COUNT,
   OPENCLIENT_PACKAGES,
   PORTFOLIO_SYSTEMS,
-  PRIOR_CAREER_ROLES,
   SELF_TOOLING_STACK,
-  SKILL_GROUPS,
-  STREAMING_CAREER_DELIVERABLES,
   type PublishedNpmPackage,
 } from '../data/index.ts';
-import { PORTFOLIO_ICONS, renderSkillIconSvg } from './icons.ts';
+import { PORTFOLIO_ICONS } from './icons.ts';
 
 /** Renders a 1-click live AWS KMS JWKS verification banner for the deployed Node.js 24 Security Plane. */
 export function renderLiveAwsJwksBarHtml(): string {
@@ -37,7 +34,7 @@ export function renderSystemsCardsHtml(basePath = '/'): string {
       : undefined;
     const previewHtml = imgSrc
       ? `<a class="sys-preview" href="${escapeHtml(item.liveUrl || item.repoUrl)}" target="_blank" rel="noopener">
-          <img src="${escapeHtml(imgSrc)}" alt="${escapeHtml(item.previewAlt || item.title)}" loading="lazy" width="960" height="540" />
+          <img src="${escapeHtml(imgSrc)}" alt="${escapeHtml(item.previewAlt || item.title)}" decoding="async" loading="lazy" width="960" height="540" />
         </a>`
       : '';
 
@@ -140,51 +137,4 @@ export function renderPublishedPackagesHtml(): string {
     <div class="pkg-group-title">@openwebclient/* — Zero-Framework Living-Room UI &amp; Streaming (${OPENCLIENT_PACKAGE_COUNT} Published Packages)</div>
     <div class="pkg-grid">${renderPackageGrid(OPENCLIENT_PACKAGES)}</div>
   `;
-}
-
-/** Renders Funimation & Crunchyroll deliverables with explicit before-vs-after cost & time impact. */
-export function renderCareerDeliverablesHtml(): string {
-  const deliverables = STREAMING_CAREER_DELIVERABLES.map((d) => {
-    const coKey = d.company.startsWith('Crunchyroll') ? 'crunchyroll' : 'funimation';
-    return `
-      <article class="deliv-card reveal" data-company="${coKey}">
-        <div class="deliv-top">
-          <span class="deliv-co">${escapeHtml(d.company)} · ${escapeHtml(d.role)} (${escapeHtml(d.period)})</span>
-          <span class="deliv-scope">${escapeHtml(d.evidenceScope)}</span>
-        </div>
-        <h3>${escapeHtml(d.title)}</h3>
-        <p class="deliv-desc">${escapeHtml(d.whatIDelivered)}</p>
-        <div class="ba-grid">
-          <div class="ba-box"><span class="ba-label">Before</span>${escapeHtml(d.beforeState)}</div>
-          <div class="ba-box"><span class="ba-label">After My Delivery</span>${escapeHtml(d.afterState)}</div>
-          <div class="ba-box impact"><span class="ba-label">Cost &amp; Time Impact</span><strong>${escapeHtml(d.costAndTimeImpact)}</strong></div>
-        </div>
-      </article>
-    `;
-  }).join('');
-
-  const prior = PRIOR_CAREER_ROLES.map(
-    (r) => `
-      <div class="prior-card reveal">
-        <span class="exp-meta">${escapeHtml(r.period)} · ${escapeHtml(r.org)}</span>
-        <h4>${escapeHtml(r.role)}</h4>
-        <span class="deliv-scope">${escapeHtml(r.scope)}</span>
-        <p>${escapeHtml(r.summary)}</p>
-      </div>
-    `,
-  ).join('');
-
-  return `<div class="deliverables-grid">${deliverables}</div><div class="prior-grid">${prior}</div>`;
-}
-
-/** Renders the core-highlighted inline skill matrix with monochrome SVG icons. */
-export function renderSkillGroupsHtml(): string {
-  return SKILL_GROUPS.map(
-    (g) => `
-      <div class="skill-group reveal">
-        <h3>${renderSkillIconSvg(g.icon)}<span>${escapeHtml(g.title)}</span></h3>
-        <ul>${g.items.map((it) => `<li class="${it.core ? 'core' : ''}">${escapeHtml(it.label)}</li>`).join('')}</ul>
-      </div>
-    `,
-  ).join('');
 }

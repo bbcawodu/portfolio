@@ -4,13 +4,14 @@ export const PORTFOLIO_BRIEF_AND_DIAGRAM_STYLES = `
     font-variant-numeric: tabular-nums;
   }
   .btn, .guide-card, .sys-card, .pkg-link-card {
-    transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1), border-color 180ms ease, background 180ms ease;
+    transition: transform 200ms var(--ease-spring), border-color 180ms var(--ease-spring), background 180ms var(--ease-spring);
   }
   .btn:active { transform: scale(0.985); }
   .arch-diagram-card, .walkthrough-shell {
     background: var(--surface);
     border: 1px solid var(--line-subtle);
     border-radius: 16px;
+    box-shadow: var(--surface-rim);
     padding: 1.25rem 1.35rem;
     margin: 0 0 1.45rem;
     display: grid;
@@ -54,7 +55,6 @@ export const PORTFOLIO_BRIEF_AND_DIAGRAM_STYLES = `
     border-radius: 12px;
     overflow: hidden;
     border: 1px solid var(--line-subtle);
-    background: #090a0f;
     aspect-ratio: 16 / 9;
   }
   .wt-media img { width: 100%; height: 100%; object-fit: cover; object-position: top center; display: block; }
