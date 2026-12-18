@@ -55,8 +55,10 @@ function measureContainer(containerEl: HTMLElement): { width: number; height: nu
   const rect = containerEl.getBoundingClientRect();
   const winW = typeof window !== 'undefined' ? window.innerWidth : 1280;
   const winH = typeof window !== 'undefined' ? window.innerHeight : 720;
+  const docW = typeof document !== 'undefined' ? document.documentElement.clientWidth : 0;
+  const isFullRoot = docW > 0 && rect.width > 0 && Math.abs(rect.width - docW) <= 2;
 
-  return { width: rect.width > 0 ? rect.width : winW, height: winH > 0 ? winH : rect.height };
+  return { width: isFullRoot ? winW : rect.width > 0 ? rect.width : winW, height: winH > 0 ? winH : rect.height };
 }
 
 /** Binds a live `ResizeObserver` (with `window.resize` fallback) to stamp Display Matrix layout state in real time. */
