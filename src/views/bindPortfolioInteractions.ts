@@ -1,3 +1,4 @@
+import { parsePersonaLens } from '../data/personaHeroData.ts';
 import type { PortfolioPageId } from '../router.ts';
 import type { AwsJwksProbeResult, PortfolioVersionManifest } from '../services/index.ts';
 import { bindAwsJwksProbe } from './bindAwsJwksProbe.ts';
@@ -7,6 +8,7 @@ import { bindLayoutInspector } from './bindLayoutInspector.ts';
 import { bindDrawerDialog, bindMediaFallbackGuards } from './drawerAndMediaGuards.ts';
 import { PORTFOLIO_ICONS } from './icons.ts';
 import { bindRovingNav, bindRovingTablist } from './keyboardNavigation.ts';
+import { bindHeroPersonaLens, persistPersonaLens } from './personaLensState.ts';
 import { bindRevealObserver, revealAllElements, toggleThemeWithTransition } from './themeAndReveal.ts';
 
 /** Wires multi-page SPA navigation, light/dark transitions, roving keyboard controls, drawer focus trap, inspector, and version proof. */
@@ -16,6 +18,8 @@ export function bindPortfolioInteractions(
   onNavigate?: (pageId: PortfolioPageId) => void,
   verifyAwsJwks?: () => Promise<AwsJwksProbeResult>,
   displayMatrix?: DisplayMatrixController,
+  basePath = '/',
+  isFile = false,
 ): () => void {
   let disposed = false;
   const teardowns: Array<() => void> = [];
@@ -115,9 +119,12 @@ export function bindPortfolioInteractions(
       perspectivePanels.forEach((p) => {
         p.hidden = p.dataset['perspectivePanel'] !== target;
       });
+      const parsedLens = parsePersonaLens(target);
+      if (parsedLens) persistPersonaLens(parsedLens);
     }),
   );
 
+  teardowns.push(bindHeroPersonaLens(rootEl, basePath, isFile));
   teardowns.push(bindLayoutInspector(rootEl, displayMatrix));
   teardowns.push(bindGuidedTour(rootEl, onNavigate));
   teardowns.push(bindRevealObserver(rootEl));

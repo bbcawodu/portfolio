@@ -45,6 +45,34 @@ export const PORTFOLIO_GUIDED_TOUR_STYLES = `
   .systems-filter-bar { gap: 0.36rem; }
   .systems-filter-bar .filter-btn { padding: 0.4rem 0.66rem; font-size: 0.74rem; white-space: nowrap; }
 
+  .persona-lens-wrap {
+    display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap;
+    margin: 0 0 1.2rem; min-width: 0; max-width: 100%;
+  }
+  .persona-lens-label {
+    font: 600 0.72rem/1 var(--font-mono); text-transform: uppercase; letter-spacing: 0.08em;
+    color: var(--muted); white-space: nowrap; flex-shrink: 0;
+  }
+  .persona-lens-strip {
+    display: flex; align-items: center; gap: 0.32rem; flex-wrap: wrap; min-width: 0; max-width: 100%;
+  }
+  .persona-lens-pill {
+    min-height: 40px; padding: 0.32rem 0.64rem; border-radius: 999px; cursor: pointer;
+    border: 1px solid var(--line-subtle); background: var(--surface); color: var(--muted);
+    font: 600 0.73rem/1 var(--font-mono); white-space: nowrap; flex-shrink: 0;
+    transition: border-color 140ms var(--ease-spring), color 140ms var(--ease-spring), background 140ms var(--ease-spring);
+  }
+  .persona-lens-pill:hover { border-color: var(--line); color: var(--text); }
+  .persona-lens-pill.active {
+    background: var(--cta-bg); color: var(--cta-text); border-color: transparent;
+  }
+  [data-layout-mode="mobile-compact"] .persona-lens-wrap {
+    flex-direction: column; align-items: flex-start; gap: 0.38rem;
+  }
+  [data-layout-mode="mobile-compact"] .persona-lens-strip {
+    flex-wrap: wrap; width: 100%;
+  }
+
   [data-layout-mode="tablet-split"] .guided-tour-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   [data-layout-mode="mobile-compact"] .guided-tour-steps { grid-template-columns: 1fr; }
   [data-layout-mode="mobile-compact"] .systems-filter-bar .filter-btn { white-space: normal; }

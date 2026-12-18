@@ -737,6 +737,22 @@ describe('Portfolio Live Headless Browser Multi-Page & Subpath E2E (RFC-001 §10
       assert.equal(afterNav.pathname, '/systems');
       assert.equal(afterNav.headStyleCount, 1, 'SPA route transition must preserve #portfolio-styles in document.head');
       assert.equal(afterNav.appStyleCount, 0, 'SPA route transition must not inject duplicate <style> inside #app');
+
+      // Verify ?lens=researcher deep-link tailors Overview hero copy & persists into /systems perspective tab
+      await cdp.navigate(`http://127.0.0.1:${port}/?lens=researcher`);
+      const lensOverview = await cdp.evalJson<{ headline: string; activeLens: string | null }>(`(() => ({
+        headline: (document.querySelector('#hero-lens-headline')?.textContent || '').trim(),
+        activeLens: document.querySelector('button[data-hero-lens][aria-selected="true"]')?.getAttribute('data-hero-lens') ?? null,
+      }))()`);
+      assert.equal(lensOverview.activeLens, 'researcher');
+      assert.ok(lensOverview.headline.includes('GPU shaders'), `Expected researcher hero headline, got: ${lensOverview.headline}`);
+
+      const lensSystemsTab = await cdp.evalJson<string | null>(`(() => {
+        const link = document.querySelector('a[data-route-id="systems"]');
+        if (link instanceof HTMLElement) link.click();
+        return document.querySelector('button[data-perspective-tab][aria-selected="true"]')?.getAttribute('data-perspective-tab') ?? null;
+      })()`);
+      assert.equal(lensSystemsTab, 'researcher', 'Persisted ?lens=researcher must auto-select Academic / CS Researcher on /systems');
       assert.deepEqual(cdp.consumeErrors(), [], 'Zero-FOUC hydration & navigation must emit 0 console/page errors');
     } finally {
       await cdp.close();

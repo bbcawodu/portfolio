@@ -61,5 +61,11 @@ export {
   type GuidedTourStepId,
 } from './renderGuidedTour.ts';
 export { renderLayoutInspectorHtml } from './renderLayoutInspector.ts';
+export {
+  applyPersonaLensToDom,
+  bindHeroPersonaLens,
+  persistPersonaLens,
+  resolveInitialPersonaLens,
+} from './personaLensState.ts';
 export { renderPortfolioHtml } from './renderPortfolio.ts';
 export { renderRolePerspectivesHtml } from './renderRolePerspectives.ts';

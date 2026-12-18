@@ -16,6 +16,8 @@ import {
   LATEST_RFC_MANIFEST_VERSION,
   LAYOUT_DEVICE_PRESETS,
   OPENCLIENT_PACKAGES,
+  PERSONA_HERO_LENSES,
+  PERSONA_LENS_ORDER,
   PORTFOLIO_ALL_STYLES,
   PORTFOLIO_PAGES,
   PORTFOLIO_SYSTEMS,
@@ -29,6 +31,7 @@ import {
   containerWidthToScale,
   extractJwksKeys,
   parseLayoutQueryFlags,
+  parsePersonaLens,
   probeAwsJwksEndpoint,
   renderPortfolioHtml,
   resolveDisplayLayout,
@@ -161,6 +164,15 @@ describe('Bradley Awodu Platform-Agnostic Multi-Page Portfolio', () => {
     assert.equal(LATEST_RFC_MANIFEST_VERSION, 'v2.17');
     assert.equal(GUIDED_TOUR_STEPS.length, 4);
     assert.ok(homeHtml.includes('id="guided-tour-bar"'), 'Overview must render dismissible Guided Walkthrough Quest Bar');
+    assert.ok(homeHtml.includes('data-hero-lens="researcher"'), 'Overview hero must render above-the-fold persona lens strip');
+    assert.equal(PERSONA_LENS_ORDER.length, 7);
+    assert.equal(parsePersonaLens('cto'), 'executive');
+    assert.equal(parsePersonaLens('founder-ceo'), 'founder');
+    assert.equal(parsePersonaLens('academic-researcher'), 'researcher');
+    assert.equal(parsePersonaLens('em-pm'), 'manager');
+    for (const id of PERSONA_LENS_ORDER) {
+      assert.equal(PERSONA_HERO_LENSES[id].metrics.length, 4, `Persona lens ${id} must provide 4 verified metrics`);
+    }
     assert.ok(homeHtml.includes('id="guided-tour-dismiss"'), 'Guided Tour must include 1-click Hide Tour button');
     assert.ok(homeHtml.includes('id="layout-inspector-toggle"'), 'Header must include subtle Inspect Layout trigger');
     assert.ok(homeHtml.includes('id="layout-inspector-drawer"'), 'Shell must include progressive-disclosure layout inspector drawer');
