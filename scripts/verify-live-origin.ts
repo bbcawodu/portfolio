@@ -7,38 +7,22 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 
-interface LiveVersionManifest {
-  releaseId?: string;
-  commitSha?: string;
-}
-
-interface RouteAuditResult {
-  len: number;
-  overflow: number;
-  navLinks: number;
-  svgLeaks: string[];
-  htmlEscapes: string[];
-  stuckOpacity: string[];
-}
-
-interface LiveSmokeSummary {
-  ok: boolean;
-  desktop: RouteAuditResult | undefined;
-  mobileOverflow: number;
-  failures: string[];
-}
-
+interface LiveVersionManifest { releaseId?: string; commitSha?: string; }
+interface RouteAuditResult { len: number; overflow: number; navLinks: number; svgLeaks: string[]; htmlEscapes: string[]; stuckOpacity: string[]; }
+interface LiveSmokeSummary { ok: boolean; desktop: RouteAuditResult | undefined; mobileOverflow: number; failures: string[]; }
 interface CdpMessage {
   id?: number;
   method?: string;
   error?: { message?: string };
   result?: { result?: { value?: unknown } };
-  params?: {
-    type?: string;
-    args?: Array<{ value?: unknown; description?: string }>;
-    exceptionDetails?: { text?: string };
-    response?: { status?: number; url?: string };
-  };
+  params?: { type?: string; args?: Array<{ value?: unknown; description?: string }>; exceptionDetails?: { text?: string }; response?: { status?: number; url?: string } };
+}
+
+function isGitHubPagesSpaFallbackDoc(status: number, resourceType: string, url: string): boolean {
+  if (status !== 404 || resourceType !== 'Document') return false;
+  const cleanUrl = url.split('?')[0]?.split('#')[0] ?? '';
+  if (!cleanUrl || cleanUrl === TARGET_URL || `${cleanUrl}/` === TARGET_URL) return false;
+  return !/\.[a-z0-9]{2,5}$/i.test(cleanUrl);
 }
 
 function argValue(flag: string, fallback = ''): string {
@@ -180,7 +164,11 @@ async function runChromeSmoke(): Promise<LiveSmokeSummary> {
       } else if (msg.method === 'Network.responseReceived' && (msg.params?.response?.status ?? 0) >= 400) {
         const status = msg.params?.response?.status ?? 0;
         const url = String(msg.params?.response?.url ?? '');
-        if (!(status === 404 && /\/favicon\.ico(?:$|\?)/i.test(url))) failedAssets.push(`${status} ${url}`);
+        const resourceType = String(msg.params?.type ?? '');
+        const isIgnorableFavicon = status === 404 && /\/favicon\.ico(?:$|\?)/i.test(url);
+        if (!isIgnorableFavicon && !isGitHubPagesSpaFallbackDoc(status, resourceType, url)) {
+          failedAssets.push(`${status} ${url}`);
+        }
       }
     });
 
@@ -201,8 +189,15 @@ async function runChromeSmoke(): Promise<LiveSmokeSummary> {
 
     for (const relRoute of ['', 'impact', 'systems']) {
       await send('Emulation.setDeviceMetricsOverride', { width: 1280, height: 720, deviceScaleFactor: 1, mobile: false });
-      await send('Page.navigate', { url: `${TARGET_URL}${relRoute}` });
-      await sleep(relRoute === '' ? 2500 : 1200);
+      if (relRoute === '') {
+        await send('Page.navigate', { url: TARGET_URL });
+        await sleep(2500);
+      } else {
+        const navExpr = `(() => { const a = document.querySelector('a[data-route-id="${relRoute}"]'); if (!a) return false; a.click(); return true; })()`;
+        const clicked = (await send('Runtime.evaluate', { expression: navExpr, returnByValue: true }))?.result?.value;
+        if (!clicked) failures.push(`/${relRoute} SPA nav link missing`);
+        await sleep(900);
+      }
 
       const dEval = await send('Runtime.evaluate', { expression: LIVE_BOX_AUDIT_EXPR, returnByValue: true });
       const res = dEval?.result?.value as RouteAuditResult | undefined;

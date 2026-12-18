@@ -6,3 +6,4 @@ export * from './perspectivesData.ts';
 export * from './profileData.ts';
 export * from './roiData.ts';
 export * from './systemsData.ts';
+export * from './systemsTypes.ts';

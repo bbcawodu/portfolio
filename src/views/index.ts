@@ -5,6 +5,7 @@ export {
   type DisplayMatrixController,
   type DisplayMatrixOptions,
 } from './bindDisplayMatrix.ts';
+export { bindGuidedTour } from './bindGuidedTour.ts';
 export { bindLayoutInspector } from './bindLayoutInspector.ts';
 export { bindPortfolioInteractions } from './bindPortfolioInteractions.ts';
 export {
@@ -53,6 +54,12 @@ export {
   type LayoutDevicePreset,
 } from './layoutPresetsData.ts';
 export { auditLiveBoxContainment, type LiveBoxAuditSummary } from './liveBoxAudit.ts';
+export {
+  GUIDED_TOUR_STEPS,
+  renderGuidedTourHtml,
+  type GuidedTourStep,
+  type GuidedTourStepId,
+} from './renderGuidedTour.ts';
 export { renderLayoutInspectorHtml } from './renderLayoutInspector.ts';
 export { renderPortfolioHtml } from './renderPortfolio.ts';
 export { renderRolePerspectivesHtml } from './renderRolePerspectives.ts';

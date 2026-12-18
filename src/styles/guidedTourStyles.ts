@@ -1,0 +1,61 @@
+/** Styles for the compact, 1-click dismissible Guided Walkthrough Quest Bar (RFC-005 §2.5). */
+export const PORTFOLIO_GUIDED_TOUR_STYLES = `
+  .guided-tour-bar[hidden] { display: none; }
+  .guided-tour-bar {
+    background: var(--surface); border: 1px solid var(--line-subtle); border-radius: 14px;
+    box-shadow: var(--surface-rim); padding: 0.85rem 1.05rem; margin: 0 0 1.25rem;
+    display: grid; gap: 0.65rem; min-width: 0;
+  }
+  .guided-tour-head {
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.55rem;
+  }
+  .guided-tour-heading { display: flex; align-items: center; flex-wrap: wrap; gap: 0.55rem; min-width: 0; }
+  .tour-progress {
+    font: 700 0.72rem/1.2 var(--font-mono); font-variant-numeric: tabular-nums;
+    padding: 0.22rem 0.55rem; border-radius: 999px;
+    background: var(--bg-alt); border: 1px solid var(--line-subtle); color: var(--accent-cyan);
+  }
+  .tour-progress.complete { color: #4ade80; border-color: rgba(74, 222, 128, 0.35); }
+  .tour-dismiss-btn {
+    min-height: var(--min-hit-target, 40px); padding: 0.36rem 0.72rem; border-radius: 8px;
+    border: 1px solid var(--line-subtle); background: var(--bg-alt); color: var(--muted);
+    font: 600 0.74rem/1 var(--font-mono); cursor: pointer;
+    transition: border-color 140ms var(--ease-spring), color 140ms var(--ease-spring);
+  }
+  .tour-dismiss-btn:hover { border-color: var(--line); color: var(--text); }
+  .guided-tour-steps {
+    display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.5rem; min-width: 0;
+  }
+  .tour-step {
+    display: flex; align-items: flex-start; gap: 0.5rem; text-align: start; min-width: 0;
+    min-height: var(--min-hit-target, 40px); padding: 0.52rem 0.68rem; border-radius: 10px;
+    border: 1px solid var(--line-subtle); background: var(--bg-alt); color: var(--text); cursor: pointer;
+    transition: border-color 140ms var(--ease-spring), background 140ms var(--ease-spring);
+  }
+  .tour-step:hover { border-color: var(--line); background: var(--surface-elevated); }
+  .tour-step.done { border-color: rgba(74, 222, 128, 0.42); background: color-mix(in srgb, #4ade80 7%, var(--bg-alt)); }
+  .tour-check {
+    flex-shrink: 0; font: 700 0.74rem/1.35 var(--font-mono); color: var(--muted);
+  }
+  .tour-step.done .tour-check { color: #4ade80; }
+  .tour-step-copy { display: grid; gap: 0.14rem; min-width: 0; }
+  .tour-step-title { font: 600 0.76rem/1.28 var(--font-sans); color: var(--text); overflow-wrap: break-word; }
+  .tour-step-why { font: 500 0.71rem/1.35 var(--font-sans); color: var(--muted); overflow-wrap: break-word; }
+
+  .systems-filter-bar { gap: 0.36rem; }
+  .systems-filter-bar .filter-btn { padding: 0.4rem 0.66rem; font-size: 0.74rem; white-space: nowrap; }
+
+  [data-layout-mode="tablet-split"] .guided-tour-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  [data-layout-mode="mobile-compact"] .guided-tour-steps { grid-template-columns: 1fr; }
+  [data-layout-mode="mobile-compact"] .systems-filter-bar .filter-btn { white-space: normal; }
+  @container portfolio-main (max-width: 960px) {
+    .guided-tour-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @container portfolio-main (max-width: 560px) {
+    .guided-tour-steps { grid-template-columns: 1fr; }
+  }
+  @media (forced-colors: active) {
+    .guided-tour-bar, .tour-step, .tour-dismiss-btn { border: 1px solid CanvasText; box-shadow: none; }
+    .tour-step.done { border-color: Highlight; }
+  }
+`;

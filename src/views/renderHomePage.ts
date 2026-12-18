@@ -9,6 +9,7 @@ import {
   TOTAL_PUBLISHED_PACKAGES,
 } from '../data/index.ts';
 import { buildPortfolioHref, type PortfolioPageId } from '../router.ts';
+import { renderGuidedTourHtml } from './renderGuidedTour.ts';
 
 function npmLink(name: string, label = name): string {
   return `<a href="${escapeHtml(npmPackageUrl(name))}" target="_blank" rel="noopener">${escapeHtml(label)}</a>`;
@@ -85,6 +86,7 @@ export function renderHomePage(basePath: string, isFile: boolean): string {
 
     <section class="section">
       <div class="wrap">
+        ${renderGuidedTourHtml('home')}
         <div class="section-kicker">30-Second Guided Walk-In · Pick Your Path</div>
         <h2>Explore by what matters most to you.</h2>
         <div class="guide-grid">

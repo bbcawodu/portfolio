@@ -2,6 +2,7 @@ import { PORTFOLIO_BRIEF_AND_DIAGRAM_STYLES } from './briefAndDiagramStyles.ts';
 import { PORTFOLIO_CHROME_STYLES } from './chromeStyles.ts';
 import { PORTFOLIO_CRAFT_STYLES } from './craftStyles.ts';
 import { PORTFOLIO_DISPLAY_MATRIX_STYLES } from './displayMatrixStyles.ts';
+import { PORTFOLIO_GUIDED_TOUR_STYLES } from './guidedTourStyles.ts';
 import { PORTFOLIO_INSPECTOR_AND_PERSPECTIVE_STYLES } from './inspectorAndPerspectiveStyles.ts';
 import { PORTFOLIO_LAYOUT_STYLES } from './layoutStyles.ts';
 import { PORTFOLIO_SECTION_STYLES } from './sectionStyles.ts';
@@ -16,5 +17,6 @@ export const PORTFOLIO_ALL_STYLES = [
   PORTFOLIO_BRIEF_AND_DIAGRAM_STYLES,
   PORTFOLIO_DISPLAY_MATRIX_STYLES,
   PORTFOLIO_INSPECTOR_AND_PERSPECTIVE_STYLES,
+  PORTFOLIO_GUIDED_TOUR_STYLES,
   PORTFOLIO_CRAFT_STYLES,
 ].join('\n');

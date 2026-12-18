@@ -12,6 +12,7 @@ import {
   BUILD_ONCE_ROI_ROWS,
   DISPLAY_LAYOUT_MATRIX,
   EXECUTABLE_RFC_RULE_COUNT,
+  GUIDED_TOUR_STEPS,
   LATEST_RFC_MANIFEST_VERSION,
   LAYOUT_DEVICE_PRESETS,
   OPENCLIENT_PACKAGES,
@@ -156,8 +157,11 @@ describe('Bradley Awodu Platform-Agnostic Multi-Page Portfolio', () => {
     assert.ok(homeHtml.includes('Page 1 of 6'));
     assert.ok(homeHtml.includes('bradley-awodu-principal-brief.pdf'), 'Overview must expose 1-Page Principal Brief PDF');
     assert.equal(ACTIVE_RFC_COUNT, 5);
-    assert.equal(EXECUTABLE_RFC_RULE_COUNT, 41);
-    assert.equal(LATEST_RFC_MANIFEST_VERSION, 'v2.16');
+    assert.equal(EXECUTABLE_RFC_RULE_COUNT, 42);
+    assert.equal(LATEST_RFC_MANIFEST_VERSION, 'v2.17');
+    assert.equal(GUIDED_TOUR_STEPS.length, 4);
+    assert.ok(homeHtml.includes('id="guided-tour-bar"'), 'Overview must render dismissible Guided Walkthrough Quest Bar');
+    assert.ok(homeHtml.includes('id="guided-tour-dismiss"'), 'Guided Tour must include 1-click Hide Tour button');
     assert.ok(homeHtml.includes('id="layout-inspector-toggle"'), 'Header must include subtle Inspect Layout trigger');
     assert.ok(homeHtml.includes('id="layout-inspector-drawer"'), 'Shell must include progressive-disclosure layout inspector drawer');
     assert.ok(homeHtml.includes('id="layout-inspector-drawer" class="inspector-drawer" role="dialog" aria-modal="false" aria-label="Layout &amp; Device Dogfooding Inspector" hidden'), 'Layout inspector drawer must stay hidden by default');
@@ -168,9 +172,12 @@ describe('Bradley Awodu Platform-Agnostic Multi-Page Portfolio', () => {
     }
     assert.deepEqual(
       PRIOR_CAREER_ROLES.map((r) => r.org),
-      ['JPMorgan Chase', 'The Home Depot (Blinds.com)', 'Care Advisors'],
+      ['JPMorgan Chase', 'The Home Depot (Global Custom Commerce / Blinds.com)', 'Care Advisors'],
       'Prior career roles must match verified resume history with zero fabricated entries',
     );
+    assert.ok(impactHtml.includes('Global Custom Commerce / Blinds.com'), 'Impact page must highlight GCC / Blinds.com');
+    assert.ok(impactHtml.includes('RabbitMQ') && impactHtml.includes('NServiceBus') && impactHtml.includes('MongoDB'), 'Impact page must include GCC C#/ASP.NET, RabbitMQ, NServiceBus, and MongoDB migration scope');
+    assert.ok(impactHtml.includes('AmericanBlinds.com') && impactHtml.includes('JustBlinds.com'), 'Impact page must include GCC multi-brand scope');
     assert.ok(impactHtml.includes('Corporate &amp; Investment Bank (CIB)'), 'Impact page must highlight J.P. Morgan CIB scope');
     assert.ok(impactHtml.includes('Django') && impactHtml.includes('pandas') && impactHtml.includes('kdb+') && impactHtml.includes('AGGraph'), 'Impact page must list J.P. Morgan CIB Python/kdb+/React/AGGraph stack');
     assert.ok(impactHtml.includes('attempted to match an external offer to retain'), 'Impact page must include honest retention impact');
@@ -182,10 +189,21 @@ describe('Bradley Awodu Platform-Agnostic Multi-Page Portfolio', () => {
     for (const sys of PORTFOLIO_SYSTEMS) {
       assert.ok(systemsHtml.includes(sys.title.replace(/&/g, '&amp;')), `Expected system title: ${sys.title}`);
     }
+    assert.ok(systemsHtml.includes('WebGL Bio-Imaging &amp; 2-Bit Genetic Codec Workbench'), 'Systems page must include WebGL Bio-Imaging card');
+    assert.ok(systemsHtml.includes('https://build-once-spa.github.io/Build-Once-SPA-Platform/bio/'), 'WebGL Bio-Imaging card must link to live /bio/ demo');
     assert.ok(systemsHtml.includes('Global Financial PnL &amp; Forecast Time-Series Explorer'), 'Systems page must include Financial PnL Explorer card');
     assert.ok(systemsHtml.includes('https://build-once-spa.github.io/Build-Once-SPA-Platform/finance/'), 'Financial PnL card must link to live /finance/ demo');
+    assert.ok(systemsHtml.includes('OpenClient Component Workbench (66 Web Components)'), 'Systems page must reflect 66 Web Components');
+    assert.ok(systemsHtml.includes('140/140 dual-mode wire'), 'Systems page must reflect 140 Media Composer tests');
+    assert.ok(systemsHtml.includes('continuous [0, 1] typing topology'), 'Systems page must reflect accurate continuous [0, 1] typing topology copy');
+    assert.ok(systemsHtml.includes('id="guided-tour-bar"'), 'Systems page must render dismissible Guided Walkthrough Quest Bar');
     assert.ok(systemsHtml.includes('Role-Perspective Deep Dive Switcher'), 'Systems page must render Role-Perspective Switcher');
-    assert.equal(ROLE_PERSPECTIVES.length, 4);
+    assert.equal(ROLE_PERSPECTIVES.length, 6);
+    assert.deepEqual(
+      ROLE_PERSPECTIVES.map((r) => r.tabLabel),
+      ['Product Designer', 'Staff Engineer', 'EM / PM', 'CTO', 'Founder / CEO', 'Academic / CS Researcher'],
+    );
+    assert.ok(!/<a class="sys-preview"[\s\S]*?loading="lazy"/.test(systemsHtml), 'System preview card images must use loading="eager"');
     assert.equal(LAYOUT_DEVICE_PRESETS.length, 7);
     assert.deepEqual(SCALE_BREAKPOINT_TICKS, [320, 640, 1024, 1440, 1920]);
     assert.ok(systemsHtml.includes('data-filter="healthcare"'));

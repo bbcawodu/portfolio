@@ -1,7 +1,7 @@
 import { ACTIVE_RFC_COUNT, EXECUTABLE_RFC_RULE_COUNT, LATEST_RFC_MANIFEST_VERSION } from './ecosystemStats.ts';
 
 /** Canonical stakeholder persona identifier for the single-panel deep-dive switcher. */
-export type RolePerspectiveId = 'designer' | 'engineer' | 'manager' | 'executive';
+export type RolePerspectiveId = 'designer' | 'engineer' | 'manager' | 'executive' | 'founder' | 'researcher';
 
 /** Quantitative metric tile displayed inside a role-perspective panel. */
 export interface RolePerspectiveMetric {
@@ -9,7 +9,7 @@ export interface RolePerspectiveMetric {
   readonly label: string;
 }
 
-/** Single-pane stakeholder deep dive surfacing 4 crisp bullets and hard metrics. */
+/** Single-pane stakeholder deep dive surfacing 4 plain-English bullets and hard metrics. */
 export interface RolePerspectiveEntry {
   readonly id: RolePerspectiveId;
   readonly tabLabel: string;
@@ -20,18 +20,18 @@ export interface RolePerspectiveEntry {
   readonly assumptionNote: string;
 }
 
-/** Ordered stakeholder perspectives displayed via single-panel progressive disclosure. */
+/** Ordered 6-role stakeholder perspectives displayed via single-panel progressive disclosure. */
 export const ROLE_PERSPECTIVES: ReadonlyArray<RolePerspectiveEntry> = Object.freeze([
   {
     id: 'designer',
     tabLabel: 'Product Designer',
     roleTitle: 'Product & Design Systems Craft',
-    headline: 'Continuous responsive geometry, zero clipped boxes, and gated cinema motion.',
+    headline: 'Smooth responsive layouts from phone to 10-foot TV with zero clipped text or boxes.',
     bullets: Object.freeze([
-      '0 -> 1 continuous layout scrubber (320px-1920px) proving smooth transitions across mobile, tablet, desktop, and 10ft TV.',
-      'Zero clipped boxes enforced by RFC-005 element-level SVG (>=10px text padding) and HTML parent box-containment gates.',
-      'Adaptive navigation chrome (top-bar, top-bar-drawer, bottom-bar, collapsed-rail) with >=40px touch and 48px TV hit targets.',
-      'Gated cinema motion (0.00 CLS glide, prefers-reduced-motion bypass, forced-colors support, and zero raw chrome emojis).',
+      'Drag one continuous 0 -> 1 slider (320px-1920px) to verify every breakpoint smoothly without reloading the page.',
+      'Automated box-containment checks enforce >=10px SVG text padding and zero overflowing HTML controls.',
+      'Navigation adapts per screen (top bar, drawer, mobile bottom bar, TV rail) with >=40px touch and 48px TV targets.',
+      'Cinema-grade polish: 0.00 CLS layout stability, reduced-motion & high-contrast support, and zero raw emojis in chrome.',
     ]),
     metrics: Object.freeze([
       { value: '0px', label: 'SVG & HTML Box Leaks' },
@@ -45,18 +45,18 @@ export const ROLE_PERSPECTIVES: ReadonlyArray<RolePerspectiveEntry> = Object.fre
     id: 'engineer',
     tabLabel: 'Staff Engineer',
     roleTitle: 'Staff / Principal Systems Architecture',
-    headline: 'Pure Display Matrix, strict zero-framework runtime, and executable RFC gates.',
+    headline: 'Deterministic layout engine, zero-framework runtime, and polyglot executable RFC gates.',
     bullets: Object.freeze([
-      'Pure deterministic (DeviceContext, ContainerDimensions) Display Matrix with toggleable strictBinding and 0 -> 1 scale overrides.',
-      'Maximum-strict TypeScript (0 any, 0 type-check suppressions) driving a <=35 KB TV shell (<=210 KB gzip cap) with zero React/Vue runtime.',
-      'Server-Driven UI (SDUI), Multi-CDN/BOLA adaptive bitrate (ABR) playback, and dependency-inverted adapters across 14+ targets.',
+      'Pure (DeviceContext, ContainerDimensions) Display Matrix with toggleable strictBinding and 0 -> 1 scale overrides.',
+      'Authored in maximum-strict TypeScript; configurably governs repos across a continuous [0, 1] typing topology across Web, Python, C#/ASP.NET, and C++.',
+      '66 zero-framework Web Components (<=35 KB core shell, <=210 KB TV cap) plus Shaka ABR playback and 14+ target adapters.',
       `${EXECUTABLE_RFC_RULE_COUNT} executable AST, AI-stub, coverage, PR/ticket-sync & DAG rules across ${ACTIVE_RFC_COUNT} versioned RFCs (${LATEST_RFC_MANIFEST_VERSION}).`,
     ]),
     metrics: Object.freeze([
-      { value: '0 any', label: 'Strict TypeScript Ceiling' },
-      { value: '<=35 KB', label: 'Smart TV Core Shell' },
+      { value: '[0, 1] Scale', label: 'Configurable Typing Topology' },
+      { value: '66 WCs', label: '<=210 KB Smart TV Cap' },
       { value: `${EXECUTABLE_RFC_RULE_COUNT} Rules`, label: `${ACTIVE_RFC_COUNT} Executable RFCs (${LATEST_RFC_MANIFEST_VERSION})` },
-      { value: '0 Cycles', label: 'Dependency Graph Hygiene' },
+      { value: '0 Cycles', label: 'Acyclic Dependency DAG' },
     ]),
     assumptionNote: 'Enforced on every PR via @build-once-spa/governance without flaky LLM judges.',
   },
@@ -64,12 +64,12 @@ export const ROLE_PERSPECTIVES: ReadonlyArray<RolePerspectiveEntry> = Object.fre
     id: 'manager',
     tabLabel: 'EM / PM',
     roleTitle: 'Engineering Manager & Product Delivery',
-    headline: 'Deterministic 5-State Delivery FSM closing the "Hallucinated Done" ticket loop.',
+    headline: 'Automated 5-State Delivery workflow that stops "Merged but broken in prod" surprises.',
     bullets: Object.freeze([
-      'Deterministic 5-State Delivery FSM keeps issues open in Merged · Pending Live until real production telemetry confirms live parity.',
-      'Automated version.json SHA polling and headless Chromium live-origin probes detect production drift within 60-180s.',
-      'Auto-reopens tickets to Verification Failed with actionable failure traces whenever post-merge CI, publish, or live probes fail.',
-      'Reclaims ~85-210 eng-hrs/yr per 10-engineer team by eliminating manual post-deploy QA sweeps and false-"Done" rework.',
+      'Tickets stay in Merged · Pending Live until a real headless browser confirms live production SHA parity.',
+      'Automated version.json polling and live-origin smoke probes detect deployment drift in 60-180 seconds.',
+      'Failed post-merge CI, publish, or live checks automatically reopen tickets as Verification Failed with error traces.',
+      'Reclaims ~85-210 eng-hrs/yr per 10-engineer team by replacing manual post-deploy QA sweeps and status chasing.',
     ]),
     metrics: Object.freeze([
       { value: '0%', label: 'False-"Done" Ticket Rate' },
@@ -83,19 +83,57 @@ export const ROLE_PERSPECTIVES: ReadonlyArray<RolePerspectiveEntry> = Object.fre
     id: 'executive',
     tabLabel: 'CTO',
     roleTitle: 'VP of Engineering & CTO Executive Rollup',
-    headline: 'Conservative assumption-stated ROI, zero vendor lock-in, and regulated portability.',
+    headline: 'Measurable cloud & CI savings, zero vendor lock-in, and regulated enterprise portability.',
     bullets: Object.freeze([
-      'Conservative Cost-Benefit rollup: ~$31.8K-$70K/yr governance & UX regression savings + ~$108K-$236K/yr Build-Once CI/PaaS savings.',
-      'Zero vendor lock-in: one byte-identical SHA-256 artifact deploys unchanged across AWS S3/CloudFront, Cloudflare, Netlify, or file://.',
-      'Regulated portability proven across HIPAA Private AWS (DynamoDB LeadingKeys ABAC) and GovCloud IL4/5 / air-gapped SCIF enclaves.',
-      'Proven execution track record: J.P. Morgan CIB air-gapped global PnL engine (Python/Django/pandas/kdb+ + React/AGGraph) & Sony 20M-viewer unification.',
+      'Conservative ROI rollup: ~$31.8K-$70K/yr governance & UX savings plus ~$108K-$236K/yr Build-Once CI/PaaS savings.',
+      'One byte-identical SHA-256 bundle deploys unchanged to AWS S3/CloudFront, Cloudflare, Netlify, or offline file://.',
+      'Regulated compliance proven across HIPAA Private AWS (DynamoDB LeadingKeys ABAC) and GovCloud IL4/5 air-gapped SCIF.',
+      'Enterprise track record: Sony 20M-viewer TV unification, J.P. Morgan CIB global PnL engine, and Home Depot / Blinds.com.',
     ]),
     metrics: Object.freeze([
       { value: '~$31.8K-$70K/yr', label: 'Governance & UX Savings' },
       { value: '~$108K-$236K/yr', label: 'Build-Once CI/PaaS ROI' },
       { value: '0 Lock-In', label: 'HIPAA / GovCloud / Air-Gap' },
-      { value: '20M+ Viewers', label: 'Sony & JPM CIB Track Record' },
+      { value: '20M+ Viewers', label: 'Sony, JPM & Home Depot' },
     ]),
     assumptionNote: 'Baseline: 10-12 engineer org at $100/hr blended rate vs. managed PaaS seats and per-env CI rebuilds.',
+  },
+  {
+    id: 'founder',
+    tabLabel: 'Founder / CEO',
+    roleTitle: 'Founder & CEO · Capital Efficiency & Speed',
+    headline: 'Launch regulated products fast on a $1/mo AWS floor instead of burning runway on PaaS lock-in.',
+    bullets: Object.freeze([
+      'Start on a $0.05-$1.50/mo private AWS HIPAA floor instead of $2.5K-$4.5K/mo enterprise PaaS tiers before scale.',
+      'Ship Web, Mobile, and Smart TVs from one shared core without hiring separate platform squads or rewriting later.',
+      'Deterministic AI guardrails (RFC-004) let small teams multiply output with coding agents without silent tech debt.',
+      'Proven 0-to-1 builder: Funimation Discord Rich Presence, Care Advisors healthcare platform, and Blinds.com pricing tools.',
+    ]),
+    metrics: Object.freeze([
+      { value: '$0.05-$1.50/mo', label: 'Private AWS BAA Floor' },
+      { value: '1 Shared Core', label: 'Web, Mobile & Smart TV' },
+      { value: '~$140K-$306K/yr', label: 'Combined Runway Saved' },
+      { value: '0 Vendor Lock', label: 'Move Clouds Anytime' },
+    ]),
+    assumptionNote: 'Conservative 5-12 engineer startup baseline vs. enterprise PaaS seats, multi-platform teams, and rebuild CI.',
+  },
+  {
+    id: 'researcher',
+    tabLabel: 'Academic / CS Researcher',
+    roleTitle: 'Academic & CS Researcher · First-Principles Rigor',
+    headline: 'Bit-packed genetic codecs, raw WebGL medical shaders, columnar buffers, and verifiable state machines.',
+    bullets: Object.freeze([
+      'Lossless 2-bit DNA codec achieves an exact 4.00x memory compression (2 bits/base vs. 8-bit ASCII) with live point-mutation diffing.',
+      'Raw WebGL GLSL 16-bit Shepp-Logan CT shader and 3D B-DNA helix execute zero-dependency GPU math directly in-browser.',
+      'Columnar TypedArray aggregation across 50,000 synthetic financial rows contrasts cache-local scans vs. naive object arrays.',
+      'Formal executable governance: acyclic dependency DAG verification, 5-state Delivery FSM, and open CS study guides.',
+    ]),
+    metrics: Object.freeze([
+      { value: '4.00x Exact', label: 'Lossless 2-Bit DNA Codec' },
+      { value: '16-Bit GLSL', label: 'Raw WebGL CT Shader' },
+      { value: '50,000 Rows', label: 'Columnar TypedArray Lab' },
+      { value: '0 DAG Cycles', label: 'Formal Acyclic Graph' },
+    ]),
+    assumptionNote: 'All interactive bio-imaging, genetic codec, and financial labs run 100% client-side with zero external egress.',
   },
 ]);

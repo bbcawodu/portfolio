@@ -8,6 +8,7 @@ import {
 } from './renderArchitectureDiagrams.ts';
 import { renderCareerDeliverablesHtml, renderSkillGroupsHtml } from './renderCareerAndSkills.ts';
 import { renderExecutiveWalkthroughHtml } from './renderExecutiveWalkthrough.ts';
+import { renderGuidedTourHtml } from './renderGuidedTour.ts';
 import { renderHomePage } from './renderHomePage.ts';
 import { renderRolePerspectivesHtml } from './renderRolePerspectives.ts';
 import {
@@ -54,18 +55,19 @@ export function renderActivePageBody(
       <div class="wrap">
         <div class="section-kicker">Selected Open-Source Systems &amp; Live Production Demos</div>
         <h1>Architecture you can run right now.</h1>
-        <p class="section-intro">Every system below is MIT open source, strictly typed TypeScript, governed by executable RFCs, and verified with unit, wire-protocol, AWS CDK, and headless Chromium suites.</p>
+        <p class="section-intro">Every system below is MIT open source, governed by executable RFCs, and verified with unit, wire-protocol, AWS CDK, and headless Chromium suites. Authored in maximum-strict TypeScript; configurably governs repositories across a continuous [0, 1] typing topology from dynamic/legacy to maximum-strict across Web, Python, C#/ASP.NET, and C++.</p>
+        ${renderGuidedTourHtml('systems')}
         ${renderRolePerspectivesHtml()}
         ${renderEcosystemTopologyDiagramHtml()}
         ${renderExecutiveWalkthroughHtml(basePath)}
-        <div class="filter-bar" role="tablist" aria-label="Filter systems by domain">
+        <div class="filter-bar systems-filter-bar" role="tablist" aria-label="Filter systems by domain">
           <button type="button" role="tab" tabindex="0" aria-selected="true" class="filter-btn active" data-filter="all">All (${countSystemsInCategory('all')})</button>
-          <button type="button" role="tab" tabindex="-1" aria-selected="false" class="filter-btn" data-filter="streaming">Streaming &amp; Smart TV (${countSystemsInCategory('streaming')})</button>
-          <button type="button" role="tab" tabindex="-1" aria-selected="false" class="filter-btn" data-filter="healthcare">Healthcare / HIPAA (${countSystemsInCategory('healthcare')})</button>
+          <button type="button" role="tab" tabindex="-1" aria-selected="false" class="filter-btn" data-filter="streaming">Streaming &amp; TV (${countSystemsInCategory('streaming')})</button>
+          <button type="button" role="tab" tabindex="-1" aria-selected="false" class="filter-btn" data-filter="healthcare">Healthcare &amp; Bio (${countSystemsInCategory('healthcare')})</button>
           <button type="button" role="tab" tabindex="-1" aria-selected="false" class="filter-btn" data-filter="defense">Defense / GovCloud (${countSystemsInCategory('defense')})</button>
           <button type="button" role="tab" tabindex="-1" aria-selected="false" class="filter-btn" data-filter="edge">Edge &amp; Build-Once (${countSystemsInCategory('edge')})</button>
-          <button type="button" role="tab" tabindex="-1" aria-selected="false" class="filter-btn" data-filter="security">Zero-Trust Security (${countSystemsInCategory('security')})</button>
-          <button type="button" role="tab" tabindex="-1" aria-selected="false" class="filter-btn" data-filter="systems">Systems, Finance &amp; RFCs (${countSystemsInCategory('systems')})</button>
+          <button type="button" role="tab" tabindex="-1" aria-selected="false" class="filter-btn" data-filter="security">Security (${countSystemsInCategory('security')})</button>
+          <button type="button" role="tab" tabindex="-1" aria-selected="false" class="filter-btn" data-filter="systems">Systems &amp; Finance (${countSystemsInCategory('systems')})</button>
         </div>
         ${renderLiveAwsJwksBarHtml()}
         <div class="systems-grid">${renderSystemsCardsHtml(basePath)}</div>
