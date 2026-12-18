@@ -667,6 +667,9 @@ describe('Portfolio Live Headless Browser Multi-Page & Subpath E2E (RFC-001 §10
     try {
       await cdp.setViewport(1280, 720, false);
       await cdp.send('Network.enable');
+      await cdp.send('Emulation.setEmulatedMedia', {
+        features: [{ name: 'prefers-color-scheme', value: 'dark' }],
+      });
 
       // Block application JS bundles to inspect the exact pre-hydration first paint (t = 0ms)
       await cdp.send('Network.setBlockedURLs', { urls: ['*/assets/*.js'] });
