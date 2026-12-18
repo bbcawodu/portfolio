@@ -54,7 +54,7 @@ jobs:
           node-version-file: .nvmrc
       - name: Run post-deploy live origin regression (RFC-001 Section 10.12)
         run: >-
-          node scripts/verify-live-origin.mjs
+          node scripts/verify-live-origin.ts
           --url https://bbcawodu.github.io/portfolio/
           --expected-sha "$GITHUB_SHA"
           --retry-attempts 12
