@@ -137,8 +137,8 @@ async function runChromeSmoke(): Promise<LiveSmokeSummary> {
   const userDataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'portfolio-live-reg-'));
   const proc = spawn(
     findChrome(),
-    ['--headless=new', '--disable-gpu', '--no-sandbox', '--disable-dev-shm-usage', '--remote-debugging-port=0', `--user-data-dir=${userDataDir}`, 'about:blank'],
-    { stdio: ['ignore', 'pipe', 'pipe'] },
+    ['--headless=new', '--disable-gpu', '--disable-crash-reporter', '--no-sandbox', '--disable-dev-shm-usage', '--remote-debugging-port=0', `--user-data-dir=${userDataDir}`, 'about:blank'],
+    { stdio: ['ignore', 'ignore', 'pipe'] },
   );
 
   try {
@@ -234,7 +234,9 @@ async function runChromeSmoke(): Promise<LiveSmokeSummary> {
 
     return { ok: failures.length === 0, desktop, mobileOverflow, failures };
   } finally {
+    proc.stderr?.destroy();
     proc.kill('SIGKILL');
+    proc.unref();
     fs.rmSync(userDataDir, { recursive: true, force: true });
   }
 }

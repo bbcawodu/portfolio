@@ -151,13 +151,14 @@ export async function launchCdpSession(chromePath: string): Promise<CdpSession> 
     [
       '--headless=new',
       '--disable-gpu',
+      '--disable-crash-reporter',
       '--no-sandbox',
       '--disable-dev-shm-usage',
       '--remote-debugging-port=0',
       `--user-data-dir=${userDataDir}`,
       'about:blank',
     ],
-    { stdio: ['ignore', 'pipe', 'pipe'] },
+    { stdio: ['ignore', 'ignore', 'pipe'] },
   );
 
   const wsUrl = await new Promise<string>((resolve, reject) => {
@@ -210,7 +211,7 @@ export async function launchCdpSession(chromePath: string): Promise<CdpSession> 
       return;
     }
 
-    if (msg.method === 'Page.domContentEventFired' || msg.method === 'Page.loadEventFired') {
+    if (msg.method === 'Page.domContentEventFired') {
       domReadyWaiters.splice(0, domReadyWaiters.length).forEach((fn) => fn());
     } else if (msg.method === 'Runtime.consoleAPICalled' && msg.params?.type === 'error') {
       errors.push((msg.params.args ?? []).map((a) => String(a.value ?? a.description ?? '')).join(' '));
@@ -257,8 +258,11 @@ export async function launchCdpSession(chromePath: string): Promise<CdpSession> 
       await sleep(100);
     },
     navigate: async (url: string, waitMs = 6000): Promise<void> => {
+      const targetUrl = new URL(url);
+      domReadyWaiters.splice(0, domReadyWaiters.length).forEach((fn) => fn());
       const domReady = new Promise<void>((resolve) => {
         const t = setTimeout(resolve, 4000);
+        t.unref();
         domReadyWaiters.push(() => {
           clearTimeout(t);
           resolve();
@@ -269,10 +273,12 @@ export async function launchCdpSession(chromePath: string): Promise<CdpSession> 
       await send('Page.navigate', { url });
       await domReady;
 
+      const expectedPath = JSON.stringify(targetUrl.pathname);
+      const expectedSearch = JSON.stringify(targetUrl.search);
       const deadline = Date.now() + Math.max(waitMs, 6000);
       while (Date.now() < deadline) {
         const hydrated = await evalJson<boolean>(
-          `Boolean(document.documentElement.getAttribute('data-layout-mode')) && Boolean(document.querySelector('main#main'))`,
+          `location.pathname === ${expectedPath} && location.search === ${expectedSearch} && Boolean(document.documentElement.getAttribute('data-layout-mode')) && Boolean(document.querySelector('main#main'))`,
           2000,
         ).catch(() => false);
         if (hydrated) break;
@@ -282,8 +288,13 @@ export async function launchCdpSession(chromePath: string): Promise<CdpSession> 
     },
     consumeErrors: () => errors.splice(0, errors.length),
     close: async () => {
+      domReadyWaiters.splice(0, domReadyWaiters.length).forEach((fn) => fn());
+      await send('Browser.close', {}, 1500).catch(() => {});
+      failAllPending('CDP session closed');
       ws.close();
+      proc.stderr?.destroy();
       proc.kill('SIGKILL');
+      proc.unref();
       fs.rmSync(userDataDir, { recursive: true, force: true });
     },
   };

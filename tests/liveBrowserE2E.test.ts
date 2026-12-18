@@ -236,6 +236,7 @@ describe('Portfolio Live Headless Browser Multi-Page & Subpath E2E (RFC-001 §10
       assert.deepEqual(unexpected404s, [], `Expected 0 asset 404s across all routes and subpaths, got: ${unexpected404s.join(', ')}`);
     } finally {
       await cdp.close();
+      server.closeAllConnections();
       await new Promise<void>((resolve) => {
         server.close(() => resolve());
       });
@@ -308,6 +309,7 @@ describe('Portfolio Live Headless Browser Multi-Page & Subpath E2E (RFC-001 §10
       }
     } finally {
       await cdp.close();
+      server.closeAllConnections();
       await new Promise<void>((resolve) => {
         server.close(() => resolve());
       });
@@ -406,6 +408,7 @@ describe('Portfolio Live Headless Browser Multi-Page & Subpath E2E (RFC-001 §10
       assert.deepEqual(cdp.consumeErrors(), [], 'Expected 0 console/page errors during bidirectional resize and continuous sweep');
     } finally {
       await cdp.close();
+      server.closeAllConnections();
       await new Promise<void>((resolve) => {
         server.close(() => resolve());
       });
@@ -503,6 +506,7 @@ describe('Portfolio Live Headless Browser Multi-Page & Subpath E2E (RFC-001 §10
       assert.equal(mMetrics.drawerRestoredFocus, true, 'Closing mobile drawer with Escape must restore focus to #mobile-menu-btn');
       assert.deepEqual(mMetrics.errors, [], 'Mobile drawer interaction must emit 0 console/runtime errors');
     } finally {
+      server.closeAllConnections();
       await new Promise<void>((resolve) => {
         server.close(() => resolve());
       });
