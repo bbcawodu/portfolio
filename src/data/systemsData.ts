@@ -95,13 +95,13 @@ export const PORTFOLIO_SYSTEMS: ReadonlyArray<PortfolioSystemItem> = Object.free
   {
     id: 'build-once-spa',
     categories: ['edge', 'defense'],
-    tag: 'Edge Delivery, Multi-Agent Harness & AWS CDK',
+    tag: 'Edge Delivery, Closed-Loop AI Harness & Delivery FSM',
     title: 'Build-Once-SPA-Platform (Core Open-Source Platform)',
-    impact: '8 @build-once-spa/* npm packages · Deterministic AI-agent verification harness',
+    impact: '8 @build-once-spa/* npm packages · Deterministic 5-State Delivery FSM & AI verification harness',
     summary:
-      'Eliminates rebuild-per-environment CI sprawl and governs parallel multi-agent engineering with runtime base-path adapters, AWS CDK S3 OAC previews, @build-once-spa/governance, and executable RFC gates.',
-    proof: '150+ unit, CDK, governance & live Chrome E2E tests · Multi-org GitHub App sync',
-    stack: ['TypeScript', 'AWS CDK', 'Multi-Agent Harness', 'Governance CLI'],
+      'Eliminates rebuild-per-environment CI sprawl and closes the "Hallucinated Done" loop for AI agents and product teams: tickets stay in Merged · Pending Live until a real headless browser confirms live SHA parity & zero errors—auto-reopening as Verification Failed if anything drifts.',
+    proof: '170+ unit, CDK, governance & live Chrome E2E tests · Multi-org GitHub App sync',
+    stack: ['TypeScript', 'AWS CDK', '5-State Delivery FSM', 'AI Harness'],
     repoUrl: 'https://github.com/build-once-spa/Build-Once-SPA-Platform',
   },
   {

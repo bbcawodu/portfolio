@@ -102,4 +102,16 @@ export const BUILD_ONCE_ROI_ROWS: ReadonlyArray<ToolingRoiRow> = Object.freeze([
     annualSavings: '~$14,400–$24,000/yr multi-agent rework avoided (5–12 eng team)',
     timeSaved: '~144–240 hrs/yr saved',
   },
+  {
+    problem: '7. "Merged ≠ Live" False-Done Tickets vs Deterministic 5-State Delivery FSM (RFC-001 §10.12)',
+    deliveredBy: [
+      pkgRef('@build-once-spa/governance'),
+      pkgRef('@build-once-spa/deploy-cli'),
+      ENGINEERING_RFCS_REF,
+    ],
+    beforeCost: '8–15% post-merge/CDN drift hidden behind "Closed" tickets; 2–48h designer/PM discovery lag + manual Kanban',
+    afterCost: 'Automated 5-state FSM (Pending Live → Live Verified / Failed auto-reopen) verified by headless Chrome in 60–180s',
+    annualSavings: '~$10,600–$26,250/yr status-chasing & triage saved (10-eng baseline @ $125/hr)',
+    timeSaved: '~85–210 hrs/yr saved · 0% false "Done" for AI & humans',
+  },
 ]);
