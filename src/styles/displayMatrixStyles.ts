@@ -1,5 +1,14 @@
 /** Display Matrix (`[data-layout-mode]`, `[data-diagram-mode]`) and `@container` responsive layout rules. */
 export const PORTFOLIO_DISPLAY_MATRIX_STYLES = `
+  [data-layout-override="true"] main#main {
+    max-width: min(100%, var(--container-width, 1280px));
+    margin-inline: auto;
+    border-inline: 1px dashed var(--line);
+  }
+  [data-layout-override="true"] .site-header .wrap,
+  [data-layout-override="true"] .page-footer .wrap {
+    max-width: min(100% - 28px, var(--container-width, 1280px));
+  }
   [data-hero-density="compact"] .hero { padding: 30px 0 26px; }
   [data-density="compact"] .section { padding: 36px 0; }
   [data-density="spacious"] .section { padding: 76px 0; }

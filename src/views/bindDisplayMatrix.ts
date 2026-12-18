@@ -99,8 +99,10 @@ export function bindContainerDisplayMatrix(
     setOverrideScale: (scale01: number | null) => {
       apiOverrideMode = null;
       simulatedDimensions = null;
+      simulatedDeviceContext = null;
+
       apiOverrideScale = scale01 === null ? null : clampScale01(scale01);
-      if (scale01 === null) { simulatedDeviceContext = null; activeQuerySearch = ''; }
+      if (scale01 === null) activeQuerySearch = '';
       strictBinding = scale01 === null;
       return computeAndStamp();
     },

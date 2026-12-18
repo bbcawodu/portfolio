@@ -8,11 +8,24 @@ function setElText(rootEl: HTMLElement, selector: string, value: string): void {
   if (el) el.textContent = value;
 }
 
+/** Updates the live Box Leaks readout inside the Layout Inspector without mutating slider state. */
+export function syncInspectorLeaksReadout(rootEl: HTMLElement): number {
+  const leaksEl = rootEl.querySelector<HTMLElement>('#inspector-readout-leaks');
+  const audit = auditLiveBoxContainment();
+  if (leaksEl) {
+    leaksEl.textContent = String(audit.totalLeaks);
+    leaksEl.className = audit.totalLeaks === 0 ? 'inspector-leaks-ok' : 'inspector-leaks-warn';
+  }
+
+  return audit.totalLeaks;
+}
+
 /** Synchronizes all 4 Layout Inspector controls and live Box Leaks readout with the active Display Matrix state. */
 export function syncInspectorUi(
   rootEl: HTMLElement,
   layout: ResolvedDisplayLayout,
   activePresetId: string | null,
+  skipLiveAudit = false,
 ): void {
   const strictBtn = rootEl.querySelector<HTMLButtonElement>('#inspector-strict-toggle');
   if (strictBtn) {
@@ -27,7 +40,7 @@ export function syncInspectorUi(
   if (heightInput && document.activeElement !== heightInput) heightInput.value = String(layout.height);
 
   const range = rootEl.querySelector<HTMLInputElement>('#inspector-scale-range');
-  if (range) range.value = layout.scale01.toFixed(2);
+  if (range && document.activeElement !== range) range.value = layout.scale01.toFixed(2);
   setElText(rootEl, '#inspector-scale-value', `${layout.scale01.toFixed(2)} · ${layout.width}px`);
 
   setElText(rootEl, '#inspector-readout-mode', layout.mode);
@@ -36,12 +49,7 @@ export function syncInspectorUi(
   setElText(rootEl, '#inspector-readout-hero', layout.heroDensity);
   setElText(rootEl, '#inspector-readout-strict', String(layout.strictBinding));
 
-  const leaksEl = rootEl.querySelector<HTMLElement>('#inspector-readout-leaks');
-  const audit = auditLiveBoxContainment();
-  if (leaksEl) {
-    leaksEl.textContent = String(audit.totalLeaks);
-    leaksEl.className = audit.totalLeaks === 0 ? 'inspector-leaks-ok' : 'inspector-leaks-warn';
-  }
+  if (!skipLiveAudit) syncInspectorLeaksReadout(rootEl);
 
   rootEl.querySelectorAll<HTMLButtonElement>('button[data-layout-preset]').forEach((btn) => {
     btn.classList.toggle('active', !layout.strictBinding && btn.dataset['layoutPreset'] === activePresetId);
