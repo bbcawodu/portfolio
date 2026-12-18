@@ -14,8 +14,12 @@ export const PORTFOLIO_CRAFT_STYLES = `
   .hero-grid > *, .guide-card, .sys-card, .tool-card, .roi-row > *,
   .deliv-card, .ba-box, .prior-card, .pkg-link-card, .wt-panel > *,
   .wt-copy, .jwks-copy, .glossary-card, .skill-group, .header-row > *,
-  .page-footer-row > *, .runtime-kv div > * {
+  .page-footer-row > *, .runtime-kv div > *, .arch-diagram-card,
+  .arch-diagram-head > *, .walkthrough-shell, .mobile-bottom-bar > * {
     min-width: 0;
+  }
+  .arch-diagram-card, .sys-card, .deliv-card, .tool-card, .pkg-link-card, .roi-row, .jwks-bar {
+    overflow-wrap: break-word;
   }
 
   a, button, summary, [role="tab"] { touch-action: manipulation; }
@@ -108,7 +112,7 @@ export const PORTFOLIO_CRAFT_STYLES = `
 
   @media (prefers-reduced-motion: reduce) {
     html { scroll-behavior: auto; }
-    .js .reveal { opacity: 1; transform: none; transition: none; }
+    .js .reveal, .js .reveal.in { opacity: 1; transform: none; transition: none; animation: none; }
     .skip-link, .btn, .guide-card, .sys-card, .pkg-link-card, .sys-preview img, .icon-btn, .header-nav a {
       transition: none;
     }

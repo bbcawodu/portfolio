@@ -1,6 +1,30 @@
+import { escapeHtml } from '@openwebclient/ui-kit/dom-utils';
 import { ACTIVE_RFC_COUNT, EXECUTABLE_RFC_RULE_COUNT, TOTAL_PUBLISHED_PACKAGES } from '../data/index.ts';
+import {
+  ECOSYSTEM_TOPOLOGY_STAGES,
+  STREAMING_UNIFICATION_STAGES,
+  type ArchitectureDiagramStage,
+} from './architectureDiagramData.ts';
 
-/** Inline SVG diagram illustrating Funimation & Crunchyroll multi-OEM platform unification. */
+function renderStackedFlowHtml(stages: ReadonlyArray<ArchitectureDiagramStage>): string {
+  return `<div class="arch-stacked-flow" aria-label="Architecture Flow Stages">${stages
+    .map((stage, idx) => {
+      const connector = idx > 0 ? '<div class="arch-stack-arrow" aria-hidden="true">↓</div>' : '';
+      const sub = stage.subtitle ? `<div class="arch-stack-sub">${escapeHtml(stage.subtitle)}</div>` : '';
+      const items = stage.bullets.map((b) => `<li>${escapeHtml(b)}</li>`).join('');
+
+      return `${connector}<div class="arch-stack-node tone-${stage.tone}">
+        <span class="arch-stack-kicker">${escapeHtml(stage.kicker)}</span>
+        <div class="arch-stack-title">${escapeHtml(stage.title)}</div>
+        ${sub}
+        <ul class="arch-stack-list">${items}</ul>
+        <div class="arch-stack-foot">${escapeHtml(stage.footer)}</div>
+      </div>`;
+    })
+    .join('')}</div>`;
+}
+
+/** Inline SVG and mobile-stacked diagram illustrating Funimation & Crunchyroll multi-OEM unification. */
 export function renderStreamingUnificationDiagramHtml(): string {
   return `
     <figure class="arch-diagram-card reveal" aria-label="Multi-OEM Streaming Unification Architecture Diagram">
@@ -11,47 +35,48 @@ export function renderStreamingUnificationDiagramHtml(): string {
         </div>
         <span class="arch-badge">14+ Living-Room Targets · 20M+ Viewers</span>
       </div>
-      <svg class="arch-svg" width="960" height="230" viewBox="0 0 960 230" role="img" aria-label="Diagram showing forked OEM codebases consolidated into an inverted capability-contract core powering 14+ living room platforms">
+      <svg class="arch-svg" width="1040" height="236" viewBox="0 0 1040 236" role="img" aria-label="Diagram showing forked OEM codebases consolidated into an inverted capability-contract core powering 14+ living room platforms">
         <defs>
           <marker id="arrow-gold" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
             <path d="M 0 1 L 10 5 L 0 9 z" fill="#d4a843" />
           </marker>
         </defs>
-        <rect x="14" y="24" width="235" height="180" rx="12" fill="#13151e" stroke="rgba(244,63,94,0.35)" />
-        <text x="32" y="50" fill="#fda4af" font-size="11" font-family="ui-monospace,monospace" font-weight="700">BEFORE · FRAGMENTED REPOS</text>
-        <text x="32" y="78" fill="#f8fafc" font-size="13" font-weight="600">4–6 Forked TV Apps</text>
+        <rect x="14" y="22" width="278" height="192" rx="12" fill="#13151e" stroke="rgba(244,63,94,0.35)" />
+        <text x="32" y="48" fill="#fda4af" font-size="10.5" font-family="ui-monospace,monospace" font-weight="700">BEFORE · FRAGMENTED REPOS</text>
+        <text x="32" y="76" fill="#f8fafc" font-size="13" font-weight="600">4–6 Forked TV Apps</text>
         <text x="32" y="102" fill="#94a3b8" font-size="11">• Duplicated playback &amp; DRM glue</text>
-        <text x="32" y="122" fill="#94a3b8" font-size="11">• Vendor userAgent checks in UI</text>
-        <text x="32" y="142" fill="#94a3b8" font-size="11">• Rebuild per env &amp; OEM store</text>
-        <text x="32" y="168" fill="#fda4af" font-size="11" font-family="ui-monospace,monospace">2–4 wk OEM onboarding · High OOM</text>
+        <text x="32" y="124" fill="#94a3b8" font-size="11">• Vendor userAgent checks in UI</text>
+        <text x="32" y="146" fill="#94a3b8" font-size="11">• Rebuild per env &amp; OEM store</text>
+        <text x="32" y="182" fill="#fda4af" font-size="10.5" font-family="ui-monospace,monospace">2–4 wk OEM launch · High OOM</text>
 
-        <line x1="254" y1="114" x2="314" y2="114" stroke="#d4a843" stroke-width="2" marker-end="url(#arrow-gold)" />
+        <line x1="298" y1="118" x2="340" y2="118" stroke="#d4a843" stroke-width="2" marker-end="url(#arrow-gold)" />
 
-        <rect x="320" y="16" width="318" height="196" rx="12" fill="#11141f" stroke="#d4a843" stroke-width="1.5" />
-        <text x="340" y="44" fill="#d4a843" font-size="11" font-family="ui-monospace,monospace" font-weight="700">INVERTED CAPABILITY-CONTRACT CORE</text>
-        <text x="340" y="70" fill="#f8fafc" font-size="14" font-weight="700">180+ Shared Packages · 75K+ LOC Deleted</text>
-        <rect x="340" y="84" width="278" height="32" rx="7" fill="#0b0d14" stroke="rgba(255,255,255,0.12)" />
-        <text x="352" y="104" fill="#e2e8f0" font-size="11" font-family="ui-monospace,monospace">Zero-Platform UI + LRUD Spatial Focus</text>
-        <rect x="340" y="124" width="278" height="32" rx="7" fill="#0b0d14" stroke="rgba(255,255,255,0.12)" />
-        <text x="352" y="144" fill="#e2e8f0" font-size="11" font-family="ui-monospace,monospace">dash.js / MSE / ABR / DRM Engine Core</text>
-        <rect x="340" y="164" width="278" height="32" rx="7" fill="#0b0d14" stroke="rgba(255,255,255,0.12)" />
-        <text x="352" y="184" fill="#6ee7b7" font-size="11" font-family="ui-monospace,monospace">Build-Once CI + Ephemeral PR Previews</text>
+        <rect x="346" y="14" width="348" height="208" rx="12" fill="#11141f" stroke="#d4a843" stroke-width="1.5" />
+        <text x="364" y="42" fill="#d4a843" font-size="10.5" font-family="ui-monospace,monospace" font-weight="700">INVERTED CAPABILITY-CONTRACT CORE</text>
+        <text x="364" y="68" fill="#f8fafc" font-size="13" font-weight="700">180+ Packages · 75K+ LOC Deleted</text>
+        <rect x="364" y="84" width="312" height="32" rx="7" fill="#0b0d14" stroke="rgba(255,255,255,0.12)" />
+        <text x="380" y="104" fill="#e2e8f0" font-size="10.5" font-family="ui-monospace,monospace">Zero-Platform UI + Spatial LRUD</text>
+        <rect x="364" y="126" width="312" height="32" rx="7" fill="#0b0d14" stroke="rgba(255,255,255,0.12)" />
+        <text x="380" y="146" fill="#e2e8f0" font-size="10.5" font-family="ui-monospace,monospace">dash.js / MSE / ABR / DRM Core</text>
+        <rect x="364" y="168" width="312" height="32" rx="7" fill="#0b0d14" stroke="rgba(255,255,255,0.12)" />
+        <text x="380" y="188" fill="#6ee7b7" font-size="10.5" font-family="ui-monospace,monospace">Build-Once CI + Ephemeral Previews</text>
 
-        <line x1="644" y1="114" x2="704" y2="114" stroke="#d4a843" stroke-width="2" marker-end="url(#arrow-gold)" />
+        <line x1="700" y1="118" x2="742" y2="118" stroke="#d4a843" stroke-width="2" marker-end="url(#arrow-gold)" />
 
-        <rect x="710" y="24" width="236" height="180" rx="12" fill="#13151e" stroke="rgba(16,185,129,0.4)" />
-        <text x="728" y="50" fill="#6ee7b7" font-size="11" font-family="ui-monospace,monospace" font-weight="700">AFTER · 14+ UNIFIED TARGETS</text>
-        <text x="728" y="78" fill="#f8fafc" font-size="13" font-weight="600">Samsung Tizen · LG webOS</text>
-        <text x="728" y="100" fill="#f8fafc" font-size="13" font-weight="600">Hisense VIDAA · Vizio · Consoles</text>
-        <text x="728" y="126" fill="#94a3b8" font-size="11">• 60–70% faster OEM launches</text>
-        <text x="728" y="146" fill="#94a3b8" font-size="11">• &gt;99th-pct playback reliability</text>
-        <text x="728" y="170" fill="#6ee7b7" font-size="11" font-family="ui-monospace,monospace">20M+ Subscribers · 0 Fork Drift</text>
+        <rect x="748" y="22" width="278" height="192" rx="12" fill="#13151e" stroke="rgba(16,185,129,0.4)" />
+        <text x="766" y="48" fill="#6ee7b7" font-size="10.5" font-family="ui-monospace,monospace" font-weight="700">AFTER · 14+ UNIFIED TARGETS</text>
+        <text x="766" y="76" fill="#f8fafc" font-size="13" font-weight="600">Samsung Tizen · LG webOS</text>
+        <text x="766" y="98" fill="#f8fafc" font-size="12" font-weight="600">Hisense VIDAA · Vizio · Consoles</text>
+        <text x="766" y="126" fill="#94a3b8" font-size="11">• 60–70% faster OEM launches</text>
+        <text x="766" y="148" fill="#94a3b8" font-size="11">• &gt;99th-pct playback reliability</text>
+        <text x="766" y="182" fill="#6ee7b7" font-size="10.5" font-family="ui-monospace,monospace">20M+ Viewers · 0 Fork Drift</text>
       </svg>
+      ${renderStackedFlowHtml(STREAMING_UNIFICATION_STAGES)}
     </figure>
   `;
 }
 
-/** Inline SVG diagram illustrating the 4-layer acyclic open-source & zero-trust AWS ecosystem. */
+/** Inline SVG and mobile-stacked diagram illustrating the 4-layer acyclic open-source & zero-trust AWS ecosystem. */
 export function renderEcosystemTopologyDiagramHtml(): string {
   return `
     <figure class="arch-diagram-card reveal" aria-label="4-Layer Open-Source and AWS Zero-Trust Ecosystem Diagram">
@@ -62,50 +87,52 @@ export function renderEcosystemTopologyDiagramHtml(): string {
         </div>
         <span class="arch-badge">${TOTAL_PUBLISHED_PACKAGES} npm Packages · ${EXECUTABLE_RFC_RULE_COUNT} RFC Rules</span>
       </div>
-      <svg class="arch-svg" width="960" height="220" viewBox="0 0 960 220" role="img" aria-label="Diagram showing 4-layer DAG from Engineering RFCs through Build-Once-SPA Platform and OpenClient Web Components to Live Apps and AWS Zero-Trust Security Plane">
+      <svg class="arch-svg" width="1060" height="228" viewBox="0 0 1060 228" role="img" aria-label="Diagram showing 4-layer DAG from Engineering RFCs through Build-Once-SPA Platform and OpenClient Web Components to Live Apps and AWS Zero-Trust Security Plane">
         <defs>
           <marker id="arrow-cyan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
             <path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8" />
           </marker>
         </defs>
-        <rect x="14" y="34" width="196" height="152" rx="12" fill="#13151e" stroke="rgba(212,168,67,0.45)" />
-        <text x="28" y="60" fill="#d4a843" font-size="10.5" font-family="ui-monospace,monospace" font-weight="700">SPECS · GOVERNANCE</text>
-        <text x="28" y="84" fill="#f8fafc" font-size="13" font-weight="700">engineering-rfcs</text>
-        <text x="28" y="108" fill="#94a3b8" font-size="11">• RFC-001..00${ACTIVE_RFC_COUNT} (${EXECUTABLE_RFC_RULE_COUNT} rules)</text>
-        <text x="28" y="128" fill="#94a3b8" font-size="11">• AI Governance &amp; Stubs</text>
-        <text x="28" y="148" fill="#94a3b8" font-size="11">• FM-5 Parity CI Gate</text>
+        <rect x="14" y="30" width="224" height="168" rx="12" fill="#13151e" stroke="rgba(212,168,67,0.45)" />
+        <text x="30" y="56" fill="#d4a843" font-size="10" font-family="ui-monospace,monospace" font-weight="700">SPECS · GOVERNANCE</text>
+        <text x="30" y="82" fill="#f8fafc" font-size="13" font-weight="700">engineering-rfcs</text>
+        <text x="30" y="108" fill="#94a3b8" font-size="11">• RFC-001..00${ACTIVE_RFC_COUNT} (${EXECUTABLE_RFC_RULE_COUNT} rules)</text>
+        <text x="30" y="128" fill="#94a3b8" font-size="11">• AI Governance &amp; Stubs</text>
+        <text x="30" y="148" fill="#94a3b8" font-size="11">• FM-5 Parity CI Gate</text>
+        <text x="30" y="176" fill="#d4a843" font-size="10" font-family="ui-monospace,monospace">Deterministic AST Rules</text>
 
-        <line x1="214" y1="110" x2="246" y2="110" stroke="#38bdf8" stroke-width="2" marker-end="url(#arrow-cyan)" />
+        <line x1="243" y1="114" x2="271" y2="114" stroke="#38bdf8" stroke-width="2" marker-end="url(#arrow-cyan)" />
 
-        <rect x="252" y="24" width="212" height="172" rx="12" fill="#13151e" stroke="rgba(56,189,248,0.45)" />
-        <text x="266" y="50" fill="#38bdf8" font-size="10.5" font-family="ui-monospace,monospace" font-weight="700">LAYER 0 · PLATFORM</text>
-        <text x="266" y="74" fill="#f8fafc" font-size="13" font-weight="700">@build-once-spa/* (8)</text>
-        <text x="266" y="98" fill="#94a3b8" font-size="11">• Runtime Base-Path &amp; Vite</text>
-        <text x="266" y="118" fill="#94a3b8" font-size="11">• AWS CDK + Cloudflare R2</text>
-        <text x="266" y="138" fill="#94a3b8" font-size="11">• Governance CLI + App Auth</text>
-        <text x="266" y="164" fill="#6ee7b7" font-size="10.5" font-family="ui-monospace,monospace">1 SHA → Root / Subpath / file://</text>
+        <rect x="276" y="22" width="244" height="184" rx="12" fill="#13151e" stroke="rgba(56,189,248,0.45)" />
+        <text x="292" y="48" fill="#38bdf8" font-size="10" font-family="ui-monospace,monospace" font-weight="700">LAYER 0 · PLATFORM</text>
+        <text x="292" y="74" fill="#f8fafc" font-size="13" font-weight="700">@build-once-spa/* (8)</text>
+        <text x="292" y="100" fill="#94a3b8" font-size="11">• Runtime Base-Path &amp; Vite</text>
+        <text x="292" y="120" fill="#94a3b8" font-size="11">• AWS CDK + Cloudflare R2</text>
+        <text x="292" y="140" fill="#94a3b8" font-size="11">• Governance CLI + App Auth</text>
+        <text x="292" y="176" fill="#6ee7b7" font-size="10" font-family="ui-monospace,monospace">1 SHA: Root / Subpath / file://</text>
 
-        <line x1="468" y1="110" x2="500" y2="110" stroke="#38bdf8" stroke-width="2" marker-end="url(#arrow-cyan)" />
+        <line x1="525" y1="114" x2="553" y2="114" stroke="#38bdf8" stroke-width="2" marker-end="url(#arrow-cyan)" />
 
-        <rect x="506" y="24" width="204" height="172" rx="12" fill="#13151e" stroke="rgba(16,185,129,0.45)" />
-        <text x="520" y="50" fill="#6ee7b7" font-size="10.5" font-family="ui-monospace,monospace" font-weight="700">LAYER 1 · CLIENT CORE</text>
-        <text x="520" y="74" fill="#f8fafc" font-size="13" font-weight="700">@openwebclient/* (15)</text>
-        <text x="520" y="98" fill="#94a3b8" font-size="11">• 64 Zero-Framework WCs</text>
-        <text x="520" y="118" fill="#94a3b8" font-size="11">• Shaka HLS/DASH + LRUD</text>
-        <text x="520" y="138" fill="#94a3b8" font-size="11">• 174 KB &lt;= 175 KB TV Cap</text>
-        <text x="520" y="164" fill="#6ee7b7" font-size="10.5" font-family="ui-monospace,monospace">0.00 CLS · 54 Test Suites</text>
+        <rect x="558" y="22" width="232" height="184" rx="12" fill="#13151e" stroke="rgba(16,185,129,0.45)" />
+        <text x="574" y="48" fill="#6ee7b7" font-size="10" font-family="ui-monospace,monospace" font-weight="700">LAYER 1 · CLIENT CORE</text>
+        <text x="574" y="74" fill="#f8fafc" font-size="13" font-weight="700">@openwebclient/* (15)</text>
+        <text x="574" y="100" fill="#94a3b8" font-size="11">• 64 Zero-Framework WCs</text>
+        <text x="574" y="120" fill="#94a3b8" font-size="11">• Shaka HLS/DASH + LRUD</text>
+        <text x="574" y="140" fill="#94a3b8" font-size="11">• &lt;= 210 KB TV Cap</text>
+        <text x="574" y="176" fill="#6ee7b7" font-size="10" font-family="ui-monospace,monospace">0.00 CLS · 60 Test Suites</text>
 
-        <line x1="714" y1="110" x2="746" y2="110" stroke="#38bdf8" stroke-width="2" marker-end="url(#arrow-cyan)" />
+        <line x1="795" y1="114" x2="823" y2="114" stroke="#38bdf8" stroke-width="2" marker-end="url(#arrow-cyan)" />
 
-        <rect x="752" y="18" width="194" height="184" rx="12" fill="#11141f" stroke="rgba(255,255,255,0.2)" />
-        <text x="766" y="44" fill="#f8fafc" font-size="10.5" font-family="ui-monospace,monospace" font-weight="700">LAYER 2 · PRODUCTION</text>
-        <text x="766" y="70" fill="#e2e8f0" font-size="12" font-weight="600">• Media Composer (7 Targets)</text>
-        <text x="766" y="94" fill="#e2e8f0" font-size="12" font-weight="600">• HIPAA ABAC &amp; Defense FMV</text>
-        <text x="766" y="118" fill="#e2e8f0" font-size="12" font-weight="600">• Security Plane (us-east-1)</text>
-        <text x="766" y="144" fill="#94a3b8" font-size="10.5">KMS ES256 · LeadingKeys ABAC</text>
-        <text x="766" y="164" fill="#94a3b8" font-size="10.5">OAuth 2.1 · 0 NAT Gateways</text>
-        <text x="766" y="186" fill="#d4a843" font-size="10.5" font-family="ui-monospace,monospace">5 Live Sites · 200 OK</text>
+        <rect x="828" y="16" width="218" height="196" rx="12" fill="#11141f" stroke="rgba(255,255,255,0.2)" />
+        <text x="844" y="42" fill="#f8fafc" font-size="10" font-family="ui-monospace,monospace" font-weight="700">LAYER 2 · PRODUCTION</text>
+        <text x="844" y="68" fill="#e2e8f0" font-size="11.5" font-weight="600">• Media Composer (7 Targets)</text>
+        <text x="844" y="92" fill="#e2e8f0" font-size="11.5" font-weight="600">• HIPAA ABAC &amp; Defense FMV</text>
+        <text x="844" y="116" fill="#e2e8f0" font-size="11.5" font-weight="600">• Security Plane (us-east-1)</text>
+        <text x="844" y="144" fill="#94a3b8" font-size="10.5">KMS ES256 · LeadingKeys ABAC</text>
+        <text x="844" y="164" fill="#94a3b8" font-size="10.5">OAuth 2.1 · 0 NAT Gateways</text>
+        <text x="844" y="190" fill="#d4a843" font-size="10" font-family="ui-monospace,monospace">5 Live Sites · 200 OK</text>
       </svg>
+      ${renderStackedFlowHtml(ECOSYSTEM_TOPOLOGY_STAGES)}
     </figure>
   `;
 }

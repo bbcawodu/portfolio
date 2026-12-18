@@ -11,6 +11,14 @@ import { renderActivePageBody } from './renderActivePage.ts';
 import { renderPortfolioGlossaryHtml } from './renderGlossary.ts';
 import { renderBuildProvenanceDrawer } from './renderHomePage.ts';
 
+const MOBILE_BOTTOM_NAV_IDS: ReadonlyArray<{ id: PortfolioPageId; label: string }> = Object.freeze([
+  { id: 'home', label: 'Overview' },
+  { id: 'impact', label: 'Impact' },
+  { id: 'systems', label: 'Systems' },
+  { id: 'tooling', label: 'Tooling' },
+  { id: 'packages', label: 'Packages' },
+]);
+
 /** Renders Bradley Awodu's platform-agnostic, multi-page portfolio with active nav and progressive provenance. */
 export function renderPortfolioHtml(
   basePath: string,
@@ -76,5 +84,12 @@ export function renderPortfolioHtml(
         </div>
       </div>
     </footer>
+
+    <nav class="mobile-bottom-bar" aria-label="Mobile Quick Navigation">
+      ${MOBILE_BOTTOM_NAV_IDS.map((item) => {
+        const on = item.id === activePageId;
+        return `<a href="${href(item.id)}" data-route-id="${item.id}" class="${on ? 'active' : ''}" ${on ? 'aria-current="page"' : ''}>${escapeHtml(item.label)}</a>`;
+      }).join('')}
+    </nav>
   `;
 }

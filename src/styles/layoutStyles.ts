@@ -1,5 +1,6 @@
 /** Responsive editorial page body, hero, cards, filters, tooling, and skills layout styles. */
 export const PORTFOLIO_LAYOUT_STYLES = `
+  main#main { container-type: inline-size; container-name: portfolio-main; }
   .guide-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr)); gap: 1.05rem; margin-top: 1.25rem; }
   .guide-card {
     display: grid; gap: 0.45rem; text-decoration: none; color: var(--text);
@@ -32,9 +33,10 @@ export const PORTFOLIO_LAYOUT_STYLES = `
   .facts li::before { content: '· '; color: var(--accent); font-weight: 700; }
   .cta-row { display: flex; flex-wrap: wrap; gap: 0.65rem; }
   .btn {
-    display: inline-flex; align-items: center; gap: 0.45rem; min-height: 40px; text-decoration: none;
-    padding: 0.68rem 1.18rem; border-radius: 9px; border: 1px solid var(--line-subtle);
-    background: var(--surface); color: var(--text); font: 600 0.86rem/1 var(--font-sans);
+    display: inline-flex; align-items: center; justify-content: center; gap: 0.45rem;
+    min-height: var(--min-hit-target, 40px); max-width: 100%; text-decoration: none; text-align: center;
+    padding: 0.65rem 1.05rem; border-radius: 9px; border: 1px solid var(--line-subtle);
+    background: var(--surface); color: var(--text); font: 600 0.85rem/1.25 var(--font-sans);
     box-shadow: var(--surface-rim);
     cursor: pointer; transition: transform 150ms var(--ease-spring), border-color 140ms var(--ease-spring), background 140ms var(--ease-spring);
   }
@@ -86,10 +88,10 @@ export const PORTFOLIO_LAYOUT_STYLES = `
 
   .filter-bar { display: flex; flex-wrap: wrap; gap: 0.45rem; margin-bottom: 1.45rem; }
   .filter-btn {
-    display: inline-flex; align-items: center; min-height: 40px;
-    padding: 0.44rem 0.92rem; border-radius: 8px; border: 1px solid var(--line-subtle);
-    background: var(--surface); color: var(--muted); font: 600 0.78rem var(--font-mono); cursor: pointer;
-    box-shadow: var(--surface-rim);
+    display: inline-flex; align-items: center; min-height: var(--min-hit-target, 40px); max-width: 100%;
+    padding: 0.44rem 0.88rem; border-radius: 8px; border: 1px solid var(--line-subtle);
+    background: var(--surface); color: var(--muted); font: 600 0.78rem/1.2 var(--font-mono); cursor: pointer;
+    box-shadow: var(--surface-rim); text-align: start;
     transition: transform 150ms var(--ease-spring), border-color 140ms var(--ease-spring), background 140ms var(--ease-spring);
   }
   .filter-btn.active { background: var(--cta-bg); color: var(--cta-text); border-color: transparent; box-shadow: none; }

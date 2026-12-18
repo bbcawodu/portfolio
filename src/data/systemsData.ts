@@ -70,7 +70,7 @@ export const PORTFOLIO_SYSTEMS: ReadonlyArray<PortfolioSystemItem> = Object.free
     impact: 'Zero React/Vue · LRUD D-pad focus · 0.00 CLS TV memory reclamation',
     summary:
       'Strict-TypeScript Custom Elements for Smart TV, desktop, and mobile: spatial remote navigation, Shaka HLS/DASH playback, local/IPTV streaming, and Cold-Start UX primitives.',
-    proof: '273/273 tests · 15 published @openwebclient/* npm packages · <= 175 KB TV budget',
+    proof: '60 test suites · 15 published @openwebclient/* npm packages · <= 210 KB TV Cap',
     stack: ['Web Components', 'Shaka Player', 'Spatial LRUD', 'HLS / DASH'],
     previewImage: 'previews/openwebclient-workbench.jpg',
     previewAlt: 'OpenClient Component Workbench showcasing 64 zero-framework Web Components',

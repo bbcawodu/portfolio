@@ -46,10 +46,10 @@ const WALKTHROUGH_STEPS: ReadonlyArray<ExecutiveWalkthroughStep> = Object.freeze
     indexLabel: '03',
     tabLabel: 'Smart TV LRUD & Reader',
     duration: '0:45–1:08',
-    title: '64 Zero-Framework Web Components Under a 175 KB TV Ceiling',
+    title: '64 Zero-Framework Web Components Under a 210 KB TV Cap',
     summary:
       'Navigate a 108-title cinema hero catalog, virtualized recycler rails, and a 132-page RTL/LTR manga & comics reader with spatial D-pad LRUD navigation and 0.00 CLS memory reclamation — zero React or Vue.',
-    proofPoints: ['174.17 KB <= 175 KB Smart TV gzip budget', '54 test suites · ES2017 legacy bundle', '15 published @openwebclient/* packages'],
+    proofPoints: ['<= 210 KB Smart TV gzip cap', '60 test suites · ES2017 legacy bundle', '15 published @openwebclient/* packages'],
     image: 'previews/openwebclient-workbench.jpg',
     liveUrl: 'https://openwebclient.github.io/openwebclient/',
     ctaLabel: 'Open Component Workbench ↗',

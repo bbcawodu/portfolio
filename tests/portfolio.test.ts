@@ -10,6 +10,7 @@ import {
   ACTIVE_RFC_COUNT,
   BUILD_ONCE_PACKAGES,
   BUILD_ONCE_ROI_ROWS,
+  DISPLAY_LAYOUT_MATRIX,
   EXECUTABLE_RFC_RULE_COUNT,
   LATEST_RFC_MANIFEST_VERSION,
   OPENCLIENT_PACKAGES,
@@ -21,10 +22,15 @@ import {
   STREAMING_CAREER_DELIVERABLES,
   TOTAL_PUBLISHED_PACKAGES,
   buildPortfolioHref,
+  containerWidthToScale,
   extractJwksKeys,
+  parseLayoutQueryFlags,
   probeAwsJwksEndpoint,
   renderPortfolioHtml,
+  resolveDisplayLayout,
   resolvePortfolioRoute,
+  sampleContinuousScaleSteps,
+  scaleToContainerWidth,
 } from '../dist-lib/index.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -147,8 +153,8 @@ describe('Bradley Awodu Platform-Agnostic Multi-Page Portfolio', () => {
     assert.ok(homeHtml.includes('Page 1 of 6'));
     assert.ok(homeHtml.includes('bradley-awodu-principal-brief.pdf'), 'Overview must expose 1-Page Principal Brief PDF');
     assert.equal(ACTIVE_RFC_COUNT, 5);
-    assert.ok(EXECUTABLE_RFC_RULE_COUNT >= 36);
-    assert.equal(LATEST_RFC_MANIFEST_VERSION, 'v2.12');
+    assert.ok(EXECUTABLE_RFC_RULE_COUNT >= 39);
+    assert.equal(LATEST_RFC_MANIFEST_VERSION, 'v2.15');
 
     const impactHtml = renderPortfolioHtml('/', 'impact');
     for (const deliv of STREAMING_CAREER_DELIVERABLES) {
@@ -252,7 +258,7 @@ describe('Bradley Awodu Platform-Agnostic Multi-Page Portfolio', () => {
 
     const seenIds = new Set<string>();
     for (const inv of spec.invariants) {
-      assert.match(inv.id, /^SPEC-(VIS|INT|BIZ|PERF)-/);
+      assert.match(inv.id, /^SPEC-(VIS|LAY|INT|BIZ|PERF)-/);
       assert.ok(!seenIds.has(inv.id), `Duplicate invariant id ${inv.id}`);
       seenIds.add(inv.id);
 
@@ -266,5 +272,121 @@ describe('Bradley Awodu Platform-Agnostic Multi-Page Portfolio', () => {
         );
       }
     }
+  });
+
+  it('[SPEC-LAY-001] should deterministically resolve every Display Matrix row, height clamp, strictBinding flag toggle, query override, and 0..1 continuous scale', () => {
+    const desktopCtx = { clientClass: 'desktop', inputMode: 'pointer' } as const;
+    const tvCtx = { clientClass: 'tv', inputMode: 'dpad' } as const;
+    const consoleCtx = { clientClass: 'console', inputMode: 'dpad' } as const;
+
+    assert.equal(Object.keys(DISPLAY_LAYOUT_MATRIX).length, 6);
+
+    const tv10ft = resolveDisplayLayout(tvCtx, { width: 1920, height: 1080 });
+    assert.equal(tv10ft.mode, 'tv-10ft');
+    assert.equal(tv10ft.navChrome, 'collapsed-rail');
+    assert.equal(tv10ft.gridColumns, 4);
+    assert.equal(tv10ft.minHitTargetPx, 48);
+    assert.equal(tv10ft.strictBinding, true);
+    assert.equal(tv10ft.isOverridden, false);
+
+    const tvCompact = resolveDisplayLayout(consoleCtx, { width: 960, height: 540 });
+    assert.equal(tvCompact.mode, 'tv-compact');
+    assert.equal(tvCompact.gridColumns, 3);
+    assert.equal(tvCompact.minHitTargetPx, 48);
+
+    const mobile = resolveDisplayLayout(desktopCtx, { width: 390, height: 844 });
+    assert.equal(mobile.mode, 'mobile-compact');
+    assert.equal(mobile.navChrome, 'bottom-bar');
+    assert.equal(mobile.gridColumns, 1);
+    assert.equal(mobile.density, 'compact');
+    assert.equal(mobile.diagramMode, 'stacked');
+
+    const tablet = resolveDisplayLayout(desktopCtx, { width: 768, height: 1024 });
+    assert.equal(tablet.mode, 'tablet-split');
+    assert.equal(tablet.navChrome, 'top-bar-drawer');
+    assert.equal(tablet.gridColumns, 2);
+    assert.equal(tablet.diagramMode, 'horizontal');
+
+    const stdDesktop = resolveDisplayLayout(desktopCtx, { width: 1280, height: 720 });
+    assert.equal(stdDesktop.mode, 'desktop-standard');
+    assert.equal(stdDesktop.navChrome, 'top-bar');
+    assert.equal(stdDesktop.gridColumns, 3);
+    assert.equal(stdDesktop.heroDensity, 'standard');
+
+    const wideDesktop = resolveDisplayLayout(desktopCtx, { width: 1440, height: 900 });
+    assert.equal(wideDesktop.mode, 'desktop-wide');
+    assert.equal(wideDesktop.gridColumns, 4);
+    assert.equal(wideDesktop.density, 'spacious');
+
+    const shortLandscape = resolveDisplayLayout(desktopCtx, { width: 1280, height: 480 });
+    assert.equal(shortLandscape.heroDensity, 'compact');
+
+    const backToDesktop = resolveDisplayLayout(desktopCtx, { width: 1280, height: 720 });
+    assert.equal(backToDesktop.mode, 'desktop-standard');
+    assert.equal(backToDesktop.navChrome, 'top-bar');
+
+    const strictLocked = resolveDisplayLayout(desktopCtx, { width: 1280, height: 720 }, {
+      strictBinding: true,
+      overrideMode: 'mobile-compact',
+      querySearch: '?layout=tablet-split',
+    });
+    assert.equal(strictLocked.mode, 'desktop-standard');
+    assert.equal(strictLocked.strictBinding, true);
+    assert.equal(strictLocked.isOverridden, false);
+    assert.equal(strictLocked.overrideSource, 'none');
+
+    const apiOverridden = resolveDisplayLayout(desktopCtx, { width: 1280, height: 720 }, 'mobile-compact');
+    assert.equal(apiOverridden.mode, 'mobile-compact');
+    assert.equal(apiOverridden.navChrome, 'bottom-bar');
+    assert.equal(apiOverridden.strictBinding, false);
+    assert.equal(apiOverridden.isOverridden, true);
+    assert.equal(apiOverridden.overrideSource, 'api');
+
+    const queryOverridden = resolveDisplayLayout(desktopCtx, { width: 1280, height: 720 }, {
+      querySearch: '?layout=mobile-compact',
+    });
+    assert.equal(queryOverridden.mode, 'mobile-compact');
+    assert.equal(queryOverridden.strictBinding, false);
+    assert.equal(queryOverridden.isOverridden, true);
+    assert.equal(queryOverridden.overrideSource, 'query');
+
+    const apiBeatsQuery = resolveDisplayLayout(desktopCtx, { width: 1280, height: 720 }, {
+      strictBinding: false,
+      overrideMode: 'tablet-split',
+      querySearch: '?layout=mobile-compact',
+    });
+    assert.equal(apiBeatsQuery.mode, 'tablet-split');
+    assert.equal(apiBeatsQuery.overrideSource, 'api');
+
+    const queryAutoReset = resolveDisplayLayout(desktopCtx, { width: 1280, height: 720 }, {
+      querySearch: '?layout=auto',
+    });
+    assert.equal(queryAutoReset.mode, 'desktop-standard');
+    assert.equal(queryAutoReset.strictBinding, true);
+    assert.equal(queryAutoReset.isOverridden, false);
+
+    assert.equal(scaleToContainerWidth(0), 320);
+    assert.equal(scaleToContainerWidth(0.5), 1120);
+    assert.equal(scaleToContainerWidth(1), 1920);
+    assert.equal(containerWidthToScale(320), 0);
+    assert.equal(containerWidthToScale(1120), 0.5);
+    assert.equal(containerWidthToScale(1920), 1);
+
+    const steps = sampleContinuousScaleSteps(9);
+    assert.equal(steps.length, 9);
+    assert.equal(steps[0], 0);
+    assert.equal(steps[8], 1);
+
+    const parsedScale = parseLayoutQueryFlags('?strictLayout=false&layoutScale=0.15');
+    assert.equal(parsedScale.strictBinding, false);
+    assert.equal(parsedScale.overrideScale, 0.15);
+
+    const scaleOverridden = resolveDisplayLayout(desktopCtx, { width: 1280, height: 720 }, {
+      querySearch: '?layoutScale=0.15',
+    });
+    assert.equal(scaleOverridden.width, 560);
+    assert.equal(scaleOverridden.mode, 'mobile-compact');
+    assert.equal(scaleOverridden.isOverridden, true);
+    assert.equal(scaleOverridden.overrideSource, 'query');
   });
 });

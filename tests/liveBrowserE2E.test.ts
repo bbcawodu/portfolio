@@ -8,6 +8,12 @@ import path from 'node:path';
 import { describe, it } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
+import { scaleToContainerWidth } from '../dist-lib/index.js';
+import {
+  BOX_CONTAINMENT_AUDIT_EXPR,
+  launchCdpSession,
+  type BoxContainmentMetrics,
+} from './cdpProbeHelper.ts';
 
 const execFileAsync = promisify(execFile);
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -36,14 +42,6 @@ function findChromeBinary(): string | null {
   return candidates.find((p) => fs.existsSync(p)) ?? null;
 }
 
-interface ViewportProbeMetrics {
-  vw: number;
-  sw: number;
-  errors: string[];
-  brokenImages: string[];
-  minHitHeight: number;
-}
-
 interface InteractionProbeMetrics {
   skipHref: string | null;
   hasMainTarget: boolean;
@@ -58,7 +56,7 @@ interface InteractionProbeMetrics {
   errors: string[];
 }
 
-function buildProbeHarnessHtml(route: string, width: number, height: number, mode: 'layout' | 'interact'): string {
+function buildInteractHarnessHtml(route: string, width: number, height: number): string {
   const interactScript = `
     const d = f.contentDocument;
     const w = f.contentWindow;
@@ -125,25 +123,6 @@ function buildProbeHarnessHtml(route: string, width: number, height: number, mod
     };
   `;
 
-  const layoutScript = `
-    const d = f.contentDocument;
-    const w = f.contentWindow;
-    const imgs = Array.from(d.querySelectorAll('img'));
-    const brokenImages = imgs
-      .filter((img) => img.loading !== 'lazy' && (!img.complete || img.naturalWidth === 0))
-      .map((img) => img.getAttribute('src') || 'unknown');
-    const targets = Array.from(d.querySelectorAll('.icon-btn, .header-nav a, .btn, .filter-btn'))
-      .map((el) => el.getBoundingClientRect().height)
-      .filter((h) => h > 0);
-    out = {
-      vw: w.innerWidth,
-      sw: d.documentElement.scrollWidth,
-      errors,
-      brokenImages,
-      minHitHeight: targets.length > 0 ? Math.min(...targets) : 40,
-    };
-  `;
-
   return `<!doctype html><html><body style="margin:0"><iframe id="f" src="${route}" style="width:${width}px;height:${height}px;border:0"></iframe><script>
     const f = document.getElementById('f');
     const errors = [];
@@ -155,7 +134,7 @@ function buildProbeHarnessHtml(route: string, width: number, height: number, mod
       w.addEventListener('unhandledrejection', (e) => errors.push(String(e.reason || 'rejection')));
       setTimeout(() => {
         let out;
-        ${mode === 'interact' ? interactScript : layoutScript}
+        ${interactScript}
         const pre = document.createElement('pre');
         pre.id = 'PROBE_METRICS';
         pre.textContent = JSON.stringify(out);
@@ -225,22 +204,11 @@ describe('Portfolio Live Headless Browser Multi-Page & Subpath E2E (RFC-001 §10
     });
     const { port } = server.address() as AddressInfo;
 
+    const cdp = await launchCdpSession(chrome);
     try {
       const dump = async (urlPath: string): Promise<string> => {
-        const { stdout } = await execFileAsync(
-          chrome,
-          [
-            '--headless=new',
-            '--disable-gpu',
-            '--no-sandbox',
-            '--disable-dev-shm-usage',
-            '--virtual-time-budget=3000',
-            '--dump-dom',
-            `http://127.0.0.1:${port}${urlPath}`,
-          ],
-          { encoding: 'utf8', timeout: 20_000, maxBuffer: 4 * 1024 * 1024 },
-        );
-        return stdout;
+        await cdp.navigate(`http://127.0.0.1:${port}${urlPath}`);
+        return cdp.evalJson<string>('document.documentElement.outerHTML');
       };
 
       const homeDom = await dump('/');
@@ -267,30 +235,23 @@ describe('Portfolio Live Headless Browser Multi-Page & Subpath E2E (RFC-001 §10
 
       assert.deepEqual(unexpected404s, [], `Expected 0 asset 404s across all routes and subpaths, got: ${unexpected404s.join(', ')}`);
     } finally {
+      await cdp.close();
+      server.closeAllConnections();
       await new Promise<void>((resolve) => {
         server.close(() => resolve());
       });
     }
   });
 
-  it('[SPEC-VIS-001] [SPEC-PERF-001] should render with zero horizontal overflow, >=40px hit targets, 0 broken images, and 0 console errors on 390x844 mobile and 1280x720 desktop', async (t) => {
+  it('[SPEC-VIS-001] [SPEC-VIS-003] [SPEC-PERF-001] should enforce zero horizontal overflow, >=10px SVG text padding, zero HTML parent escapes, zero stuck opacity-0 cards, and >=40px hit targets across all 6 routes and 5 breakpoints', async (t) => {
     const chrome = findChromeBinary();
     if (!chrome) {
-      t.diagnostic('Headless Chrome unavailable; skipping viewport layout check.');
+      t.diagnostic('Headless Chrome unavailable; skipping viewport & box-containment check.');
       return;
     }
 
     const server = http.createServer(async (req, res) => {
       const url = new URL(req.url || '/', 'http://127.0.0.1');
-      if (url.pathname === '/__probe') {
-        const route = url.searchParams.get('route') || '/';
-        const w = Number(url.searchParams.get('w') || '390');
-        const h = Number(url.searchParams.get('h') || '844');
-        res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
-        res.end(buildProbeHarnessHtml(route, w, h, 'layout'));
-        return;
-      }
-
       const rel = url.pathname.replace(/^\/+/, '');
       const candidate = path.join(DIST_DIR, rel || 'index.html');
       try {
@@ -314,44 +275,140 @@ describe('Portfolio Live Headless Browser Multi-Page & Subpath E2E (RFC-001 §10
     });
     const { port } = server.address() as AddressInfo;
 
-    const viewports: ReadonlyArray<{ label: string; w: number; h: number; routes: string[] }> = [
-      { label: 'mobile 390x844', w: 390, h: 844, routes: ['/', '/impact', '/systems', '/tooling', '/packages', '/skills'] },
-      { label: 'desktop 1280x720', w: 1280, h: 720, routes: ['/', '/impact', '/systems', '/tooling', '/packages', '/skills'] },
+    const routes = ['/', '/impact', '/systems', '/tooling', '/packages', '/skills'];
+    const breakpoints: ReadonlyArray<{ label: string; w: number; h: number; mode: string; chrome: string }> = [
+      { label: 'mobile 390x844', w: 390, h: 844, mode: 'mobile-compact', chrome: 'bottom-bar' },
+      { label: 'tablet 768x1024', w: 768, h: 1024, mode: 'tablet-split', chrome: 'top-bar-drawer' },
+      { label: 'desktop 1024x768', w: 1024, h: 768, mode: 'desktop-standard', chrome: 'top-bar' },
+      { label: 'desktop 1280x720', w: 1280, h: 720, mode: 'desktop-standard', chrome: 'top-bar' },
+      { label: 'wide 1440x900', w: 1440, h: 900, mode: 'desktop-wide', chrome: 'top-bar' },
     ];
 
+    const cdp = await launchCdpSession(chrome);
     try {
-      for (const vp of viewports) {
-        for (const route of vp.routes) {
-          const { stdout } = await execFileAsync(
-            chrome,
-            [
-              '--headless=new',
-              '--disable-gpu',
-              '--no-sandbox',
-              '--disable-dev-shm-usage',
-              `--window-size=${Math.max(vp.w + 40, 600)},${Math.max(vp.h + 60, 900)}`,
-              '--virtual-time-budget=2500',
-              '--dump-dom',
-              `http://127.0.0.1:${port}/__probe?route=${encodeURIComponent(route)}&w=${vp.w}&h=${vp.h}`,
-            ],
-            { encoding: 'utf8', timeout: 20_000, maxBuffer: 4 * 1024 * 1024 },
-          );
-          const match = /id="PROBE_METRICS">([^<]+)<\/pre>/.exec(stdout);
-          assert.ok(match?.[1], `Expected layout metrics for ${vp.label} ${route}`);
-          const metrics = JSON.parse(match[1]) as ViewportProbeMetrics;
-          assert.ok(
-            metrics.sw <= metrics.vw,
-            `Expected 0 horizontal overflow on ${vp.label} for ${route}, got scrollWidth=${metrics.sw} > innerWidth=${metrics.vw}`,
-          );
-          assert.deepEqual(metrics.errors, [], `Expected 0 runtime errors on ${vp.label} ${route}`);
-          assert.deepEqual(metrics.brokenImages, [], `Expected 0 broken eager images on ${vp.label} ${route}`);
-          assert.ok(
-            metrics.minHitHeight >= 40,
-            `Expected >=40px interactive hit targets on ${vp.label} ${route}, got ${metrics.minHitHeight}px`,
-          );
+      for (const route of routes) {
+        await cdp.setViewport(1280, 720, false);
+        await cdp.navigate(`http://127.0.0.1:${port}${route}`, 320);
+
+        for (const bp of breakpoints) {
+          await cdp.setViewport(bp.w, bp.h, bp.w < 640);
+          const metrics = await cdp.evalJson<BoxContainmentMetrics>(BOX_CONTAINMENT_AUDIT_EXPR);
+          const ctx = `${bp.label} ${route}`;
+
+          assert.equal(metrics.layoutMode, bp.mode, `Expected layoutMode=${bp.mode} on ${ctx}, got ${metrics.layoutMode}`);
+          assert.equal(metrics.navChrome, bp.chrome, `Expected navChrome=${bp.chrome} on ${ctx}, got ${metrics.navChrome}`);
+          assert.ok(metrics.sw <= metrics.vw, `Expected 0 horizontal overflow on ${ctx}, got scrollWidth=${metrics.sw} > innerWidth=${metrics.vw}`);
+          assert.deepEqual(metrics.svgLeaks, [], `Expected 0 SVG text padding/overflow leaks on ${ctx}`);
+          assert.deepEqual(metrics.htmlEscapes, [], `Expected 0 HTML child parent escapes on ${ctx}`);
+          assert.deepEqual(metrics.stuckOpacityEls, [], `Expected 0 stuck opacity:0 cards on ${ctx}`);
+          assert.deepEqual(metrics.brokenImages, [], `Expected 0 broken eager images on ${ctx}`);
+          assert.ok(metrics.minHitHeight >= 40, `Expected >=40px interactive hit targets on ${ctx}, got ${metrics.minHitHeight}px`);
         }
+
+        assert.deepEqual(cdp.consumeErrors(), [], `Expected 0 runtime console/page errors across all breakpoints on ${route}`);
       }
     } finally {
+      await cdp.close();
+      server.closeAllConnections();
+      await new Promise<void>((resolve) => {
+        server.close(() => resolve());
+      });
+    }
+  });
+
+  it('[SPEC-LAY-001] should handle bidirectional resize (1280->390->1280), ?layout override + strictBinding snap-back, and continuous 0..1 dogfooding sweep on /systems', async (t) => {
+    const chrome = findChromeBinary();
+    if (!chrome) {
+      t.diagnostic('Headless Chrome unavailable; skipping bidirectional display-matrix probe.');
+      return;
+    }
+
+    const server = http.createServer(async (req, res) => {
+      const url = new URL(req.url || '/', 'http://127.0.0.1');
+      const rel = url.pathname.replace(/^\/+/, '');
+      const candidate = path.join(DIST_DIR, rel || 'index.html');
+      try {
+        const stat = await fsp.stat(candidate);
+        if (stat.isFile()) {
+          const ext = path.extname(candidate);
+          res.writeHead(200, { 'Content-Type': MIME_TYPES[ext] || 'application/octet-stream' });
+          res.end(await fsp.readFile(candidate));
+          return;
+        }
+      } catch {
+        /* SPA fallback */
+      }
+
+      res.writeHead(200, { 'Content-Type': MIME_TYPES['.html'] });
+      res.end(await fsp.readFile(path.join(DIST_DIR, 'index.html')));
+    });
+
+    await new Promise<void>((resolve) => {
+      server.listen(0, '127.0.0.1', () => resolve());
+    });
+    const { port } = server.address() as AddressInfo;
+
+    const cdp = await launchCdpSession(chrome);
+    try {
+      await cdp.setViewport(1280, 720, false);
+      await cdp.navigate(`http://127.0.0.1:${port}/systems`, 350);
+
+      const initial = await cdp.evalJson<BoxContainmentMetrics>(BOX_CONTAINMENT_AUDIT_EXPR);
+      assert.equal(initial.layoutMode, 'desktop-standard');
+      assert.equal(initial.navChrome, 'top-bar');
+      assert.equal(initial.diagramMode, 'horizontal');
+      assert.equal(initial.layoutStrict, 'true');
+      assert.equal(initial.layoutOverride, 'false');
+
+      await cdp.setViewport(390, 844, true);
+      const shrunk = await cdp.evalJson<BoxContainmentMetrics>(BOX_CONTAINMENT_AUDIT_EXPR);
+      assert.equal(shrunk.layoutMode, 'mobile-compact');
+      assert.equal(shrunk.navChrome, 'bottom-bar');
+      assert.equal(shrunk.diagramMode, 'stacked');
+
+      await cdp.setViewport(1280, 720, false);
+      const restored = await cdp.evalJson<BoxContainmentMetrics>(BOX_CONTAINMENT_AUDIT_EXPR);
+      assert.equal(restored.layoutMode, 'desktop-standard');
+      assert.equal(restored.navChrome, 'top-bar');
+      assert.equal(restored.diagramMode, 'horizontal');
+
+      await cdp.navigate(`http://127.0.0.1:${port}/systems?layout=mobile-compact`, 320);
+      const overridden = await cdp.evalJson<BoxContainmentMetrics>(BOX_CONTAINMENT_AUDIT_EXPR);
+      assert.equal(overridden.layoutMode, 'mobile-compact');
+      assert.equal(overridden.navChrome, 'bottom-bar');
+      assert.equal(overridden.diagramMode, 'stacked');
+      assert.equal(overridden.layoutStrict, 'false');
+      assert.equal(overridden.layoutOverride, 'true');
+
+      await cdp.evalJson('window.__PORTFOLIO_DISPLAY_MATRIX__.setOverrideMode(null)');
+      const snappedBack = await cdp.evalJson<BoxContainmentMetrics>(BOX_CONTAINMENT_AUDIT_EXPR);
+      assert.equal(snappedBack.layoutMode, 'desktop-standard');
+      assert.equal(snappedBack.navChrome, 'top-bar');
+      assert.equal(snappedBack.layoutStrict, 'true');
+      assert.equal(snappedBack.layoutOverride, 'false');
+
+      await cdp.navigate(`http://127.0.0.1:${port}/systems?layout=auto`, 280);
+      const autoReset = await cdp.evalJson<BoxContainmentMetrics>(BOX_CONTAINMENT_AUDIT_EXPR);
+      assert.equal(autoReset.layoutMode, 'desktop-standard');
+      assert.equal(autoReset.layoutStrict, 'true');
+      assert.equal(autoReset.layoutOverride, 'false');
+
+      const continuousScalePoints = [0, 0.15, 0.3, 0.5, 0.75, 1.0];
+      for (const t of continuousScalePoints) {
+        const width = scaleToContainerWidth(t);
+        await cdp.setViewport(width, width < 640 ? 844 : 900, width < 640);
+        const sweep = await cdp.evalJson<BoxContainmentMetrics>(BOX_CONTAINMENT_AUDIT_EXPR);
+        const tag = `continuous scale t=${t} (${width}px) /systems`;
+        assert.ok(sweep.sw <= sweep.vw, `Expected 0 horizontal overflow at ${tag}, got sw=${sweep.sw} > vw=${sweep.vw}`);
+        assert.deepEqual(sweep.svgLeaks, [], `Expected 0 SVG text leaks at ${tag}`);
+        assert.deepEqual(sweep.htmlEscapes, [], `Expected 0 HTML element escapes at ${tag}`);
+        assert.deepEqual(sweep.stuckOpacityEls, [], `Expected 0 stuck opacity:0 cards at ${tag}`);
+      }
+
+      assert.deepEqual(cdp.consumeErrors(), [], 'Expected 0 console/page errors during bidirectional resize and continuous sweep');
+    } finally {
+      await cdp.close();
+      server.closeAllConnections();
       await new Promise<void>((resolve) => {
         server.close(() => resolve());
       });
@@ -371,7 +428,7 @@ describe('Portfolio Live Headless Browser Multi-Page & Subpath E2E (RFC-001 §10
         const w = Number(url.searchParams.get('w') || '1280');
         const h = Number(url.searchParams.get('h') || '720');
         res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
-        res.end(buildProbeHarnessHtml('/systems', w, h, 'interact'));
+        res.end(buildInteractHarnessHtml('/systems', w, h));
         return;
       }
 
@@ -449,6 +506,7 @@ describe('Portfolio Live Headless Browser Multi-Page & Subpath E2E (RFC-001 §10
       assert.equal(mMetrics.drawerRestoredFocus, true, 'Closing mobile drawer with Escape must restore focus to #mobile-menu-btn');
       assert.deepEqual(mMetrics.errors, [], 'Mobile drawer interaction must emit 0 console/runtime errors');
     } finally {
+      server.closeAllConnections();
       await new Promise<void>((resolve) => {
         server.close(() => resolve());
       });

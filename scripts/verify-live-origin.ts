@@ -1,6 +1,6 @@
 /**
  * Post-deploy live origin regression gate for Portfolio (RFC-001 Section 10.12).
- * Runs natively on Node 22.18+ via built-in type-stripping with zero npm deps.
+ * Verifies version.json SHA freshness, zero console/page/404 errors, and element-level SVG + HTML box containment.
  */
 import { spawn } from 'node:child_process';
 import fs from 'node:fs';
@@ -12,9 +12,18 @@ interface LiveVersionManifest {
   commitSha?: string;
 }
 
+interface RouteAuditResult {
+  len: number;
+  overflow: number;
+  navLinks: number;
+  svgLeaks: string[];
+  htmlEscapes: string[];
+  stuckOpacity: string[];
+}
+
 interface LiveSmokeSummary {
   ok: boolean;
-  desktop: { len: number; overflow: number; navLinks: number } | undefined;
+  desktop: RouteAuditResult | undefined;
   mobileOverflow: number;
   failures: string[];
 }
@@ -42,6 +51,54 @@ const EXPECTED_SHA = argValue('--expected-sha', '');
 const RETRIES = Number(argValue('--retry-attempts', '12'));
 const RETRY_DELAY_MS = Number(argValue('--retry-delay-ms', '5000'));
 const sleep = (ms: number): Promise<void> => new Promise((r) => setTimeout(r, ms));
+
+const LIVE_BOX_AUDIT_EXPR = `(() => {
+  const vw = window.innerWidth;
+  const svgLeaks = [];
+  const htmlEscapes = [];
+  const stuckOpacity = [];
+  for (const svg of document.querySelectorAll('svg')) {
+    const sr = svg.getBoundingClientRect();
+    if (sr.width === 0 || sr.height === 0) continue;
+    const rects = Array.from(svg.querySelectorAll('rect'))
+      .map((r) => r.getBBox()).filter((b) => b.width > 0 && b.height > 0)
+      .sort((a, b) => a.width * a.height - b.width * b.height);
+    for (const t of svg.querySelectorAll('text')) {
+      const tb = t.getBBox();
+      if (tb.width === 0 || tb.height === 0) continue;
+      const box = rects.find((b) => tb.y >= b.y - 2 && tb.y + tb.height <= b.y + b.height + 2 && tb.x >= b.x - 8 && tb.x <= b.x + b.width + 8);
+      if (!box) continue;
+      const lp = tb.x - box.x;
+      const rp = box.x + box.width - (tb.x + tb.width);
+      if (lp < 10 || rp < 10) svgLeaks.push((t.textContent || '').trim() + ' (lp=' + lp.toFixed(1) + ',rp=' + rp.toFixed(1) + ')');
+    }
+  }
+  for (const el of document.querySelectorAll('header *, main *, footer *, nav.mobile-bottom-bar *')) {
+    if (el instanceof SVGElement || el.matches('script, style, .skip-link') || el.closest('[hidden], .mobile-drawer, .mobile-drawer-backdrop')) continue;
+    const st = getComputedStyle(el);
+    if (st.display === 'none' || st.display === 'inline' || st.visibility === 'hidden') continue;
+    const r = el.getBoundingClientRect();
+    if (r.width === 0 || r.height === 0) continue;
+    if (r.right > vw + 1.5) htmlEscapes.push(el.tagName + '.' + String(el.className || '').trim() + '>vw');
+    const p = el.parentElement;
+    if (!p || p === document.body || p === document.documentElement) continue;
+    const pst = getComputedStyle(p);
+    if (pst.display === 'inline' || /auto|scroll|hidden|clip/.test(pst.overflowX)) continue;
+    const pr = p.getBoundingClientRect();
+    if (pr.width > 0 && (r.right > pr.right + 1.5 || r.left < pr.left - 1.5)) htmlEscapes.push(el.tagName + '.' + String(el.className || '').trim() + ' escaped ' + p.tagName);
+  }
+  for (const el of document.querySelectorAll('.reveal, .sys-card, .deliv-card')) {
+    if (el.hidden || el.closest('[hidden]')) continue;
+    const st = getComputedStyle(el);
+    if (st.display !== 'none' && parseFloat(st.opacity) < 0.99) stuckOpacity.push(el.tagName + '.' + String(el.className || '').trim());
+  }
+  return {
+    len: (document.body?.innerText || '').trim().length,
+    overflow: Math.max(0, document.documentElement.scrollWidth - vw),
+    navLinks: document.querySelectorAll('nav a, header a').length,
+    svgLeaks, htmlEscapes, stuckOpacity,
+  };
+})()`;
 
 function findChrome(): string {
   const paths = [
@@ -72,6 +129,7 @@ async function waitForVersionManifest(): Promise<LiveVersionManifest> {
     }
     if (i < RETRIES) await sleep(RETRY_DELAY_MS);
   }
+
   throw new Error(`version.json check failed: ${lastError}`);
 }
 
@@ -79,8 +137,8 @@ async function runChromeSmoke(): Promise<LiveSmokeSummary> {
   const userDataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'portfolio-live-reg-'));
   const proc = spawn(
     findChrome(),
-    ['--headless=new', '--disable-gpu', '--no-sandbox', '--disable-dev-shm-usage', '--remote-debugging-port=0', `--user-data-dir=${userDataDir}`, 'about:blank'],
-    { stdio: ['ignore', 'pipe', 'pipe'] },
+    ['--headless=new', '--disable-gpu', '--disable-crash-reporter', '--no-sandbox', '--disable-dev-shm-usage', '--remote-debugging-port=0', `--user-data-dir=${userDataDir}`, 'about:blank'],
+    { stdio: ['ignore', 'ignore', 'pipe'] },
   );
 
   try {
@@ -136,30 +194,39 @@ async function runChromeSmoke(): Promise<LiveSmokeSummary> {
     await send('Page.enable');
     await send('Runtime.enable');
     await send('Network.enable');
-    await send('Emulation.setDeviceMetricsOverride', { width: 1280, height: 720, deviceScaleFactor: 1, mobile: false });
-    await send('Page.navigate', { url: TARGET_URL });
-    await sleep(3000);
-
-    const desktopEval = await send('Runtime.evaluate', {
-      expression: '({ len: (document.body?.innerText || "").trim().length, overflow: Math.max(0, document.documentElement.scrollWidth - window.innerWidth), navLinks: document.querySelectorAll("nav a, header a").length })',
-      returnByValue: true,
-    });
-    const desktop = desktopEval?.result?.value as LiveSmokeSummary['desktop'];
-
-    await send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 2, mobile: true });
-    await sleep(400);
-    const mobileEval = await send('Runtime.evaluate', {
-      expression: 'Math.max(0, document.documentElement.scrollWidth - window.innerWidth)',
-      returnByValue: true,
-    });
-    const mobileOverflow = Number(mobileEval?.result?.value ?? 0);
-    ws.close();
 
     const failures: string[] = [];
-    if (!desktop || desktop.len < 100) failures.push(`DOM under-hydrated (len=${desktop?.len ?? 0})`);
-    if (desktop && desktop.overflow > 1) failures.push(`Desktop overflow ${desktop.overflow}px`);
-    if (mobileOverflow > 1) failures.push(`Mobile overflow ${mobileOverflow}px`);
+    let desktop: RouteAuditResult | undefined;
+    let mobileOverflow = 0;
 
+    for (const relRoute of ['', 'impact', 'systems']) {
+      await send('Emulation.setDeviceMetricsOverride', { width: 1280, height: 720, deviceScaleFactor: 1, mobile: false });
+      await send('Page.navigate', { url: `${TARGET_URL}${relRoute}` });
+      await sleep(relRoute === '' ? 2500 : 1200);
+
+      const dEval = await send('Runtime.evaluate', { expression: LIVE_BOX_AUDIT_EXPR, returnByValue: true });
+      const res = dEval?.result?.value as RouteAuditResult | undefined;
+      if (relRoute === '') desktop = res;
+
+      if (!res || res.len < 100) failures.push(`/${relRoute} DOM under-hydrated (len=${res?.len ?? 0})`);
+      if (res && res.overflow > 1) failures.push(`/${relRoute} desktop overflow ${res.overflow}px`);
+      if (res?.svgLeaks.length) failures.push(`/${relRoute} desktop SVG leaks: ${res.svgLeaks.join('; ')}`);
+      if (res?.htmlEscapes.length) failures.push(`/${relRoute} desktop HTML escapes: ${res.htmlEscapes.join('; ')}`);
+      if (res?.stuckOpacity.length) failures.push(`/${relRoute} desktop stuck opacity: ${res.stuckOpacity.join('; ')}`);
+
+      await send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 2, mobile: true });
+      await sleep(350);
+
+      const mEval = await send('Runtime.evaluate', { expression: LIVE_BOX_AUDIT_EXPR, returnByValue: true });
+      const mRes = mEval?.result?.value as RouteAuditResult | undefined;
+      mobileOverflow = Math.max(mobileOverflow, mRes?.overflow ?? 0);
+
+      if (mRes && mRes.overflow > 1) failures.push(`/${relRoute} mobile overflow ${mRes.overflow}px`);
+      if (mRes?.htmlEscapes.length) failures.push(`/${relRoute} mobile HTML escapes: ${mRes.htmlEscapes.join('; ')}`);
+      if (mRes?.stuckOpacity.length) failures.push(`/${relRoute} mobile stuck opacity: ${mRes.stuckOpacity.join('; ')}`);
+    }
+
+    ws.close();
     if (desktop && desktop.navLinks < 3) failures.push(`Expected >=3 nav links, got ${desktop.navLinks}`);
     if (consoleErrors.length) failures.push(`Console errors: ${consoleErrors.join(' | ')}`);
     if (pageErrors.length) failures.push(`Page errors: ${pageErrors.join(' | ')}`);
@@ -167,7 +234,9 @@ async function runChromeSmoke(): Promise<LiveSmokeSummary> {
 
     return { ok: failures.length === 0, desktop, mobileOverflow, failures };
   } finally {
+    proc.stderr?.destroy();
     proc.kill('SIGKILL');
+    proc.unref();
     fs.rmSync(userDataDir, { recursive: true, force: true });
   }
 }

@@ -7,7 +7,19 @@ import {
   type PortfolioPageId,
 } from './router.ts';
 import { fetchVersionManifest, probeAwsJwksEndpoint } from './services/index.ts';
-import { bindPortfolioInteractions, renderPortfolioHtml } from './views/index.ts';
+import {
+  bindContainerDisplayMatrix,
+  bindPortfolioInteractions,
+  detectDeviceContext,
+  renderPortfolioHtml,
+  type DisplayMatrixController,
+} from './views/index.ts';
+
+declare global {
+  interface Window {
+    __PORTFOLIO_DISPLAY_MATRIX__?: DisplayMatrixController;
+  }
+}
 
 function registerAppVersionElement(): void {
   if (typeof customElements !== 'undefined' && !customElements.get('sbc-app-version')) {
@@ -23,6 +35,11 @@ export function mountPortfolio(rootEl: HTMLElement | null): void {
   const basePath = resolveBasePath();
   const isFile = typeof location !== 'undefined' && location.protocol === 'file:';
   const loadVersion = () => fetchVersionManifest(resolveStaticAssetUrl('version.json', { basePath }));
+  const displayMatrix = bindContainerDisplayMatrix(rootEl, detectDeviceContext());
+
+  if (typeof window !== 'undefined') {
+    window.__PORTFOLIO_DISPLAY_MATRIX__ = displayMatrix;
+  }
 
   let teardownRoute: (() => void) | null = null;
 
@@ -40,6 +57,7 @@ export function mountPortfolio(rootEl: HTMLElement | null): void {
     }
 
     rootEl.innerHTML = renderPortfolioHtml(basePath, pageId, isFile);
+    displayMatrix.refresh();
     teardownRoute = bindPortfolioInteractions(
       rootEl,
       loadVersion,

@@ -52,31 +52,15 @@ export function toggleThemeWithTransition(btn: HTMLButtonElement): void {
     });
 }
 
-/** Reveals above-the-fold cards immediately and observes below-the-fold reveals cleanly. */
-export function bindRevealObserver(rootEl: HTMLElement): () => void {
-  const revealEls = Array.from(rootEl.querySelectorAll<HTMLElement>('.reveal'));
-  if (!('IntersectionObserver' in window)) {
-    revealEls.forEach((el) => el.classList.add('in'));
-    return () => {};
-  }
-
-  const foldY = window.innerHeight || 900;
-  const io = new IntersectionObserver(
-    (entries) => {
-      for (const entry of entries) {
-        if (entry.isIntersecting) {
-          entry.target.classList.add('in');
-          io.unobserve(entry.target);
-        }
-      }
-    },
-    { threshold: 0.01 },
-  );
-
-  revealEls.forEach((el) => {
-    if (el.getBoundingClientRect().top < foldY) el.classList.add('in');
-    else io.observe(el);
+/** Marks every `.reveal` element visible immediately so below-the-fold or filtered cards never stall at opacity 0. */
+export function revealAllElements(rootEl: HTMLElement): void {
+  rootEl.querySelectorAll<HTMLElement>('.reveal').forEach((el) => {
+    el.classList.add('in');
   });
+}
 
-  return () => io.disconnect();
+/** Immediately reveals all cards on mount/navigation so no section ever stalls invisible on full-page or filter views. */
+export function bindRevealObserver(rootEl: HTMLElement): () => void {
+  revealAllElements(rootEl);
+  return () => {};
 }
