@@ -25,12 +25,14 @@ export function renderPortfolioHtml(
   basePath: string,
   activePageId: PortfolioPageId = 'home',
   isFileProtocol = false,
+  includeInlineStyle = true,
 ): string {
   const nav = getAdjacentPages(activePageId);
   const href = (id: PortfolioPageId) => escapeHtml(buildPortfolioHref(id, basePath, isFileProtocol));
+  const styleBlock = includeInlineStyle ? `<style>${PORTFOLIO_ALL_STYLES}</style>` : '';
 
   return `
-    <style>${PORTFOLIO_ALL_STYLES}</style>
+    ${styleBlock}
     <a class="skip-link" href="#main">Skip to main content</a>
     <header class="site-header">
       <div class="wrap header-row">

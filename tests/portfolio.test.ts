@@ -275,6 +275,15 @@ describe('Bradley Awodu Platform-Agnostic Multi-Page Portfolio', () => {
     assert.ok(indexHtml.includes('property="og:image" content="https://bbcawodu.github.io/og-preview.jpg"'), 'Expected absolute HTTPS og:image for LinkedIn preview');
     assert.ok(indexHtml.includes('property="og:image:width" content="1200"'), 'Expected 1200px og:image:width');
     assert.ok(indexHtml.includes('property="og:image:height" content="630"'), 'Expected 630px og:image:height');
+    assert.ok(
+      indexHtml.includes('<style id="portfolio-critical-css">'),
+      'dist/index.html must inline render-blocking critical CSS in <head> to prevent FOUC',
+    );
+    const headEndIdx = indexHtml.indexOf('</head>');
+    const criticalIdx = indexHtml.indexOf('<style id="portfolio-critical-css">');
+    assert.ok(criticalIdx > -1 && criticalIdx < headEndIdx, 'Critical CSS must be placed inside <head>');
+    assert.ok(indexHtml.includes('#0b0c10') && indexHtml.includes('#fafafa'), 'Critical CSS must declare dark and light canvas backgrounds');
+    assert.ok(!indexHtml.includes('Loading Bradley Awodu...'), 'Must replace raw unstyled boot text with styled boot shell');
     await assert.rejects(() => fs.access(path.join(distDir, '.nojekyll')), 'Raw build must stay platform-agnostic (no .nojekyll)');
 
     const version = JSON.parse(await fs.readFile(path.join(distDir, 'version.json'), 'utf8')) as {
