@@ -69,8 +69,6 @@ export const PORTFOLIO_THEME_STYLES = `
     --scrollbar-thumb-hover: rgba(15, 23, 42, 0.36);
     --shimmer-base: #e2e8f0;
     --shimmer-highlight: rgba(255, 255, 255, 0.55);
-    --diagram-rim: rgba(15, 23, 42, 0.16);
-    --diagram-rim-strong: rgba(15, 23, 42, 0.28);
   }
 
   *, *::before, *::after { box-sizing: border-box; }
