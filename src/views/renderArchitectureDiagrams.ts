@@ -116,7 +116,7 @@ export function renderEcosystemTopologyDiagramHtml(): string {
         <rect x="558" y="22" width="232" height="184" rx="12" fill="#13151e" stroke="rgba(16,185,129,0.45)" />
         <text x="574" y="48" fill="#6ee7b7" font-size="10" font-family="ui-monospace,monospace" font-weight="700">LAYER 1 · CLIENT CORE</text>
         <text x="574" y="74" fill="#f8fafc" font-size="13" font-weight="700">@openwebclient/* (15)</text>
-        <text x="574" y="100" fill="#94a3b8" font-size="11">• 64 Zero-Framework WCs</text>
+        <text x="574" y="100" fill="#94a3b8" font-size="11">• 66 Zero-Framework WCs</text>
         <text x="574" y="120" fill="#94a3b8" font-size="11">• Shaka HLS/DASH + LRUD</text>
         <text x="574" y="140" fill="#94a3b8" font-size="11">• &lt;= 210 KB TV Cap</text>
         <text x="574" y="176" fill="#6ee7b7" font-size="10" font-family="ui-monospace,monospace">0.00 CLS · 60 Test Suites</text>

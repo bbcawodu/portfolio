@@ -46,7 +46,7 @@ const WALKTHROUGH_STEPS: ReadonlyArray<ExecutiveWalkthroughStep> = Object.freeze
     indexLabel: '03',
     tabLabel: 'Smart TV LRUD & Reader',
     duration: '0:45–1:08',
-    title: '64 Zero-Framework Web Components Under a 210 KB TV Cap',
+    title: '66 Zero-Framework Web Components Under a 210 KB TV Cap',
     summary:
       'Navigate a 108-title cinema hero catalog, virtualized recycler rails, and a 132-page RTL/LTR manga & comics reader with spatial D-pad LRUD navigation and 0.00 CLS memory reclamation — zero React or Vue.',
     proofPoints: ['<= 210 KB Smart TV gzip cap', '60 test suites · ES2017 legacy bundle', '15 published @openwebclient/* packages'],
@@ -62,7 +62,7 @@ const WALKTHROUGH_STEPS: ReadonlyArray<ExecutiveWalkthroughStep> = Object.freeze
     title: 'One Core Composed Across Web, Mobile, Tizen .wgt & webOS .ipk',
     summary:
       'Switch live between commercial OTT and self-hosted Jellyfin backends via Dependency Injection without changing a single UI view—backed by 3-viewport headless Chromium visual baselines.',
-    proofPoints: ['7 target builds including Tizen & webOS', 'Dual-mode wire + live Docker Jellyfin tests', '12 studio key-art assets · 0 JS bloat'],
+    proofPoints: ['7 target builds including Tizen & webOS', '140 dual-mode wire + headless Chromium tests', '12 studio key-art assets · 0 JS bloat'],
     image: 'previews/media-composer.jpg',
     liveUrl: 'https://openwebclient.github.io/best-media-software-system-ever/',
     ctaLabel: 'Open Media Composer ↗',
@@ -90,7 +90,7 @@ export function renderExecutiveWalkthroughHtml(basePath = '/'): string {
         return `
           <div class="wt-panel" id="wt-panel-${escapeHtml(s.id)}" role="tabpanel" aria-labelledby="wt-tab-${escapeHtml(s.id)}" data-walkthrough-panel="${escapeHtml(s.id)}" ${i === 0 ? '' : 'hidden'}>
             <a class="wt-media" href="${escapeHtml(s.liveUrl)}" target="_blank" rel="noopener">
-              <img src="${escapeHtml(imgUrl)}" alt="${escapeHtml(s.title)}" width="960" height="540" decoding="async" loading="${i === 0 ? 'eager' : 'lazy'}" />
+              <img src="${escapeHtml(imgUrl)}" alt="${escapeHtml(s.title)}" width="960" height="540" decoding="async" loading="eager" />
             </a>
             <div class="wt-copy">
               <span class="wt-time">${escapeHtml(s.duration)} · Step ${escapeHtml(s.indexLabel)} of 04</span>

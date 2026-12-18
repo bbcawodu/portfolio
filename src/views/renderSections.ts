@@ -34,7 +34,7 @@ export function renderSystemsCardsHtml(basePath = '/'): string {
       : undefined;
     const previewHtml = imgSrc
       ? `<a class="sys-preview" href="${escapeHtml(item.liveUrl || item.repoUrl)}" target="_blank" rel="noopener">
-          <img src="${escapeHtml(imgSrc)}" alt="${escapeHtml(item.previewAlt || item.title)}" decoding="async" loading="lazy" width="960" height="540" />
+          <img src="${escapeHtml(imgSrc)}" alt="${escapeHtml(item.previewAlt || item.title)}" decoding="async" loading="eager" width="960" height="540" />
         </a>`
       : '';
 

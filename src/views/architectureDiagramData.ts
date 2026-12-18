@@ -72,7 +72,7 @@ export const ECOSYSTEM_TOPOLOGY_STAGES: ReadonlyArray<ArchitectureDiagramStage> 
     kicker: 'LAYER 1 · CLIENT CORE',
     title: '@openwebclient/* (15)',
     bullets: [
-      '64 Zero-Framework WCs',
+      '66 Zero-Framework WCs',
       'Shaka HLS/DASH + LRUD',
       '<= 210 KB TV Cap',
     ],

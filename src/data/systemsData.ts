@@ -1,32 +1,7 @@
 import { ACTIVE_RFC_COUNT, EXECUTABLE_RFC_RULE_COUNT, LATEST_RFC_MANIFEST_VERSION } from './ecosystemStats.ts';
+import type { PortfolioSystemItem, ProjectCategory } from './systemsTypes.ts';
 
-/** Filter category for Bradley Awodu's interactive engineering systems showcase. */
-export type ProjectCategory =
-  | 'all'
-  | 'streaming'
-  | 'healthcare'
-  | 'defense'
-  | 'edge'
-  | 'security'
-  | 'systems';
-
-/** Featured architecture system or open-source engineering project. */
-export interface PortfolioSystemItem {
-  id: string;
-  categories: ReadonlyArray<Exclude<ProjectCategory, 'all'>>;
-  tag: string;
-  title: string;
-  impact: string;
-  summary: string;
-  proof: string;
-  stack: ReadonlyArray<string>;
-  previewImage?: string;
-  previewAlt?: string;
-  liveUrl?: string;
-  secondaryUrl?: string;
-  secondaryLabel?: string;
-  repoUrl: string;
-}
+export type { PortfolioSystemItem, ProjectCategory };
 
 /** Open-source systems and live interactive production demos separated cleanly by domain. */
 export const PORTFOLIO_SYSTEMS: ReadonlyArray<PortfolioSystemItem> = Object.freeze([
@@ -64,13 +39,13 @@ export const PORTFOLIO_SYSTEMS: ReadonlyArray<PortfolioSystemItem> = Object.free
     id: 'openwebclient',
     categories: ['streaming'],
     tag: 'Zero-Framework Smart TV & Web UI',
-    title: 'OpenClient Component Workbench (64 Web Components)',
+    title: 'OpenClient Component Workbench (66 Web Components)',
     impact: 'Zero React/Vue · LRUD D-pad focus · 0.00 CLS TV memory reclamation',
     summary: 'Strict-TypeScript Custom Elements for Smart TV, desktop, and mobile: spatial remote navigation, Shaka HLS/DASH playback, local/IPTV streaming, and Cold-Start UX primitives.',
     proof: '60 test suites · 15 published @openwebclient/* npm packages · <= 210 KB TV Cap',
     stack: ['Web Components', 'Shaka Player', 'Spatial LRUD', 'HLS / DASH'],
     previewImage: 'previews/openwebclient-workbench.jpg',
-    previewAlt: 'OpenClient Component Workbench showcasing 64 zero-framework Web Components',
+    previewAlt: 'OpenClient Component Workbench showcasing 66 zero-framework Web Components',
     liveUrl: 'https://openwebclient.github.io/openwebclient/',
     repoUrl: 'https://github.com/openwebclient/openwebclient',
   },
@@ -81,7 +56,7 @@ export const PORTFOLIO_SYSTEMS: ReadonlyArray<PortfolioSystemItem> = Object.free
     title: 'OpenClient Media Composer',
     impact: 'Web, Mobile, Samsung Tizen .wgt, LG webOS .ipk & SSR from one core',
     summary: 'Complete streaming client supporting self-hosted Jellyfin (QuickConnect, ASS subtitles, intro auto-skip), commercial OTT adapters via DI, comics/manga, and SSR hydration.',
-    proof: '87/87 dual-mode wire + headless Chromium E2E + 0 WCAG errors',
+    proof: '140/140 dual-mode wire + headless Chromium E2E + 0 WCAG errors',
     stack: ['Dependency Injection', 'Jellyfin API', 'Tizen / webOS', 'SSR Hydration'],
     previewImage: 'previews/media-composer.jpg',
     previewAlt: 'OpenClient Media Composer multi-device streaming application',
@@ -109,6 +84,18 @@ export const PORTFOLIO_SYSTEMS: ReadonlyArray<PortfolioSystemItem> = Object.free
     proof: '92.6% coverage · 0 AWS IAM Access Analyzer findings · 5/5 live AWS wire tests',
     stack: ['AWS KMS ES256', 'DynamoDB ABAC', 'Node.js 24 ARM64', 'OAuth 2.1'],
     repoUrl: 'https://github.com/openwebclient/openclient-security-plane',
+  },
+  {
+    id: 'webgl-bio-imaging',
+    categories: ['healthcare', 'systems'],
+    tag: 'Medical Imaging & Genomics · Raw WebGL + 2-Bit Codec',
+    title: 'WebGL Bio-Imaging & 2-Bit Genetic Codec Workbench',
+    impact: 'Raw WebGL GLSL 16-bit Shepp-Logan shader · 3D B-DNA helix · 4.00× lossless 2-bit DNA codec',
+    summary: 'Zero-dependency browser medical imaging & genomics lab pairing a raw WebGL GLSL 16-bit Shepp-Logan Hounsfield-unit CT/MRI shader, interactive 3D B-DNA double helix, and a 4.00× lossless 2-bit DNA codec & point-mutation lab — running 100% client-side with zero-egress HIPAA safety.',
+    proof: 'Raw WebGL GLSL shaders · 4.00× lossless 2-bit codec · Live point-mutation diff · 0 external PHI egress',
+    stack: ['Raw WebGL / GLSL', '16-Bit Shepp-Logan', '3D B-DNA Helix', 'Zero-Egress HIPAA'],
+    liveUrl: 'https://build-once-spa.github.io/Build-Once-SPA-Platform/bio/',
+    repoUrl: 'https://github.com/build-once-spa/Build-Once-SPA-Platform',
   },
   {
     id: 'finance-pnl-explorer',

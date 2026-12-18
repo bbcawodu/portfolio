@@ -2,6 +2,7 @@ import type { PortfolioPageId } from '../router.ts';
 import type { AwsJwksProbeResult, PortfolioVersionManifest } from '../services/index.ts';
 import { bindAwsJwksProbe } from './bindAwsJwksProbe.ts';
 import type { DisplayMatrixController } from './bindDisplayMatrix.ts';
+import { bindGuidedTour } from './bindGuidedTour.ts';
 import { bindLayoutInspector } from './bindLayoutInspector.ts';
 import { bindDrawerDialog, bindMediaFallbackGuards } from './drawerAndMediaGuards.ts';
 import { PORTFOLIO_ICONS } from './icons.ts';
@@ -118,6 +119,7 @@ export function bindPortfolioInteractions(
   );
 
   teardowns.push(bindLayoutInspector(rootEl, displayMatrix));
+  teardowns.push(bindGuidedTour(rootEl, onNavigate));
   teardowns.push(bindRevealObserver(rootEl));
   teardowns.push(bindMediaFallbackGuards(rootEl));
   bindAwsJwksProbe(rootEl, verifyAwsJwks);

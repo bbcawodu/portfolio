@@ -48,12 +48,19 @@ interface InteractionProbeMetrics {
   navFocusMoved: boolean;
   filterAfterArrowRight: string | null;
   filterVisibleCount: number;
+  filterSingleRowOnDesktop: boolean;
+  previewImgsAllEager: boolean;
   wtAfterEnd: string | null;
   wtActivePanel: string | null;
+  perspectiveTabCount: number;
   perspectiveInitialVisibleCount: number;
   perspectiveAfterArrowRight: string | null;
   perspectiveAfterEnd: string | null;
   perspectiveVisibleAfterEnd: number;
+  tourRoleAutoChecked: boolean;
+  tourInspectorAutoChecked: boolean;
+  tourSweepAutoChecked: boolean;
+  tourDismissedOnClick: boolean;
   inspectorHiddenByDefault: boolean;
   inspectorOpenedByShiftD: boolean;
   inspectorLandscapeHeroDensity: string | null;
@@ -84,6 +91,10 @@ function buildInteractHarnessHtml(route: string, width: number, height: number):
     }
 
     const filterBtns = Array.from(d.querySelectorAll('button[data-filter]'));
+    const filterTops = filterBtns.map((b) => Math.round(b.getBoundingClientRect().top));
+    const filterSingleRowOnDesktop = filterTops.length > 0 && Math.max(...filterTops) - Math.min(...filterTops) <= 2;
+    const previewImgs = Array.from(d.querySelectorAll('.sys-preview img'));
+    const previewImgsAllEager = previewImgs.length > 0 && previewImgs.every((img) => img.getAttribute('loading') === 'eager');
     let filterAfterArrowRight = null;
     let filterVisibleCount = 0;
     if (filterBtns.length >= 2) {
@@ -108,11 +119,12 @@ function buildInteractHarnessHtml(route: string, width: number, height: number):
 
     const pTabs = Array.from(d.querySelectorAll('button[data-perspective-tab]'));
     const pPanels = Array.from(d.querySelectorAll('[data-perspective-panel]'));
+    const perspectiveTabCount = pTabs.length;
     const perspectiveInitialVisibleCount = pPanels.filter((p) => !p.hidden).length;
     let perspectiveAfterArrowRight = null;
     let perspectiveAfterEnd = null;
     let perspectiveVisibleAfterEnd = 0;
-    if (pTabs.length === 4) {
+    if (pTabs.length === 6) {
       pTabs[0].focus();
       pTabs[0].dispatchEvent(new w.KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
       const afterArrow = d.querySelector('button[data-perspective-tab][aria-selected="true"]');
@@ -155,6 +167,14 @@ function buildInteractHarnessHtml(route: string, width: number, height: number):
       inspectorClosedOnEscape = inspector.hidden;
     }
 
+    const tourBar = d.querySelector('#guided-tour-bar');
+    const tourRoleAutoChecked = Boolean(d.querySelector('button[data-tour-step="role"][data-tour-done="true"]'));
+    const tourInspectorAutoChecked = Boolean(d.querySelector('button[data-tour-step="inspector"][data-tour-done="true"]'));
+    const tourSweepAutoChecked = Boolean(d.querySelector('button[data-tour-step="sweep"][data-tour-done="true"]'));
+    const tourDismissBtn = d.querySelector('#guided-tour-dismiss');
+    if (tourDismissBtn) tourDismissBtn.click();
+    const tourDismissedOnClick = Boolean(tourBar && tourBar.hidden);
+
     const menuBtn = d.querySelector('#mobile-menu-btn');
     const drawer = d.querySelector('#mobile-drawer');
     let drawerOpenedFocusInside = false;
@@ -175,12 +195,19 @@ function buildInteractHarnessHtml(route: string, width: number, height: number):
       navFocusMoved,
       filterAfterArrowRight,
       filterVisibleCount,
+      filterSingleRowOnDesktop,
+      previewImgsAllEager,
       wtAfterEnd,
       wtActivePanel,
+      perspectiveTabCount,
       perspectiveInitialVisibleCount,
       perspectiveAfterArrowRight,
       perspectiveAfterEnd,
       perspectiveVisibleAfterEnd,
+      tourRoleAutoChecked,
+      tourInspectorAutoChecked,
+      tourSweepAutoChecked,
+      tourDismissedOnClick,
       inspectorHiddenByDefault,
       inspectorOpenedByShiftD,
       inspectorLandscapeHeroDensity,
@@ -552,12 +579,19 @@ describe('Portfolio Live Headless Browser Multi-Page & Subpath E2E (RFC-001 §10
       assert.equal(dMetrics.navFocusMoved, true, 'Primary nav must support roving ArrowRight focus');
       assert.equal(dMetrics.filterAfterArrowRight, 'streaming', 'Domain filter tablist must advance to streaming on ArrowRight');
       assert.equal(dMetrics.filterVisibleCount, 2, 'Streaming filter must display 2 matching system cards');
+      assert.equal(dMetrics.filterSingleRowOnDesktop, true, 'All 7 /systems domain filter pills must fit on 1 single row at 1280px desktop');
+      assert.equal(dMetrics.previewImgsAllEager, true, 'System preview card images must all use loading="eager"');
       assert.equal(dMetrics.wtAfterEnd, 'composer', 'Walkthrough tablist must jump to final step on End key');
       assert.equal(dMetrics.wtActivePanel, 'composer', 'Walkthrough panel must switch to composer step');
+      assert.equal(dMetrics.perspectiveTabCount, 6, 'Role-Perspective switcher must expose all 6 stakeholder roles');
       assert.equal(dMetrics.perspectiveInitialVisibleCount, 1, 'Role-Perspective switcher must display strictly 1 panel at a time');
       assert.equal(dMetrics.perspectiveAfterArrowRight, 'engineer', 'Role-Perspective tablist must advance to engineer on ArrowRight');
-      assert.equal(dMetrics.perspectiveAfterEnd, 'executive', 'Role-Perspective tablist must jump to executive on End key');
+      assert.equal(dMetrics.perspectiveAfterEnd, 'researcher', 'Role-Perspective tablist must jump to researcher on End key');
       assert.equal(dMetrics.perspectiveVisibleAfterEnd, 1, 'Role-Perspective switcher must keep only 1 panel visible after switching');
+      assert.equal(dMetrics.tourRoleAutoChecked, true, 'Guided Tour must auto-check role step on role perspective switch');
+      assert.equal(dMetrics.tourInspectorAutoChecked, true, 'Guided Tour must auto-check inspector step on Shift+D');
+      assert.equal(dMetrics.tourSweepAutoChecked, true, 'Guided Tour must auto-check sweep step on Run 0->1 Sweep');
+      assert.equal(dMetrics.tourDismissedOnClick, true, 'Guided Tour must hide cleanly on 1-click Hide Tour button');
       assert.equal(dMetrics.inspectorHiddenByDefault, true, 'Layout inspector drawer must stay hidden by default');
       assert.equal(dMetrics.inspectorOpenedByShiftD, true, 'Shift+D must open the Layout & Device Inspector drawer');
       assert.equal(dMetrics.inspectorLandscapeHeroDensity, 'compact', 'Landscape 667x375 preset must trigger compact heroDensity');

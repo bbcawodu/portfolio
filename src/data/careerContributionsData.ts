@@ -130,11 +130,11 @@ export const PRIOR_CAREER_ROLES: ReadonlyArray<PriorRoleEntry> = Object.freeze([
   },
   {
     period: 'Oct 2018 — Sept 2020',
-    org: 'The Home Depot (Blinds.com)',
+    org: 'The Home Depot (Global Custom Commerce / Blinds.com)',
     role: 'Associate Software Engineer',
-    scope: 'Multi-Brand E-Commerce · ASP.NET · GraphQL · SQL Server · MongoDB',
-    summary: 'Led development of the Blinds.com customer accounts page and in-house discount calculator, and co-led refactoring of the multi-brand ASP.NET platform powering Blinds.com, Blinds.ca, AmericanBlinds.com, JustBlinds, and HomeDepot.com.',
-    stack: ['ASP.NET', 'GraphQL', 'SQL Server', 'MongoDB'],
+    scope: 'Multi-Brand E-Commerce · C# / ASP.NET · RabbitMQ · NServiceBus · SQL Server → MongoDB · Angular / React / JS',
+    summary: 'Led end-to-end delivery across Blinds.com, AmericanBlinds.com, JustBlinds.com, and HomeDepot.com (blinds vertical & cart slice) using C# / ASP.NET, RabbitMQ, NServiceBus, and Microsoft SQL Server; helped direct a live partial database migration to MongoDB, led an in-house blinds pricing calculator tool, and untangled a mixed Angular / React / JS legacy frontend.',
+    stack: ['C# / ASP.NET', 'RabbitMQ', 'NServiceBus', 'SQL Server → MongoDB', 'Angular / React / JS'],
   },
   {
     period: 'Nov 2015 — Aug 2018',

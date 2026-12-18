@@ -57,7 +57,7 @@ export const BUILD_ONCE_PACKAGES: ReadonlyArray<PublishedNpmPackage> = Object.fr
 /** All published packages in the `@openwebclient/*` living-room & zero-framework UI suite. */
 export const OPENCLIENT_PACKAGES: ReadonlyArray<PublishedNpmPackage> = Object.freeze([
   makePkg('shared-browser-client-components', '0.1.13',
-    'Root convenience entry exporting all 64 Web Components, media engines & legacy ES2017 builds.',
+    'Root convenience entry exporting all 66 Web Components, media engines & legacy ES2017 builds.',
     'All-In-One Living-Room Bundle', OPENCLIENT_REPO),
   makePkg('@openwebclient/all', '0.1.13',
     'Unified umbrella re-exporting all @openwebclient/* packages and COMPONENT_REGISTRY.',
