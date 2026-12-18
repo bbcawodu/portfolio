@@ -54,9 +54,53 @@
         if ('IntersectionObserver' in window) document.documentElement.classList.add('js');
       })();
     </script>
+    <style id="portfolio-critical-css">
+      html,
+      body {
+        margin: 0;
+        min-height: 100%;
+        background: #0b0c10;
+        color: #f5f7fa;
+        color-scheme: dark;
+        font: 400 16px/1.65 system-ui, -apple-system, 'Segoe UI', sans-serif;
+        -webkit-font-smoothing: antialiased;
+      }
+      html[data-theme='light'],
+      html[data-theme='light'] body {
+        background: #fafafa;
+        color: #0f172a;
+        color-scheme: light;
+      }
+      .portfolio-boot {
+        min-height: 100dvh;
+        display: grid;
+        place-items: center;
+      }
+      .portfolio-boot-mark {
+        display: inline-grid;
+        place-items: center;
+        width: 44px;
+        height: 44px;
+        border-radius: 12px;
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        background: #13161f;
+        color: #e5a93c;
+        font: 700 16px/1 Georgia, serif;
+        letter-spacing: 0.04em;
+      }
+      html[data-theme='light'] .portfolio-boot-mark {
+        border-color: rgba(15, 23, 42, 0.14);
+        background: #ffffff;
+        color: #b45309;
+      }
+    </style>
   </head>
   <body>
-    <div id="app">Loading Bradley Awodu...</div>
+    <div id="app">
+      <div class="portfolio-boot" role="status" aria-label="Loading Bradley Awodu portfolio">
+        <span class="portfolio-boot-mark" aria-hidden="true">BA</span>
+      </div>
+    </div>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

@@ -7,6 +7,7 @@ import {
   type PortfolioPageId,
 } from './router.ts';
 import { fetchVersionManifest, probeAwsJwksEndpoint } from './services/index.ts';
+import { PORTFOLIO_ALL_STYLES } from './styles/index.ts';
 import {
   bindContainerDisplayMatrix,
   bindPortfolioInteractions,
@@ -27,11 +28,23 @@ function registerAppVersionElement(): void {
   }
 }
 
+function ensurePortfolioHeadStyles(): void {
+  if (typeof document === 'undefined' || !document.head) return;
+
+  if (document.getElementById('portfolio-styles')) return;
+
+  const styleEl = document.createElement('style');
+  styleEl.id = 'portfolio-styles';
+  styleEl.textContent = PORTFOLIO_ALL_STYLES;
+  document.head.appendChild(styleEl);
+}
+
 /** Mounts Bradley Awodu's platform-agnostic multi-page portfolio with real SPA history routing. */
 export function mountPortfolio(rootEl: HTMLElement | null): void {
   if (!rootEl) return;
 
   registerAppVersionElement();
+  ensurePortfolioHeadStyles();
   const basePath = resolveBasePath();
   const isFile = typeof location !== 'undefined' && location.protocol === 'file:';
   const loadVersion = () => fetchVersionManifest(resolveStaticAssetUrl('version.json', { basePath }));
@@ -56,8 +69,10 @@ export function mountPortfolio(rootEl: HTMLElement | null): void {
       else history.pushState({ pageId }, '', nextHref);
     }
 
-    rootEl.innerHTML = renderPortfolioHtml(basePath, pageId, isFile);
+    ensurePortfolioHeadStyles();
+    rootEl.innerHTML = renderPortfolioHtml(basePath, pageId, isFile, false);
     displayMatrix.refresh();
+
     teardownRoute = bindPortfolioInteractions(
       rootEl,
       loadVersion,

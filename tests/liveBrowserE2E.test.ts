@@ -631,4 +631,116 @@ describe('Portfolio Live Headless Browser Multi-Page & Subpath E2E (RFC-001 §10
       });
     }
   });
+
+  it('[SPEC-VIS-004] should render zero Flash of Unstyled Content (FOUC) before JS hydration and keep #portfolio-styles mounted in document.head across SPA navigation', async (t) => {
+    const chrome = findChromeBinary();
+    if (!chrome) {
+      t.skip('Chrome/Chromium binary not available in test environment');
+      return;
+    }
+
+    const server = http.createServer(async (req, res) => {
+      const reqPath = (req.url || '/').split('?')[0] || '/';
+      const rel = reqPath.replace(/^\/+/, '') || 'index.html';
+      const candidate = path.join(DIST_DIR, rel);
+      try {
+        const stat = await fsp.stat(candidate);
+        if (stat.isFile()) {
+          const ext = path.extname(candidate);
+          res.writeHead(200, { 'Content-Type': MIME_TYPES[ext] || 'application/octet-stream' });
+          res.end(await fsp.readFile(candidate));
+          return;
+        }
+      } catch {
+        /* SPA fallback */
+      }
+      res.writeHead(200, { 'Content-Type': MIME_TYPES['.html'] });
+      res.end(await fsp.readFile(path.join(DIST_DIR, 'index.html')));
+    });
+
+    await new Promise<void>((resolve) => {
+      server.listen(0, '127.0.0.1', () => resolve());
+    });
+    const { port } = server.address() as AddressInfo;
+    const cdp = await launchCdpSession(chrome);
+
+    try {
+      await cdp.setViewport(1280, 720, false);
+      await cdp.send('Network.enable');
+
+      // Block application JS bundles to inspect the exact pre-hydration first paint (t = 0ms)
+      await cdp.send('Network.setBlockedURLs', { urls: ['*/assets/*.js'] });
+      await cdp.send('Page.navigate', { url: `http://127.0.0.1:${port}/` });
+      await new Promise((r) => setTimeout(r, 350));
+
+      const preJsDark = await cdp.evalJson<{
+        bg: string;
+        font: string;
+        hasBootMark: boolean;
+        overflowPx: number;
+      }>(`(() => {
+        const cs = getComputedStyle(document.body);
+        return {
+          bg: cs.backgroundColor,
+          font: cs.fontFamily,
+          hasBootMark: Boolean(document.querySelector('.portfolio-boot-mark')),
+          overflowPx: Math.max(0, document.documentElement.scrollWidth - window.innerWidth),
+        };
+      })()`);
+
+      assert.equal(preJsDark.bg, 'rgb(11, 12, 16)', 'Pre-JS dark canvas must paint #0b0c10 immediately (no white flash)');
+      assert.ok(!/times/i.test(preJsDark.font), `Pre-JS font must not fall back to Times New Roman, got: ${preJsDark.font}`);
+      assert.equal(preJsDark.hasBootMark, true, 'Pre-JS boot shell must render styled BA monogram');
+      assert.equal(preJsDark.overflowPx, 0, 'Pre-JS boot shell must have 0px horizontal overflow');
+
+      // Verify pre-JS light theme respects saved preference with zero dark->light flash
+      await cdp.evalJson("localStorage.setItem('ba-portfolio-theme', 'light')");
+      await cdp.send('Page.reload', {});
+      await new Promise((r) => setTimeout(r, 350));
+
+      const preJsLightBg = await cdp.evalJson<string>('getComputedStyle(document.body).backgroundColor');
+      assert.equal(preJsLightBg, 'rgb(250, 250, 250)', 'Pre-JS light canvas must paint #fafafa immediately');
+
+      // Unblock JS, reset to dark, hydrate, and verify head-mounted stylesheet stays stable across SPA routes
+      await cdp.evalJson("localStorage.removeItem('ba-portfolio-theme')");
+      await cdp.send('Network.setBlockedURLs', { urls: [] });
+      await cdp.navigate(`http://127.0.0.1:${port}/`);
+
+      const hydrated = await cdp.evalJson<{
+        headStyleCount: number;
+        appStyleCount: number;
+        bg: string;
+      }>(`(() => ({
+        headStyleCount: document.head.querySelectorAll('#portfolio-styles').length,
+        appStyleCount: document.querySelectorAll('#app style').length,
+        bg: getComputedStyle(document.body).backgroundColor,
+      }))()`);
+
+      assert.equal(hydrated.headStyleCount, 1, 'Main stylesheet must be mounted once in document.head');
+      assert.equal(hydrated.appStyleCount, 0, 'Main stylesheet must not be duplicated or torn down inside #app');
+      assert.equal(hydrated.bg, 'rgb(11, 12, 16)', 'Hydrated dark canvas must match pre-JS critical background exactly');
+
+      // Click across SPA routes and verify #portfolio-styles stays stably mounted in head
+      const afterNav = await cdp.evalJson<{ headStyleCount: number; appStyleCount: number; pathname: string }>(`(() => {
+        const link = document.querySelector('a[data-route-id="systems"]');
+        if (link instanceof HTMLElement) link.click();
+        return {
+          headStyleCount: document.head.querySelectorAll('#portfolio-styles').length,
+          appStyleCount: document.querySelectorAll('#app style').length,
+          pathname: location.pathname,
+        };
+      })()`);
+
+      assert.equal(afterNav.pathname, '/systems');
+      assert.equal(afterNav.headStyleCount, 1, 'SPA route transition must preserve #portfolio-styles in document.head');
+      assert.equal(afterNav.appStyleCount, 0, 'SPA route transition must not inject duplicate <style> inside #app');
+      assert.deepEqual(cdp.consumeErrors(), [], 'Zero-FOUC hydration & navigation must emit 0 console/page errors');
+    } finally {
+      await cdp.close();
+      server.closeAllConnections();
+      await new Promise<void>((resolve) => {
+        server.close(() => resolve());
+      });
+    }
+  });
 });

@@ -37,6 +37,17 @@
       }
     },
     {
+      "id": "SPEC-VIS-004",
+      "category": "visual",
+      "title": "Zero Flash of Unstyled Content (FOUC) before JS hydration and across SPA navigation",
+      "contract": "index.html inlines critical dark/light theme CSS (#0b0c10 / #fafafa) in <head> before JS executes (eliminating white/Times-New-Roman flash), and mountPortfolio mounts #portfolio-styles once in document.head prior to rendering #app so route switches never tear down or flash unstyled DOM.",
+      "blocking": true,
+      "verification": {
+        "testFile": "tests/liveBrowserE2E.test.ts",
+        "testTag": "SPEC-VIS-004"
+      }
+    },
+    {
       "id": "SPEC-LAY-001",
       "category": "layout",
       "title": "Deterministic container-aware Display Matrix with bidirectional resize and toggleable overrides",
