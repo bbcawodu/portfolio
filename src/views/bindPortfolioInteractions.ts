@@ -1,17 +1,20 @@
 import type { PortfolioPageId } from '../router.ts';
 import type { AwsJwksProbeResult, PortfolioVersionManifest } from '../services/index.ts';
 import { bindAwsJwksProbe } from './bindAwsJwksProbe.ts';
+import type { DisplayMatrixController } from './bindDisplayMatrix.ts';
+import { bindLayoutInspector } from './bindLayoutInspector.ts';
 import { bindDrawerDialog, bindMediaFallbackGuards } from './drawerAndMediaGuards.ts';
 import { PORTFOLIO_ICONS } from './icons.ts';
 import { bindRovingNav, bindRovingTablist } from './keyboardNavigation.ts';
 import { bindRevealObserver, revealAllElements, toggleThemeWithTransition } from './themeAndReveal.ts';
 
-/** Wires multi-page SPA navigation, light/dark transitions, roving keyboard controls, drawer focus trap, and version proof. */
+/** Wires multi-page SPA navigation, light/dark transitions, roving keyboard controls, drawer focus trap, inspector, and version proof. */
 export function bindPortfolioInteractions(
   rootEl: HTMLElement,
   loadVersion: () => Promise<PortfolioVersionManifest | null>,
   onNavigate?: (pageId: PortfolioPageId) => void,
   verifyAwsJwks?: () => Promise<AwsJwksProbeResult>,
+  displayMatrix?: DisplayMatrixController,
 ): () => void {
   let disposed = false;
   const teardowns: Array<() => void> = [];
@@ -98,6 +101,23 @@ export function bindPortfolioInteractions(
     }),
   );
 
+  const perspectiveTabs = Array.from(rootEl.querySelectorAll<HTMLButtonElement>('button[data-perspective-tab]'));
+  const perspectivePanels = Array.from(rootEl.querySelectorAll<HTMLElement>('[data-perspective-panel]'));
+  teardowns.push(
+    bindRovingTablist(perspectiveTabs, (btn) => {
+      const target = btn.dataset['perspectiveTab'] || '';
+      perspectiveTabs.forEach((b) => {
+        const active = b === btn;
+        b.classList.toggle('active', active);
+        b.setAttribute('aria-selected', active ? 'true' : 'false');
+      });
+      perspectivePanels.forEach((p) => {
+        p.hidden = p.dataset['perspectivePanel'] !== target;
+      });
+    }),
+  );
+
+  teardowns.push(bindLayoutInspector(rootEl, displayMatrix));
   teardowns.push(bindRevealObserver(rootEl));
   teardowns.push(bindMediaFallbackGuards(rootEl));
   bindAwsJwksProbe(rootEl, verifyAwsJwks);

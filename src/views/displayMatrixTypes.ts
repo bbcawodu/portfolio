@@ -74,5 +74,6 @@ export interface ResolveDisplayLayoutOptions {
   readonly strictBinding?: boolean;
   readonly overrideMode?: DisplayLayoutMode | null;
   readonly overrideScale?: number | null;
+  readonly overrideDimensions?: ContainerDimensions | null;
   readonly querySearch?: string;
 }

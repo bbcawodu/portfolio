@@ -102,14 +102,15 @@ function pickActiveOverride(
   strictBinding: boolean,
   opts: ResolveDisplayLayoutOptions,
   query: LayoutQueryFlags,
-): { mode: DisplayLayoutMode | null; scale: number | null; source: LayoutOverrideSource } {
-  if (strictBinding) return { mode: null, scale: null, source: 'none' };
-  if (opts.overrideMode != null) return { mode: opts.overrideMode, scale: null, source: 'api' };
-  if (opts.overrideScale != null) return { mode: null, scale: clampScale01(opts.overrideScale), source: 'api' };
-  if (!query.hasAutoReset && query.overrideMode != null) return { mode: query.overrideMode, scale: null, source: 'query' };
-  if (!query.hasAutoReset && query.overrideScale != null) return { mode: null, scale: clampScale01(query.overrideScale), source: 'query' };
+): { mode: DisplayLayoutMode | null; scale: number | null; dims: ContainerDimensions | null; source: LayoutOverrideSource } {
+  if (strictBinding) return { mode: null, scale: null, dims: null, source: 'none' };
+  if (opts.overrideMode != null) return { mode: opts.overrideMode, scale: null, dims: null, source: 'api' };
+  if (opts.overrideDimensions != null) return { mode: null, scale: null, dims: opts.overrideDimensions, source: 'api' };
+  if (opts.overrideScale != null) return { mode: null, scale: clampScale01(opts.overrideScale), dims: null, source: 'api' };
+  if (!query.hasAutoReset && query.overrideMode != null) return { mode: query.overrideMode, scale: null, dims: null, source: 'query' };
+  if (!query.hasAutoReset && query.overrideScale != null) return { mode: null, scale: clampScale01(query.overrideScale), dims: null, source: 'query' };
 
-  return { mode: null, scale: null, source: 'none' };
+  return { mode: null, scale: null, dims: null, source: 'none' };
 }
 
 /** Deterministically resolves layout mode, chrome, grid columns, density, and diagram mode from `(DeviceContext, ContainerDimensions)`. */
@@ -119,23 +120,24 @@ export function resolveDisplayLayout(
   overrideOrOptions?: DisplayLayoutMode | ResolveDisplayLayoutOptions | null,
 ): ResolvedDisplayLayout {
   const rawWidth = Math.max(0, Math.round(dimensions.width));
-  const height = Math.max(0, Math.round(dimensions.height));
+  const rawHeight = Math.max(0, Math.round(dimensions.height));
   const opts: ResolveDisplayLayoutOptions = typeof overrideOrOptions === 'string' ? { strictBinding: false, overrideMode: overrideOrOptions } : (overrideOrOptions ?? {});
   const query = opts.querySearch ? parseLayoutQueryFlags(opts.querySearch) : { hasAutoReset: false };
 
-  const hasApiOverride = opts.overrideMode != null || opts.overrideScale != null;
+  const hasApiOverride = opts.overrideMode != null || opts.overrideScale != null || opts.overrideDimensions != null;
   const hasQueryOverride = !query.hasAutoReset && (query.overrideMode != null || query.overrideScale != null);
   const strictBinding = opts.strictBinding ?? (hasApiOverride ? false : (query.strictBinding ?? !hasQueryOverride));
 
   const picked = pickActiveOverride(strictBinding, opts, query);
-  const effectiveWidth = picked.scale !== null ? scaleToContainerWidth(picked.scale) : rawWidth;
+  const effectiveWidth = picked.dims !== null ? Math.max(0, Math.round(picked.dims.width)) : picked.scale !== null ? scaleToContainerWidth(picked.scale) : rawWidth;
+  const effectiveHeight = picked.dims !== null ? Math.max(0, Math.round(picked.dims.height)) : rawHeight;
   const preset = DISPLAY_LAYOUT_MATRIX[picked.mode ?? resolveAutomaticMode(deviceContext, effectiveWidth)];
 
   return {
     ...preset,
-    heroDensity: height > 0 && height < 520 ? 'compact' : 'standard',
+    heroDensity: effectiveHeight > 0 && effectiveHeight < 520 ? 'compact' : 'standard',
     width: effectiveWidth,
-    height,
+    height: effectiveHeight,
     scale01: picked.scale !== null ? picked.scale : containerWidthToScale(effectiveWidth),
     strictBinding,
     isOverridden: picked.source !== 'none',

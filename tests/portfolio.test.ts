@@ -13,11 +13,14 @@ import {
   DISPLAY_LAYOUT_MATRIX,
   EXECUTABLE_RFC_RULE_COUNT,
   LATEST_RFC_MANIFEST_VERSION,
+  LAYOUT_DEVICE_PRESETS,
   OPENCLIENT_PACKAGES,
   PORTFOLIO_ALL_STYLES,
   PORTFOLIO_PAGES,
   PORTFOLIO_SYSTEMS,
   PRIOR_CAREER_ROLES,
+  ROLE_PERSPECTIVES,
+  SCALE_BREAKPOINT_TICKS,
   SELF_TOOLING_STACK,
   STREAMING_CAREER_DELIVERABLES,
   TOTAL_PUBLISHED_PACKAGES,
@@ -153,8 +156,11 @@ describe('Bradley Awodu Platform-Agnostic Multi-Page Portfolio', () => {
     assert.ok(homeHtml.includes('Page 1 of 6'));
     assert.ok(homeHtml.includes('bradley-awodu-principal-brief.pdf'), 'Overview must expose 1-Page Principal Brief PDF');
     assert.equal(ACTIVE_RFC_COUNT, 5);
-    assert.ok(EXECUTABLE_RFC_RULE_COUNT >= 39);
-    assert.equal(LATEST_RFC_MANIFEST_VERSION, 'v2.15');
+    assert.equal(EXECUTABLE_RFC_RULE_COUNT, 41);
+    assert.equal(LATEST_RFC_MANIFEST_VERSION, 'v2.16');
+    assert.ok(homeHtml.includes('id="layout-inspector-toggle"'), 'Header must include subtle Inspect Layout trigger');
+    assert.ok(homeHtml.includes('id="layout-inspector-drawer"'), 'Shell must include progressive-disclosure layout inspector drawer');
+    assert.ok(homeHtml.includes('id="layout-inspector-drawer" class="inspector-drawer" role="dialog" aria-modal="false" aria-label="Layout &amp; Device Dogfooding Inspector" hidden'), 'Layout inspector drawer must stay hidden by default');
 
     const impactHtml = renderPortfolioHtml('/', 'impact');
     for (const deliv of STREAMING_CAREER_DELIVERABLES) {
@@ -165,6 +171,9 @@ describe('Bradley Awodu Platform-Agnostic Multi-Page Portfolio', () => {
       ['JPMorgan Chase', 'The Home Depot (Blinds.com)', 'Care Advisors'],
       'Prior career roles must match verified resume history with zero fabricated entries',
     );
+    assert.ok(impactHtml.includes('Corporate &amp; Investment Bank (CIB)'), 'Impact page must highlight J.P. Morgan CIB scope');
+    assert.ok(impactHtml.includes('Django') && impactHtml.includes('pandas') && impactHtml.includes('kdb+') && impactHtml.includes('AGGraph'), 'Impact page must list J.P. Morgan CIB Python/kdb+/React/AGGraph stack');
+    assert.ok(impactHtml.includes('attempted to match an external offer to retain'), 'Impact page must include honest retention impact');
     assert.ok(impactHtml.includes('Care Advisors'));
     assert.ok(impactHtml.includes('Multi-OEM Platform Unification'), 'Impact page must embed inline SVG unification diagram');
     assert.ok(!/texas a&m/i.test(impactHtml), 'Portfolio must not contain unverified biographical entries');
@@ -173,6 +182,12 @@ describe('Bradley Awodu Platform-Agnostic Multi-Page Portfolio', () => {
     for (const sys of PORTFOLIO_SYSTEMS) {
       assert.ok(systemsHtml.includes(sys.title.replace(/&/g, '&amp;')), `Expected system title: ${sys.title}`);
     }
+    assert.ok(systemsHtml.includes('Global Financial PnL &amp; Forecast Time-Series Explorer'), 'Systems page must include Financial PnL Explorer card');
+    assert.ok(systemsHtml.includes('https://build-once-spa.github.io/Build-Once-SPA-Platform/finance/'), 'Financial PnL card must link to live /finance/ demo');
+    assert.ok(systemsHtml.includes('Role-Perspective Deep Dive Switcher'), 'Systems page must render Role-Perspective Switcher');
+    assert.equal(ROLE_PERSPECTIVES.length, 4);
+    assert.equal(LAYOUT_DEVICE_PRESETS.length, 7);
+    assert.deepEqual(SCALE_BREAKPOINT_TICKS, [320, 640, 1024, 1440, 1920]);
     assert.ok(systemsHtml.includes('data-filter="healthcare"'));
     assert.ok(systemsHtml.includes('data-filter="defense"'));
     assert.ok(systemsHtml.includes('Healthcare / HIPAA Private AWS Clinical Portal'));
@@ -186,6 +201,7 @@ describe('Bradley Awodu Platform-Agnostic Multi-Page Portfolio', () => {
     assert.ok(systemsHtml.includes('https://build-once-spa.github.io/Build-Once-SPA-Platform/defense/'));
 
     const toolingHtml = renderPortfolioHtml('/', 'tooling');
+    assert.ok(toolingHtml.includes('Role-Perspective Deep Dive Switcher'), 'Tooling page must render Role-Perspective Switcher');
     for (const tool of SELF_TOOLING_STACK) {
       assert.ok(toolingHtml.includes(tool.pkg), `Expected tooling package: ${tool.pkg}`);
       assert.ok(toolingHtml.includes(tool.valueLabel.replace(/&/g, '&amp;')), `Expected value label for ${tool.pkg}`);
@@ -388,5 +404,17 @@ describe('Bradley Awodu Platform-Agnostic Multi-Page Portfolio', () => {
     assert.equal(scaleOverridden.mode, 'mobile-compact');
     assert.equal(scaleOverridden.isOverridden, true);
     assert.equal(scaleOverridden.overrideSource, 'query');
+
+    const dimOverridden = resolveDisplayLayout(
+      { clientClass: 'mobile', inputMode: 'touch' },
+      { width: 1280, height: 720 },
+      { strictBinding: false, overrideDimensions: { width: 667, height: 375 } },
+    );
+    assert.equal(dimOverridden.width, 667);
+    assert.equal(dimOverridden.height, 375);
+    assert.equal(dimOverridden.mode, 'tablet-split');
+    assert.equal(dimOverridden.heroDensity, 'compact');
+    assert.equal(dimOverridden.isOverridden, true);
+    assert.equal(dimOverridden.overrideSource, 'api');
   });
 });

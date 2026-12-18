@@ -27,16 +27,20 @@ export function renderCareerDeliverablesHtml(): string {
     `;
   }).join('');
 
-  const prior = PRIOR_CAREER_ROLES.map(
-    (r) => `
+  const prior = PRIOR_CAREER_ROLES.map((r) => {
+    const chips = r.stack?.length
+      ? `<div class="chip-row">${r.stack.map((s) => `<span class="chip">${escapeHtml(s)}</span>`).join('')}</div>`
+      : '';
+    return `
       <div class="prior-card reveal">
         <span class="exp-meta">${escapeHtml(r.period)} · ${escapeHtml(r.org)}</span>
         <h4>${escapeHtml(r.role)}</h4>
         <span class="deliv-scope">${escapeHtml(r.scope)}</span>
         <p>${escapeHtml(r.summary)}</p>
+        ${chips}
       </div>
-    `,
-  ).join('');
+    `;
+  }).join('');
 
   return `<div class="deliverables-grid">${deliverables}</div><div class="prior-grid">${prior}</div>`;
 }
