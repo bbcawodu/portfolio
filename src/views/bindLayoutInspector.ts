@@ -1,6 +1,6 @@
 import type { DisplayMatrixController } from './bindDisplayMatrix.ts';
 import { isEditableEventTarget, resolveEventOrigin } from './keyboardNavigation.ts';
-import { runContinuousContainmentSweep, syncInspectorUi } from './layoutInspectorSync.ts';
+import { runContinuousContainmentSweep, syncInspectorLeaksReadout, syncInspectorUi } from './layoutInspectorSync.ts';
 import { LAYOUT_DEVICE_PRESETS } from './layoutPresetsData.ts';
 
 /** Wires Shift+D, Inspect Layout trigger, Escape dismissal, and all 4 Display Matrix dogfooding controls. */
@@ -11,6 +11,8 @@ export function bindLayoutInspector(rootEl: HTMLElement, controller?: DisplayMat
   if (!drawer || !controller) return () => {};
 
   let isOpen = false;
+  let isScrubbingScale = false;
+  let auditTimer: ReturnType<typeof setTimeout> | null = null;
   let activePresetId: string | null = null;
   let lastTrigger: HTMLElement | null = null;
 
@@ -78,14 +80,23 @@ export function bindLayoutInspector(rootEl: HTMLElement, controller?: DisplayMat
     controller.setSimulatedViewport({ width: cur.height, height: cur.width }, controller.getDeviceContext());
   };
 
-  const onScaleInput = (): void => {
+  const applyScaleScrub = (immediateAudit: boolean): void => {
+    const parsed = Number(scaleRange?.value);
     activePresetId = null;
-    controller.setOverrideScale(Number(scaleRange?.value ?? '0.5'));
+    isScrubbingScale = !immediateAudit;
+    controller.setOverrideScale(Number.isFinite(parsed) ? parsed : 0.5);
+    isScrubbingScale = false;
+
+    if (auditTimer !== null) { clearTimeout(auditTimer); auditTimer = null; }
+    if (immediateAudit) {
+      if (isOpen) syncInspectorLeaksReadout(rootEl);
+      return;
+    }
+
+    auditTimer = setTimeout(() => { auditTimer = null; if (isOpen) syncInspectorLeaksReadout(rootEl); }, 90);
   };
 
-  const onSweep = (): void => {
-    runContinuousContainmentSweep(controller, statusEl);
-  };
+  const onSweep = (): void => { runContinuousContainmentSweep(controller, statusEl); };
 
   const cleanups: Array<() => void> = [];
   const bindEl = <T extends EventTarget>(el: T | null | undefined, type: string, fn: EventListener): void => {
@@ -111,15 +122,17 @@ export function bindLayoutInspector(rootEl: HTMLElement, controller?: DisplayMat
 
   bindEl(heightInput, 'change', applyDims);
   bindEl(rotateBtn, 'click', onRotate);
-  bindEl(scaleRange, 'input', onScaleInput);
+  bindEl(scaleRange, 'input', () => applyScaleScrub(false));
+  bindEl(scaleRange, 'change', () => applyScaleScrub(true));
   bindEl(sweepBtn, 'click', onSweep);
   bindEl(window, 'keydown', onKeyDown as EventListener);
 
   const unsubscribe = controller.subscribe((layout) => {
-    if (isOpen) syncInspectorUi(rootEl, layout, activePresetId);
+    if (isOpen) syncInspectorUi(rootEl, layout, activePresetId, isScrubbingScale);
   });
 
   return () => {
+    if (auditTimer !== null) { clearTimeout(auditTimer); auditTimer = null; }
     unsubscribe();
     cleanups.forEach((fn) => fn());
   };

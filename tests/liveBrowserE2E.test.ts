@@ -505,6 +505,81 @@ describe('Portfolio Live Headless Browser Multi-Page & Subpath E2E (RFC-001 §10
         assert.deepEqual(sweep.stuckOpacityEls, [], `Expected 0 stuck opacity:0 cards at ${tag}`);
       }
 
+      await cdp.setViewport(1280, 800, false);
+      await cdp.navigate(`http://127.0.0.1:${port}/`, 300);
+      const dragPrep = await cdp.evalJson<{
+        rect: { x: number; y: number; w: number; h: number };
+        touchAction: string;
+        initialMainW: number;
+        tvModeBeforeDrag: string;
+      }>(`(() => {
+        document.querySelector('#layout-inspector-toggle')?.click();
+        document.querySelector('button[data-layout-preset="tv-1080p"]')?.click();
+        const tvModeBeforeDrag = document.documentElement.getAttribute('data-layout-mode') || '';
+        const range = document.querySelector('#inspector-scale-range');
+        window.__scrubberRef = range;
+        range?.scrollIntoView({ block: 'center' });
+        const rect = range.getBoundingClientRect();
+        const initialMainW = document.querySelector('main#main')?.getBoundingClientRect().width || 0;
+        return {
+          rect: { x: rect.x, y: rect.y, w: rect.width, h: rect.height },
+          touchAction: getComputedStyle(range).touchAction,
+          initialMainW,
+          tvModeBeforeDrag,
+        };
+      })()`);
+      assert.equal(dragPrep.tvModeBeforeDrag, 'tv-10ft', 'TV preset must enter tv-10ft before drag test');
+      assert.ok(dragPrep.rect.h >= 40, `Expected >=40px scrubber hit height, got ${dragPrep.rect.h}px`);
+      assert.equal(dragPrep.touchAction, 'pan-y', 'Scrubber must set touch-action: pan-y inside scrollable drawer');
+
+      const dragScrubber = async (fromPct: number, toPct: number): Promise<void> => {
+        const y = dragPrep.rect.y + dragPrep.rect.h / 2;
+        const startX = dragPrep.rect.x + dragPrep.rect.w * fromPct;
+        const endX = dragPrep.rect.x + dragPrep.rect.w * toPct;
+        await cdp.send('Input.dispatchMouseEvent', { type: 'mousePressed', x: startX, y, button: 'left', buttons: 1, clickCount: 1 });
+        for (let step = 1; step <= 8; step += 1) {
+          const x = startX + ((endX - startX) * step) / 8;
+          await cdp.send('Input.dispatchMouseEvent', { type: 'mouseMoved', x, y, button: 'left', buttons: 1 });
+        }
+        await cdp.send('Input.dispatchMouseEvent', { type: 'mouseReleased', x: endX, y, button: 'left', buttons: 0, clickCount: 1 });
+      };
+
+      await dragScrubber(0.6, 0.1);
+      const afterLowDrag = await cdp.evalJson<{
+        sameNode: boolean;
+        mode: string;
+        strict: string;
+        override: string;
+        mainW: number;
+        label: string;
+        val: number;
+      }>(`(() => ({
+        sameNode: document.querySelector('#inspector-scale-range') === window.__scrubberRef,
+        mode: document.documentElement.getAttribute('data-layout-mode') || '',
+        strict: document.documentElement.getAttribute('data-layout-strict') || '',
+        override: document.documentElement.getAttribute('data-layout-override') || '',
+        mainW: Math.round(document.querySelector('main#main')?.getBoundingClientRect().width || 0),
+        label: document.querySelector('#inspector-scale-value')?.textContent || '',
+        val: Number(document.querySelector('#inspector-scale-range')?.value || '1'),
+      }))()`);
+      assert.equal(afterLowDrag.sameNode, true, 'Dragging scrubber must preserve exact DOM input node');
+      assert.equal(afterLowDrag.strict, 'false', 'Dragging scrubber must unlock strictBinding');
+      assert.equal(afterLowDrag.override, 'true', 'Dragging scrubber must activate layout override');
+      assert.equal(afterLowDrag.mode, 'mobile-compact', 'Dragging to 10% after TV preset must transition into mobile-compact');
+      assert.ok(afterLowDrag.val < 0.2, `Expected scrubber value < 0.2, got ${afterLowDrag.val}`);
+      assert.ok(afterLowDrag.mainW < 640, `Expected main#main to visually narrow below 640px, got ${afterLowDrag.mainW}px`);
+      assert.ok(afterLowDrag.mainW < dragPrep.initialMainW - 400, `Expected visible container shrink from ${dragPrep.initialMainW}px, got ${afterLowDrag.mainW}px`);
+
+      await dragScrubber(0.1, 0.85);
+      const afterHighDrag = await cdp.evalJson<{ mode: string; mainW: number; val: number }>(`(() => ({
+        mode: document.documentElement.getAttribute('data-layout-mode') || '',
+        mainW: Math.round(document.querySelector('main#main')?.getBoundingClientRect().width || 0),
+        val: Number(document.querySelector('#inspector-scale-range')?.value || '0'),
+      }))()`);
+      assert.equal(afterHighDrag.mode, 'desktop-wide', 'Dragging scrubber to 85% must transition into desktop-wide');
+      assert.ok(afterHighDrag.val > 0.75, `Expected scrubber value > 0.75, got ${afterHighDrag.val}`);
+      assert.ok(afterHighDrag.mainW >= 1200, `Expected main#main to expand back >= 1200px, got ${afterHighDrag.mainW}px`);
+
       assert.deepEqual(cdp.consumeErrors(), [], 'Expected 0 console/page errors during bidirectional resize and continuous sweep');
     } finally {
       await cdp.close();

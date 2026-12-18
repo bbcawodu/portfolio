@@ -92,7 +92,10 @@ export const PORTFOLIO_INSPECTOR_AND_PERSPECTIVE_STYLES = `
     display: flex; justify-content: space-between; gap: 0.5rem;
     font: 600 0.72rem var(--font-mono); font-variant-numeric: tabular-nums; color: var(--muted);
   }
-  .inspector-range { width: 100%; accent-color: var(--accent); cursor: pointer; min-height: 32px; }
+  .inspector-range {
+    width: 100%; accent-color: var(--accent); cursor: pointer;
+    min-height: 40px; touch-action: pan-y;
+  }
   .inspector-ticks {
     display: flex; justify-content: space-between; font: 600 0.68rem var(--font-mono);
     font-variant-numeric: tabular-nums; color: var(--muted);
