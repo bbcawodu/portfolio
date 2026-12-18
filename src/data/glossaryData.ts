@@ -67,4 +67,9 @@ export const PORTFOLIO_GLOSSARY_TERMS: ReadonlyArray<PortfolioGlossaryEntry> = O
     formalExpansion: 'Machine-Enforced Architecture Standards (rfc-score)',
     plainLanguage: 'Engineering standards backed by automated AST and dependency-graph checks in CI so every pull request gets an objective 0–100 compliance scorecard.',
   },
+  {
+    term: 'Deterministic Delivery FSM',
+    formalExpansion: 'Automated 5-State Ticket Delivery Finite State Machine (RFC-001 §10.12)',
+    plainLanguage: 'Replaces vague "Closed on merge" tickets with 5 automatic, mutually exclusive badges (In Progress → Merged · Pending Live → Verification Failed → Remediating → Live in Prod). A ticket never turns Live until a real browser confirms the live site serves the new version with zero errors—and auto-reopens itself if anything breaks, stopping AI agents and teams from falsely claiming "Done".',
+  },
 ]);

@@ -185,7 +185,8 @@ describe('Bradley Awodu Platform-Agnostic Multi-Page Portfolio', () => {
       assert.ok(toolingHtml.includes(tool.valueLabel.replace(/&/g, '&amp;')), `Expected value label for ${tool.pkg}`);
       assert.ok(toolingHtml.includes(`href="${tool.repoUrl}"`), `Expected GitHub source link for ${tool.pkg}`);
     }
-    assert.equal(BUILD_ONCE_ROI_ROWS.length, 6);
+    assert.equal(BUILD_ONCE_ROI_ROWS.length, 7);
+    assert.ok(toolingHtml.includes('Deterministic 5-State Delivery FSM'), 'Expected Row 7 Deterministic 5-State Delivery FSM on Tooling page');
     for (const row of BUILD_ONCE_ROI_ROWS) {
       assert.ok(row.deliveredBy.length >= 1, `Expected package attribution on ROI row: ${row.problem}`);
       for (const ref of row.deliveredBy) {
