@@ -1,6 +1,8 @@
 # AGENTS.md — Bradley Awodu Platform-Agnostic Multi-Page Portfolio
 
-Follow **RFC-001**, **RFC-002**, and **RFC-003** (`bbcawodu/engineering-rfcs`) across every edit:
+Follow **RFC-001**, **RFC-002**, **RFC-003**, **RFC-004**, and **RFC-005** (`bbcawodu/engineering-rfcs`) across every edit:
+
+- **Thin Product Contract (`SHOULD` — `RFC-005`):** Before modifying any UI layout, keyboard navigation, drawer, or routing behavior, read `spec/product-spec.json` (`7` blocking `SPEC-*` behavioral invariants bound 1:1 to `[SPEC-*]` assertions in `tests/portfolio.test.ts` and `tests/liveBrowserE2E.test.ts`). When intentionally changing behavior, update `spec/product-spec.json` and the matching test in the same PR.
 
 - **100% Platform-Agnostic Build (`MUST`):** Keep `dist/` completely host-neutral (zero `.nojekyll`, zero hardcoded hostnames or base paths in `vite.config.ts`). Delegate host-specific stamping to `npx build-once-spa stamp-static --platform <target>` at deploy time.
 - **Multi-Page Cold-Start UX (`MUST` / `SHOULD`):** Preserve real URL routing (`/` through `/skills`) across root, subpath mounts, and offline `file://` hashes; keep the persistent Direct Contact Bar and **Page X of 6 · Where to Go Next** footer on every page; keep Healthcare/HIPAA and Defense/GovCloud as separate domain cards.

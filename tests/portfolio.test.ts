@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
+import http from 'node:http';
+import type { AddressInfo } from 'node:net';
 import path from 'node:path';
 import { describe, it } from 'node:test';
 import { fileURLToPath } from 'node:url';
@@ -9,7 +11,9 @@ import {
   BUILD_ONCE_PACKAGES,
   BUILD_ONCE_ROI_ROWS,
   EXECUTABLE_RFC_RULE_COUNT,
+  LATEST_RFC_MANIFEST_VERSION,
   OPENCLIENT_PACKAGES,
+  PORTFOLIO_ALL_STYLES,
   PORTFOLIO_PAGES,
   PORTFOLIO_SYSTEMS,
   PRIOR_CAREER_ROLES,
@@ -17,6 +21,8 @@ import {
   STREAMING_CAREER_DELIVERABLES,
   TOTAL_PUBLISHED_PACKAGES,
   buildPortfolioHref,
+  extractJwksKeys,
+  probeAwsJwksEndpoint,
   renderPortfolioHtml,
   resolvePortfolioRoute,
 } from '../dist-lib/index.js';
@@ -24,8 +30,22 @@ import {
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = path.resolve(__dirname, '..');
 
+interface ProductSpecFile {
+  schemaVersion: string;
+  product: string;
+  surfaces: string[];
+  invariants: Array<{
+    id: string;
+    category: string;
+    title: string;
+    contract: string;
+    blocking?: boolean;
+    verification?: { testFile: string; testTag?: string };
+  }>;
+}
+
 describe('Bradley Awodu Platform-Agnostic Multi-Page Portfolio', () => {
-  it('should resolve routes cleanly across root /, subpaths, and offline file:// hashes', () => {
+  it('[SPEC-BIZ-001] should resolve routes cleanly across root /, subpaths, and offline file:// hashes', () => {
     assert.equal(PORTFOLIO_PAGES.length, 6);
     assert.equal(resolvePortfolioRoute('/', '', '/'), 'home');
     assert.equal(resolvePortfolioRoute('/impact', '', '/'), 'impact');
@@ -33,6 +53,88 @@ describe('Bradley Awodu Platform-Agnostic Multi-Page Portfolio', () => {
     assert.equal(resolvePortfolioRoute('/opt/site/index.html', '#/packages', ''), 'packages');
     assert.equal(buildPortfolioHref('impact', '/previews/pr-42', false), '/previews/pr-42/impact');
     assert.equal(buildPortfolioHref('skills', '', true), '#/skills');
+  });
+
+  it('[SPEC-BIZ-001] should parse both raw RFC 7517 { keys } and API Gateway { data: { keys } } JWKS envelopes', async () => {
+    assert.equal(
+      extractJwksKeys({ keys: [{ kid: 'raw-kid-1', kty: 'EC', crv: 'P-256', alg: 'ES256' }] }).length,
+      1,
+    );
+    assert.equal(
+      extractJwksKeys({
+        data: { keys: [{ kid: 'wrapped-kid-1', kty: 'EC', crv: 'P-256', alg: 'ES256' }] },
+      }).length,
+      1,
+    );
+
+    const server = http.createServer((req, res) => {
+      res.writeHead(200, { 'Content-Type': 'application/json' });
+      if (req.url === '/wrapped') {
+        res.end(
+          JSON.stringify({
+            code: 200,
+            type: 'Success',
+            data: { keys: [{ kid: 'kms-es256-wrapped', kty: 'EC', crv: 'P-256', alg: 'ES256' }] },
+          }),
+        );
+        return;
+      }
+
+      res.end(
+        JSON.stringify({
+          keys: [{ kid: 'kms-es256-raw', kty: 'EC', crv: 'P-256', alg: 'ES256' }],
+        }),
+      );
+    });
+
+    await new Promise<void>((resolve) => {
+      server.listen(0, '127.0.0.1', () => resolve());
+    });
+    const { port } = server.address() as AddressInfo;
+
+    try {
+      const rawRes = await probeAwsJwksEndpoint(`http://127.0.0.1:${port}/raw`);
+      assert.equal(rawRes.ok, true);
+      assert.equal(rawRes.keyCount, 1);
+      assert.equal(rawRes.kid, 'kms-es256-raw');
+      assert.equal(rawRes.alg, 'ES256');
+
+      const wrappedRes = await probeAwsJwksEndpoint(`http://127.0.0.1:${port}/wrapped`);
+      assert.equal(wrappedRes.ok, true);
+      assert.equal(wrappedRes.keyCount, 1);
+      assert.equal(wrappedRes.kid, 'kms-es256-wrapped');
+      assert.equal(wrappedRes.crv, 'P-256');
+    } finally {
+      await new Promise<void>((resolve) => {
+        server.close(() => resolve());
+      });
+    }
+  });
+
+  it('[SPEC-VIS-002] should enforce semantic z-index hierarchy, elevation rims, typography, a11y media queries, and zero chrome emojis', () => {
+    for (const token of ['--z-base', '--z-raised', '--z-sticky', '--z-popover', '--z-modal', '--z-toast']) {
+      assert.ok(PORTFOLIO_ALL_STYLES.includes(token), `Missing semantic z-index token ${token}`);
+    }
+
+    assert.ok(!/z-index:\s*(60|80|81)\b/.test(PORTFOLIO_ALL_STYLES), 'Ad-hoc z-index values must be replaced by semantic tokens');
+    assert.ok(PORTFOLIO_ALL_STYLES.includes('inset 0 1px 0 rgba(255, 255, 255, 0.08)'), 'Missing top-edge specular hairline rim');
+    assert.ok(PORTFOLIO_ALL_STYLES.includes('text-wrap: balance'), 'Missing text-wrap: balance on headings');
+    assert.ok(PORTFOLIO_ALL_STYLES.includes('text-wrap: pretty'), 'Missing text-wrap: pretty on body copy');
+    assert.ok(PORTFOLIO_ALL_STYLES.includes('font-variant-numeric: tabular-nums'), 'Missing tabular-nums on metrics');
+    assert.ok(PORTFOLIO_ALL_STYLES.includes('min-width: 0'), 'Missing min-width: 0 inside flex/grid items');
+    assert.ok(PORTFOLIO_ALL_STYLES.includes('touch-action: manipulation'), 'Missing touch-action: manipulation');
+    assert.ok(PORTFOLIO_ALL_STYLES.includes('scrollbar-width: thin'), 'Missing subtle dark thin scrollbar rule');
+    assert.ok(PORTFOLIO_ALL_STYLES.includes(':focus:not(:focus-visible)'), 'Missing :focus:not(:focus-visible) reset');
+    assert.ok(PORTFOLIO_ALL_STYLES.includes('@media (prefers-reduced-motion: reduce)'), 'Missing prefers-reduced-motion support');
+    assert.ok(PORTFOLIO_ALL_STYLES.includes('@media (forced-colors: active)'), 'Missing forced-colors high-contrast support');
+
+    for (const page of PORTFOLIO_PAGES) {
+      const html = renderPortfolioHtml('/', page.id);
+      assert.ok(html.includes('class="skip-link" href="#main"'), `Missing skip-to-main-content link on ${page.id}`);
+      assert.ok(html.includes('<main id="main"'), `Missing #main landmark target on ${page.id}`);
+      assert.ok(!/[\u{1F300}-\u{1FAFF}]/u.test(html), `Rendered product chrome on ${page.id} must contain zero raw emojis`);
+      assert.ok(!/<button(?![^>]*\btype="button")/i.test(html), `All non-submit buttons on ${page.id} must declare type="button"`);
+    }
   });
 
   it('should render each dedicated page cleanly with active nav state and Where-to-Go-Next footer', () => {
@@ -44,8 +146,9 @@ describe('Bradley Awodu Platform-Agnostic Multi-Page Portfolio', () => {
     assert.ok(homeHtml.includes('aria-current="page"'));
     assert.ok(homeHtml.includes('Page 1 of 6'));
     assert.ok(homeHtml.includes('bradley-awodu-principal-brief.pdf'), 'Overview must expose 1-Page Principal Brief PDF');
-    assert.equal(ACTIVE_RFC_COUNT, 4);
-    assert.ok(EXECUTABLE_RFC_RULE_COUNT >= 28);
+    assert.equal(ACTIVE_RFC_COUNT, 5);
+    assert.ok(EXECUTABLE_RFC_RULE_COUNT >= 36);
+    assert.equal(LATEST_RFC_MANIFEST_VERSION, 'v2.12');
 
     const impactHtml = renderPortfolioHtml('/', 'impact');
     for (const deliv of STREAMING_CAREER_DELIVERABLES) {
@@ -117,7 +220,7 @@ describe('Bradley Awodu Platform-Agnostic Multi-Page Portfolio', () => {
     }
   });
 
-  it('should emit a host-neutral dist/ bundle (no hardcoded .nojekyll) with runtime bootstrap and version.json', async () => {
+  it('[SPEC-BIZ-001] should emit a host-neutral dist/ bundle (no hardcoded .nojekyll) with runtime bootstrap and version.json', async () => {
     const distDir = path.join(REPO_ROOT, 'dist');
     const indexHtml = await fs.readFile(path.join(distDir, 'index.html'), 'utf8');
     const hashed = /assets\/portfolio\.([A-Za-z0-9_-]{8})\.js/.exec(indexHtml);
@@ -137,5 +240,30 @@ describe('Bradley Awodu Platform-Agnostic Multi-Page Portfolio', () => {
       appName?: string;
     };
     assert.equal(version.appName, 'bradley-awodu-portfolio');
+  });
+
+  it('should bind every blocking RFC-005 spec/product-spec.json invariant 1:1 to an active test assertion', async () => {
+    const raw = await fs.readFile(path.join(REPO_ROOT, 'spec', 'product-spec.json'), 'utf8');
+    const spec = JSON.parse(raw) as ProductSpecFile;
+
+    assert.equal(spec.schemaVersion, '1.0');
+    assert.ok(spec.invariants.length >= 5 && spec.invariants.length <= 15);
+
+    const seenIds = new Set<string>();
+    for (const inv of spec.invariants) {
+      assert.match(inv.id, /^SPEC-(VIS|INT|BIZ|PERF)-/);
+      assert.ok(!seenIds.has(inv.id), `Duplicate invariant id ${inv.id}`);
+      seenIds.add(inv.id);
+
+      if (inv.blocking !== false) {
+        assert.ok(inv.verification?.testFile, `Blocking invariant ${inv.id} must declare verification.testFile`);
+        const testSrc = await fs.readFile(path.join(REPO_ROOT, inv.verification.testFile), 'utf8');
+        const expectedTag = `[${inv.verification.testTag ?? inv.id}]`;
+        assert.ok(
+          testSrc.includes(expectedTag),
+          `Expected ${expectedTag} assertion inside ${inv.verification.testFile}`,
+        );
+      }
+    }
   });
 });

@@ -81,16 +81,16 @@ export function renderExecutiveWalkthroughHtml(basePath = '/'): string {
         <div class="wt-tabs" role="tablist" aria-label="Executive Walkthrough Steps">
           ${WALKTHROUGH_STEPS.map(
             (s, i) =>
-              `<button type="button" role="tab" aria-selected="${i === 0}" class="filter-btn ${i === 0 ? 'active' : ''}" data-walkthrough-step="${escapeHtml(s.id)}">${escapeHtml(s.indexLabel)} · ${escapeHtml(s.tabLabel)}</button>`,
+              `<button type="button" role="tab" id="wt-tab-${escapeHtml(s.id)}" aria-controls="wt-panel-${escapeHtml(s.id)}" tabindex="${i === 0 ? '0' : '-1'}" aria-selected="${i === 0}" class="filter-btn ${i === 0 ? 'active' : ''}" data-walkthrough-step="${escapeHtml(s.id)}">${escapeHtml(s.indexLabel)} · ${escapeHtml(s.tabLabel)}</button>`,
           ).join('')}
         </div>
       </div>
       ${WALKTHROUGH_STEPS.map((s, i) => {
         const imgUrl = resolveStaticAssetUrl(s.image, { basePath });
         return `
-          <div class="wt-panel" data-walkthrough-panel="${escapeHtml(s.id)}" ${i === 0 ? '' : 'hidden'}>
+          <div class="wt-panel" id="wt-panel-${escapeHtml(s.id)}" role="tabpanel" aria-labelledby="wt-tab-${escapeHtml(s.id)}" data-walkthrough-panel="${escapeHtml(s.id)}" ${i === 0 ? '' : 'hidden'}>
             <a class="wt-media" href="${escapeHtml(s.liveUrl)}" target="_blank" rel="noopener">
-              <img src="${escapeHtml(imgUrl)}" alt="${escapeHtml(s.title)}" width="960" height="540" loading="${i === 0 ? 'eager' : 'lazy'}" />
+              <img src="${escapeHtml(imgUrl)}" alt="${escapeHtml(s.title)}" width="960" height="540" decoding="async" loading="${i === 0 ? 'eager' : 'lazy'}" />
             </a>
             <div class="wt-copy">
               <span class="wt-time">${escapeHtml(s.duration)} · Step ${escapeHtml(s.indexLabel)} of 04</span>

@@ -11,7 +11,7 @@ export function renderStreamingUnificationDiagramHtml(): string {
         </div>
         <span class="arch-badge">14+ Living-Room Targets · 20M+ Viewers</span>
       </div>
-      <svg class="arch-svg" viewBox="0 0 960 230" role="img" aria-label="Diagram showing forked OEM codebases consolidated into an inverted capability-contract core powering 14+ living room platforms">
+      <svg class="arch-svg" width="960" height="230" viewBox="0 0 960 230" role="img" aria-label="Diagram showing forked OEM codebases consolidated into an inverted capability-contract core powering 14+ living room platforms">
         <defs>
           <marker id="arrow-gold" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
             <path d="M 0 1 L 10 5 L 0 9 z" fill="#d4a843" />
@@ -62,7 +62,7 @@ export function renderEcosystemTopologyDiagramHtml(): string {
         </div>
         <span class="arch-badge">${TOTAL_PUBLISHED_PACKAGES} npm Packages · ${EXECUTABLE_RFC_RULE_COUNT} RFC Rules</span>
       </div>
-      <svg class="arch-svg" viewBox="0 0 960 220" role="img" aria-label="Diagram showing 4-layer DAG from Engineering RFCs through Build-Once-SPA Platform and OpenClient Web Components to Live Apps and AWS Zero-Trust Security Plane">
+      <svg class="arch-svg" width="960" height="220" viewBox="0 0 960 220" role="img" aria-label="Diagram showing 4-layer DAG from Engineering RFCs through Build-Once-SPA Platform and OpenClient Web Components to Live Apps and AWS Zero-Trust Security Plane">
         <defs>
           <marker id="arrow-cyan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
             <path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8" />
