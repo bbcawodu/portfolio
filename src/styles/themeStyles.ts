@@ -35,6 +35,8 @@ export const PORTFOLIO_THEME_STYLES = `
     --scrollbar-thumb-hover: rgba(255, 255, 255, 0.32);
     --shimmer-base: #0d1018;
     --shimmer-highlight: rgba(255, 255, 255, 0.06);
+    --diagram-rim: rgba(255, 255, 255, 0.12);
+    --diagram-rim-strong: rgba(255, 255, 255, 0.2);
     --font-display: 'Cormorant Garamond', Georgia, serif;
     --font-sans: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
     --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
@@ -67,6 +69,8 @@ export const PORTFOLIO_THEME_STYLES = `
     --scrollbar-thumb-hover: rgba(15, 23, 42, 0.36);
     --shimmer-base: #e2e8f0;
     --shimmer-highlight: rgba(255, 255, 255, 0.55);
+    --diagram-rim: rgba(15, 23, 42, 0.16);
+    --diagram-rim-strong: rgba(15, 23, 42, 0.28);
   }
 
   *, *::before, *::after { box-sizing: border-box; }
