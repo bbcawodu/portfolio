@@ -127,6 +127,10 @@ describe('Bradley Awodu Platform-Agnostic Multi-Page Portfolio', () => {
 
     await fs.access(path.join(distDir, hashed[0]));
     await fs.access(path.join(distDir, 'bradley-awodu-principal-brief.pdf'));
+    await fs.access(path.join(distDir, 'og-preview.jpg'));
+    assert.ok(indexHtml.includes('property="og:image" content="https://bbcawodu.github.io/og-preview.jpg"'), 'Expected absolute HTTPS og:image for LinkedIn preview');
+    assert.ok(indexHtml.includes('property="og:image:width" content="1200"'), 'Expected 1200px og:image:width');
+    assert.ok(indexHtml.includes('property="og:image:height" content="630"'), 'Expected 630px og:image:height');
     await assert.rejects(() => fs.access(path.join(distDir, '.nojekyll')), 'Raw build must stay platform-agnostic (no .nojekyll)');
 
     const version = JSON.parse(await fs.readFile(path.join(distDir, 'version.json'), 'utf8')) as {
