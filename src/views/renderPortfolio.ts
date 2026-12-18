@@ -10,6 +10,7 @@ import { PORTFOLIO_ICONS } from './icons.ts';
 import { renderActivePageBody } from './renderActivePage.ts';
 import { renderPortfolioGlossaryHtml } from './renderGlossary.ts';
 import { renderBuildProvenanceDrawer } from './renderHomePage.ts';
+import { renderLayoutInspectorHtml } from './renderLayoutInspector.ts';
 
 const MOBILE_BOTTOM_NAV_IDS: ReadonlyArray<{ id: PortfolioPageId; label: string }> = Object.freeze([
   { id: 'home', label: 'Overview' },
@@ -41,6 +42,7 @@ export function renderPortfolioHtml(
           }).join('')}
         </nav>
         <div class="header-actions">
+          <button id="layout-inspector-toggle" class="icon-btn inspector-trigger" type="button" aria-label="Inspect Layout (Shift+D)" aria-controls="layout-inspector-drawer" aria-expanded="false" title="Inspect Layout (Shift+D)">${PORTFOLIO_ICONS.layout}<span class="inspector-trigger-label">Inspect Layout</span></button>
           <button id="theme-toggle" class="icon-btn" type="button" aria-label="Toggle light and dark theme">${PORTFOLIO_ICONS.sun}</button>
           <button id="mobile-menu-btn" class="icon-btn mobile-toggle" type="button" aria-label="Open navigation menu" aria-controls="mobile-drawer" aria-expanded="false">${PORTFOLIO_ICONS.menu}</button>
         </div>
@@ -55,6 +57,7 @@ export function renderPortfolioHtml(
         return `<a href="${href(p.id)}" data-route-id="${p.id}" class="${on ? 'active' : ''}" ${on ? 'aria-current="page"' : ''}>${escapeHtml(p.navLabel)}</a>`;
       }).join('')}
     </aside>
+    ${renderLayoutInspectorHtml()}
 
     <main id="main" tabindex="-1">${renderActivePageBody(activePageId, basePath, isFileProtocol)}</main>
 

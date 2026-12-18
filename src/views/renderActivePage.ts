@@ -1,6 +1,6 @@
 import { resolveStaticAssetUrl } from '@build-once-spa/runtime-base-path';
 import { escapeHtml } from '@openwebclient/ui-kit/dom-utils';
-import { TOTAL_PUBLISHED_PACKAGES } from '../data/index.ts';
+import { PORTFOLIO_SYSTEMS, TOTAL_PUBLISHED_PACKAGES, type ProjectCategory } from '../data/index.ts';
 import type { PortfolioPageId } from '../router.ts';
 import {
   renderEcosystemTopologyDiagramHtml,
@@ -9,12 +9,19 @@ import {
 import { renderCareerDeliverablesHtml, renderSkillGroupsHtml } from './renderCareerAndSkills.ts';
 import { renderExecutiveWalkthroughHtml } from './renderExecutiveWalkthrough.ts';
 import { renderHomePage } from './renderHomePage.ts';
+import { renderRolePerspectivesHtml } from './renderRolePerspectives.ts';
 import {
   renderLiveAwsJwksBarHtml,
   renderPublishedPackagesHtml,
   renderSystemsCardsHtml,
   renderToolingAndRoiHtml,
 } from './renderSections.ts';
+
+function countSystemsInCategory(category: ProjectCategory): number {
+  if (category === 'all') return PORTFOLIO_SYSTEMS.length;
+
+  return PORTFOLIO_SYSTEMS.filter((item) => item.categories.includes(category)).length;
+}
 
 /** Renders the main landmark body for the active portfolio route. */
 export function renderActivePageBody(
@@ -48,16 +55,17 @@ export function renderActivePageBody(
         <div class="section-kicker">Selected Open-Source Systems &amp; Live Production Demos</div>
         <h1>Architecture you can run right now.</h1>
         <p class="section-intro">Every system below is MIT open source, strictly typed TypeScript, governed by executable RFCs, and verified with unit, wire-protocol, AWS CDK, and headless Chromium suites.</p>
+        ${renderRolePerspectivesHtml()}
         ${renderEcosystemTopologyDiagramHtml()}
         ${renderExecutiveWalkthroughHtml(basePath)}
         <div class="filter-bar" role="tablist" aria-label="Filter systems by domain">
-          <button type="button" role="tab" tabindex="0" aria-selected="true" class="filter-btn active" data-filter="all">All (8)</button>
-          <button type="button" role="tab" tabindex="-1" aria-selected="false" class="filter-btn" data-filter="streaming">Streaming &amp; Smart TV (2)</button>
-          <button type="button" role="tab" tabindex="-1" aria-selected="false" class="filter-btn" data-filter="healthcare">Healthcare / HIPAA (2)</button>
-          <button type="button" role="tab" tabindex="-1" aria-selected="false" class="filter-btn" data-filter="defense">Defense / GovCloud (2)</button>
-          <button type="button" role="tab" tabindex="-1" aria-selected="false" class="filter-btn" data-filter="edge">Edge &amp; Build-Once (2)</button>
-          <button type="button" role="tab" tabindex="-1" aria-selected="false" class="filter-btn" data-filter="security">Zero-Trust Security (2)</button>
-          <button type="button" role="tab" tabindex="-1" aria-selected="false" class="filter-btn" data-filter="systems">RFCs &amp; CS Rigor (2)</button>
+          <button type="button" role="tab" tabindex="0" aria-selected="true" class="filter-btn active" data-filter="all">All (${countSystemsInCategory('all')})</button>
+          <button type="button" role="tab" tabindex="-1" aria-selected="false" class="filter-btn" data-filter="streaming">Streaming &amp; Smart TV (${countSystemsInCategory('streaming')})</button>
+          <button type="button" role="tab" tabindex="-1" aria-selected="false" class="filter-btn" data-filter="healthcare">Healthcare / HIPAA (${countSystemsInCategory('healthcare')})</button>
+          <button type="button" role="tab" tabindex="-1" aria-selected="false" class="filter-btn" data-filter="defense">Defense / GovCloud (${countSystemsInCategory('defense')})</button>
+          <button type="button" role="tab" tabindex="-1" aria-selected="false" class="filter-btn" data-filter="edge">Edge &amp; Build-Once (${countSystemsInCategory('edge')})</button>
+          <button type="button" role="tab" tabindex="-1" aria-selected="false" class="filter-btn" data-filter="security">Zero-Trust Security (${countSystemsInCategory('security')})</button>
+          <button type="button" role="tab" tabindex="-1" aria-selected="false" class="filter-btn" data-filter="systems">Systems, Finance &amp; RFCs (${countSystemsInCategory('systems')})</button>
         </div>
         ${renderLiveAwsJwksBarHtml()}
         <div class="systems-grid">${renderSystemsCardsHtml(basePath)}</div>
@@ -71,6 +79,7 @@ export function renderActivePageBody(
         <div class="section-kicker">Dogfooded Production Proof · Package-to-Value ROI Map</div>
         <h1>Built with my own tooling — and why teams adopt it.</h1>
         <p class="section-intro">Every package below maps directly to a concrete CI, cloud-cost, or multi-agent governance problem—reclaiming <strong>1,570+ eng-hrs/yr</strong> and <strong>$35K–$63K/yr</strong> for a 12-engineer team. Inspect the monorepo on <a href="https://github.com/build-once-spa/Build-Once-SPA-Platform" target="_blank" rel="noopener">GitHub (Build-Once-SPA-Platform) ↗</a> or jump into individual package source directories below.</p>
+        ${renderRolePerspectivesHtml()}
         ${renderToolingAndRoiHtml()}
       </div>
     </section>`;

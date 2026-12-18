@@ -1,7 +1,11 @@
 /** Sticky header, navigation bar, mobile bottom bar, page footer, contact strip, and drawer chrome styles. */
 export const PORTFOLIO_CHROME_STYLES = `
   .wrap { width: min(1120px, 100% - 40px); margin-inline: auto; }
-  [data-layout-mode="mobile-compact"] .wrap { width: min(1120px, 100% - 32px); }
+  [data-layout-mode="mobile-compact"] .wrap { width: min(1120px, 100% - 28px); }
+  [data-layout-mode="mobile-compact"] .header-row { gap: 0.4rem; }
+  [data-layout-mode="mobile-compact"] .header-actions { gap: 0.32rem; }
+  [data-layout-mode="mobile-compact"] .brand-link { gap: 0.42rem; font-size: 0.78rem; flex-shrink: 1; min-width: 0; overflow: hidden; }
+  [data-layout-mode="mobile-compact"] .brand-link span:last-child { overflow: hidden; text-overflow: ellipsis; }
   .site-header {
     position: sticky; top: 0; z-index: var(--z-sticky);
     border-bottom: 1px solid var(--line-subtle);

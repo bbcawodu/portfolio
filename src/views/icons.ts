@@ -16,6 +16,7 @@ export const PORTFOLIO_ICONS = Object.freeze({
   cloud: svgIcon('<path d="M17.5 19H7a4 4 0 0 1-.4-7.98A6 6 0 0 1 18.2 9.5a3.5 3.5 0 0 1-.7 9.5z"/>', 15),
   terminal: svgIcon('<path d="m4 17 6-5-6-5M12 19h8"/>', 15),
   book: svgIcon('<path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/>', 15),
+  layout: svgIcon('<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18M9 12h12"/>', 15),
 });
 
 /** Resolves the monochrome SVG markup for a skill domain header. */

@@ -50,6 +50,18 @@ interface InteractionProbeMetrics {
   filterVisibleCount: number;
   wtAfterEnd: string | null;
   wtActivePanel: string | null;
+  perspectiveInitialVisibleCount: number;
+  perspectiveAfterArrowRight: string | null;
+  perspectiveAfterEnd: string | null;
+  perspectiveVisibleAfterEnd: number;
+  inspectorHiddenByDefault: boolean;
+  inspectorOpenedByShiftD: boolean;
+  inspectorLandscapeHeroDensity: string | null;
+  inspectorAfterRotateMode: string | null;
+  inspectorTvMode: string | null;
+  inspectorSweepText: string | null;
+  inspectorStrictRestored: boolean;
+  inspectorClosedOnEscape: boolean;
   drawerOpenedFocusInside: boolean;
   drawerClosedOnEscape: boolean;
   drawerRestoredFocus: boolean;
@@ -94,6 +106,55 @@ function buildInteractHarnessHtml(route: string, width: number, height: number):
       wtActivePanel = visiblePanel ? visiblePanel.getAttribute('data-walkthrough-panel') : null;
     }
 
+    const pTabs = Array.from(d.querySelectorAll('button[data-perspective-tab]'));
+    const pPanels = Array.from(d.querySelectorAll('[data-perspective-panel]'));
+    const perspectiveInitialVisibleCount = pPanels.filter((p) => !p.hidden).length;
+    let perspectiveAfterArrowRight = null;
+    let perspectiveAfterEnd = null;
+    let perspectiveVisibleAfterEnd = 0;
+    if (pTabs.length === 4) {
+      pTabs[0].focus();
+      pTabs[0].dispatchEvent(new w.KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
+      const afterArrow = d.querySelector('button[data-perspective-tab][aria-selected="true"]');
+      perspectiveAfterArrowRight = afterArrow ? afterArrow.getAttribute('data-perspective-tab') : null;
+      afterArrow.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'End', bubbles: true }));
+      const afterEnd = d.querySelector('button[data-perspective-tab][aria-selected="true"]');
+      perspectiveAfterEnd = afterEnd ? afterEnd.getAttribute('data-perspective-tab') : null;
+      perspectiveVisibleAfterEnd = pPanels.filter((p) => !p.hidden).length;
+    }
+
+    const inspector = d.querySelector('#layout-inspector-drawer');
+    const inspectorHiddenByDefault = Boolean(inspector && inspector.hidden);
+    let inspectorOpenedByShiftD = false;
+    let inspectorLandscapeHeroDensity = null;
+    let inspectorAfterRotateMode = null;
+    let inspectorTvMode = null;
+    let inspectorSweepText = null;
+    let inspectorStrictRestored = false;
+    let inspectorClosedOnEscape = false;
+    if (inspector) {
+      w.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'D', shiftKey: true, bubbles: true }));
+      inspectorOpenedByShiftD = !inspector.hidden;
+      const landscapeBtn = d.querySelector('button[data-layout-preset="mobile-landscape"]');
+      landscapeBtn && landscapeBtn.click();
+      inspectorLandscapeHeroDensity = d.documentElement.getAttribute('data-hero-density');
+      const rotateBtn = d.querySelector('#inspector-rotate-btn');
+      rotateBtn && rotateBtn.click();
+      inspectorAfterRotateMode = d.documentElement.getAttribute('data-layout-mode');
+      const tvBtn = d.querySelector('button[data-layout-preset="tv-1080p"]');
+      tvBtn && tvBtn.click();
+      inspectorTvMode = d.documentElement.getAttribute('data-layout-mode');
+      const sweepBtn = d.querySelector('#inspector-sweep-btn');
+      sweepBtn && sweepBtn.click();
+      const sweepStatus = d.querySelector('#inspector-sweep-status');
+      inspectorSweepText = sweepStatus ? sweepStatus.textContent : null;
+      const strictBtn = d.querySelector('#inspector-strict-toggle');
+      strictBtn && strictBtn.click();
+      inspectorStrictRestored = d.documentElement.getAttribute('data-layout-strict') === 'true';
+      w.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+      inspectorClosedOnEscape = inspector.hidden;
+    }
+
     const menuBtn = d.querySelector('#mobile-menu-btn');
     const drawer = d.querySelector('#mobile-drawer');
     let drawerOpenedFocusInside = false;
@@ -116,6 +177,18 @@ function buildInteractHarnessHtml(route: string, width: number, height: number):
       filterVisibleCount,
       wtAfterEnd,
       wtActivePanel,
+      perspectiveInitialVisibleCount,
+      perspectiveAfterArrowRight,
+      perspectiveAfterEnd,
+      perspectiveVisibleAfterEnd,
+      inspectorHiddenByDefault,
+      inspectorOpenedByShiftD,
+      inspectorLandscapeHeroDensity,
+      inspectorAfterRotateMode,
+      inspectorTvMode,
+      inspectorSweepText,
+      inspectorStrictRestored,
+      inspectorClosedOnEscape,
       drawerOpenedFocusInside,
       drawerClosedOnEscape,
       drawerRestoredFocus,
@@ -481,6 +554,18 @@ describe('Portfolio Live Headless Browser Multi-Page & Subpath E2E (RFC-001 §10
       assert.equal(dMetrics.filterVisibleCount, 2, 'Streaming filter must display 2 matching system cards');
       assert.equal(dMetrics.wtAfterEnd, 'composer', 'Walkthrough tablist must jump to final step on End key');
       assert.equal(dMetrics.wtActivePanel, 'composer', 'Walkthrough panel must switch to composer step');
+      assert.equal(dMetrics.perspectiveInitialVisibleCount, 1, 'Role-Perspective switcher must display strictly 1 panel at a time');
+      assert.equal(dMetrics.perspectiveAfterArrowRight, 'engineer', 'Role-Perspective tablist must advance to engineer on ArrowRight');
+      assert.equal(dMetrics.perspectiveAfterEnd, 'executive', 'Role-Perspective tablist must jump to executive on End key');
+      assert.equal(dMetrics.perspectiveVisibleAfterEnd, 1, 'Role-Perspective switcher must keep only 1 panel visible after switching');
+      assert.equal(dMetrics.inspectorHiddenByDefault, true, 'Layout inspector drawer must stay hidden by default');
+      assert.equal(dMetrics.inspectorOpenedByShiftD, true, 'Shift+D must open the Layout & Device Inspector drawer');
+      assert.equal(dMetrics.inspectorLandscapeHeroDensity, 'compact', 'Landscape 667x375 preset must trigger compact heroDensity');
+      assert.equal(dMetrics.inspectorAfterRotateMode, 'mobile-compact', 'Rotate button must swap 667x375 -> 375x667 (mobile-compact)');
+      assert.equal(dMetrics.inspectorTvMode, 'tv-10ft', 'TV 1080p D-Pad preset must resolve tv-10ft mode');
+      assert.ok(dMetrics.inspectorSweepText?.includes('Box Leaks: 0 · PASS'), `Expected 0 leaks in 0->1 sweep, got: ${dMetrics.inspectorSweepText}`);
+      assert.equal(dMetrics.inspectorStrictRestored, true, 'Toggling Strict Binding back ON must restore strictBinding=true');
+      assert.equal(dMetrics.inspectorClosedOnEscape, true, 'Pressing Escape must close the Layout Inspector drawer');
       assert.deepEqual(dMetrics.errors, [], 'Desktop keyboard interaction must emit 0 console/runtime errors');
 
       const mobileOut = await execFileAsync(

@@ -5,6 +5,7 @@ export {
   type DisplayMatrixController,
   type DisplayMatrixOptions,
 } from './bindDisplayMatrix.ts';
+export { bindLayoutInspector } from './bindLayoutInspector.ts';
 export { bindPortfolioInteractions } from './bindPortfolioInteractions.ts';
 export {
   clampScale01,
@@ -46,4 +47,12 @@ export {
   isEditableEventTarget,
   resolveEventOrigin,
 } from './keyboardNavigation.ts';
+export {
+  LAYOUT_DEVICE_PRESETS,
+  SCALE_BREAKPOINT_TICKS,
+  type LayoutDevicePreset,
+} from './layoutPresetsData.ts';
+export { auditLiveBoxContainment, type LiveBoxAuditSummary } from './liveBoxAudit.ts';
+export { renderLayoutInspectorHtml } from './renderLayoutInspector.ts';
 export { renderPortfolioHtml } from './renderPortfolio.ts';
+export { renderRolePerspectivesHtml } from './renderRolePerspectives.ts';

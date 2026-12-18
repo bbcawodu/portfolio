@@ -18,6 +18,7 @@ export interface PriorRoleEntry {
   role: string;
   scope: string;
   summary: string;
+  stack?: ReadonlyArray<string>;
 }
 
 /** Verified Funimation & Crunchyroll contributions grounded in 4,224 commits across 35 production repos. */
@@ -28,8 +29,7 @@ export const STREAMING_CAREER_DELIVERABLES: ReadonlyArray<CareerDeliverable> = O
     role: 'Staff & Senior Software Engineer',
     title: 'Multi-OEM Smart TV Unification & Dependency Inversion (180+ Shared Packages)',
     evidenceScope: '1,669+ commits · Unified TV shell, Samsung Tizen, LG webOS & Sky TV',
-    whatIDelivered:
-      'Unified forked Tizen, webOS, and Sky apps behind one DeviceContext capability-contract core across 180+ shared npm packages serving 6+ Smart TV platforms (~20M subscribers) and removing 75,000+ duplicated LOC.',
+    whatIDelivered: 'Unified forked Tizen, webOS, and Sky apps behind one DeviceContext capability-contract core across 180+ shared npm packages serving 6+ Smart TV platforms (~20M subscribers) and removing 75,000+ duplicated LOC.',
     beforeState: '4–6 forked TV repos (~2.5× feature duplication) and 3–5 weeks per new OEM port.',
     afterState: 'One decoupled multi-OEM core with thin vendor adapters and staged async boot.',
     costAndTimeImpact: '~2,400–3,200 eng-hrs/yr reclaimed (~$240K–$320K/yr at $100/hr) · 60–70% faster OEM launches.',
@@ -40,8 +40,7 @@ export const STREAMING_CAREER_DELIVERABLES: ReadonlyArray<CareerDeliverable> = O
     role: 'Staff & Senior Software Engineer',
     title: 'Adaptive Video Playback (dash.js MSE/ABR/DRM) & 2018 Legacy TV Hardening',
     evidenceScope: '529+ commits · TV & cross-platform video players',
-    whatIDelivered:
-      'Fixed dash.js MSE track-switching, ABR throughput, Widevine/PlayReady DRM, and 2018 TV OOM/lifecycle defects—sustaining >99th-percentile playback reliability monitored via Datadog & Mux.',
+    whatIDelivered: 'Fixed dash.js MSE track-switching, ABR throughput, Widevine/PlayReady DRM, and 2018 TV OOM/lifecycle defects—sustaining >99th-percentile playback reliability monitored via Datadog & Mux.',
     beforeState: '2018 Smart TV OOM crashes and OEM certification rejections delaying releases by weeks.',
     afterState: 'Hardware capability profiles, bounded memory teardown, and deterministic certification test gates.',
     costAndTimeImpact: '~350–500 eng & QA hrs/yr saved (~$35K–$50K/yr) while protecting legacy-TV retention.',
@@ -52,8 +51,7 @@ export const STREAMING_CAREER_DELIVERABLES: ReadonlyArray<CareerDeliverable> = O
     role: 'Staff & Senior Software Engineer',
     title: 'Reusable AWS CDK React/Vue SPA Templates, Terraform CI/CD & Ephemeral Previews',
     evidenceScope: '98+ commits · CDK SPA templates, Terraform, npm publish & previews',
-    whatIDelivered:
-      'Built reusable TypeScript React/Vue AWS CDK SPA templates (S3 + CloudFront cache policies), CodeBuild-to-GitHub Actions CI/CD, monorepo npm publishing, and auto-expiring PR previews.',
+    whatIDelivered: 'Built reusable TypeScript React/Vue AWS CDK SPA templates (S3 + CloudFront cache policies), CodeBuild-to-GitHub Actions CI/CD, monorepo npm publishing, and auto-expiring PR previews.',
     beforeState: 'Hand-rolled CloudFront configs, stale sandbox caches, and manual staging queues (~20–30 hrs/mo).',
     afterState: 'Standardized CDK/Terraform templates, automated package publishing, and self-cleaning previews.',
     costAndTimeImpact: '~500–750 eng-hrs/yr saved (~$50K–$75K/yr) plus zero idle preview AWS spend.',
@@ -120,29 +118,30 @@ export const STREAMING_CAREER_DELIVERABLES: ReadonlyArray<CareerDeliverable> = O
   },
 ]);
 
+/** Verified prior enterprise engineering roles outside Sony streaming organizations. */
 export const PRIOR_CAREER_ROLES: ReadonlyArray<PriorRoleEntry> = Object.freeze([
   {
     period: 'Sept 2020 — Mar 2021',
     org: 'JPMorgan Chase',
-    role: 'Associate Software Engineer',
-    scope: 'Corporate & Investment Banking · Python · KDB+ · Full-Stack Web',
-    summary:
-      'Led full-stack refactoring and feature delivery for a Corporate & Investment Banking PnL analytics engine backed by Python and KDB+.',
+    role: 'Associate Software Engineer · Corporate & Investment Bank (CIB)',
+    scope: 'Python (Django, pandas, kdb+) · React / AGGraph · Air-Gapped Global Trading Desks',
+    summary: 'End-to-end ownership of an in-house, air-gapped global PnL & live-charting engine serving Corporate & Investment Bank (CIB) trading desks across global regions. Led cross-stack backend data-pipeline and frontend rendering refactors that improved runtime latency and memory footprint across multi-region live PnL aggregations (exact internal telemetry retained inside JPM’s air-gapped environment); delivered high enough end-to-end impact within 6 months that J.P. Morgan CIB attempted to match an external offer to retain.',
+    stack: ['Python', 'Django', 'pandas', 'kdb+', 'React', 'AGGraph'],
   },
   {
     period: 'Oct 2018 — Sept 2020',
     org: 'The Home Depot (Blinds.com)',
     role: 'Associate Software Engineer',
     scope: 'Multi-Brand E-Commerce · ASP.NET · GraphQL · SQL Server · MongoDB',
-    summary:
-      'Led development of the Blinds.com customer accounts page and in-house discount calculator, and co-led refactoring of the multi-brand ASP.NET platform powering Blinds.com, Blinds.ca, AmericanBlinds.com, JustBlinds, and HomeDepot.com.',
+    summary: 'Led development of the Blinds.com customer accounts page and in-house discount calculator, and co-led refactoring of the multi-brand ASP.NET platform powering Blinds.com, Blinds.ca, AmericanBlinds.com, JustBlinds, and HomeDepot.com.',
+    stack: ['ASP.NET', 'GraphQL', 'SQL Server', 'MongoDB'],
   },
   {
     period: 'Nov 2015 — Aug 2018',
     org: 'Care Advisors',
     role: 'Lead Backend Software Engineer',
     scope: 'Healthcare Navigation · Node.js · Python · Illinois Healthcare Access',
-    summary:
-      'Led development of web applications enabling navigators to manage consumers and helping consumers across Illinois gain access to affordable healthcare.',
+    summary: 'Led development of web applications enabling navigators to manage consumers and helping consumers across Illinois gain access to affordable healthcare.',
+    stack: ['Node.js', 'Python', 'Healthcare Access'],
   },
 ]);

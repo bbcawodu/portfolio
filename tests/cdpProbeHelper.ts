@@ -295,7 +295,13 @@ export async function launchCdpSession(chromePath: string): Promise<CdpSession> 
       proc.stderr?.destroy();
       proc.kill('SIGKILL');
       proc.unref();
-      fs.rmSync(userDataDir, { recursive: true, force: true });
+
+      try {
+        fs.rmSync(userDataDir, { recursive: true, force: true, maxRetries: 6, retryDelay: 100 });
+      } catch (cleanupErr: unknown) {
+        const msg = cleanupErr instanceof Error ? cleanupErr.message : String(cleanupErr);
+        console.warn(`[cdpProbeHelper] non-fatal temp profile cleanup warning: ${msg}`);
+      }
     },
   };
 }

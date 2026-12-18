@@ -68,6 +68,7 @@ export function mountPortfolio(rootEl: HTMLElement | null): void {
         }
       },
       () => probeAwsJwksEndpoint(),
+      displayMatrix,
     );
   };
 
