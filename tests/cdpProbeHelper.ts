@@ -214,12 +214,14 @@ export async function launchCdpSession(chromePath: string): Promise<CdpSession> 
   await send('Page.enable');
   await send('Runtime.enable');
 
+  const evalJson = async <T>(expression: string): Promise<T> => {
+    const res = await send('Runtime.evaluate', { expression, returnByValue: true, awaitPromise: true });
+    return res?.result?.value as T;
+  };
+
   return {
     send,
-    evalJson: async <T>(expression: string): Promise<T> => {
-      const res = await send('Runtime.evaluate', { expression, returnByValue: true, awaitPromise: true });
-      return res?.result?.value as T;
-    },
+    evalJson,
     setViewport: async (width: number, height: number, mobile = width < 640): Promise<void> => {
       await send('Emulation.setDeviceMetricsOverride', {
         width,
@@ -227,11 +229,28 @@ export async function launchCdpSession(chromePath: string): Promise<CdpSession> 
         deviceScaleFactor: mobile ? 2 : 1,
         mobile,
       });
-      await sleep(140);
+      const deadline = Date.now() + 3000;
+      while (Date.now() < deadline) {
+        const synced = await evalJson<boolean>(
+          `window.innerWidth === ${width} && Boolean(document.documentElement.getAttribute('data-layout-mode'))`,
+        );
+        if (synced) break;
+        await sleep(40);
+      }
+      await sleep(80);
     },
-    navigate: async (url: string, waitMs = 350): Promise<void> => {
+    navigate: async (url: string, waitMs = 6000): Promise<void> => {
+      await evalJson("document.documentElement.removeAttribute('data-layout-mode')").catch(() => {});
       await send('Page.navigate', { url });
-      await sleep(waitMs);
+      const deadline = Date.now() + Math.max(waitMs, 6000);
+      while (Date.now() < deadline) {
+        const hydrated = await evalJson<boolean>(
+          `Boolean(document.documentElement.getAttribute('data-layout-mode')) && Boolean(document.querySelector('main#main'))`,
+        );
+        if (hydrated) break;
+        await sleep(50);
+      }
+      await sleep(80);
     },
     consumeErrors: () => errors.splice(0, errors.length),
     close: async () => {

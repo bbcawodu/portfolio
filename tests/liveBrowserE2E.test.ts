@@ -204,22 +204,11 @@ describe('Portfolio Live Headless Browser Multi-Page & Subpath E2E (RFC-001 §10
     });
     const { port } = server.address() as AddressInfo;
 
+    const cdp = await launchCdpSession(chrome);
     try {
       const dump = async (urlPath: string): Promise<string> => {
-        const { stdout } = await execFileAsync(
-          chrome,
-          [
-            '--headless=new',
-            '--disable-gpu',
-            '--no-sandbox',
-            '--disable-dev-shm-usage',
-            '--virtual-time-budget=3000',
-            '--dump-dom',
-            `http://127.0.0.1:${port}${urlPath}`,
-          ],
-          { encoding: 'utf8', timeout: 20_000, maxBuffer: 4 * 1024 * 1024 },
-        );
-        return stdout;
+        await cdp.navigate(`http://127.0.0.1:${port}${urlPath}`);
+        return cdp.evalJson<string>('document.documentElement.outerHTML');
       };
 
       const homeDom = await dump('/');
@@ -246,6 +235,7 @@ describe('Portfolio Live Headless Browser Multi-Page & Subpath E2E (RFC-001 §10
 
       assert.deepEqual(unexpected404s, [], `Expected 0 asset 404s across all routes and subpaths, got: ${unexpected404s.join(', ')}`);
     } finally {
+      await cdp.close();
       await new Promise<void>((resolve) => {
         server.close(() => resolve());
       });
