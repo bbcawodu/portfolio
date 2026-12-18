@@ -184,38 +184,57 @@ export async function launchCdpSession(chromePath: string): Promise<CdpSession> 
   });
 
   let nextId = 1;
-  const pending = new Map<number, { resolve: (v: CdpMessage['result']) => void; reject: (e: Error) => void }>();
+  const pending = new Map<number, { resolve: (v: CdpMessage['result']) => void; reject: (e: Error) => void; timer: ReturnType<typeof setTimeout> }>();
   const errors: string[] = [];
+  const domReadyWaiters: Array<() => void> = [];
+
+  const failAllPending = (reason: string): void => {
+    for (const [id, entry] of pending) {
+      clearTimeout(entry.timer);
+      pending.delete(id);
+      entry.reject(new Error(reason));
+    }
+  };
+
+  ws.addEventListener('close', () => failAllPending('CDP WebSocket closed'));
+  ws.addEventListener('error', () => failAllPending('CDP WebSocket error'));
 
   ws.addEventListener('message', (ev: MessageEvent) => {
     const msg = JSON.parse(String(ev.data)) as CdpMessage;
     if (msg.id && pending.has(msg.id)) {
       const entry = pending.get(msg.id);
+      if (entry) clearTimeout(entry.timer);
       pending.delete(msg.id);
       if (msg.error) entry?.reject(new Error(msg.error.message ?? 'CDP error'));
       else entry?.resolve(msg.result);
       return;
     }
 
-    if (msg.method === 'Runtime.consoleAPICalled' && msg.params?.type === 'error') {
+    if (msg.method === 'Page.domContentEventFired' || msg.method === 'Page.loadEventFired') {
+      domReadyWaiters.splice(0, domReadyWaiters.length).forEach((fn) => fn());
+    } else if (msg.method === 'Runtime.consoleAPICalled' && msg.params?.type === 'error') {
       errors.push((msg.params.args ?? []).map((a) => String(a.value ?? a.description ?? '')).join(' '));
     } else if (msg.method === 'Runtime.exceptionThrown') {
       errors.push(msg.params?.exceptionDetails?.text ?? 'uncaught page exception');
     }
   });
 
-  const send = (method: string, params: Record<string, unknown> = {}): Promise<CdpMessage['result']> =>
+  const send = (method: string, params: Record<string, unknown> = {}, timeoutMs = 8000): Promise<CdpMessage['result']> =>
     new Promise((resolve, reject) => {
       const id = nextId++;
-      pending.set(id, { resolve, reject });
+      const timer = setTimeout(() => {
+        pending.delete(id);
+        reject(new Error(`CDP timeout after ${timeoutMs}ms for ${method}`));
+      }, timeoutMs);
+      pending.set(id, { resolve, reject, timer });
       ws.send(JSON.stringify({ id, method, params }));
     });
 
   await send('Page.enable');
   await send('Runtime.enable');
 
-  const evalJson = async <T>(expression: string): Promise<T> => {
-    const res = await send('Runtime.evaluate', { expression, returnByValue: true, awaitPromise: true });
+  const evalJson = async <T>(expression: string, timeoutMs = 4000): Promise<T> => {
+    const res = await send('Runtime.evaluate', { expression, returnByValue: true, awaitPromise: false }, timeoutMs);
     return res?.result?.value as T;
   };
 
@@ -229,24 +248,33 @@ export async function launchCdpSession(chromePath: string): Promise<CdpSession> 
         deviceScaleFactor: mobile ? 2 : 1,
         mobile,
       });
-      const deadline = Date.now() + 3000;
+      const deadline = Date.now() + 2000;
       while (Date.now() < deadline) {
-        const synced = await evalJson<boolean>(
-          `window.innerWidth === ${width} && Boolean(document.documentElement.getAttribute('data-layout-mode'))`,
-        );
+        const synced = await evalJson<boolean>(`window.innerWidth === ${width}`, 1500).catch(() => false);
         if (synced) break;
-        await sleep(40);
+        await sleep(30);
       }
-      await sleep(80);
+      await sleep(100);
     },
     navigate: async (url: string, waitMs = 6000): Promise<void> => {
-      await evalJson("document.documentElement.removeAttribute('data-layout-mode')").catch(() => {});
+      const domReady = new Promise<void>((resolve) => {
+        const t = setTimeout(resolve, 4000);
+        domReadyWaiters.push(() => {
+          clearTimeout(t);
+          resolve();
+        });
+      });
+
+      await evalJson("document.documentElement.removeAttribute('data-layout-mode')", 1500).catch(() => {});
       await send('Page.navigate', { url });
+      await domReady;
+
       const deadline = Date.now() + Math.max(waitMs, 6000);
       while (Date.now() < deadline) {
         const hydrated = await evalJson<boolean>(
           `Boolean(document.documentElement.getAttribute('data-layout-mode')) && Boolean(document.querySelector('main#main'))`,
-        );
+          2000,
+        ).catch(() => false);
         if (hydrated) break;
         await sleep(50);
       }
