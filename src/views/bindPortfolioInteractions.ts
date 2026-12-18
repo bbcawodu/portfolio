@@ -4,7 +4,7 @@ import { bindAwsJwksProbe } from './bindAwsJwksProbe.ts';
 import { bindDrawerDialog, bindMediaFallbackGuards } from './drawerAndMediaGuards.ts';
 import { PORTFOLIO_ICONS } from './icons.ts';
 import { bindRovingNav, bindRovingTablist } from './keyboardNavigation.ts';
-import { bindRevealObserver, toggleThemeWithTransition } from './themeAndReveal.ts';
+import { bindRevealObserver, revealAllElements, toggleThemeWithTransition } from './themeAndReveal.ts';
 
 /** Wires multi-page SPA navigation, light/dark transitions, roving keyboard controls, drawer focus trap, and version proof. */
 export function bindPortfolioInteractions(
@@ -62,6 +62,7 @@ export function bindPortfolioInteractions(
         const cats = (c.dataset['categories'] || '').split(',');
         c.hidden = target !== 'all' && !cats.includes(target);
       });
+      revealAllElements(rootEl);
     }),
   );
 
@@ -77,6 +78,7 @@ export function bindPortfolioInteractions(
       delivCards.forEach((c) => {
         c.hidden = target !== 'all' && c.dataset['company'] !== target;
       });
+      revealAllElements(rootEl);
     }),
   );
 

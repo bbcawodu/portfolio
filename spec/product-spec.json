@@ -26,6 +26,28 @@
       }
     },
     {
+      "id": "SPEC-VIS-003",
+      "category": "visual",
+      "title": "Element-level SVG & HTML box containment with zero stuck opacity-0 cards",
+      "contract": "Across all 6 routes and breakpoints (390px, 768px, 1024px, 1280px, 1440px) plus the continuous 0..1 scale sweep (320px..1920px), zero SVG text nodes overflow or fall within <10px of their enclosing rect, zero HTML children escape their parent box, and zero visible cards stall at opacity: 0.",
+      "blocking": true,
+      "verification": {
+        "testFile": "tests/liveBrowserE2E.test.ts",
+        "testTag": "SPEC-VIS-003"
+      }
+    },
+    {
+      "id": "SPEC-LAY-001",
+      "category": "layout",
+      "title": "Deterministic container-aware Display Matrix with bidirectional resize and toggleable overrides",
+      "contract": "Resizing bidirectionally (1280px -> 390px -> 1280px) transitions data-layout-mode (desktop-standard -> mobile-compact -> desktop-standard) and data-nav-chrome (top-bar -> bottom-bar -> top-bar), while toggleable strictBinding/overrideMode (?layout=<mode|auto>, ?layoutScale=<0..1>) overrides and snaps back deterministically.",
+      "blocking": true,
+      "verification": {
+        "testFile": "tests/liveBrowserE2E.test.ts",
+        "testTag": "SPEC-LAY-001"
+      }
+    },
+    {
       "id": "SPEC-INT-001",
       "category": "interaction",
       "title": "Skip link and roving Arrow/Home/End keyboard navigation",

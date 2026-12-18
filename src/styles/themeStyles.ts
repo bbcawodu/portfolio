@@ -86,10 +86,17 @@ export const PORTFOLIO_THEME_STYLES = `
   ::view-transition-old(root),
   ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
 
-  .js .reveal {
-    opacity: 0;
-    transform: translateY(14px);
-    transition: opacity 0.45s var(--ease-spring), transform 0.45s var(--ease-spring);
+  .reveal,
+  .js .reveal,
+  .js .reveal.in {
+    opacity: 1;
+    transform: none;
   }
-  .js .reveal.in { opacity: 1; transform: none; }
+  @keyframes portfolio-reveal-glide {
+    from { transform: translateY(6px); }
+    to { transform: none; }
+  }
+  .js .reveal.in {
+    animation: portfolio-reveal-glide 240ms var(--ease-spring) both;
+  }
 `;
