@@ -54,11 +54,11 @@ export function renderStreamingUnificationDiagramHtml(): string {
         <rect x="346" y="14" width="348" height="208" rx="12" fill="#11141f" stroke="#d4a843" stroke-width="1.5" />
         <text x="364" y="42" fill="#d4a843" font-size="10.5" font-family="ui-monospace,monospace" font-weight="700">INVERTED CAPABILITY-CONTRACT CORE</text>
         <text x="364" y="68" fill="#f8fafc" font-size="13" font-weight="700">180+ Packages · 75K+ LOC Deleted</text>
-        <rect x="364" y="84" width="312" height="32" rx="7" fill="#0b0d14" stroke="rgba(255,255,255,0.12)" />
+        <rect x="364" y="84" width="312" height="32" rx="7" fill="#0b0d14" style="stroke: var(--diagram-rim, rgba(255,255,255,0.12))" />
         <text x="380" y="104" fill="#e2e8f0" font-size="10.5" font-family="ui-monospace,monospace">Zero-Platform UI + Spatial LRUD</text>
-        <rect x="364" y="126" width="312" height="32" rx="7" fill="#0b0d14" stroke="rgba(255,255,255,0.12)" />
+        <rect x="364" y="126" width="312" height="32" rx="7" fill="#0b0d14" style="stroke: var(--diagram-rim, rgba(255,255,255,0.12))" />
         <text x="380" y="146" fill="#e2e8f0" font-size="10.5" font-family="ui-monospace,monospace">dash.js / MSE / ABR / DRM Core</text>
-        <rect x="364" y="168" width="312" height="32" rx="7" fill="#0b0d14" stroke="rgba(255,255,255,0.12)" />
+        <rect x="364" y="168" width="312" height="32" rx="7" fill="#0b0d14" style="stroke: var(--diagram-rim, rgba(255,255,255,0.12))" />
         <text x="380" y="188" fill="#6ee7b7" font-size="10.5" font-family="ui-monospace,monospace">Build-Once CI + Ephemeral Previews</text>
 
         <line x1="700" y1="118" x2="742" y2="118" stroke="#d4a843" stroke-width="2" marker-end="url(#arrow-gold)" />
@@ -123,7 +123,7 @@ export function renderEcosystemTopologyDiagramHtml(): string {
 
         <line x1="795" y1="114" x2="823" y2="114" stroke="#38bdf8" stroke-width="2" marker-end="url(#arrow-cyan)" />
 
-        <rect x="828" y="16" width="218" height="196" rx="12" fill="#11141f" stroke="rgba(255,255,255,0.2)" />
+        <rect x="828" y="16" width="218" height="196" rx="12" fill="#11141f" style="stroke: var(--diagram-rim-strong, rgba(255,255,255,0.2))" />
         <text x="844" y="42" fill="#f8fafc" font-size="10" font-family="ui-monospace,monospace" font-weight="700">LAYER 2 · PRODUCTION</text>
         <text x="844" y="68" fill="#e2e8f0" font-size="11.5" font-weight="600">• Media Composer (7 Targets)</text>
         <text x="844" y="92" fill="#e2e8f0" font-size="11.5" font-weight="600">• HIPAA ABAC &amp; Defense FMV</text>
