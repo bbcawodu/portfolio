@@ -1,0 +1,16 @@
+# Bradley Awodu — Engineering Portfolio (bradleyawodu.com)
+
+> Platform-agnostic 6-page zero-framework SPA dogfooded on `@build-once-spa/*` and `@openwebclient/ui-kit`, deployed to https://bradleyawodu.com/ via GCP Firebase Hosting Spark + Keyless WIF.
+
+## Start Here
+- [Documentation Hub (Diataxis)](docs/README.md): Tutorials, how-to playbooks, route/sync contracts, and architecture overview.
+- [Agent Setup](docs/agent-setup.md): 1-block `build-once-gov` MCP wiring and cloud-agnostic/visual-evidence invariants.
+- [Codebase Tour](CODEBASE_TOUR.md): 5 load-bearing areas and workflows.
+- [Root README](README.md): Sitemap, host stamping commands, and local verification.
+- [AGENTS.md](AGENTS.md): Always-loaded repo invariants.
+
+## Diataxis Guides
+- [Tutorial 01 — Local Multi-Page & Role Lens E2E Lab](docs/tutorials/01-local-multi-page-and-role-lens-lab.md): Local preview and headless Chrome E2E verification.
+- [AI-Assisted Development Playbook](docs/how-to/ai-assisted-development.md): Single-entrypoint (`agy`), teardown, cloud-agnostic copy guards, and 5 anti-atrophy habits.
+- [Routes, Role Lens & Upstream Sync Contract](docs/reference/routes-role-lens-and-upstream-sync-contract.md): 6 routes, host stamping, and live upstream sync.
+- [Architecture & Dogfooding Model](docs/explanation/architecture-and-domain-model.md): Multi-origin delivery across `bradleyawodu.com`, Firebase Spark, and GitHub Pages.

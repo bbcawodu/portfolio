@@ -7,9 +7,9 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-ffd447.svg)](./LICENSE)
 [![Built With Build-Once-SPA](https://img.shields.io/badge/Built%20With-%40build--once--spa-ff4d7d.svg)](https://github.com/build-once-spa/Build-Once-SPA-Platform)
 [![UI Engine: OpenClient](https://img.shields.io/badge/UI-%40openwebclient%2Fui--kit-38d9f5.svg)](https://github.com/openwebclient/openwebclient)
-[![RFC-001 v2.7](https://img.shields.io/badge/RFC--001-v2.7%20100%2F100-22c55e.svg)](https://github.com/bbcawodu/engineering-rfcs)
+[![RFCs v2.29](https://img.shields.io/badge/RFCs-v2.29%20(73%20Rules)-22c55e.svg)](https://github.com/bbcawodu/engineering-rfcs)
 
-**Jump to:** &nbsp; [**🌐 Live Site ↗**](https://bradleyawodu.com/) &nbsp;·&nbsp; [**🧰 Full Stack Onboarding ↗**](https://github.com/bbcawodu/engineering-rfcs/blob/main/docs/TECH_STACK_ONBOARDING.md) &nbsp;·&nbsp; [**🗺 Multi-Page Sitemap →**](#multi-page-architecture) &nbsp;·&nbsp; [**☁️ Deploy Anywhere →**](#deploy-anywhere-zero-vendor-lock-in) &nbsp;·&nbsp; [**🛠 Local Dev →**](#local-development--verification)
+**Jump to:** &nbsp; [**🌐 Live Site ↗**](https://bradleyawodu.com/) &nbsp;·&nbsp; [**📚 Docs Hub →**](./docs/README.md) &nbsp;·&nbsp; [**🧭 Codebase Tour →**](./CODEBASE_TOUR.md) &nbsp;·&nbsp; [**🤖 AI Playbook →**](./docs/how-to/ai-assisted-development.md) &nbsp;·&nbsp; [**🧰 Full Stack Onboarding ↗**](https://github.com/bbcawodu/engineering-rfcs/blob/main/docs/TECH_STACK_ONBOARDING.md) &nbsp;·&nbsp; [**🗺 Multi-Page Sitemap →**](#multi-page-architecture) &nbsp;·&nbsp; [**☁️ Deploy Anywhere →**](#deploy-anywhere-zero-vendor-lock-in) &nbsp;·&nbsp; [**🛠 Local Dev →**](#local-development--verification)
 
 </div>
 
@@ -23,7 +23,7 @@ Instead of one long scrolling page, the site routes cleanly across **6 focused p
 - `/impact` — **Funimation & Crunchyroll Impact:** 4,224 commits across 35 production repos with quantified before-vs-after ROI.
 - `/systems` — **Systems & Live Demos:** Interactive consoles across Streaming/Smart TV, Healthcare/HIPAA, Defense/GovCloud, and Security.
 - `/tooling` — **Built With My Tooling:** Live stack breakdown and 5 before-vs-after ROI comparisons.
-- `/packages` — **23 Published npm Packages:** Direct links to all live `@build-once-spa/*` and `@openwebclient/*` releases.
+- `/packages` — **24 Published npm Packages:** Direct links to all live `@build-once-spa/*` and `@openwebclient/*` releases.
 - `/skills` — **Skills & Contact:** Technical depth grid and direct contact links.
 
 ---
