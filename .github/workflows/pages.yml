@@ -59,3 +59,28 @@ jobs:
           --expected-sha "$GITHUB_SHA"
           --retry-attempts 12
           --retry-delay-ms 5000
+
+  sync-root-domain:
+    needs: post-deploy-regression
+    if: github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+      - name: Trigger bbcawodu/bbcawodu.github.io root domain deploy
+        id: dispatch
+        env:
+          GOV_APP_ID: ${{ secrets.GOV_APP_ID }}
+          GOV_APP_PRIVATE_KEY: ${{ secrets.GOV_APP_PRIVATE_KEY }}
+          SYNC_TOKEN: ${{ secrets.SYNC_TOKEN }}
+        run: node scripts/dispatch-root-deploy.ts
+      - name: Verify live root domain (https://bbcawodu.github.io/)
+        if: steps.dispatch.outputs.dispatched == 'true'
+        run: >-
+          node scripts/verify-live-origin.ts
+          --url https://bbcawodu.github.io/
+          --expected-sha "$GITHUB_SHA"
+          --retry-attempts 24
+          --retry-delay-ms 5000
