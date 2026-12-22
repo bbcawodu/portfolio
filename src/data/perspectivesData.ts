@@ -66,7 +66,7 @@ export const ROLE_PERSPECTIVES: ReadonlyArray<RolePerspectiveEntry> = Object.fre
     roleTitle: 'Engineering Manager & Product Delivery',
     headline: 'Automated 5-State Delivery workflow that stops "Merged but broken in prod" surprises.',
     bullets: Object.freeze([
-      'Tickets stay in Merged · Pending Live until a real headless browser confirms live production SHA parity.',
+      'Tickets stay in Merged · Pending Live across GitHub Projects v2 or Jira Cloud (TaskTrackerPort) until a real headless browser confirms live production SHA parity.',
       'Automated version.json polling and live-origin smoke probes detect deployment drift in 60-180 seconds.',
       'Failed post-merge CI, publish, or live checks automatically reopen tickets as Verification Failed with error traces.',
       'Reclaims ~85-210 eng-hrs/yr per 10-engineer team by replacing manual post-deploy QA sweeps and status chasing.',
@@ -86,7 +86,7 @@ export const ROLE_PERSPECTIVES: ReadonlyArray<RolePerspectiveEntry> = Object.fre
     headline: 'Measurable cloud & CI savings, zero vendor lock-in, and regulated enterprise portability.',
     bullets: Object.freeze([
       'Conservative ROI rollup: ~$31.8K-$70K/yr governance & UX savings plus ~$108K-$236K/yr Build-Once CI/PaaS savings.',
-      'One byte-identical SHA-256 bundle deploys unchanged to AWS S3/CloudFront, Cloudflare, Netlify, or offline file://.',
+      'One byte-identical SHA-256 bundle deploys unchanged to GCP Firebase Hosting Spark ($0/mo), AWS S3/CloudFront, Cloudflare Pages, Netlify, or offline file://.',
       'Regulated compliance proven across HIPAA Private AWS (DynamoDB LeadingKeys ABAC) and GovCloud IL4/5 air-gapped SCIF.',
       'Enterprise track record: Sony 20M-viewer TV unification, J.P. Morgan CIB global PnL engine, and Home Depot / Blinds.com.',
     ]),
@@ -102,15 +102,15 @@ export const ROLE_PERSPECTIVES: ReadonlyArray<RolePerspectiveEntry> = Object.fre
     id: 'founder',
     tabLabel: 'Founder / CEO',
     roleTitle: 'Founder & CEO · Capital Efficiency & Speed',
-    headline: 'Launch regulated products fast on a $1/mo AWS floor instead of burning runway on PaaS lock-in.',
+    headline: 'Launch regulated products fast on a $0–$1/mo multi-cloud floor instead of burning runway on PaaS lock-in.',
     bullets: Object.freeze([
-      'Start on a $0.05-$1.50/mo private AWS HIPAA floor instead of $2.5K-$4.5K/mo enterprise PaaS tiers before scale.',
+      'Start on GCP Firebase Hosting Spark ($0/mo) or a $0.05–$1.50/mo private AWS HIPAA floor instead of $2.5K–$4.5K/mo enterprise PaaS tiers before scale.',
       'Ship Web, Mobile, and Smart TVs from one shared core without hiring separate platform squads or rewriting later.',
       'Deterministic AI guardrails (RFC-004) let small teams multiply output with coding agents without silent tech debt.',
       'Proven 0-to-1 builder: Funimation Discord Rich Presence, Care Advisors healthcare platform, and Blinds.com pricing tools.',
     ]),
     metrics: Object.freeze([
-      { value: '$0.05-$1.50/mo', label: 'Private AWS BAA Floor' },
+      { value: '$0 / $1/mo', label: 'GCP Spark / AWS BAA Floor' },
       { value: '1 Shared Core', label: 'Web, Mobile & Smart TV' },
       { value: '~$140K-$306K/yr', label: 'Combined Runway Saved' },
       { value: '0 Vendor Lock', label: 'Move Clouds Anytime' },

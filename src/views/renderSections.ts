@@ -17,7 +17,7 @@ export function renderLiveAwsJwksBarHtml(): string {
   return `
     <div class="jwks-bar" aria-label="Live AWS Security Plane Verification">
       <div class="jwks-copy">
-        <span class="sys-tag">Live AWS Proof · Node.js 24 ARM64 (us-east-1)</span>
+        <span class="sys-tag">Live Proof · Provider-Agnostic Security Plane (AWS Node.js 24 ARM64 us-east-1)</span>
         <div class="jwks-title">Verify Deployed AWS KMS <abbr title="Elliptic Curve Digital Signature Algorithm on P-256">ES256</abbr> Public Key (<abbr title="JSON Web Key Set">JWKS</abbr>)</div>
         <div id="aws-jwks-status" class="jwks-status" role="status" aria-live="polite">Click to fetch live <code>/.well-known/jwks.json</code> directly from deployed AWS API Gateway.</div>
       </div>
@@ -132,7 +132,7 @@ function renderPackageGrid(packages: ReadonlyArray<PublishedNpmPackage>): string
 /** Renders all published npm packages as direct clickable npmjs.com links. */
 export function renderPublishedPackagesHtml(): string {
   return `
-    <div class="pkg-group-title">@build-once-spa/* — Edge Delivery, AWS CDK &amp; Governance (${BUILD_ONCE_PACKAGE_COUNT} Published Packages)</div>
+    <div class="pkg-group-title">@build-once-spa/* — Multi-Cloud Edge Delivery, IaC &amp; Governance (${BUILD_ONCE_PACKAGE_COUNT} Published Packages)</div>
     <div class="pkg-grid">${renderPackageGrid(BUILD_ONCE_PACKAGES)}</div>
     <div class="pkg-group-title">@openwebclient/* — Zero-Framework Living-Room UI &amp; Streaming (${OPENCLIENT_PACKAGE_COUNT} Published Packages)</div>
     <div class="pkg-grid">${renderPackageGrid(OPENCLIENT_PACKAGES)}</div>

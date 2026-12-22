@@ -37,11 +37,23 @@ Instead of one long scrolling page, the site routes cleanly across **6 focused p
 npm run build
 
 # 2. Stamp for your chosen host (pick one — zero code changes)
+npm run stamp:firebase      # GCP Firebase Hosting Spark ($0/mo + preview channels)
 npm run stamp:aws           # AWS S3 + CloudFront (root or /previews/pr-N/ subpath)
 npm run stamp:cloudflare    # Cloudflare Pages (_redirects)
 npm run stamp:netlify       # Netlify (_redirects)
 npm run stamp:github-pages  # GitHub Pages (404.html + .nojekyll)
 ```
+
+### Multi-Cloud & Multi-Provider Capability Matrix
+
+| Capability | Primary / Free-Tier Provider | Enterprise / Alternative Adapters |
+| :--- | :--- | :--- |
+| **Static Hosting & Edge CDN** | GCP Firebase Hosting Spark (`$0/mo`) | AWS S3 OAC + CloudFront, Cloudflare Pages, GitHub Pages |
+| **Ephemeral PR Previews** | Firebase Preview Channels | CloudFront `/previews/pr-N/` (14-day S3 lifecycle) |
+| **Keyless CI Identity** | GitHub OIDC -> GCP Workload Identity Federation (WIF) | AWS IAM OIDC (`sts:AssumeRoleWithWebIdentity`) |
+| **Changeset & Merge Gates (`ChangesetPort`)** | GitHub PRs | GitLab MRs, Local Git (`--provider local-git`) |
+| **Task & Delivery FSM (`TaskTrackerPort`)** | GitHub Projects v2 | Jira Cloud (5-state `delivery:*` FSM) |
+| **Zero-Trust Security Plane** | AWS Lambda + DynamoDB + KMS ES256 | Conforms to provider-agnostic capability ports |
 
 ---
 
