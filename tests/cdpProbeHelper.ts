@@ -249,13 +249,25 @@ export async function launchCdpSession(chromePath: string): Promise<CdpSession> 
         deviceScaleFactor: mobile ? 2 : 1,
         mobile,
       });
-      const deadline = Date.now() + 2000;
+      const deadline = Date.now() + 2500;
       while (Date.now() < deadline) {
-        const synced = await evalJson<boolean>(`window.innerWidth === ${width}`, 1500).catch(() => false);
+        const synced = await evalJson<boolean>(
+          `(() => {
+            if (window.innerWidth !== ${width} || window.innerHeight !== ${height}) return false;
+            const root = document.documentElement;
+            const strict = root.getAttribute('data-layout-strict') === 'true';
+            const stamped = root.style.getPropertyValue('--container-width').trim();
+            if (!strict || !stamped) return true;
+            if (stamped === '${width}px') return true;
+            window.dispatchEvent(new Event('resize'));
+            return root.style.getPropertyValue('--container-width').trim() === '${width}px';
+          })()`,
+          1500,
+        ).catch(() => false);
         if (synced) break;
         await sleep(30);
       }
-      await sleep(100);
+      await sleep(80);
     },
     navigate: async (url: string, waitMs = 6000): Promise<void> => {
       const targetUrl = new URL(url);
