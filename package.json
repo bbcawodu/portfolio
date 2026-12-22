@@ -14,6 +14,7 @@
     "rfc:score": "npx build-once-gov rfc-score --root . --ref v2.17 --base origin/main --format markdown",
     "dev": "vite",
     "build": "tsc && vite build",
+    "stamp:firebase": "npx build-once-spa stamp-static --dist dist --platform generic --base-path /",
     "stamp:github-pages": "npx build-once-spa stamp-static --dist dist --platform github-pages --base-path /portfolio",
     "stamp:cloudflare": "npx build-once-spa stamp-static --dist dist --platform cloudflare-pages --base-path /",
     "stamp:netlify": "npx build-once-spa stamp-static --dist dist --platform netlify --base-path /",

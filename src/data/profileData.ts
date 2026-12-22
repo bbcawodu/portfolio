@@ -69,6 +69,7 @@ export const ORGANIZATIONS_AND_PLATFORMS: ReadonlyArray<string> = Object.freeze(
   'Hisense VIDAA',
   'Vizio SmartCast',
   'AWS CloudFront & CDK',
+  'GCP Firebase & WIF',
   'Northwestern University',
 ]);
 
@@ -142,11 +143,13 @@ export const SKILL_GROUPS: ReadonlyArray<SkillGroup> = Object.freeze([
       { label: 'AWS CDK', core: true },
       { label: 'CloudFront & S3 OAC', core: true },
       { label: 'Build-Once SPAs', core: true },
+      { label: 'GCP Firebase / WIF' },
+      { label: 'Cloudflare / OIDC' },
       { label: 'DynamoDB' },
       { label: 'AWS KMS & IAM' },
       { label: 'API Gateway / Lambda' },
       { label: 'Terraform' },
-      { label: 'GitHub Actions' },
+      { label: 'GitHub Actions / GitLab CI' },
     ],
   },
   {
