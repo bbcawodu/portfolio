@@ -28,7 +28,7 @@ function makePkg(
 
 /** All published packages in the `@build-once-spa/*` edge delivery, AWS CDK & governance suite. */
 export const BUILD_ONCE_PACKAGES: ReadonlyArray<PublishedNpmPackage> = Object.freeze([
-  makePkg('@build-once-spa/governance', '0.1.4',
+  makePkg('@build-once-spa/governance', '0.1.7',
     'Parameterized .ts/.json config, RFC-001/005 gates, deterministic 5-state Delivery FSM (auto-reopen on prod failure) & AI agent verification.',
     '5-State Delivery FSM & AI Gates', `${BUILD_ONCE_REPO}/tree/main/packages/governance`),
   makePkg('@build-once-spa/runtime-base-path', '0.1.0',
@@ -89,7 +89,7 @@ export const OPENCLIENT_PACKAGES: ReadonlyArray<PublishedNpmPackage> = Object.fr
   makePkg('@openwebclient/media-books', '0.1.6',
     'Zero-dependency binary CBZ/EPUB/PDF archive decoders with ZIP-slip protection.',
     'Comics, Manga & E-Book Archive Decoders', `${OPENCLIENT_REPO}/tree/main/packages/media-books`),
-  makePkg('@openwebclient/ui-kit', '0.1.10',
+  makePkg('@openwebclient/ui-kit', '0.1.14',
     'BaseElement, theme engine, adaptive top-bar/rail/drawer nav, Cold-Start UX primitives & DevTools overlay.',
     'Zero-Framework Design System & Nav Shell', `${OPENCLIENT_REPO}/tree/main/packages/ui-kit`),
   makePkg('@openwebclient/ui-player', '0.1.9',

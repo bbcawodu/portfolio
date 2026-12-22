@@ -1,3 +1,5 @@
+import { bindGlossaryTooltips } from '@openwebclient/ui-kit/glossary';
+import { PORTFOLIO_GLOSSARY_DICTIONARY, ROLE_PERSPECTIVES } from '../data/index.ts';
 import { parsePersonaLens } from '../data/personaHeroData.ts';
 import type { PortfolioPageId } from '../router.ts';
 import type { AwsJwksProbeResult, PortfolioVersionManifest } from '../services/index.ts';
@@ -8,7 +10,7 @@ import { bindLayoutInspector } from './bindLayoutInspector.ts';
 import { bindDrawerDialog, bindMediaFallbackGuards } from './drawerAndMediaGuards.ts';
 import { PORTFOLIO_ICONS } from './icons.ts';
 import { bindRovingNav, bindRovingTablist } from './keyboardNavigation.ts';
-import { bindHeroPersonaLens, persistPersonaLens } from './personaLensState.ts';
+import { applyPersonaLensToDom, bindHeroPersonaLens, persistPersonaLens } from './personaLensState.ts';
 import { bindRevealObserver, revealAllElements, toggleThemeWithTransition } from './themeAndReveal.ts';
 
 /** Wires multi-page SPA navigation, light/dark transitions, roving keyboard controls, drawer focus trap, inspector, and version proof. */
@@ -119,12 +121,34 @@ export function bindPortfolioInteractions(
       perspectivePanels.forEach((p) => {
         p.hidden = p.dataset['perspectivePanel'] !== target;
       });
+
+      const entry = ROLE_PERSPECTIVES.find((item) => item.id === target);
+      if (entry) {
+        const roleBadge = rootEl.querySelector<HTMLElement>('#perspective-active-role');
+        const summaryHeadline = rootEl.querySelector<HTMLElement>('#perspective-summary-headline');
+        if (roleBadge) roleBadge.textContent = entry.tabLabel;
+        if (summaryHeadline) summaryHeadline.textContent = entry.headline;
+      }
+
       const parsedLens = parsePersonaLens(target);
-      if (parsedLens) persistPersonaLens(parsedLens);
+      if (parsedLens) {
+        applyPersonaLensToDom(rootEl, parsedLens, basePath, isFile);
+        persistPersonaLens(parsedLens);
+      }
     }),
   );
 
   teardowns.push(bindHeroPersonaLens(rootEl, basePath, isFile));
+
+  const mainEl = rootEl.querySelector<HTMLElement>('main#main');
+  if (mainEl) {
+    bindGlossaryTooltips(mainEl, PORTFOLIO_GLOSSARY_DICTIONARY, {
+      autoAnnotate: true,
+      hoverOpenDelayMs: 220,
+      hoverCloseDelayMs: 140,
+    });
+  }
+
   teardowns.push(bindLayoutInspector(rootEl, displayMatrix));
   teardowns.push(bindGuidedTour(rootEl, onNavigate));
   teardowns.push(bindRevealObserver(rootEl));

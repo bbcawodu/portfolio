@@ -109,8 +109,20 @@ export function bindGuidedTour(
     bindEl(btn, 'click', () => {
       const stepId = btn.dataset['tourStep'] as GuidedTourStepId | undefined;
       if (stepId === 'role' || stepId === 'jwks') {
-        const sel = stepId === 'role' ? 'button[data-hero-lens], button[data-perspective-tab]' : '#btn-verify-aws-jwks';
-        const target = rootEl.querySelector<HTMLButtonElement>(sel);
+        if (stepId === 'role') {
+          const heroLens = rootEl.querySelector<HTMLButtonElement>('button[data-hero-lens]');
+          if (heroLens) {
+            heroLens.focus();
+            return;
+          }
+
+          const disclosure = rootEl.querySelector<HTMLDetailsElement>('#role-perspectives');
+          if (disclosure) disclosure.open = true;
+          rootEl.querySelector<HTMLButtonElement>('button[data-perspective-tab]')?.focus();
+          return;
+        }
+
+        const target = rootEl.querySelector<HTMLButtonElement>('#btn-verify-aws-jwks');
         if (target) target.focus();
         else onNavigate?.('systems');
         return;

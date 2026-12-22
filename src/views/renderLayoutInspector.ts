@@ -6,7 +6,7 @@ import { LAYOUT_DEVICE_PRESETS, SCALE_BREAKPOINT_TICKS } from './layoutPresetsDa
 export function renderLayoutInspectorHtml(): string {
   const presetsHtml = LAYOUT_DEVICE_PRESETS.map(
     (preset) =>
-      `<button type="button" class="inspector-chip" data-layout-preset="${escapeHtml(preset.id)}">${escapeHtml(preset.label)}</button>`,
+      `<button type="button" class="inspector-chip" data-layout-preset="${escapeHtml(preset.id)}" disabled aria-disabled="true">${escapeHtml(preset.label)}</button>`,
   ).join('');
 
   const ticksHtml = SCALE_BREAKPOINT_TICKS.map((px) => `<span>${px}</span>`).join('');
@@ -27,8 +27,9 @@ export function renderLayoutInspectorHtml(): string {
             <span class="inspector-label">1. Strict Binding (Auto)</span>
             <p class="inspector-hint">Locks to live container geometry; unlock to dogfood presets &amp; scale.</p>
           </div>
-          <button id="inspector-strict-toggle" class="inspector-switch" type="button" role="switch" aria-checked="true">Auto: ON</button>
+          <button id="inspector-strict-toggle" class="inspector-switch active" type="button" role="switch" aria-checked="true">Auto: ON</button>
         </div>
+        <p id="inspector-strict-reason" class="inspector-strict-reason" role="status">Viewport controls are locked to live browser size while Auto: ON. Switch to Auto: OFF to test device presets, custom dimensions, or the 0 → 1 scale scrubber.</p>
       </div>
 
       <div class="inspector-section">
@@ -41,20 +42,20 @@ export function renderLayoutInspectorHtml(): string {
         <div class="inspector-dims-row">
           <label class="inspector-field">
             <span>W (px)</span>
-            <input id="inspector-width" type="number" min="320" max="2560" step="10" value="1280" />
+            <input id="inspector-width" type="number" min="320" max="2560" step="10" value="1280" disabled aria-disabled="true" />
           </label>
           <label class="inspector-field">
             <span>H (px)</span>
-            <input id="inspector-height" type="number" min="320" max="2160" step="10" value="720" />
+            <input id="inspector-height" type="number" min="320" max="2160" step="10" value="720" disabled aria-disabled="true" />
           </label>
-          <button id="inspector-rotate-btn" class="btn inspector-rotate-btn" type="button" aria-label="Swap simulated width and height">⇄ Rotate</button>
+          <button id="inspector-rotate-btn" class="btn inspector-rotate-btn" type="button" aria-label="Swap simulated width and height" disabled aria-disabled="true">⇄ Rotate</button>
         </div>
         <div class="inspector-scale-wrap">
           <div class="inspector-scale-head">
             <label for="inspector-scale-range">0 → 1 Scale Scrubber</label>
             <span id="inspector-scale-value">0.6000 · 1280px</span>
           </div>
-          <input id="inspector-scale-range" class="inspector-range" type="range" min="0" max="1" step="0.01" value="0.6" aria-label="Continuous 0 to 1 layout scale scrubber" />
+          <input id="inspector-scale-range" class="inspector-range" type="range" min="0" max="1" step="0.01" value="0.6" aria-label="Continuous 0 to 1 layout scale scrubber" disabled aria-disabled="true" />
           <div class="inspector-ticks" aria-hidden="true">${ticksHtml}</div>
         </div>
       </div>

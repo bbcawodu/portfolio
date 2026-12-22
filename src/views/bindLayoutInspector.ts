@@ -68,6 +68,8 @@ export function bindLayoutInspector(rootEl: HTMLElement, controller?: DisplayMat
   };
 
   const applyDims = (): void => {
+    if (controller.getLayout().strictBinding) return;
+
     const w = Math.max(320, Math.min(2560, Number(widthInput?.value) || 1280));
     const h = Math.max(320, Math.min(2160, Number(heightInput?.value) || 720));
     activePresetId = null;
@@ -75,12 +77,16 @@ export function bindLayoutInspector(rootEl: HTMLElement, controller?: DisplayMat
   };
 
   const onRotate = (): void => {
+    if (controller.getLayout().strictBinding) return;
+
     const cur = controller.getLayout();
     activePresetId = null;
     controller.setSimulatedViewport({ width: cur.height, height: cur.width }, controller.getDeviceContext());
   };
 
   const applyScaleScrub = (immediateAudit: boolean): void => {
+    if (controller.getLayout().strictBinding) return;
+
     const parsed = Number(scaleRange?.value);
     activePresetId = null;
     isScrubbingScale = !immediateAudit;
@@ -107,6 +113,8 @@ export function bindLayoutInspector(rootEl: HTMLElement, controller?: DisplayMat
 
   rootEl.querySelectorAll<HTMLButtonElement>('button[data-layout-preset]').forEach((btn) => {
     bindEl(btn, 'click', () => {
+      if (controller.getLayout().strictBinding) return;
+
       const preset = LAYOUT_DEVICE_PRESETS.find((p) => p.id === btn.dataset['layoutPreset']);
       if (!preset) return;
 

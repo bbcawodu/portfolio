@@ -19,6 +19,8 @@ import {
   PERSONA_HERO_LENSES,
   PERSONA_LENS_ORDER,
   PORTFOLIO_ALL_STYLES,
+  PORTFOLIO_GLOSSARY_DICTIONARY,
+  PORTFOLIO_GLOSSARY_TERMS,
   PORTFOLIO_PAGES,
   PORTFOLIO_SYSTEMS,
   PRIOR_CAREER_ROLES,
@@ -270,7 +272,13 @@ describe('Bradley Awodu Platform-Agnostic Multi-Page Portfolio', () => {
       assert.ok(html.includes('Direct Contact Information'), `Expected persistent contact strip on ${page.id}`);
       assert.ok(html.includes('https://www.linkedin.com/in/bradley-awodu/'), `Expected LinkedIn contact on ${page.id}`);
       assert.ok(html.includes('Technical Terminology — Formal Definitions &amp; Plain-English Guide'), `Expected glossary reference on ${page.id}`);
+      assert.ok(html.includes('class="glossary-panel" data-glossary-skip="true"'), `Expected glossary panel with data-glossary-skip on ${page.id}`);
+      assert.ok(html.includes('class="perspective-disclosure" id="role-perspectives" data-glossary-skip="true"'), `Expected top collapsed 6-Role Deep Dive disclosure on ${page.id}`);
+      assert.ok(!/<details[^>]*id="role-perspectives"[^>]*\bopen\b/.test(html), `6-Role Deep Dive must be collapsed by default on ${page.id}`);
     }
+    assert.equal(Object.keys(PORTFOLIO_GLOSSARY_DICTIONARY).length, PORTFOLIO_GLOSSARY_TERMS.length);
+    assert.ok(homeHtml.includes('id="inspector-strict-reason"'), 'Layout inspector must render plain-language strict-binding reason');
+    assert.ok(homeHtml.includes('id="inspector-scale-range"') && homeHtml.includes('disabled aria-disabled="true"'), 'Layout inspector controls must be inert by default when Auto: ON');
   });
 
   it('[SPEC-BIZ-001] should emit a host-neutral dist/ bundle (no hardcoded .nojekyll) with runtime bootstrap and version.json', async () => {
