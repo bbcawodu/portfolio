@@ -16,7 +16,7 @@ export const PORTFOLIO_SYSTEMS: ReadonlyArray<PortfolioSystemItem> = Object.free
     stack: ['AWS BAA', 'S3 OAC', 'DynamoDB ABAC', 'AWS KMS'],
     previewImage: 'previews/clinical-portal.jpg',
     previewAlt: 'Healthcare HIPAA Private AWS Clinical Portal and IAM LeadingKeys ABAC Simulator',
-    liveUrl: 'https://build-once-spa.github.io/Build-Once-SPA-Platform/',
+    liveUrl: 'https://build-once-spa-platform.web.app/',
     secondaryUrl: 'https://github.com/openwebclient/openclient-security-plane',
     secondaryLabel: 'Zero-Trust IAM Stack ↗',
     repoUrl: 'https://github.com/build-once-spa/Build-Once-SPA-Platform',
@@ -32,7 +32,7 @@ export const PORTFOLIO_SYSTEMS: ReadonlyArray<PortfolioSystemItem> = Object.free
     stack: ['AWS GovCloud', 'Air-Gap SCIF', 'Offline file://', 'EO/IR & FLIR FMV'],
     previewImage: 'previews/defense-fmv.jpg',
     previewAlt: 'Defense GovCloud Air-Gapped Enclave and Offline Flight-Test FMV Telemetry Console',
-    liveUrl: 'https://build-once-spa.github.io/Build-Once-SPA-Platform/defense/',
+    liveUrl: 'https://build-once-spa-platform.web.app/defense/',
     repoUrl: 'https://github.com/build-once-spa/Build-Once-SPA-Platform',
   },
   {
@@ -46,7 +46,7 @@ export const PORTFOLIO_SYSTEMS: ReadonlyArray<PortfolioSystemItem> = Object.free
     stack: ['Web Components', 'Shaka Player', 'Spatial LRUD', 'HLS / DASH'],
     previewImage: 'previews/openwebclient-workbench.jpg',
     previewAlt: 'OpenClient Component Workbench showcasing 66 zero-framework Web Components',
-    liveUrl: 'https://openwebclient.github.io/openwebclient/',
+    liveUrl: 'https://openwebclient-workbench.web.app/',
     repoUrl: 'https://github.com/openwebclient/openwebclient',
   },
   {
@@ -60,7 +60,7 @@ export const PORTFOLIO_SYSTEMS: ReadonlyArray<PortfolioSystemItem> = Object.free
     stack: ['Dependency Injection', 'Jellyfin API', 'Tizen / webOS', 'SSR Hydration'],
     previewImage: 'previews/media-composer.jpg',
     previewAlt: 'OpenClient Media Composer multi-device streaming application',
-    liveUrl: 'https://openwebclient.github.io/best-media-software-system-ever/',
+    liveUrl: 'https://openwebclient-media.web.app/',
     repoUrl: 'https://github.com/openwebclient/best-media-software-system-ever',
   },
   {
@@ -96,7 +96,7 @@ export const PORTFOLIO_SYSTEMS: ReadonlyArray<PortfolioSystemItem> = Object.free
     stack: ['Raw WebGL / GLSL', '16-Bit Shepp-Logan', '3D B-DNA Helix', 'Zero-Egress HIPAA'],
     previewImage: 'previews/bio-imaging.jpg',
     previewAlt: 'WebGL GLSL 16-bit Shepp-Logan phantom medical slice viewer and 3D B-DNA double helix workbench',
-    liveUrl: 'https://build-once-spa.github.io/Build-Once-SPA-Platform/bio/',
+    liveUrl: 'https://build-once-spa-platform.web.app/bio/',
     repoUrl: 'https://github.com/build-once-spa/Build-Once-SPA-Platform',
   },
   {
@@ -110,7 +110,7 @@ export const PORTFOLIO_SYSTEMS: ReadonlyArray<PortfolioSystemItem> = Object.free
     stack: ['Columnar TypedArrays', 'Virtual Pivot Grid', 'Forecast Calibration', 'Zero-Egress SPA'],
     previewImage: 'previews/finance-pnl.jpg',
     previewAlt: 'Global Financial PnL multi-region time-series chart, 10-decile forecast calibration curve, and live 50K TypedArray benchmark',
-    liveUrl: 'https://build-once-spa.github.io/Build-Once-SPA-Platform/finance/',
+    liveUrl: 'https://build-once-spa-platform.web.app/finance/',
     repoUrl: 'https://github.com/build-once-spa/Build-Once-SPA-Platform',
   },
   {
