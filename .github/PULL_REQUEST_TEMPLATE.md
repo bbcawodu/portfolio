@@ -1,13 +1,10 @@
 ## PR Checklist
 
-> **Architecture / Release Gate:** Target manifest changes, staged bootstrap changes, or hosting construct changes must be verified against both the local edge simulator and target release packs.
-
 - [ ] **Overview Added**
-- [ ] **Issue / Ticket Linked**
-- [ ] **Description Write-up Completed** (decisions, investigations, rejected approaches, and release impact)
+- [ ] **Issue / Ticket Linked** (or justified `chore:no-ticket` / `hotfix` label)
+- [ ] **Description Write-up Completed** (decisions, investigations, rejected approaches, and impact)
 - [ ] **Testing Instructions Added** (reproducible against the deployed ephemeral preview URL, not just `localhost`)
-- [ ] **Unit, Release-Composition & Live Edge Integration Tests Added / Updated**
-- [ ] **Zero React / Zero Vue & Zero Build-Once Re-Implementation Invariants Preserved**
+- [ ] **Unit & Headless Browser E2E Tests Added / Updated**
 
 ## Linked Issue / Ticket
 
@@ -19,27 +16,29 @@
 
 ## Description
 
-<!-- What changed, why, investigations performed, approaches rejected, and release/runtime impact. -->
+<!-- What changed, why, investigations performed, approaches rejected, and user/system impact. -->
 
 ## Reviewer Roles
 
-- **Major Reviewer (Domain Expert):** `@handle` — Verify happy & sad testing instructions on the deployed preview + deep architecture review.
-- **Minor Reviewer:** `@handle` — Code review (clarity, naming, target manifests, docs).
+- **Major Reviewer (Domain Expert):** `@handle` — Verify happy & sad testing instructions on the deployed preview + architecture review.
+- **Minor Reviewer:** `@handle` — Code review (clarity, naming, accessibility, docs).
 
 ## Testing Instructions
 
-**Deployed Ephemeral Preview URL:** `https://<preview-domain>/previews/pr-<number>/`
+**Deployed Ephemeral Preview URL:** `https://<preview-host>/` *(automatically backfilled by `build-once-gov sync-preview` once the PR preview deploys; client-side PRs fail `check-changeset` if this placeholder remains unreplaced)*
+**Build Provenance Manifest:** `https://<preview-host>/version.json` *(confirm `commitSha` matches PR head)*
 
 ### Happy Paths
-1. Open the deployed preview URL above and hard-refresh a nested deep link (`/previews/pr-<number>/items/feature-001`).
-2. Verify multi-target release composition (`npm run build:all-targets`).
+1. Open the deployed preview URL above and verify `/`, `/systems`, `/tooling`, `/impact`, and `/about` hydrate with `0` console/HTTP `>= 400` errors.
+2. Verify persistent Stakeholder Role Deep Dive (`Default` + 6 roles) and interactive probes.
 
 ### Sad Paths / Edge Cases
-1. Verify preview gating (`403` without token), SHA mismatch catch, and missing asset `404` handling.
+1. Hard-refresh a deep route with an invalid lens query (e.g., `/systems?lens=invalid`) and verify clean fallback to `Default`.
+2. Verify `0px` horizontal overflow across `390px–1440px` viewports and missing asset `404` handling.
 
 ## Before & After Visual Evidence
 
-<!-- Required for UI / layout / theme PRs (RFC-005). Upload PNGs to an unlisted GitHub Gist (`gh gist create` without `--public`) and verify every raw URL returns HTTP 200; NEVER commit `.png` files into Git. -->
+<!-- Required for UI / layout / theme PRs (RFC-005 §2.6). Upload PNGs to an unlisted GitHub Gist (`gh gist create` without `--public`) and verify every raw URL returns HTTP 200; NEVER commit `.png` files into Git. -->
 
 | Surface / State | Before (`origin/main`) | After (this PR) |
 | :--- | :--- | :--- |
@@ -48,9 +47,11 @@
 
 ## Operational Readiness Checklist
 
-<!-- Universal Operational Readiness Floor (4-item baseline) -->
+### Universal Floor
+- [ ] **Rollback / Revert Path:** Revert PR or roll back deployment cleanly without data loss.
+- [ ] **Compatibility & SemVer:** Backward compatibility, additive evolution, or planned sunset verified.
+- [ ] **Monitoring & Post-Merge Verification:** Live canonical origin (`https://bradleyawodu.com/version.json`) verified against the merged SHA with `0` console/HTTP `>= 400` errors after deploy.
+- [ ] **Deterministic Gates & Safety:** `npm run typecheck`, `npm run lint`, `npm run quality:check`, `npm run build`, `npm test`, `audit_publish_safety.py --strict .`, and AI-assisted review (`RFC-004`) completed.
 
-- [ ] **1. Build, Typecheck, Lint & Test Suite Pass:** `npm run typecheck`, `npm run lint`, `npm run build`, `npm test` (including live headless Chromium E2E), and `npm run quality:check` pass with zero failures after the final edit.
-- [ ] **2. Surface & Layout Invariants Verified (`RFC-005`):** Header-to-content spacing (`16px–28px`), collapsed-by-default top 6-Role Deep Dive, anti-jitter glossary tooltips, inert strict-binding controls, dedicated-slot tour, and `0px` box leaks across `390px–1440px` verified.
-- [ ] **3. Live Canonical Origin Parity:** Live canonical site (`https://bbcawodu.github.io/version.json`) verified against the merged source SHA with `0` console/HTTP `>= 400` errors after deploy.
-- [ ] **4. Publish Safety, Privacy & AI Review Gate (`RFC-004`):** `audit_publish_safety.py --strict` passes with zero tracked secrets, workstation paths, fabricated career/metric claims, or committed PNGs; any AI-assisted code reviewed line-by-line by the PR author and verified post-edit.
+### Context Extensions
+- [ ] **UI Surface:** Zero console errors, responsive `0px` overflow across `390px–1440px`, and RFC-005 visual evidence verified.
