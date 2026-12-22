@@ -7,8 +7,11 @@ import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
 import {
   ACTIVE_RFC_COUNT,
+  BUILD_ONCE_PACKAGE_COUNT,
   EXECUTABLE_RFC_RULE_COUNT,
   LATEST_RFC_MANIFEST_VERSION,
+  OPENCLIENT_CUSTOM_ELEMENT_COUNT,
+  OPENCLIENT_PACKAGE_COUNT,
   TOTAL_PUBLISHED_PACKAGES,
 } from '../src/data/index.ts';
 
@@ -99,12 +102,12 @@ function renderBriefHtml(): string {
   <h2>Live Open-Source 4-Layer Architecture Ecosystem (MIT · Strict TypeScript · 0 Cycles)</h2>
   <div class="grid-2">
     <div class="card">
-      <h3>Build-Once-SPA-Platform (8 @build-once-spa/* npm Pkgs)</h3>
+      <h3>Build-Once-SPA-Platform (${BUILD_ONCE_PACKAGE_COUNT} @build-once-spa/* npm Pkgs)</h3>
       <p>Single immutable SHA-256 bundle promoted identically across root, subpaths, AWS CDK S3 OAC + CloudFront JS 2.0, Cloudflare R2 + Workers/Terraform, and offline <code>file://</code>. Includes multi-org GitHub App governance CLI &amp; Clinical HIPAA ABAC / GovCloud FMV demos.</p>
     </div>
     <div class="card">
-      <h3>OpenClient UI &amp; Media Composer (15 @openwebclient/* Pkgs)</h3>
-      <p>64 zero-framework Custom Elements (<code>174 KB &lt;= 175 KB</code> Smart TV gzip budget), Shaka HLS/DASH playback, spatial LRUD, 132-page RTL/LTR manga reader, and DI Jellyfin/OTT backend adapters compiled for Web, Mobile, Tizen <code>.wgt</code> &amp; webOS <code>.ipk</code>.</p>
+      <h3>OpenClient UI &amp; Media Composer (${OPENCLIENT_PACKAGE_COUNT} @openwebclient/* Pkgs)</h3>
+      <p>${OPENCLIENT_CUSTOM_ELEMENT_COUNT} zero-framework Custom Elements (<code>174 KB &lt;= 175 KB</code> Smart TV gzip budget), Shaka HLS/DASH playback, spatial LRUD, 132-page RTL/LTR manga reader, and DI Jellyfin/OTT backend adapters compiled for Web, Mobile, Tizen <code>.wgt</code> &amp; webOS <code>.ipk</code>.</p>
     </div>
     <div class="card">
       <h3>OpenClient Security Plane (Live AWS us-east-1)</h3>

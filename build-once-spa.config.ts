@@ -7,7 +7,7 @@ export default defineGovernanceConfig({
   },
   rfcScore: {
     rfcRepo: 'bbcawodu/engineering-rfcs',
-    rfcRef: 'v2.17',
+    rfcRef: 'v2.29',
     baseRef: 'origin/main',
     failUnder: 85,
     warnUnder: 95,
@@ -15,5 +15,16 @@ export default defineGovernanceConfig({
   pr: {
     requireTicket: true,
     requireConventionalTitle: true,
+  },
+  aiContext: {
+    targets: [{ kind: 'agents-md', path: 'AGENTS.md' }],
+    rfc: { ref: 'v2.29' },
+  },
+  delivery: {
+    verification: {
+      floor: 'agentic',
+      preProdFloor: 'agentic',
+      postProdFloor: 'agentic',
+    },
   },
 });

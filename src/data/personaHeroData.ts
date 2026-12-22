@@ -1,5 +1,11 @@
 import type { PortfolioPageId } from '../router.ts';
-import { ACTIVE_RFC_COUNT, EXECUTABLE_RFC_RULE_COUNT, LATEST_RFC_MANIFEST_VERSION } from './ecosystemStats.ts';
+import {
+  ACTIVE_RFC_COUNT,
+  EXECUTABLE_RFC_RULE_COUNT,
+  LATEST_RFC_MANIFEST_VERSION,
+  OPENCLIENT_CUSTOM_ELEMENT_COUNT,
+} from './ecosystemStats.ts';
+import { TOTAL_PUBLISHED_PACKAGES } from './packagesData.ts';
 import type { RolePerspectiveId } from './perspectivesData.ts';
 import { STRUCTURAL_IMPACT_HIGHLIGHTS } from './profileData.ts';
 
@@ -91,7 +97,7 @@ export const PERSONA_HERO_LENSES: Readonly<Record<PersonaLensId, PersonaHeroLens
     panelRight: 'Headless Chrome Verified',
     metrics: Object.freeze([
       { label: 'Box-Containment Guard', metric: '0px Leaks · 320–1920px', detail: 'Automated SVG text padding (>=10px) and HTML parent containment checks across every route.' },
-      { label: 'Reusable Component Suite', metric: '66 Web Components', detail: 'Shadow-DOM Cinema player HUD, spatial LRUD D-pad focus, and dark/light dual themes.' },
+      { label: 'Reusable Component Suite', metric: `${OPENCLIENT_CUSTOM_ELEMENT_COUNT} Web Components`, detail: 'Shadow-DOM Cinema player HUD, spatial LRUD D-pad focus, and dark/light dual themes.' },
       { label: 'Interaction Ergonomics', metric: '>=40px / 48px Floor', detail: 'Adaptive top bar, mobile bottom bar, TV rail, and dismissible guided walkthroughs (RFC-005).' },
       { label: 'First-Paint Stability', metric: '0.00 CLS · Zero FOUC', detail: 'Render-blocking critical CSS, reduced-motion respect, forced-colors, and zero chrome emojis.' },
     ]),
@@ -102,14 +108,14 @@ export const PERSONA_HERO_LENSES: Readonly<Record<PersonaLensId, PersonaHeroLens
     urlSlug: 'engineer',
     kicker: 'Staff / Principal Systems · Multi-OEM & Polyglot Governance',
     headline: 'Zero-framework client platforms backed by executable RFCs.',
-    lead: 'Unified 14+ Smart TV & console targets behind capability contracts, shipped 23 acyclic npm packages, and built polyglot CI governance enforcing a continuous [0, 1] typing topology across Web, Python, C#/ASP.NET, and C++.',
+    lead: `Unified 14+ Smart TV & console targets behind capability contracts, shipped ${TOTAL_PUBLISHED_PACKAGES} acyclic npm packages, and built polyglot CI governance enforcing a continuous [0, 1] typing topology across Web, Python, C#/ASP.NET, and C++.`,
     primaryCta: { pageId: 'systems', label: 'Inspect Live Systems & Architecture →' },
     panelLeft: 'Architecture & Technical Rigor',
     panelRight: 'Zero-Cycle DAG',
     metrics: Object.freeze([
       { label: 'Polyglot Typing Topology', metric: 'Continuous [0, 1] Scale', detail: 'Zone-scoped strictness + SARIF 2.1.0 ingestion across TS, JS, Python, C#/ASP.NET & C++.' },
       { label: 'Executable Governance', metric: `${EXECUTABLE_RFC_RULE_COUNT} Rules · ${LATEST_RFC_MANIFEST_VERSION}`, detail: `Deterministic AST, AI-stub, coverage & DAG rules across ${ACTIVE_RFC_COUNT} versioned RFCs.` },
-      { label: 'Smart TV Runtime Budget', metric: '34.86 KB Shell · 66 WCs', detail: 'Zero React/Vue overhead, Shaka HLS/DASH ABR, and viewport memory reclamation for 2018 TVs.' },
+      { label: 'Smart TV Runtime Budget', metric: `34.86 KB Shell · ${OPENCLIENT_CUSTOM_ELEMENT_COUNT} WCs`, detail: 'Zero React/Vue overhead, Shaka HLS/DASH ABR, and viewport memory reclamation for 2018 TVs.' },
       { label: 'Cross-Stack Breadth', metric: 'Sony · JPM CIB · Home Depot', detail: 'End-to-end ownership from browser frame buffers to Python/kdb+, C#/RabbitMQ & AWS KMS.' },
     ]),
   },

@@ -2,7 +2,11 @@ import { bindGlossaryTooltips } from '@openwebclient/ui-kit/glossary';
 import { PORTFOLIO_GLOSSARY_DICTIONARY, ROLE_PERSPECTIVES } from '../data/index.ts';
 import { parsePersonaLens } from '../data/personaHeroData.ts';
 import type { PortfolioPageId } from '../router.ts';
-import type { AwsJwksProbeResult, PortfolioVersionManifest } from '../services/index.ts';
+import {
+  fetchLiveEcosystemSnapshot,
+  type AwsJwksProbeResult,
+  type PortfolioVersionManifest,
+} from '../services/index.ts';
 import { bindAwsJwksProbe } from './bindAwsJwksProbe.ts';
 import type { DisplayMatrixController } from './bindDisplayMatrix.ts';
 import { bindGuidedTour } from './bindGuidedTour.ts';
@@ -163,6 +167,33 @@ export function bindPortfolioInteractions(
       ? `${(data.commitSha || '').slice(0, 8)} · ${data.releaseId || 'live'}`
       : 'immutable build-once bundle';
   });
+
+  const isLiveRemoteOrigin =
+    !isFile &&
+    typeof location !== 'undefined' &&
+    /^https?:$/.test(location.protocol) &&
+    location.hostname !== '127.0.0.1' &&
+    location.hostname !== 'localhost';
+
+  if (isLiveRemoteOrigin) {
+    void fetchLiveEcosystemSnapshot({
+      storage: typeof window !== 'undefined' ? window.sessionStorage : null,
+    }).then((snap) => {
+      if (disposed || !snap) return;
+
+      rootEl.querySelectorAll<HTMLElement>('[data-live-stat="rfc-rules"]').forEach((el) => {
+        el.textContent = String(snap.executableRuleCount);
+      });
+      rootEl.querySelectorAll<HTMLElement>('[data-live-stat="rfc-version"]').forEach((el) => {
+        el.textContent = snap.latestManifestVersion;
+      });
+      if (snap.totalPublishedPackages) {
+        rootEl.querySelectorAll<HTMLElement>('[data-live-stat="npm-total"]').forEach((el) => {
+          el.textContent = String(snap.totalPublishedPackages);
+        });
+      }
+    });
+  }
 
   return () => {
     disposed = true;

@@ -2,9 +2,9 @@
 export const PORTFOLIO_GUIDED_TOUR_STYLES = `
   .guided-tour-bar[hidden] { display: none; }
   .guided-tour-bar {
-    background: var(--surface); border: 1px solid var(--line-subtle); border-radius: 14px;
-    box-shadow: var(--surface-rim); padding: 0.85rem 1.05rem; margin: 0 0 1.25rem;
-    display: grid; gap: 0.65rem; min-width: 0;
+    background: color-mix(in srgb, var(--surface) 60%, transparent); border: 1px solid var(--line-subtle); border-radius: 12px;
+    padding: 0.75rem 0.95rem; margin: 0 0 1.35rem;
+    display: grid; gap: 0.55rem; min-width: 0;
   }
   .guided-tour-head {
     display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.55rem;
@@ -46,8 +46,9 @@ export const PORTFOLIO_GUIDED_TOUR_STYLES = `
   .systems-filter-bar .filter-btn { padding: 0.4rem 0.66rem; font-size: 0.74rem; white-space: nowrap; }
 
   .persona-lens-wrap {
-    display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap;
-    margin: 0 0 1.2rem; min-width: 0; max-width: 100%;
+    display: flex; align-items: center; gap: 0.45rem; flex-wrap: wrap;
+    margin: 1.15rem 0 0; padding-top: 0.95rem; border-top: 1px solid var(--line-subtle);
+    min-width: 0; max-width: 100%;
   }
   .persona-lens-label {
     font: 600 0.72rem/1 var(--font-mono); text-transform: uppercase; letter-spacing: 0.08em;

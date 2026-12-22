@@ -1,13 +1,19 @@
 import { resolveStaticAssetUrl } from '@build-once-spa/runtime-base-path';
 import { escapeHtml } from '@openwebclient/ui-kit/dom-utils';
 import {
+  ACTIVE_RFC_COUNT,
   BUILD_ONCE_PACKAGE_COUNT,
   BUILD_ONCE_PACKAGES,
   BUILD_ONCE_ROI_ROWS,
+  EXECUTABLE_RFC_RULE_COUNT,
+  LATEST_RFC_MANIFEST_VERSION,
+  OPENCLIENT_CUSTOM_ELEMENT_COUNT,
   OPENCLIENT_PACKAGE_COUNT,
   OPENCLIENT_PACKAGES,
   PORTFOLIO_SYSTEMS,
+  POST_MORTEM_COUNT,
   SELF_TOOLING_STACK,
+  TOTAL_PUBLISHED_PACKAGES,
   type PublishedNpmPackage,
 } from '../data/index.ts';
 import { PORTFOLIO_ICONS } from './icons.ts';
@@ -100,7 +106,18 @@ export function renderToolingAndRoiHtml(): string {
     `;
   }).join('');
 
+  const telemetryBanner = `
+    <div class="jwks-bar" aria-label="Verified Ecosystem Dogfooding Telemetry">
+      <div class="jwks-copy">
+        <span class="sys-tag">Measured Multi-Repo Proof · Dogfooded Across 7 Public Repositories &amp; 9 Live Origins</span>
+        <div class="jwks-title"><span data-live-stat="npm-total">${TOTAL_PUBLISHED_PACKAGES}</span> Acyclic npm Packages · ${OPENCLIENT_CUSTOM_ELEMENT_COUNT} Web Components · <span data-live-stat="rfc-rules">${EXECUTABLE_RFC_RULE_COUNT}</span> Executable Rules (<span data-live-stat="rfc-version">${escapeHtml(LATEST_RFC_MANIFEST_VERSION)}</span>)</div>
+        <div class="jwks-status">Every post-mortem (PM-001–PM-00${POST_MORTEM_COUNT}) ratchets into deterministic RFC-001..00${ACTIVE_RFC_COUNT} CI gates, enforcing 0 circular imports, $0/mo GCP Firebase Spark hosting, and a $0.05–$1.50/mo AWS security floor.</div>
+      </div>
+    </div>
+  `;
+
   return `
+    ${telemetryBanner}
     <div class="pkg-group-title">Powering This Live Site — Package Value &amp; Source (${SELF_TOOLING_STACK.length} Active Packages)</div>
     <div class="tooling-grid">${stackCards}</div>
     <div class="pkg-group-title">Problem → Package → Measured ROI (12-Engineer Team Baseline)</div>

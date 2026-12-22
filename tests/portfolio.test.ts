@@ -15,6 +15,7 @@ import {
   GUIDED_TOUR_STEPS,
   LATEST_RFC_MANIFEST_VERSION,
   LAYOUT_DEVICE_PRESETS,
+  OPENCLIENT_CUSTOM_ELEMENT_COUNT,
   OPENCLIENT_PACKAGES,
   PERSONA_HERO_LENSES,
   PERSONA_LENS_ORDER,
@@ -23,6 +24,7 @@ import {
   PORTFOLIO_GLOSSARY_TERMS,
   PORTFOLIO_PAGES,
   PORTFOLIO_SYSTEMS,
+  POST_MORTEM_COUNT,
   PRIOR_CAREER_ROLES,
   ROLE_PERSPECTIVES,
   SCALE_BREAKPOINT_TICKS,
@@ -32,6 +34,7 @@ import {
   buildPortfolioHref,
   containerWidthToScale,
   extractJwksKeys,
+  fetchLiveEcosystemSnapshot,
   parseLayoutQueryFlags,
   parsePersonaLens,
   probeAwsJwksEndpoint,
@@ -161,9 +164,11 @@ describe('Bradley Awodu Platform-Agnostic Multi-Page Portfolio', () => {
     assert.ok(homeHtml.includes('aria-current="page"'));
     assert.ok(homeHtml.includes('Page 1 of 6'));
     assert.ok(homeHtml.includes('bradley-awodu-principal-brief.pdf'), 'Overview must expose 1-Page Principal Brief PDF');
-    assert.equal(ACTIVE_RFC_COUNT, 5);
-    assert.equal(EXECUTABLE_RFC_RULE_COUNT, 42);
-    assert.equal(LATEST_RFC_MANIFEST_VERSION, 'v2.17');
+    assert.equal(ACTIVE_RFC_COUNT, 7);
+    assert.ok(EXECUTABLE_RFC_RULE_COUNT >= 71, `Expected >= 71 executable RFC rules, got ${EXECUTABLE_RFC_RULE_COUNT}`);
+    assert.equal(LATEST_RFC_MANIFEST_VERSION, 'v2.29');
+    assert.ok(OPENCLIENT_CUSTOM_ELEMENT_COUNT >= 66, `Expected >= 66 Custom Elements, got ${OPENCLIENT_CUSTOM_ELEMENT_COUNT}`);
+    assert.ok(POST_MORTEM_COUNT >= 5, `Expected >= 5 post-mortems, got ${POST_MORTEM_COUNT}`);
     assert.equal(GUIDED_TOUR_STEPS.length, 4);
     assert.ok(homeHtml.includes('id="guided-tour-bar"'), 'Overview must render dismissible Guided Walkthrough Quest Bar');
     assert.ok(homeHtml.includes('data-hero-lens="researcher"'), 'Overview hero must render above-the-fold persona lens strip');
@@ -207,7 +212,10 @@ describe('Bradley Awodu Platform-Agnostic Multi-Page Portfolio', () => {
     assert.ok(systemsHtml.includes('https://build-once-spa-platform.web.app/bio/'), 'WebGL Bio-Imaging card must link to live /bio/ demo');
     assert.ok(systemsHtml.includes('Global Financial PnL &amp; Forecast Time-Series Explorer'), 'Systems page must include Financial PnL Explorer card');
     assert.ok(systemsHtml.includes('https://build-once-spa-platform.web.app/finance/'), 'Financial PnL card must link to live /finance/ demo');
-    assert.ok(systemsHtml.includes('OpenClient Component Workbench (66 Web Components)'), 'Systems page must reflect 66 Web Components');
+    assert.ok(
+      systemsHtml.includes(`OpenClient Component Workbench (${OPENCLIENT_CUSTOM_ELEMENT_COUNT} Web Components)`),
+      'Systems page must render dynamic Custom Element count from upstream source',
+    );
     assert.ok(systemsHtml.includes('140/140 dual-mode wire'), 'Systems page must reflect 140 Media Composer tests');
     assert.ok(systemsHtml.includes('continuous [0, 1] typing topology'), 'Systems page must reflect accurate continuous [0, 1] typing topology copy');
     assert.ok(systemsHtml.includes('id="guided-tour-bar"'), 'Systems page must render dismissible Guided Walkthrough Quest Bar');
@@ -251,7 +259,8 @@ describe('Bradley Awodu Platform-Agnostic Multi-Page Portfolio', () => {
     const packagesHtml = renderPortfolioHtml('/', 'packages');
     const allPackages = [...BUILD_ONCE_PACKAGES, ...OPENCLIENT_PACKAGES];
     assert.equal(allPackages.length, TOTAL_PUBLISHED_PACKAGES);
-    assert.equal(TOTAL_PUBLISHED_PACKAGES, 23);
+    assert.equal(TOTAL_PUBLISHED_PACKAGES, 24);
+    assert.ok(allPackages.some((p) => p.name === '@build-once-spa/agentic'), 'Packages must include dynamically discovered @build-once-spa/agentic');
     for (const pkg of allPackages) {
       assert.ok(
         packagesHtml.includes(`href="https://www.npmjs.com/package/${pkg.name}"`),
@@ -335,6 +344,52 @@ describe('Bradley Awodu Platform-Agnostic Multi-Page Portfolio', () => {
         );
       }
     }
+  });
+
+  it('should hydrate live upstream RFC manifest and npm scope counts with TTL caching', async () => {
+    const store = new Map<string, string>();
+    const fakeStorage = {
+      getItem: (k: string) => store.get(k) ?? null,
+      setItem: (k: string, v: string) => { store.set(k, v); },
+    };
+    let fetchCalls = 0;
+    const fakeFetch = (async (input: string | URL | Request) => {
+      fetchCalls += 1;
+      const url = String(input);
+      if (url.includes('rfc-manifest.json')) {
+        return new Response(
+          JSON.stringify({
+            version: 'v2.30',
+            rules: [{ rfc: 'RFC-001' }, { rfc: 'RFC-004' }, { rfc: 'RFC-007' }],
+          }),
+          { status: 200 },
+        );
+      }
+      if (url.includes('build-once-spa')) {
+        return new Response(
+          JSON.stringify({ objects: [{ package: { name: '@build-once-spa/agentic' } }, { package: { name: '@build-once-spa/governance' } }] }),
+          { status: 200 },
+        );
+      }
+      return new Response(
+        JSON.stringify({ objects: [{ package: { name: '@openwebclient/ui-kit' } }] }),
+        { status: 200 },
+      );
+    }) as typeof fetch;
+
+    const first = await fetchLiveEcosystemSnapshot({ fetchFn: fakeFetch, storage: fakeStorage, nowMs: () => 1000 });
+    assert.ok(first);
+    assert.equal(first.activeRfcCount, 3);
+    assert.equal(first.executableRuleCount, 3);
+    assert.equal(first.latestManifestVersion, 'v2.30');
+    assert.equal(first.buildOncePackageCount, 2);
+    assert.equal(first.openclientPackageCount, 2);
+    assert.equal(first.totalPublishedPackages, 4);
+    assert.equal(fetchCalls, 3);
+
+    const cached = await fetchLiveEcosystemSnapshot({ fetchFn: fakeFetch, storage: fakeStorage, nowMs: () => 2000 });
+    assert.deepEqual(cached, first);
+    assert.equal(fetchCalls, 3);
   });
 
   it('[SPEC-LAY-001] should deterministically resolve every Display Matrix row, height clamp, strictBinding flag toggle, query override, and 0..1 continuous scale', () => {
