@@ -1,7 +1,13 @@
-import { ACTIVE_RFC_COUNT, EXECUTABLE_RFC_RULE_COUNT, LATEST_RFC_MANIFEST_VERSION } from './ecosystemStats.ts';
+import {
+  ACTIVE_RFC_COUNT,
+  EXECUTABLE_RFC_RULE_COUNT,
+  LATEST_RFC_MANIFEST_VERSION,
+  OPENCLIENT_CUSTOM_ELEMENT_COUNT,
+} from './ecosystemStats.ts';
+import { TOTAL_PUBLISHED_PACKAGES } from './packagesData.ts';
 
-/** Canonical stakeholder persona identifier for the single-panel deep-dive switcher. */
-export type RolePerspectiveId = 'designer' | 'engineer' | 'manager' | 'executive' | 'founder' | 'researcher';
+/** Canonical stakeholder persona identifier for the single-panel deep-dive switcher (including Default overview). */
+export type RolePerspectiveId = 'default' | 'designer' | 'engineer' | 'manager' | 'executive' | 'founder' | 'researcher';
 
 /** Quantitative metric tile displayed inside a role-perspective panel. */
 export interface RolePerspectiveMetric {
@@ -20,8 +26,27 @@ export interface RolePerspectiveEntry {
   readonly assumptionNote: string;
 }
 
-/** Ordered 6-role stakeholder perspectives displayed via single-panel progressive disclosure. */
+/** Ordered stakeholder perspectives (Default + 6 roles) displayed via single-panel progressive disclosure. */
 export const ROLE_PERSPECTIVES: ReadonlyArray<RolePerspectiveEntry> = Object.freeze([
+  {
+    id: 'default',
+    tabLabel: 'Default',
+    roleTitle: 'Full-Spectrum Overview · Multi-OEM Streaming & Platform Systems',
+    headline: 'Unified client platforms, cloud-agnostic edge delivery, and executable multi-agent governance.',
+    bullets: Object.freeze([
+      'Unified 14+ Smart TV & console targets serving 20M+ viewers across Funimation & Crunchyroll (Sony) behind one capability-contract core.',
+      'One byte-identical SHA-256 web bundle promotes unchanged across root domains, subpaths, sovereign enclaves, and offline file:// with zero rebuilds.',
+      'Provider-agnostic capability ports (SpaHostingPort, StoragePort, CryptographicKmsPort, ChangesetPort, TaskTrackerPort) eliminate single-vendor lock-in.',
+      `${TOTAL_PUBLISHED_PACKAGES} published acyclic npm packages and ${EXECUTABLE_RFC_RULE_COUNT} executable RFC rules (${LATEST_RFC_MANIFEST_VERSION}) enforced deterministically in CI.`,
+    ]),
+    metrics: Object.freeze([
+      { value: '20M+ Viewers', label: '14+ Smart TV & Console Targets' },
+      { value: `${TOTAL_PUBLISHED_PACKAGES} Packages`, label: 'Published Acyclic npm DAG' },
+      { value: `${EXECUTABLE_RFC_RULE_COUNT} Rules`, label: `${ACTIVE_RFC_COUNT} Executable RFCs (${LATEST_RFC_MANIFEST_VERSION})` },
+      { value: '~$140K-$306K/yr', label: '10-12 Eng Org Velocity & Cloud ROI' },
+    ]),
+    assumptionNote: 'Select any stakeholder role tab above to tailor the portfolio view, or return to Default at any time.',
+  },
   {
     id: 'designer',
     tabLabel: 'Product Designer',
@@ -49,12 +74,12 @@ export const ROLE_PERSPECTIVES: ReadonlyArray<RolePerspectiveEntry> = Object.fre
     bullets: Object.freeze([
       'Pure (DeviceContext, ContainerDimensions) Display Matrix with toggleable strictBinding and 0 -> 1 scale overrides.',
       'Authored in maximum-strict TypeScript; configurably governs repos across a continuous [0, 1] typing topology across Web, Python, C#/ASP.NET, and C++.',
-      '66 zero-framework Web Components (<=35 KB core shell, <=210 KB TV cap) plus Shaka ABR playback and 14+ target adapters.',
+      `${OPENCLIENT_CUSTOM_ELEMENT_COUNT} zero-framework Web Components (<=35 KB core shell, <=240 KB TV cap) plus Shaka ABR playback and 14+ target adapters.`,
       `${EXECUTABLE_RFC_RULE_COUNT} executable AST, AI-stub, coverage, PR/ticket-sync & DAG rules across ${ACTIVE_RFC_COUNT} versioned RFCs (${LATEST_RFC_MANIFEST_VERSION}).`,
     ]),
     metrics: Object.freeze([
       { value: '[0, 1] Scale', label: 'Configurable Typing Topology' },
-      { value: '66 WCs', label: '<=210 KB Smart TV Cap' },
+      { value: `${OPENCLIENT_CUSTOM_ELEMENT_COUNT} WCs`, label: '<=240 KB Smart TV Cap' },
       { value: `${EXECUTABLE_RFC_RULE_COUNT} Rules`, label: `${ACTIVE_RFC_COUNT} Executable RFCs (${LATEST_RFC_MANIFEST_VERSION})` },
       { value: '0 Cycles', label: 'Acyclic Dependency DAG' },
     ]),
@@ -86,14 +111,14 @@ export const ROLE_PERSPECTIVES: ReadonlyArray<RolePerspectiveEntry> = Object.fre
     headline: 'Measurable cloud & CI savings, zero vendor lock-in, and regulated enterprise portability.',
     bullets: Object.freeze([
       'Conservative ROI rollup: ~$31.8K-$70K/yr governance & UX savings plus ~$108K-$236K/yr Build-Once CI/PaaS savings.',
-      'One byte-identical SHA-256 bundle deploys unchanged to GCP Firebase Hosting Spark ($0/mo), AWS S3/CloudFront, Cloudflare Pages, Netlify, or offline file://.',
-      'Regulated compliance proven across HIPAA Private AWS (DynamoDB LeadingKeys ABAC) and GovCloud IL4/5 air-gapped SCIF.',
+      'One byte-identical SHA-256 bundle deploys unchanged across static edge CDNs ($0/mo floor), private origin gates, sovereign enclaves, or offline file://.',
+      'Regulated compliance proven across HIPAA Multi-Tenant Row-Prefix ABAC and Sovereign IL4/5 air-gapped SCIF deployments.',
       'Enterprise track record: Sony 20M-viewer TV unification, J.P. Morgan CIB global PnL engine, and Home Depot / Blinds.com.',
     ]),
     metrics: Object.freeze([
       { value: '~$31.8K-$70K/yr', label: 'Governance & UX Savings' },
       { value: '~$108K-$236K/yr', label: 'Build-Once CI/PaaS ROI' },
-      { value: '0 Lock-In', label: 'HIPAA / GovCloud / Air-Gap' },
+      { value: '0 Lock-In', label: 'HIPAA / Sovereign / Air-Gap' },
       { value: '20M+ Viewers', label: 'Sony, JPM & Home Depot' },
     ]),
     assumptionNote: 'Baseline: 10-12 engineer org at $100/hr blended rate vs. managed PaaS seats and per-env CI rebuilds.',
@@ -102,15 +127,15 @@ export const ROLE_PERSPECTIVES: ReadonlyArray<RolePerspectiveEntry> = Object.fre
     id: 'founder',
     tabLabel: 'Founder / CEO',
     roleTitle: 'Founder & CEO · Capital Efficiency & Speed',
-    headline: 'Launch regulated products fast on a $0–$1/mo multi-cloud floor instead of burning runway on PaaS lock-in.',
+    headline: 'Launch regulated products fast on a $0–$1/mo cloud-agnostic floor instead of burning runway on PaaS lock-in.',
     bullets: Object.freeze([
-      'Start on GCP Firebase Hosting Spark ($0/mo) or a $0.05–$1.50/mo private AWS HIPAA floor instead of $2.5K–$4.5K/mo enterprise PaaS tiers before scale.',
+      'Start on a $0/mo static edge CDN floor or a $0.05–$1.50/mo private cloud HIPAA residency floor instead of $2.5K–$4.5K/mo enterprise PaaS tiers before scale.',
       'Ship Web, Mobile, and Smart TVs from one shared core without hiring separate platform squads or rewriting later.',
       'Deterministic AI guardrails (RFC-004) let small teams multiply output with coding agents without silent tech debt.',
       'Proven 0-to-1 builder: Funimation Discord Rich Presence, Care Advisors healthcare platform, and Blinds.com pricing tools.',
     ]),
     metrics: Object.freeze([
-      { value: '$0 / $1/mo', label: 'GCP Spark / AWS BAA Floor' },
+      { value: '$0 – $1/mo', label: 'Static Edge / Private Cloud Floor' },
       { value: '1 Shared Core', label: 'Web, Mobile & Smart TV' },
       { value: '~$140K-$306K/yr', label: 'Combined Runway Saved' },
       { value: '0 Vendor Lock', label: 'Move Clouds Anytime' },

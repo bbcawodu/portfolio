@@ -46,7 +46,7 @@ export function renderRolePerspectivesHtml(): string {
         <details class="perspective-disclosure" id="role-perspectives" data-glossary-skip="true" aria-label="Role-Perspective Deep Dive Switcher">
           <summary class="perspective-summary">
             <span class="perspective-summary-left">
-              <span class="perspective-summary-title">6-Role Stakeholder Deep Dive</span>
+              <span class="perspective-summary-title">Stakeholder Role Deep Dive</span>
               <span id="perspective-active-role" class="perspective-role-badge">${escapeHtml(initialEntry.tabLabel)}</span>
               <span id="perspective-summary-headline" class="perspective-summary-headline">${escapeHtml(initialEntry.headline)}</span>
             </span>

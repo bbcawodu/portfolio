@@ -18,16 +18,16 @@ import {
 } from '../data/index.ts';
 import { PORTFOLIO_ICONS } from './icons.ts';
 
-/** Renders a 1-click live AWS KMS JWKS verification banner for the deployed Node.js 24 Security Plane. */
+/** Renders a 1-click live JWKS verification banner for the deployed Zero-Trust Security Plane. */
 export function renderLiveAwsJwksBarHtml(): string {
   return `
-    <div class="jwks-bar" aria-label="Live AWS Security Plane Verification">
+    <div class="jwks-bar" aria-label="Live Zero-Trust Security Plane Verification">
       <div class="jwks-copy">
-        <span class="sys-tag">Live Proof · Provider-Agnostic Security Plane (AWS Node.js 24 ARM64 us-east-1)</span>
-        <div class="jwks-title">Verify Deployed AWS KMS <abbr title="Elliptic Curve Digital Signature Algorithm on P-256">ES256</abbr> Public Key (<abbr title="JSON Web Key Set">JWKS</abbr>)</div>
-        <div id="aws-jwks-status" class="jwks-status" role="status" aria-live="polite">Click to fetch live <code>/.well-known/jwks.json</code> directly from deployed AWS API Gateway.</div>
+        <span class="sys-tag">Live Proof · Provider-Agnostic Zero-Trust Security Plane (CryptographicKmsPort)</span>
+        <div class="jwks-title">Verify Deployed Hardware KMS <abbr title="Elliptic Curve Digital Signature Algorithm on P-256">ES256</abbr> Public Key (<abbr title="JSON Web Key Set">JWKS</abbr>)</div>
+        <div id="aws-jwks-status" class="jwks-status" role="status" aria-live="polite">Click to fetch live <code>/.well-known/jwks.json</code> directly from the deployed zero-trust security plane ingress.</div>
       </div>
-      <button id="btn-verify-aws-jwks" class="btn primary" type="button">${PORTFOLIO_ICONS.shield} Verify Live AWS KMS Key</button>
+      <button id="btn-verify-aws-jwks" class="btn primary" type="button">${PORTFOLIO_ICONS.shield} Verify Live ES256 JWKS Key</button>
     </div>
   `;
 }
@@ -111,7 +111,7 @@ export function renderToolingAndRoiHtml(): string {
       <div class="jwks-copy">
         <span class="sys-tag">Measured Multi-Repo Proof · Dogfooded Across 7 Public Repositories &amp; 9 Live Origins</span>
         <div class="jwks-title"><span data-live-stat="npm-total">${TOTAL_PUBLISHED_PACKAGES}</span> Acyclic npm Packages · ${OPENCLIENT_CUSTOM_ELEMENT_COUNT} Web Components · <span data-live-stat="rfc-rules">${EXECUTABLE_RFC_RULE_COUNT}</span> Executable Rules (<span data-live-stat="rfc-version">${escapeHtml(LATEST_RFC_MANIFEST_VERSION)}</span>)</div>
-        <div class="jwks-status">Every post-mortem (PM-001–PM-00${POST_MORTEM_COUNT}) ratchets into deterministic RFC-001..00${ACTIVE_RFC_COUNT} CI gates, enforcing 0 circular imports, $0/mo GCP Firebase Spark hosting, and a $0.05–$1.50/mo AWS security floor.</div>
+        <div class="jwks-status">Every post-mortem (PM-001–PM-00${POST_MORTEM_COUNT}) ratchets into deterministic RFC-001..00${ACTIVE_RFC_COUNT} CI gates, enforcing 0 circular imports, a $0/mo cloud-agnostic static hosting floor, and a $0.05–$1.50/mo zero-trust serverless security floor.</div>
       </div>
     </div>
   `;

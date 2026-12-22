@@ -26,7 +26,7 @@ function makePkg(
   return { name, version, valueLabel, npmUrl: npmPackageUrl(name), githubUrl, summary };
 }
 
-/** All published packages in the `@build-once-spa/*` edge delivery, AWS CDK & governance suite. */
+/** All published packages in the `@build-once-spa/*` cloud-agnostic edge delivery, IaC & governance suite. */
 export const BUILD_ONCE_PACKAGES: ReadonlyArray<PublishedNpmPackage> = Object.freeze([
   makePkg('@build-once-spa/governance', '0.1.12',
     'Parameterized .ts/.json config, RFC-001/005 gates, deterministic 5-state Delivery FSM (auto-reopen on prod failure) & AI agent verification.',
@@ -44,8 +44,8 @@ export const BUILD_ONCE_PACKAGES: ReadonlyArray<PublishedNpmPackage> = Object.fr
     'Vue 3 plugin, composable & Vue Router base-path helper.',
     'Vue 3 Runtime Subpath Routing', `${BUILD_ONCE_REPO}/tree/main/packages/vue-adapter`),
   makePkg('@build-once-spa/cdk-spa-preview', '0.1.1',
-    'AWS CDK v2 construct for private S3 OAC + CloudFront JS 2.0 PR previews & canary routing.',
-    'Private AWS Previews ($8/mo vs PaaS)', `${BUILD_ONCE_REPO}/tree/main/packages/cdk-spa-preview`),
+    'Optional AWS IaC adapter implementing SpaHostingPort private origin previews & canary routing.',
+    'Optional AWS Preview Adapter ($8/mo)', `${BUILD_ONCE_REPO}/tree/main/packages/cdk-spa-preview`),
   makePkg('@build-once-spa/deploy-cli', '0.3.0',
     'CI-agnostic CLI for version.json stamping, static host adapters & post-deploy live Chromium regression with CDN retry polling.',
     'SHA Stamp & Post-Deploy Live Verify', `${BUILD_ONCE_REPO}/tree/main/packages/deploy-cli`),
@@ -59,10 +59,10 @@ export const BUILD_ONCE_PACKAGES: ReadonlyArray<PublishedNpmPackage> = Object.fr
 
 /** All published packages in the `@openwebclient/*` living-room & zero-framework UI suite. */
 export const OPENCLIENT_PACKAGES: ReadonlyArray<PublishedNpmPackage> = Object.freeze([
-  makePkg('shared-browser-client-components', '0.1.17',
-    'Root convenience entry exporting all 66 Web Components, media engines & legacy ES2017 builds.',
+  makePkg('shared-browser-client-components', '0.1.18',
+    'Root convenience entry exporting all 72 Web Components, media engines & legacy ES2017 builds.',
     'All-In-One Living-Room Bundle', OPENCLIENT_REPO),
-  makePkg('@openwebclient/all', '0.1.17',
+  makePkg('@openwebclient/all', '0.1.18',
     'Unified umbrella re-exporting all @openwebclient/* packages and COMPONENT_REGISTRY.',
     'Scoped Umbrella Re-Export', `${OPENCLIENT_REPO}/tree/main/packages/all`),
   makePkg('@openwebclient/core', '0.1.8',
@@ -92,16 +92,16 @@ export const OPENCLIENT_PACKAGES: ReadonlyArray<PublishedNpmPackage> = Object.fr
   makePkg('@openwebclient/media-books', '0.1.8',
     'Zero-dependency binary CBZ/EPUB/PDF archive decoders with ZIP-slip protection.',
     'Comics, Manga & E-Book Archive Decoders', `${OPENCLIENT_REPO}/tree/main/packages/media-books`),
-  makePkg('@openwebclient/ui-kit', '0.1.14',
+  makePkg('@openwebclient/ui-kit', '0.1.15',
     'BaseElement, theme engine, adaptive top-bar/rail/drawer nav, Cold-Start UX primitives & DevTools overlay.',
     'Zero-Framework Design System & Nav Shell', `${OPENCLIENT_REPO}/tree/main/packages/ui-kit`),
-  makePkg('@openwebclient/ui-player', '0.1.11',
+  makePkg('@openwebclient/ui-player', '0.1.12',
     'Zero-iframe <sbc-video-player>, live subtitle tracks, universal <sbc-source-launcher>, skip button & QoS HUD.',
     'Cinema Video Player & QoS HUD', `${OPENCLIENT_REPO}/tree/main/packages/ui-player`),
-  makePkg('@openwebclient/ui-catalog', '0.1.13',
+  makePkg('@openwebclient/ui-catalog', '0.1.14',
     'Full-bleed cinema hero, borderless scrim carousels, virtualized TV recycler rail, search & auth/paywall flows.',
     'Cinema Hero, Rails & Discovery UI', `${OPENCLIENT_REPO}/tree/main/packages/ui-catalog`),
-  makePkg('@openwebclient/ui-ecosystem', '0.1.12',
+  makePkg('@openwebclient/ui-ecosystem', '0.1.13',
     'Live TV IPTV M3U guide, SyncPlay room, Music hub, Comics/Manga reader & Admin console.',
     'Live TV, SyncPlay, Music & Reader Hubs', `${OPENCLIENT_REPO}/tree/main/packages/ui-ecosystem`),
 ]);

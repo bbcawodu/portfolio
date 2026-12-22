@@ -11,17 +11,17 @@ export function bindAwsJwksProbe(
 
   btn.addEventListener('click', () => {
     btn.disabled = true;
-    btn.textContent = 'Probing AWS us-east-1...';
+    btn.textContent = 'Probing live JWKS ingress...';
     statusEl.className = 'jwks-status';
-    statusEl.textContent = 'Requesting /.well-known/jwks.json from live AWS API Gateway...';
+    statusEl.textContent = 'Requesting /.well-known/jwks.json from live zero-trust security plane ingress...';
 
     void verifyAwsJwks().then((res) => {
       btn.disabled = false;
-      btn.textContent = res.ok ? '↻ Re-Verify Live AWS KMS Key' : '↻ Retry Live AWS Check';
+      btn.textContent = res.ok ? '↻ Re-Verify Live ES256 JWKS Key' : '↻ Retry Live JWKS Check';
 
       if (res.ok) {
         statusEl.className = 'jwks-status ok';
-        statusEl.textContent = `✓ Live AWS HTTP 200 · ${res.latencyMs}ms · ${res.keyCount} active key(s) · kid=${res.kid ?? 'n/a'} · ${res.kty ?? 'EC'} ${res.crv ?? 'P-256'} (${res.alg ?? 'ES256'})`;
+        statusEl.textContent = `✓ Live JWKS HTTP 200 · ${res.latencyMs}ms · ${res.keyCount} active key(s) · kid=${res.kid ?? 'n/a'} · ${res.kty ?? 'EC'} ${res.crv ?? 'P-256'} (${res.alg ?? 'ES256'})`;
         return;
       }
 

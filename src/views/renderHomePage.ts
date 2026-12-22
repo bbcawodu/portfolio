@@ -111,7 +111,7 @@ export function renderHomePage(basePath: string, isFile: boolean): string {
           <a class="guide-card" href="${href('systems')}" data-route-id="systems">
             <span class="sys-tag">For Architects &amp; Technical Reviewers</span>
             <h3>Live Interactive Systems &amp; Demos →</h3>
-            <p>Click through the Healthcare/<abbr title="Health Insurance Portability and Accountability Act — US healthcare data privacy standard">HIPAA</abbr> <abbr title="Attribute-Based Access Control — database-level tenant isolation">ABAC</abbr> Simulator, GovCloud 4-Enclave <abbr title="Full-Motion Video — frame-accurate flight-test video & sensor telemetry">FMV</abbr> Console, and Smart TV Media App.</p>
+            <p>Click through the Healthcare/<abbr title="Health Insurance Portability and Accountability Act — US healthcare data privacy standard">HIPAA</abbr> <abbr title="Attribute-Based Access Control — infrastructure-level tenant isolation">ABAC</abbr> Simulator, Sovereign 4-Enclave <abbr title="Full-Motion Video — frame-accurate flight-test video & sensor telemetry">FMV</abbr> Console, and Smart TV Media App.</p>
           </a>
           <a class="guide-card" href="${href('tooling')}" data-route-id="tooling">
             <span class="sys-tag">For Platform &amp; Infra Engineers</span>

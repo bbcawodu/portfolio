@@ -1,5 +1,12 @@
 import { escapeHtml } from '@openwebclient/ui-kit/dom-utils';
-import { ACTIVE_RFC_COUNT, EXECUTABLE_RFC_RULE_COUNT, TOTAL_PUBLISHED_PACKAGES } from '../data/index.ts';
+import {
+  ACTIVE_RFC_COUNT,
+  BUILD_ONCE_PACKAGE_COUNT,
+  EXECUTABLE_RFC_RULE_COUNT,
+  OPENCLIENT_CUSTOM_ELEMENT_COUNT,
+  OPENCLIENT_PACKAGE_COUNT,
+  TOTAL_PUBLISHED_PACKAGES,
+} from '../data/index.ts';
 import {
   ECOSYSTEM_TOPOLOGY_STAGES,
   STREAMING_UNIFICATION_STAGES,
@@ -76,18 +83,18 @@ export function renderStreamingUnificationDiagramHtml(): string {
   `;
 }
 
-/** Inline SVG and mobile-stacked diagram illustrating the 4-layer acyclic open-source & zero-trust AWS ecosystem. */
+/** Inline SVG and mobile-stacked diagram illustrating the 4-layer acyclic cloud-agnostic & zero-trust ecosystem. */
 export function renderEcosystemTopologyDiagramHtml(): string {
   return `
-    <figure class="arch-diagram-card reveal" aria-label="4-Layer Open-Source and AWS Zero-Trust Ecosystem Diagram">
+    <figure class="arch-diagram-card reveal" aria-label="4-Layer Cloud-Agnostic Delivery and Zero-Trust Ecosystem Diagram">
       <div class="arch-diagram-head">
         <div>
           <span class="sys-tag">Live Open-Source Topology · Strict Acyclic DAG (0 Circular Deps)</span>
-          <h3>From Executable RFCs to Multi-Cloud Delivery &amp; Zero-Trust AWS Serverless</h3>
+          <h3>From Executable RFCs to Cloud-Agnostic Edge Delivery &amp; Zero-Trust Security</h3>
         </div>
         <span class="arch-badge">${TOTAL_PUBLISHED_PACKAGES} npm Packages · ${EXECUTABLE_RFC_RULE_COUNT} RFC Rules</span>
       </div>
-      <svg class="arch-svg" width="1060" height="228" viewBox="0 0 1060 228" role="img" aria-label="Diagram showing 4-layer DAG from Engineering RFCs through Build-Once-SPA Platform and OpenClient Web Components to Live Apps and AWS Zero-Trust Security Plane">
+      <svg class="arch-svg" width="1060" height="228" viewBox="0 0 1060 228" role="img" aria-label="Diagram showing 4-layer DAG from Engineering RFCs through Build-Once-SPA Platform and OpenClient Web Components to 7 Live Apps and Zero-Trust Security Plane">
         <defs>
           <marker id="arrow-cyan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
             <path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8" />
@@ -105,21 +112,21 @@ export function renderEcosystemTopologyDiagramHtml(): string {
 
         <rect x="276" y="22" width="244" height="184" rx="12" fill="#13151e" stroke="rgba(56,189,248,0.45)" />
         <text x="292" y="48" fill="#38bdf8" font-size="10" font-family="ui-monospace,monospace" font-weight="700">LAYER 0 · PLATFORM</text>
-        <text x="292" y="74" fill="#f8fafc" font-size="13" font-weight="700">@build-once-spa/* (8)</text>
+        <text x="292" y="74" fill="#f8fafc" font-size="13" font-weight="700">@build-once-spa/* (${BUILD_ONCE_PACKAGE_COUNT})</text>
         <text x="292" y="100" fill="#94a3b8" font-size="11">• Runtime Base-Path &amp; Vite</text>
-        <text x="292" y="120" fill="#94a3b8" font-size="11">• AWS CDK + Cloudflare R2</text>
-        <text x="292" y="140" fill="#94a3b8" font-size="11">• Governance CLI + App Auth</text>
+        <text x="292" y="120" fill="#94a3b8" font-size="11">• Cloud-Agnostic IaC Ports</text>
+        <text x="292" y="140" fill="#94a3b8" font-size="11">• Governance &amp; Agentic CLI</text>
         <text x="292" y="176" fill="#6ee7b7" font-size="10" font-family="ui-monospace,monospace">1 SHA: Root / Subpath / file://</text>
 
         <line x1="525" y1="114" x2="553" y2="114" stroke="#38bdf8" stroke-width="2" marker-end="url(#arrow-cyan)" />
 
         <rect x="558" y="22" width="232" height="184" rx="12" fill="#13151e" stroke="rgba(16,185,129,0.45)" />
         <text x="574" y="48" fill="#6ee7b7" font-size="10" font-family="ui-monospace,monospace" font-weight="700">LAYER 1 · CLIENT CORE</text>
-        <text x="574" y="74" fill="#f8fafc" font-size="13" font-weight="700">@openwebclient/* (15)</text>
-        <text x="574" y="100" fill="#94a3b8" font-size="11">• 66 Zero-Framework WCs</text>
+        <text x="574" y="74" fill="#f8fafc" font-size="13" font-weight="700">@openwebclient/* (${OPENCLIENT_PACKAGE_COUNT})</text>
+        <text x="574" y="100" fill="#94a3b8" font-size="11">• ${OPENCLIENT_CUSTOM_ELEMENT_COUNT} Zero-Framework WCs</text>
         <text x="574" y="120" fill="#94a3b8" font-size="11">• Shaka HLS/DASH + LRUD</text>
-        <text x="574" y="140" fill="#94a3b8" font-size="11">• &lt;= 210 KB TV Cap</text>
-        <text x="574" y="176" fill="#6ee7b7" font-size="10" font-family="ui-monospace,monospace">0.00 CLS · 60 Test Suites</text>
+        <text x="574" y="140" fill="#94a3b8" font-size="11">• &lt;= 240 KB TV Cap</text>
+        <text x="574" y="176" fill="#6ee7b7" font-size="10" font-family="ui-monospace,monospace">0.00 CLS · 62+ Test Suites</text>
 
         <line x1="795" y1="114" x2="823" y2="114" stroke="#38bdf8" stroke-width="2" marker-end="url(#arrow-cyan)" />
 
@@ -127,10 +134,10 @@ export function renderEcosystemTopologyDiagramHtml(): string {
         <text x="844" y="42" fill="#f8fafc" font-size="10" font-family="ui-monospace,monospace" font-weight="700">LAYER 2 · PRODUCTION</text>
         <text x="844" y="68" fill="#e2e8f0" font-size="11.5" font-weight="600">• Media Composer (7 Targets)</text>
         <text x="844" y="92" fill="#e2e8f0" font-size="11.5" font-weight="600">• HIPAA ABAC &amp; Defense FMV</text>
-        <text x="844" y="116" fill="#e2e8f0" font-size="11.5" font-weight="600">• Security Plane (us-east-1)</text>
-        <text x="844" y="144" fill="#94a3b8" font-size="10.5">KMS ES256 · LeadingKeys ABAC</text>
+        <text x="844" y="116" fill="#e2e8f0" font-size="11.5" font-weight="600">• Zero-Trust Security Plane</text>
+        <text x="844" y="144" fill="#94a3b8" font-size="10.5">KMS ES256 · Row-Prefix ABAC</text>
         <text x="844" y="164" fill="#94a3b8" font-size="10.5">OAuth 2.1 · 0 NAT Gateways</text>
-        <text x="844" y="190" fill="#d4a843" font-size="10" font-family="ui-monospace,monospace">5 Live Sites · 200 OK</text>
+        <text x="844" y="190" fill="#d4a843" font-size="10" font-family="ui-monospace,monospace">9 Live Origins · 200 OK</text>
       </svg>
       ${renderStackedFlowHtml(ECOSYSTEM_TOPOLOGY_STAGES)}
     </figure>

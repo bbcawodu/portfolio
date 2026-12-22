@@ -135,7 +135,7 @@ function buildInteractHarnessHtml(route: string, width: number, height: number):
     let perspectiveAfterEnd = null;
     let perspectiveBadgeAfterEnd = null;
     let perspectiveVisibleAfterEnd = 0;
-    if (pTabs.length === 6) {
+    if (pTabs.length === 7) {
       pTabs[0].focus();
       pTabs[0].dispatchEvent(new w.KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
       const afterArrow = d.querySelector('button[data-perspective-tab][aria-selected="true"]');
@@ -699,10 +699,10 @@ describe('Portfolio Live Headless Browser Multi-Page & Subpath E2E (RFC-001 §10
       assert.equal(dMetrics.previewImgsAllEager, true, 'System preview card images must all use loading="eager"');
       assert.equal(dMetrics.wtAfterEnd, 'composer', 'Walkthrough tablist must jump to final step on End key');
       assert.equal(dMetrics.wtActivePanel, 'composer', 'Walkthrough panel must switch to composer step');
-      assert.equal(dMetrics.perspectiveTabCount, 6, 'Role-Perspective switcher must expose all 6 stakeholder roles');
-      assert.equal(dMetrics.perspectiveCollapsedByDefault, true, '6-Role Stakeholder Deep Dive must be collapsed by default');
+      assert.equal(dMetrics.perspectiveTabCount, 7, 'Role-Perspective switcher must expose Default + all 6 stakeholder roles');
+      assert.equal(dMetrics.perspectiveCollapsedByDefault, true, 'Stakeholder Role Deep Dive must be collapsed by default');
       assert.equal(dMetrics.perspectiveInitialVisibleCount, 1, 'Role-Perspective switcher must display strictly 1 panel at a time');
-      assert.equal(dMetrics.perspectiveAfterArrowRight, 'engineer', 'Role-Perspective tablist must advance to engineer on ArrowRight');
+      assert.equal(dMetrics.perspectiveAfterArrowRight, 'designer', 'Role-Perspective tablist must advance from default to designer on ArrowRight');
       assert.equal(dMetrics.perspectiveAfterEnd, 'researcher', 'Role-Perspective tablist must jump to researcher on End key');
       assert.equal(dMetrics.perspectiveBadgeAfterEnd, 'Academic / CS Researcher', 'Summary role badge must sync on tab selection');
       assert.equal(dMetrics.perspectiveVisibleAfterEnd, 1, 'Role-Perspective switcher must keep only 1 panel visible after switching');
@@ -876,6 +876,22 @@ describe('Portfolio Live Headless Browser Multi-Page & Subpath E2E (RFC-001 §10
         return document.querySelector('button[data-perspective-tab][aria-selected="true"]')?.getAttribute('data-perspective-tab') ?? null;
       })()`);
       assert.equal(lensSystemsTab, 'researcher', 'Persisted ?lens=researcher must auto-select Academic / CS Researcher on /systems');
+
+      const resetToDefault = await cdp.evalJson<{ systemsTab: string | null; searchAfterReset: string; homeHeroLens: string | null }>(`(() => {
+        const disc = document.querySelector('#role-perspectives');
+        if (disc instanceof HTMLDetailsElement) disc.open = true;
+        const defTab = document.querySelector('button[data-perspective-tab="default"]');
+        if (defTab instanceof HTMLElement) defTab.click();
+        const systemsTab = document.querySelector('button[data-perspective-tab][aria-selected="true"]')?.getAttribute('data-perspective-tab') ?? null;
+        const searchAfterReset = location.search;
+        const homeLink = document.querySelector('a[data-route-id="home"]');
+        if (homeLink instanceof HTMLElement) homeLink.click();
+        const homeHeroLens = document.querySelector('button[data-hero-lens][aria-selected="true"]')?.getAttribute('data-hero-lens') ?? null;
+        return { systemsTab, searchAfterReset, homeHeroLens };
+      })()`);
+      assert.equal(resetToDefault.systemsTab, 'default', 'Selecting Default in persistent role switcher on /systems must activate default tab');
+      assert.equal(resetToDefault.searchAfterReset, '', 'Selecting Default must clear ?lens= query parameter');
+      assert.equal(resetToDefault.homeHeroLens, 'default', 'Navigating back to / after selecting Default must sync Home hero lens to default');
       assert.deepEqual(cdp.consumeErrors(), [], 'Zero-FOUC hydration & navigation must emit 0 console/page errors');
     } finally {
       await cdp.close();

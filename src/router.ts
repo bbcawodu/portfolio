@@ -33,7 +33,7 @@ export const PORTFOLIO_PAGES: ReadonlyArray<PortfolioPageMeta> = Object.freeze([
     path: '/systems',
     navLabel: 'Systems',
     title: 'Open-Source Systems & Live Demos — Bradley Awodu',
-    summary: 'Live interactive consoles across Streaming/Smart TV, Healthcare/HIPAA, GovCloud & Security.',
+    summary: 'Live interactive consoles across Streaming/Smart TV, Healthcare/HIPAA, Sovereign Air-Gap & Security.',
   },
   {
     id: 'tooling',

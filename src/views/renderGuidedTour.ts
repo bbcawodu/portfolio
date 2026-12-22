@@ -19,8 +19,8 @@ export const GUIDED_TOUR_STEPS: ReadonlyArray<GuidedTourStep> = Object.freeze([
   },
   {
     id: 'jwks',
-    label: "2. Click 'Verify Live AWS KMS Key'",
-    why: 'Fetch a live AWS cryptographic key.',
+    label: "2. Click 'Verify Live ES256 JWKS Key'",
+    why: 'Fetch a live asymmetric cryptographic key.',
   },
   {
     id: 'inspector',

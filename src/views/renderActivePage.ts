@@ -54,7 +54,7 @@ export function renderActivePageBody(
       <div class="wrap">
         <div class="section-kicker">Selected Open-Source Systems &amp; Live Production Demos</div>
         <h1>Architecture you can run right now.</h1>
-        <p class="section-intro">Every system below is MIT open source, governed by executable RFCs, and verified with unit, wire-protocol, AWS CDK, and headless Chromium suites. Authored in maximum-strict TypeScript; configurably governs repositories across a continuous [0, 1] typing topology from dynamic/legacy to maximum-strict across Web, Python, C#/ASP.NET, and C++.</p>
+        <p class="section-intro">Every system below is MIT open source, governed by executable RFCs, and verified with unit, wire-protocol, IaC policy, and headless Chromium suites. Authored in maximum-strict TypeScript; configurably governs repositories across a continuous [0, 1] typing topology from dynamic/legacy to maximum-strict across Web, Python, C#/ASP.NET, and C++.</p>
         ${renderGuidedTourHtml('systems')}
         ${renderEcosystemTopologyDiagramHtml()}
         ${renderExecutiveWalkthroughHtml(basePath)}
@@ -62,7 +62,7 @@ export function renderActivePageBody(
           <button type="button" role="tab" tabindex="0" aria-selected="true" class="filter-btn active" data-filter="all">All (${countSystemsInCategory('all')})</button>
           <button type="button" role="tab" tabindex="-1" aria-selected="false" class="filter-btn" data-filter="streaming">Streaming &amp; TV (${countSystemsInCategory('streaming')})</button>
           <button type="button" role="tab" tabindex="-1" aria-selected="false" class="filter-btn" data-filter="healthcare">Healthcare &amp; Bio (${countSystemsInCategory('healthcare')})</button>
-          <button type="button" role="tab" tabindex="-1" aria-selected="false" class="filter-btn" data-filter="defense">Defense / GovCloud (${countSystemsInCategory('defense')})</button>
+          <button type="button" role="tab" tabindex="-1" aria-selected="false" class="filter-btn" data-filter="defense">Defense / Air-Gap (${countSystemsInCategory('defense')})</button>
           <button type="button" role="tab" tabindex="-1" aria-selected="false" class="filter-btn" data-filter="edge">Edge &amp; Build-Once (${countSystemsInCategory('edge')})</button>
           <button type="button" role="tab" tabindex="-1" aria-selected="false" class="filter-btn" data-filter="security">Security (${countSystemsInCategory('security')})</button>
           <button type="button" role="tab" tabindex="-1" aria-selected="false" class="filter-btn" data-filter="systems">Systems &amp; Finance (${countSystemsInCategory('systems')})</button>

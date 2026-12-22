@@ -16,25 +16,26 @@ export const PORTFOLIO_GLOSSARY_TERMS: ReadonlyArray<PortfolioGlossaryEntry> = O
     plainLanguage: 'A web app compiled once whose asset paths resolve at runtime, so one verified bundle runs at /, /previews/pr-42/, hospital subpaths, or local file:// with zero rebuilds.',
   },
   {
-    term: 'S3 OAC',
-    formalExpansion: 'Amazon S3 Origin Access Control',
-    plainLanguage: 'Keeps static web files in a private AWS storage bucket that only your CloudFront CDN can read — never exposed publicly.',
+    term: 'Private Origin Gate',
+    formalExpansion: 'Origin Access Control / Signed Edge Ingress',
+    plainLanguage: 'Keeps static web files in private object storage that only an authenticated CDN edge can read — never exposed publicly, portable across cloud storage and edge providers.',
+    aliases: ['OAC'],
   },
   {
     term: 'NAT Gateway',
     formalExpansion: 'Network Address Translation Gateway',
-    plainLanguage: 'A fixed-cost cloud network router (~$32–$45/mo per zone before data charges) that serverless S3 + CloudFront + DynamoDB architectures eliminate completely.',
+    plainLanguage: 'A fixed-cost cloud network router (~$32–$45/mo per zone before data charges) that serverless object storage, CDN edge, and managed KV architectures eliminate completely.',
   },
   {
-    term: 'IAM LeadingKeys (ABAC)',
-    formalExpansion: 'AWS Attribute-Based Access Control on DynamoDB Partition Keys',
-    plainLanguage: 'Locks each caller session at the AWS infrastructure layer to one tenant prefix (e.g. TENANT#hospital-north), blocking cross-tenant reads even if application code has a bug.',
+    term: 'Row-Prefix ABAC',
+    formalExpansion: 'Infrastructure-Enforced Tenant Partition Isolation',
+    plainLanguage: 'Locks each caller session at the storage-policy layer to one tenant prefix (e.g. TENANT#hospital-north), blocking cross-tenant reads even if application code has a bug — portable across cloud KV partition policies, Firestore rules, and SQL RLS.',
     aliases: ['ABAC', 'LeadingKeys'],
   },
   {
-    term: 'JWKS & KMS ES256',
-    formalExpansion: 'JSON Web Key Set & AWS Key Management Service Elliptic-Curve Signing',
-    plainLanguage: 'Public verification keys paired with hardware-backed AWS private keys that never leave KMS, letting edge services verify tokens without storing secrets in app servers.',
+    term: 'JWKS & Hardware KMS ES256',
+    formalExpansion: 'JSON Web Key Set & Hardware-Backed Elliptic-Curve Signing',
+    plainLanguage: 'Public verification keys paired with hardware-backed asymmetric private keys that never leave KMS, letting edge services verify tokens without storing secrets in app servers.',
     aliases: ['JWKS', 'KMS'],
   },
   {
@@ -70,7 +71,7 @@ export const PORTFOLIO_GLOSSARY_TERMS: ReadonlyArray<PortfolioGlossaryEntry> = O
   {
     term: 'HIPAA BAA',
     formalExpansion: 'Health Insurance Portability and Accountability Act Business Associate Agreement',
-    plainLanguage: 'Legal compliance contract required whenever healthcare patient data touches a vendor — hosting inside your own private AWS account avoids expensive third-party PaaS BAA markups.',
+    plainLanguage: 'Legal compliance contract required whenever healthcare patient data touches a vendor — hosting inside your own private cloud account avoids expensive third-party PaaS BAA markups.',
     aliases: ['HIPAA'],
   },
   {
