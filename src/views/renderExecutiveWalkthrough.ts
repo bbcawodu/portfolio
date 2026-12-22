@@ -25,7 +25,7 @@ const WALKTHROUGH_STEPS: ReadonlyArray<ExecutiveWalkthroughStep> = Object.freeze
       'Start in Sky-High Super-Admin seeing all hospitals in one DynamoDB table, drop into an isolated hospital coordinator role, and click Attempt Cross-Tenant Read to watch dynamodb:LeadingKeys deny neighboring partitions even if app code had a bug.',
     proofPoints: ['7-probe automated IAM boundary suite', 'Live Web Crypto SHA-256 across 4 subpaths', '$0.05–$1.50/mo AWS floor'],
     image: 'previews/clinical-portal.jpg',
-    liveUrl: 'https://build-once-spa.github.io/Build-Once-SPA-Platform/',
+    liveUrl: 'https://build-once-spa-platform.web.app/',
     ctaLabel: 'Open Clinical Portal ↗',
   },
   {
@@ -38,7 +38,7 @@ const WALKTHROUGH_STEPS: ReadonlyArray<ExecutiveWalkthroughStep> = Object.freeze
       'Watch one byte-identical SHA-256 artifact promote across NIPR Dev, GovCloud IL4/5 previews (HTTP 403 gated), air-gapped SCIF, and offline file:// alongside a zero-iframe 24fps Daylight/FLIR telemetry console.',
     proofPoints: ['0 rebuilds across 4 security tiers', '0 external egress / 0 iframes', 'Frame-accurate (-1/+1) JSON debrief export'],
     image: 'previews/defense-fmv.jpg',
-    liveUrl: 'https://build-once-spa.github.io/Build-Once-SPA-Platform/defense/',
+    liveUrl: 'https://build-once-spa-platform.web.app/defense/',
     ctaLabel: 'Open Defense FMV Console ↗',
   },
   {
@@ -51,7 +51,7 @@ const WALKTHROUGH_STEPS: ReadonlyArray<ExecutiveWalkthroughStep> = Object.freeze
       'Navigate a 108-title cinema hero catalog, virtualized recycler rails, and a 132-page RTL/LTR manga & comics reader with spatial D-pad LRUD navigation and 0.00 CLS memory reclamation — zero React or Vue.',
     proofPoints: ['<= 210 KB Smart TV gzip cap', '60 test suites · ES2017 legacy bundle', '15 published @openwebclient/* packages'],
     image: 'previews/openwebclient-workbench.jpg',
-    liveUrl: 'https://openwebclient.github.io/openwebclient/',
+    liveUrl: 'https://openwebclient-workbench.web.app/',
     ctaLabel: 'Open Component Workbench ↗',
   },
   {
@@ -64,7 +64,7 @@ const WALKTHROUGH_STEPS: ReadonlyArray<ExecutiveWalkthroughStep> = Object.freeze
       'Switch live between commercial OTT and self-hosted Jellyfin backends via Dependency Injection without changing a single UI view—backed by 3-viewport headless Chromium visual baselines.',
     proofPoints: ['7 target builds including Tizen & webOS', '140 dual-mode wire + headless Chromium tests', '12 studio key-art assets · 0 JS bloat'],
     image: 'previews/media-composer.jpg',
-    liveUrl: 'https://openwebclient.github.io/best-media-software-system-ever/',
+    liveUrl: 'https://openwebclient-media.web.app/',
     ctaLabel: 'Open Media Composer ↗',
   },
 ]);

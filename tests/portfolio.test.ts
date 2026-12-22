@@ -204,9 +204,9 @@ describe('Bradley Awodu Platform-Agnostic Multi-Page Portfolio', () => {
       assert.ok(systemsHtml.includes(sys.title.replace(/&/g, '&amp;')), `Expected system title: ${sys.title}`);
     }
     assert.ok(systemsHtml.includes('WebGL Bio-Imaging &amp; 2-Bit Genetic Codec Workbench'), 'Systems page must include WebGL Bio-Imaging card');
-    assert.ok(systemsHtml.includes('https://build-once-spa.github.io/Build-Once-SPA-Platform/bio/'), 'WebGL Bio-Imaging card must link to live /bio/ demo');
+    assert.ok(systemsHtml.includes('https://build-once-spa-platform.web.app/bio/'), 'WebGL Bio-Imaging card must link to live /bio/ demo');
     assert.ok(systemsHtml.includes('Global Financial PnL &amp; Forecast Time-Series Explorer'), 'Systems page must include Financial PnL Explorer card');
-    assert.ok(systemsHtml.includes('https://build-once-spa.github.io/Build-Once-SPA-Platform/finance/'), 'Financial PnL card must link to live /finance/ demo');
+    assert.ok(systemsHtml.includes('https://build-once-spa-platform.web.app/finance/'), 'Financial PnL card must link to live /finance/ demo');
     assert.ok(systemsHtml.includes('OpenClient Component Workbench (66 Web Components)'), 'Systems page must reflect 66 Web Components');
     assert.ok(systemsHtml.includes('140/140 dual-mode wire'), 'Systems page must reflect 140 Media Composer tests');
     assert.ok(systemsHtml.includes('continuous [0, 1] typing topology'), 'Systems page must reflect accurate continuous [0, 1] typing topology copy');
@@ -229,8 +229,8 @@ describe('Bradley Awodu Platform-Agnostic Multi-Page Portfolio', () => {
     assert.ok(systemsHtml.includes('id="btn-verify-aws-jwks"'), 'Expected Live AWS KMS JWKS verification trigger');
     assert.ok(systemsHtml.includes('90-Second Executive Walkthrough'), 'Systems page must render interactive 90-second walkthrough');
     assert.ok(systemsHtml.includes('From Executable RFCs to Multi-Cloud Delivery'), 'Systems page must embed inline SVG ecosystem diagram');
-    assert.ok(systemsHtml.includes('https://build-once-spa.github.io/Build-Once-SPA-Platform/'));
-    assert.ok(systemsHtml.includes('https://build-once-spa.github.io/Build-Once-SPA-Platform/defense/'));
+    assert.ok(systemsHtml.includes('https://build-once-spa-platform.web.app/'));
+    assert.ok(systemsHtml.includes('https://build-once-spa-platform.web.app/defense/'));
 
     const toolingHtml = renderPortfolioHtml('/', 'tooling');
     assert.ok(toolingHtml.includes('Role-Perspective Deep Dive Switcher'), 'Tooling page must render Role-Perspective Switcher');
@@ -292,7 +292,7 @@ describe('Bradley Awodu Platform-Agnostic Multi-Page Portfolio', () => {
     await fs.access(path.join(distDir, hashed[0]));
     await fs.access(path.join(distDir, 'bradley-awodu-principal-brief.pdf'));
     await fs.access(path.join(distDir, 'og-preview.jpg'));
-    assert.ok(indexHtml.includes('property="og:image" content="https://bbcawodu.github.io/og-preview.jpg"'), 'Expected absolute HTTPS og:image for LinkedIn preview');
+    assert.ok(indexHtml.includes('property="og:image" content="https://bradleyawodu.com/og-preview.jpg"'), 'Expected absolute HTTPS og:image for LinkedIn preview');
     assert.ok(indexHtml.includes('property="og:image:width" content="1200"'), 'Expected 1200px og:image:width');
     assert.ok(indexHtml.includes('property="og:image:height" content="630"'), 'Expected 630px og:image:height');
     assert.ok(

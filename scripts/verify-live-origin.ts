@@ -30,7 +30,7 @@ function argValue(flag: string, fallback = ''): string {
   return idx >= 0 && process.argv[idx + 1] ? (process.argv[idx + 1] ?? fallback) : fallback;
 }
 
-const TARGET_URL = argValue('--url', 'https://bbcawodu.github.io/portfolio/').replace(/\/?$/, '/');
+const TARGET_URL = argValue('--url', 'https://bbcawodu-portfolio.web.app/').replace(/\/?$/, '/');
 const EXPECTED_SHA = argValue('--expected-sha', '');
 const RETRIES = Number(argValue('--retry-attempts', '12'));
 const RETRY_DELAY_MS = Number(argValue('--retry-delay-ms', '5000'));

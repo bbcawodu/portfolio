@@ -76,7 +76,7 @@ function renderBriefHtml(): string {
       <div class="role">Staff / Principal Software Engineer · Client Platforms, Living-Room Streaming &amp; Zero-Trust Delivery</div>
     </div>
     <div class="links">
-      Portfolio: <a href="https://bbcawodu.github.io/">bbcawodu.github.io</a><br/>
+      Portfolio: <a href="https://bradleyawodu.com/">bradleyawodu.com</a><br/>
       GitHub: <a href="https://github.com/bbcawodu">github.com/bbcawodu</a> · <a href="https://www.linkedin.com/in/bradley-awodu/">linkedin.com/in/bradley-awodu</a><br/>
       Remote US · Chicago / Global · Northwestern University (CS)
     </div>
@@ -125,7 +125,7 @@ function renderBriefHtml(): string {
   </div>
 
   <footer class="foot">
-    <span>Live Demos: bbcawodu.github.io · build-once-spa.github.io/Build-Once-SPA-Platform/ · openwebclient.github.io/openwebclient/</span>
+    <span>Live Demos: bradleyawodu.com · build-once-spa-platform.web.app · openwebclient-workbench.web.app · openwebclient-media.web.app</span>
     <span>Generated automatically from verified single-source portfolio data</span>
   </footer>
 </body>
