@@ -82,5 +82,5 @@ jobs:
           node scripts/verify-live-origin.ts
           --url https://bbcawodu.github.io/
           --expected-sha "$GITHUB_SHA"
-          --retry-attempts 24
+          --retry-attempts 48
           --retry-delay-ms 5000
