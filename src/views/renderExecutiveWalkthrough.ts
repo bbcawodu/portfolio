@@ -18,12 +18,12 @@ const WALKTHROUGH_STEPS: ReadonlyArray<ExecutiveWalkthroughStep> = Object.freeze
   {
     id: 'abac',
     indexLabel: '01',
-    tabLabel: 'HIPAA IAM ABAC Block',
+    tabLabel: 'HIPAA Row-Prefix ABAC',
     duration: '0:00–0:22',
-    title: 'Cross-Tenant PHI Read Blocked at AWS IAM (HTTP 403)',
+    title: 'Cross-Tenant PHI Read Blocked at Infrastructure Policy Layer (HTTP 403)',
     summary:
-      'Start in Sky-High Super-Admin seeing all hospitals in one DynamoDB table, drop into an isolated hospital coordinator role, and click Attempt Cross-Tenant Read to watch dynamodb:LeadingKeys deny neighboring partitions even if app code had a bug.',
-    proofPoints: ['7-probe automated IAM boundary suite', 'Live Web Crypto SHA-256 across 4 subpaths', '$0.05–$1.50/mo AWS floor'],
+      'Start in Sky-High Super-Admin seeing all hospitals in one partitioned KV table, drop into an isolated hospital coordinator role, and click Attempt Cross-Tenant Read to watch row-prefix ABAC deny neighboring partitions even if app code had a bug.',
+    proofPoints: ['7-probe automated policy boundary suite', 'Live Web Crypto SHA-256 across 4 subpaths', '$0–$1.50/mo cloud-agnostic floor'],
     image: 'previews/clinical-portal.jpg',
     liveUrl: 'https://build-once-spa-platform.web.app/',
     ctaLabel: 'Open Clinical Portal ↗',
@@ -31,11 +31,11 @@ const WALKTHROUGH_STEPS: ReadonlyArray<ExecutiveWalkthroughStep> = Object.freeze
   {
     id: 'enclave',
     indexLabel: '02',
-    tabLabel: 'GovCloud 4-Enclave SHA',
+    tabLabel: 'Sovereign 4-Enclave SHA',
     duration: '0:22–0:45',
     title: 'Zero-Rebuild Low-to-High Enclave Promotion & Offline FMV',
     summary:
-      'Watch one byte-identical SHA-256 artifact promote across NIPR Dev, GovCloud IL4/5 previews (HTTP 403 gated), air-gapped SCIF, and offline file:// alongside a zero-iframe 24fps Daylight/FLIR telemetry console.',
+      'Watch one byte-identical SHA-256 artifact promote across NIPR Dev, Sovereign IL4/5 previews (HTTP 403 gated), air-gapped SCIF, and offline file:// alongside a zero-iframe 24fps Daylight/FLIR telemetry console.',
     proofPoints: ['0 rebuilds across 4 security tiers', '0 external egress / 0 iframes', 'Frame-accurate (-1/+1) JSON debrief export'],
     image: 'previews/defense-fmv.jpg',
     liveUrl: 'https://build-once-spa-platform.web.app/defense/',
@@ -46,10 +46,10 @@ const WALKTHROUGH_STEPS: ReadonlyArray<ExecutiveWalkthroughStep> = Object.freeze
     indexLabel: '03',
     tabLabel: 'Smart TV LRUD & Reader',
     duration: '0:45–1:08',
-    title: '66 Zero-Framework Web Components Under a 210 KB TV Cap',
+    title: '72 Zero-Framework Web Components Under a 240 KB TV Cap',
     summary:
       'Navigate a 108-title cinema hero catalog, virtualized recycler rails, and a 132-page RTL/LTR manga & comics reader with spatial D-pad LRUD navigation and 0.00 CLS memory reclamation — zero React or Vue.',
-    proofPoints: ['<= 210 KB Smart TV gzip cap', '60 test suites · ES2017 legacy bundle', '15 published @openwebclient/* packages'],
+    proofPoints: ['<= 240 KB Smart TV gzip cap', '62+ test suites · ES2017 legacy bundle', '15 published @openwebclient/* packages'],
     image: 'previews/openwebclient-workbench.jpg',
     liveUrl: 'https://openwebclient-workbench.web.app/',
     ctaLabel: 'Open Component Workbench ↗',

@@ -103,15 +103,15 @@ function renderBriefHtml(): string {
   <div class="grid-2">
     <div class="card">
       <h3>Build-Once-SPA-Platform (${BUILD_ONCE_PACKAGE_COUNT} @build-once-spa/* npm Pkgs)</h3>
-      <p>Single immutable SHA-256 bundle promoted identically across root, subpaths, AWS CDK S3 OAC + CloudFront JS 2.0, Cloudflare R2 + Workers/Terraform, and offline <code>file://</code>. Includes multi-org GitHub App governance CLI &amp; Clinical HIPAA ABAC / GovCloud FMV demos.</p>
+      <p>Single immutable SHA-256 bundle promoted identically across root domains, subpaths, cloud-agnostic hosting adapters (<code>SpaHostingPort</code>), private origin gates, and offline <code>file://</code>. Includes provider-agnostic governance CLI &amp; Clinical HIPAA ABAC / Sovereign FMV demos.</p>
     </div>
     <div class="card">
       <h3>OpenClient UI &amp; Media Composer (${OPENCLIENT_PACKAGE_COUNT} @openwebclient/* Pkgs)</h3>
-      <p>${OPENCLIENT_CUSTOM_ELEMENT_COUNT} zero-framework Custom Elements (<code>174 KB &lt;= 175 KB</code> Smart TV gzip budget), Shaka HLS/DASH playback, spatial LRUD, 132-page RTL/LTR manga reader, and DI Jellyfin/OTT backend adapters compiled for Web, Mobile, Tizen <code>.wgt</code> &amp; webOS <code>.ipk</code>.</p>
+      <p>${OPENCLIENT_CUSTOM_ELEMENT_COUNT} zero-framework Custom Elements (<code>&lt;= 240 KB</code> Smart TV gzip budget), Shaka HLS/DASH playback, spatial LRUD, 132-page RTL/LTR manga reader, and DI Jellyfin/OTT backend adapters compiled for Web, Mobile, Tizen <code>.wgt</code> &amp; webOS <code>.ipk</code>.</p>
     </div>
     <div class="card">
-      <h3>OpenClient Security Plane (Live AWS us-east-1)</h3>
-      <p>Node.js 24 ARM64 serverless zero-trust control plane: RFC 8628 QR TV activation, OAuth 2.1 replay-family revocation, split KMS ES256 signing, <code>dynamodb:LeadingKeys</code> ABAC, 0 wildcard IAM, 0 NAT Gateways ($0.05–$1.50/mo floor).</p>
+      <h3>OpenClient Security Plane (Zero-Trust Capability Ports)</h3>
+      <p>Node.js 24 ARM64 serverless zero-trust control plane conforming to provider-agnostic ports (<code>StoragePort</code>, <code>CryptographicKmsPort</code>, <code>SecretVaultPort</code>, <code>HttpIngressPort</code>): RFC 8628 QR TV activation, OAuth 2.1 replay-family revocation, hardware KMS ES256 signing, row-prefix ABAC, and 0 NAT Gateways ($0.05–$1.50/mo floor).</p>
     </div>
     <div class="card">
       <h3>Executable Engineering RFCs (RFC-001 – RFC-00${ACTIVE_RFC_COUNT} · ${LATEST_RFC_MANIFEST_VERSION})</h3>

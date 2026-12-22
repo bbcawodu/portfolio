@@ -106,27 +106,25 @@ export function applyPersonaLensToDom(
     btn.tabIndex = active ? 0 : -1;
   });
 
-  if (lens !== 'default') {
-    const matchingTab = rootEl.querySelector<HTMLButtonElement>(`button[data-perspective-tab="${lens}"]`);
-    if (matchingTab && matchingTab.getAttribute('aria-selected') !== 'true') {
-      rootEl.querySelectorAll<HTMLButtonElement>('button[data-perspective-tab]').forEach((b) => {
-        const active = b === matchingTab;
-        b.classList.toggle('active', active);
-        b.setAttribute('aria-selected', active ? 'true' : 'false');
-        b.tabIndex = active ? 0 : -1;
-      });
-      rootEl.querySelectorAll<HTMLElement>('[data-perspective-panel]').forEach((p) => {
-        p.hidden = p.dataset['perspectivePanel'] !== lens;
-      });
-    }
+  const matchingTab = rootEl.querySelector<HTMLButtonElement>(`button[data-perspective-tab="${lens}"]`);
+  if (matchingTab && matchingTab.getAttribute('aria-selected') !== 'true') {
+    rootEl.querySelectorAll<HTMLButtonElement>('button[data-perspective-tab]').forEach((b) => {
+      const active = b === matchingTab;
+      b.classList.toggle('active', active);
+      b.setAttribute('aria-selected', active ? 'true' : 'false');
+      b.tabIndex = active ? 0 : -1;
+    });
+    rootEl.querySelectorAll<HTMLElement>('[data-perspective-panel]').forEach((p) => {
+      p.hidden = p.dataset['perspectivePanel'] !== lens;
+    });
+  }
 
-    const entry = ROLE_PERSPECTIVES.find((item) => item.id === lens);
-    if (entry) {
-      const roleBadge = rootEl.querySelector<HTMLElement>('#perspective-active-role');
-      const summaryHeadline = rootEl.querySelector<HTMLElement>('#perspective-summary-headline');
-      if (roleBadge) roleBadge.textContent = entry.tabLabel;
-      if (summaryHeadline) summaryHeadline.textContent = entry.headline;
-    }
+  const entry = ROLE_PERSPECTIVES.find((item) => item.id === lens);
+  if (entry) {
+    const roleBadge = rootEl.querySelector<HTMLElement>('#perspective-active-role');
+    const summaryHeadline = rootEl.querySelector<HTMLElement>('#perspective-summary-headline');
+    if (roleBadge) roleBadge.textContent = entry.tabLabel;
+    if (summaryHeadline) summaryHeadline.textContent = entry.headline;
   }
 }
 

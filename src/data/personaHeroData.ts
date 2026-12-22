@@ -13,7 +13,7 @@ import { STRUCTURAL_IMPACT_HIGHLIGHTS } from './profileData.ts';
 export type HeroImpactMetricRow = (typeof STRUCTURAL_IMPACT_HIGHLIGHTS)[number];
 
 /** Supported above-the-fold portfolio lens identifiers (default overview + 6 stakeholder personas). */
-export type PersonaLensId = 'default' | RolePerspectiveId;
+export type PersonaLensId = RolePerspectiveId;
 
 /** Role-tailored hero framing keeping underlying verified metrics immutable while adapting emphasis. */
 export interface PersonaHeroLens {
@@ -116,7 +116,7 @@ export const PERSONA_HERO_LENSES: Readonly<Record<PersonaLensId, PersonaHeroLens
       { label: 'Polyglot Typing Topology', metric: 'Continuous [0, 1] Scale', detail: 'Zone-scoped strictness + SARIF 2.1.0 ingestion across TS, JS, Python, C#/ASP.NET & C++.' },
       { label: 'Executable Governance', metric: `${EXECUTABLE_RFC_RULE_COUNT} Rules · ${LATEST_RFC_MANIFEST_VERSION}`, detail: `Deterministic AST, AI-stub, coverage & DAG rules across ${ACTIVE_RFC_COUNT} versioned RFCs.` },
       { label: 'Smart TV Runtime Budget', metric: `34.86 KB Shell · ${OPENCLIENT_CUSTOM_ELEMENT_COUNT} WCs`, detail: 'Zero React/Vue overhead, Shaka HLS/DASH ABR, and viewport memory reclamation for 2018 TVs.' },
-      { label: 'Cross-Stack Breadth', metric: 'Sony · JPM CIB · Home Depot', detail: 'End-to-end ownership from browser frame buffers to Python/kdb+, C#/RabbitMQ & AWS KMS.' },
+      { label: 'Cross-Stack Breadth', metric: 'Sony · JPM CIB · Home Depot', detail: 'End-to-end ownership from browser frame buffers to Python/kdb+, C#/RabbitMQ & Hardware KMS.' },
     ]),
   },
   manager: {
@@ -142,14 +142,14 @@ export const PERSONA_HERO_LENSES: Readonly<Record<PersonaLensId, PersonaHeroLens
     urlSlug: 'cto',
     kicker: 'VP Engineering & CTO · Cloud Portability & Governance ROI',
     headline: 'Measurable CI & cloud savings with zero vendor lock-in.',
-    lead: 'One byte-identical SHA-256 artifact deploys across GCP Firebase Hosting Spark ($0/mo), AWS S3/CloudFront, GovCloud IL4/5, Cloudflare Pages, or air-gapped enclaves — reclaiming ~$140K–$306K/yr across a 10–12 engineer org while preventing AI-agent drift mechanically.',
+    lead: 'One byte-identical SHA-256 artifact deploys across static edge CDNs ($0/mo floor), private origin gates, sovereign IL4/5 enclaves, or air-gapped file:// rigs — reclaiming ~$140K–$306K/yr across a 10–12 engineer org while preventing AI-agent drift mechanically.',
     primaryCta: { pageId: 'tooling', label: 'Inspect Tooling & ROI Breakdown →' },
     panelLeft: 'Enterprise Portability & ROI',
     panelRight: 'Conservative $100/hr Base',
     metrics: Object.freeze([
       { label: 'Build-Once CI & PaaS ROI', metric: '~$108K–$236K/yr', detail: 'Eliminates per-environment rebuild sprawl and $2.5K–$4.5K/mo regulated PaaS lock-in.' },
       { label: 'Governance & QA Savings', metric: '~$31.8K–$70K/yr', detail: 'Automated AST/stub gates, PR-to-ticket FSM, and post-deploy browser regression.' },
-      { label: 'Regulated Cloud Proofs', metric: 'HIPAA ABAC · GovCloud', detail: 'Live DynamoDB LeadingKeys tenant isolation, KMS ES256 edge auth, and 0 NAT Gateways.' },
+      { label: 'Regulated Cloud Proofs', metric: 'HIPAA ABAC · Sovereign', detail: 'Live row-prefix tenant isolation, hardware KMS ES256 edge auth, and 0 NAT Gateways.' },
       { label: 'Enterprise Track Record', metric: '20M+ Viewers · 3 Fortune 100s', detail: 'Shipped mission-critical platforms across Sony Streaming, J.P. Morgan CIB & Home Depot.' },
     ]),
   },
@@ -159,12 +159,12 @@ export const PERSONA_HERO_LENSES: Readonly<Record<PersonaLensId, PersonaHeroLens
     urlSlug: 'founder-ceo',
     kicker: 'Founder & CEO · Runway Efficiency & Small-Team Velocity',
     headline: 'Ship regulated multi-platform products on a $0–$1/mo cloud floor.',
-    lead: 'Launch HIPAA-ready web, mobile, and Smart TV products from one shared codebase across GCP Firebase Hosting Spark ($0/mo) or private AWS S3 OAC + CloudFront ($0.05–$1.50/mo) without burning runway on enterprise PaaS seats — backed by deterministic AI-agent guardrails so small teams move fast without silent debt.',
+    lead: 'Launch HIPAA-ready web, mobile, and Smart TV products from one shared codebase on a $0/mo static edge CDN floor or $0.05–$1.50/mo private cloud residency floor without burning runway on enterprise PaaS seats — backed by deterministic AI-agent guardrails so small teams move fast without silent debt.',
     primaryCta: { pageId: 'tooling', label: 'See Startup Cost & Velocity ROI →' },
     panelLeft: 'Capital Efficiency & Speed',
     panelRight: '0-to-1 Proven',
     metrics: Object.freeze([
-      { label: 'Multi-Cloud Cost Floor', metric: '$0 GCP · $1/mo AWS', detail: 'GCP Firebase Hosting Spark ($0/mo) or private AWS S3 OAC + CloudFront + KMS vs. $2.5K–$4.5K/mo PaaS BAA minimums.' },
+      { label: 'Cloud-Agnostic Cost Floor', metric: '$0 – $1/mo Floor', detail: '$0/mo static edge hosting or $0.05–$1.50/mo private origin + KMS residency vs. $2.5K–$4.5K/mo PaaS BAA minimums.' },
       { label: 'Combined Runway Saved', metric: '~$140K–$306K/yr', detail: 'Conservative 10–12 engineer org rollup across CI, PaaS, governance & QA automation.' },
       { label: 'AI-Agent Force Multiplier', metric: 'RFC-004 Closed Loop', detail: 'Mechanical stub/drift detection + live browser verification stops "Hallucinated Done".' },
       { label: 'Single-Core Reach', metric: 'Web · Mobile · Smart TV', detail: 'Zero-framework portability lets a small team ship everywhere without rewriting later.' },

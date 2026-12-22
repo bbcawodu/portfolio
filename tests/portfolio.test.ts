@@ -220,23 +220,23 @@ describe('Bradley Awodu Platform-Agnostic Multi-Page Portfolio', () => {
     assert.ok(systemsHtml.includes('continuous [0, 1] typing topology'), 'Systems page must reflect accurate continuous [0, 1] typing topology copy');
     assert.ok(systemsHtml.includes('id="guided-tour-bar"'), 'Systems page must render dismissible Guided Walkthrough Quest Bar');
     assert.ok(systemsHtml.includes('Role-Perspective Deep Dive Switcher'), 'Systems page must render Role-Perspective Switcher');
-    assert.equal(ROLE_PERSPECTIVES.length, 6);
+    assert.equal(ROLE_PERSPECTIVES.length, 7);
     assert.deepEqual(
       ROLE_PERSPECTIVES.map((r) => r.tabLabel),
-      ['Product Designer', 'Staff Engineer', 'EM / PM', 'CTO', 'Founder / CEO', 'Academic / CS Researcher'],
+      ['Default', 'Product Designer', 'Staff Engineer', 'EM / PM', 'CTO', 'Founder / CEO', 'Academic / CS Researcher'],
     );
     assert.ok(!/<a class="sys-preview"[\s\S]*?loading="lazy"/.test(systemsHtml), 'System preview card images must use loading="eager"');
     assert.equal(LAYOUT_DEVICE_PRESETS.length, 7);
     assert.deepEqual(SCALE_BREAKPOINT_TICKS, [320, 640, 1024, 1440, 1920]);
     assert.ok(systemsHtml.includes('data-filter="healthcare"'));
     assert.ok(systemsHtml.includes('data-filter="defense"'));
-    assert.ok(systemsHtml.includes('Healthcare / HIPAA Private AWS Clinical Portal'));
-    assert.ok(systemsHtml.includes('Defense / GovCloud Air-Gapped Enclave'));
+    assert.ok(systemsHtml.includes('Healthcare / HIPAA Multi-Tenant Clinical Portal'));
+    assert.ok(systemsHtml.includes('Defense / Sovereign Air-Gapped Enclave'));
     assert.ok(systemsHtml.includes('previews/clinical-portal.jpg'), 'Expected embedded Clinical Portal preview image');
     assert.ok(systemsHtml.includes('previews/defense-fmv.jpg'), 'Expected embedded Defense FMV preview image');
-    assert.ok(systemsHtml.includes('id="btn-verify-aws-jwks"'), 'Expected Live AWS KMS JWKS verification trigger');
+    assert.ok(systemsHtml.includes('id="btn-verify-aws-jwks"'), 'Expected Live ES256 JWKS verification trigger');
     assert.ok(systemsHtml.includes('90-Second Executive Walkthrough'), 'Systems page must render interactive 90-second walkthrough');
-    assert.ok(systemsHtml.includes('From Executable RFCs to Multi-Cloud Delivery'), 'Systems page must embed inline SVG ecosystem diagram');
+    assert.ok(systemsHtml.includes('From Executable RFCs to Cloud-Agnostic Edge Delivery'), 'Systems page must embed inline SVG ecosystem diagram');
     assert.ok(systemsHtml.includes('https://build-once-spa-platform.web.app/'));
     assert.ok(systemsHtml.includes('https://build-once-spa-platform.web.app/defense/'));
 

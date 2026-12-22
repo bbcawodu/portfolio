@@ -7,7 +7,7 @@ export function renderPortfolioGlossaryHtml(): string {
   return `
     <details class="glossary-panel" data-glossary-skip="true" aria-label="Architecture and Domain Terminology Reference">
       <summary class="glossary-summary">
-        <span><span class="glossary-heading-inline">${PORTFOLIO_ICONS.book}<strong>Technical Terminology — Formal Definitions &amp; Plain-English Guide</strong></span> (${PORTFOLIO_GLOSSARY_TERMS.length} terms: Build-Once SPA, S3 OAC, IAM ABAC, JWKS, LRUD, FMV, ATO &amp; more)</span>
+        <span><span class="glossary-heading-inline">${PORTFOLIO_ICONS.book}<strong>Technical Terminology — Formal Definitions &amp; Plain-English Guide</strong></span> (${PORTFOLIO_GLOSSARY_TERMS.length} terms: Build-Once SPA, Private Origin Gate, Row-Prefix ABAC, JWKS, LRUD, FMV, ATO &amp; more)</span>
         <span class="glossary-chip">Click to Expand</span>
       </summary>
       <div class="glossary-grid">

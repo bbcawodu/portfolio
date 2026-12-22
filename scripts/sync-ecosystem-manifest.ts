@@ -26,7 +26,7 @@ const CURATED_VALUE_LABELS: Readonly<Record<string, string>> = Object.freeze({
   '@build-once-spa/vite': 'Drop-In Vite Build-Once Adapter',
   '@build-once-spa/react': 'React Runtime Subpath Routing',
   '@build-once-spa/vue': 'Vue 3 Runtime Subpath Routing',
-  '@build-once-spa/cdk-spa-preview': 'Private AWS Previews ($8/mo vs PaaS)',
+  '@build-once-spa/cdk-spa-preview': 'Optional AWS Preview Adapter ($8/mo)',
   '@build-once-spa/deploy-cli': 'SHA Stamp & Post-Deploy Live Verify',
   '@build-once-spa/npm-publisher': 'Topological Multi-Package Publish',
 });
