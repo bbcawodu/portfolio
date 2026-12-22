@@ -11,7 +11,9 @@
     "typecheck": "tsc && tsc -p tsconfig.test.json --noEmit",
     "lint": "npx build-once-gov lint --no-frameworks --root .",
     "quality:check": "npx build-once-gov check-quality --root .",
-    "rfc:score": "npx build-once-gov rfc-score --root . --ref v2.17 --base origin/main --format markdown",
+    "rfc:score": "npx build-once-gov rfc-score --root . --ref v2.29 --base origin/main --format markdown",
+    "context:sync": "npx build-once-gov context sync --root .",
+    "context:check": "npx build-once-gov context check --root .",
     "dev": "vite",
     "build": "tsc && vite build",
     "stamp:firebase": "npx build-once-spa stamp-static --dist dist --platform firebase-hosting --base-path /",
@@ -21,6 +23,7 @@
     "stamp:aws": "npx build-once-spa stamp-static --dist dist --platform generic --base-path /",
     "test": "npm run build && node --test --test-reporter=spec tests/*.test.ts",
     "sync:ecosystem": "node scripts/sync-ecosystem-manifest.ts",
+    "sync:ecosystem:check": "node scripts/sync-ecosystem-manifest.ts --check",
     "build:brief": "node scripts/generate-principal-brief.ts",
     "preview": "vite preview"
   },

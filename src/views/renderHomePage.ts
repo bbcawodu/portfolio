@@ -51,6 +51,13 @@ export function renderHomePage(basePath: string, isFile: boolean): string {
           <div id="hero-lens-kicker" class="kicker"><span class="kicker-dot" aria-hidden="true"></span>Staff Software Engineer · Client Platforms &amp; Streaming</div>
           <h1 id="hero-lens-headline">I build the client platforms behind the screen.</h1>
           <p id="hero-lens-lead" class="hero-lead">Multi-OEM Smart TV architectures, build-once edge delivery pipelines, adaptive video engines, and zero-framework web systems — unifying 14+ living-room platforms serving 20M+ viewers across Funimation &amp; Crunchyroll (Sony).</p>
+          <ul class="facts">${PORTFOLIO_FACTS.map((f) => `<li>${escapeHtml(f)}</li>`).join('')}</ul>
+          <div class="cta-row">
+            <a id="hero-primary-cta" class="btn primary" href="${href('impact')}" data-route-id="impact">Funimation &amp; Crunchyroll Impact →</a>
+            <a class="btn" href="${href('systems')}" data-route-id="systems">Live Systems &amp; Demos →</a>
+            <a class="btn" href="${briefPdfUrl}" target="_blank" rel="noopener">1-Page Principal Brief (PDF) ↗</a>
+            <a class="btn" href="${href('packages')}" data-route-id="packages"><span data-live-stat="npm-total">${TOTAL_PUBLISHED_PACKAGES}</span> npm Packages →</a>
+          </div>
           <div class="persona-lens-wrap" aria-label="Role framing selector">
             <span class="persona-lens-label">Viewing as:</span>
             <div class="persona-lens-strip" role="tablist" aria-label="Tailor portfolio highlights by role">
@@ -59,13 +66,6 @@ export function renderHomePage(basePath: string, isFile: boolean): string {
                 return `<button type="button" role="tab" tabindex="${idx === 0 ? '0' : '-1'}" aria-selected="${idx === 0 ? 'true' : 'false'}" class="persona-lens-pill${idx === 0 ? ' active' : ''}" data-hero-lens="${id}">${escapeHtml(entry.tabLabel)}</button>`;
               }).join('')}
             </div>
-          </div>
-          <ul class="facts">${PORTFOLIO_FACTS.map((f) => `<li>${escapeHtml(f)}</li>`).join('')}</ul>
-          <div class="cta-row">
-            <a id="hero-primary-cta" class="btn primary" href="${href('impact')}" data-route-id="impact">Funimation &amp; Crunchyroll Impact →</a>
-            <a class="btn" href="${href('systems')}" data-route-id="systems">Live Systems &amp; Demos →</a>
-            <a class="btn" href="${briefPdfUrl}" target="_blank" rel="noopener">1-Page Principal Brief (PDF) ↗</a>
-            <a class="btn" href="${href('packages')}" data-route-id="packages">${TOTAL_PUBLISHED_PACKAGES} npm Packages →</a>
           </div>
         </div>
 

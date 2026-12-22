@@ -1,19 +1,22 @@
 /** Styles for the Role-Perspective Deep Dive Switcher and Shift+D Layout & Device Dogfooding Inspector. */
 export const PORTFOLIO_INSPECTOR_AND_PERSPECTIVE_STYLES = `
   .perspective-top-band {
-    padding: 18px 0 0;
+    padding: 12px 0 0;
     background: var(--bg);
   }
   .perspective-disclosure {
-    background: var(--surface);
+    background: color-mix(in srgb, var(--surface) 45%, transparent);
     border: 1px solid var(--line-subtle);
-    border-radius: 14px;
-    box-shadow: var(--surface-rim);
-    padding: 0 1.1rem;
+    border-radius: 10px;
+    padding: 0 0.95rem;
     min-width: 0;
     overflow-wrap: break-word;
+    transition: background 140ms var(--ease-spring), border-color 140ms var(--ease-spring);
   }
   .perspective-disclosure[open] {
+    background: var(--surface);
+    box-shadow: var(--surface-rim);
+    border-radius: 14px;
     padding-bottom: 1.15rem;
   }
   .perspective-summary {
@@ -24,8 +27,8 @@ export const PORTFOLIO_INSPECTOR_AND_PERSPECTIVE_STYLES = `
     justify-content: space-between;
     flex-wrap: wrap;
     gap: 0.45rem 0.75rem;
-    min-height: 46px;
-    padding: 0.35rem 0;
+    min-height: 42px;
+    padding: 0.25rem 0;
   }
   .perspective-summary::-webkit-details-marker {
     display: none;

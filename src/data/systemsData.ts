@@ -1,4 +1,10 @@
-import { ACTIVE_RFC_COUNT, EXECUTABLE_RFC_RULE_COUNT, LATEST_RFC_MANIFEST_VERSION } from './ecosystemStats.ts';
+import {
+  ACTIVE_RFC_COUNT,
+  EXECUTABLE_RFC_RULE_COUNT,
+  LATEST_RFC_MANIFEST_VERSION,
+  OPENCLIENT_CUSTOM_ELEMENT_COUNT,
+} from './ecosystemStats.ts';
+import { BUILD_ONCE_PACKAGE_COUNT, OPENCLIENT_PACKAGE_COUNT } from './packagesData.ts';
 import type { PortfolioSystemItem, ProjectCategory } from './systemsTypes.ts';
 
 export type { PortfolioSystemItem, ProjectCategory };
@@ -39,10 +45,10 @@ export const PORTFOLIO_SYSTEMS: ReadonlyArray<PortfolioSystemItem> = Object.free
     id: 'openwebclient',
     categories: ['streaming'],
     tag: 'Zero-Framework Smart TV & Web UI',
-    title: 'OpenClient Component Workbench (66 Web Components)',
+    title: `OpenClient Component Workbench (${OPENCLIENT_CUSTOM_ELEMENT_COUNT} Web Components)`,
     impact: 'Zero React/Vue · LRUD D-pad focus · 0.00 CLS TV memory reclamation',
     summary: 'Strict-TypeScript Custom Elements for Smart TV, desktop, and mobile: spatial remote navigation, Shaka HLS/DASH playback, local/IPTV streaming, and Cold-Start UX primitives.',
-    proof: '60 test suites · 15 published @openwebclient/* npm packages · <= 210 KB TV Cap',
+    proof: `60 test suites · ${OPENCLIENT_PACKAGE_COUNT} published @openwebclient/* npm packages · <= 210 KB TV Cap`,
     stack: ['Web Components', 'Shaka Player', 'Spatial LRUD', 'HLS / DASH'],
     previewImage: 'previews/openwebclient-workbench.jpg',
     previewAlt: 'OpenClient Component Workbench showcasing 66 zero-framework Web Components',
@@ -68,7 +74,7 @@ export const PORTFOLIO_SYSTEMS: ReadonlyArray<PortfolioSystemItem> = Object.free
     categories: ['edge', 'defense'],
     tag: 'Multi-Cloud Edge Delivery, Closed-Loop AI Harness & Delivery FSM',
     title: 'Build-Once-SPA-Platform (Core Open-Source Platform)',
-    impact: '9 @build-once-spa/* npm packages · Multi-cloud hosting (GCP Firebase Spark $0/mo, AWS, Cloudflare) & 5-State Delivery FSM',
+    impact: `${BUILD_ONCE_PACKAGE_COUNT} @build-once-spa/* npm packages · Multi-cloud hosting (GCP Firebase Spark $0/mo, AWS, Cloudflare) & 5-State Delivery FSM`,
     summary: 'Eliminates rebuild-per-environment CI sprawl and closes the "Hallucinated Done" loop for AI agents and product teams: tickets stay in Merged · Pending Live until a real headless browser confirms live SHA parity & zero errors—auto-reopening as Verification Failed if anything drifts.',
     proof: '170+ unit, CDK, governance & live Chrome E2E tests · Provider-agnostic ChangesetPort (GitHub/GitLab) & TaskTrackerPort (Projects/Jira)',
     stack: ['TypeScript', 'GCP Firebase & AWS CDK', 'ChangesetPort / FSM', 'AI Harness'],
