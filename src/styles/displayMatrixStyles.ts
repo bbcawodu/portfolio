@@ -9,9 +9,21 @@ export const PORTFOLIO_DISPLAY_MATRIX_STYLES = `
   [data-layout-override="true"] .page-footer .wrap {
     max-width: min(100% - 28px, var(--container-width, 1280px));
   }
-  [data-hero-density="compact"] .hero { padding: 30px 0 26px; }
-  [data-density="compact"] .section { padding: 36px 0; }
-  [data-density="spacious"] .section { padding: 76px 0; }
+  [data-hero-density="compact"] .hero {
+    padding: 18px 0 24px;
+  }
+  [data-density="compact"] .section {
+    padding: 24px 0;
+  }
+  [data-density="compact"] main#main > .section:first-of-type {
+    padding-top: 18px;
+  }
+  [data-density="spacious"] .section {
+    padding: 48px 0;
+  }
+  [data-density="spacious"] main#main > .section:first-of-type {
+    padding-top: 24px;
+  }
 
   [data-diagram-mode="stacked"] .arch-svg { display: none; }
   [data-diagram-mode="stacked"] .arch-stacked-flow { display: grid; }

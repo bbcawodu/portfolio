@@ -5,7 +5,7 @@ import { PORTFOLIO_ICONS } from './icons.ts';
 /** Renders a collapsible formal-expansion + plain-English glossary available on every portfolio page. */
 export function renderPortfolioGlossaryHtml(): string {
   return `
-    <details class="glossary-panel" aria-label="Architecture and Domain Terminology Reference">
+    <details class="glossary-panel" data-glossary-skip="true" aria-label="Architecture and Domain Terminology Reference">
       <summary class="glossary-summary">
         <span><span class="glossary-heading-inline">${PORTFOLIO_ICONS.book}<strong>Technical Terminology — Formal Definitions &amp; Plain-English Guide</strong></span> (${PORTFOLIO_GLOSSARY_TERMS.length} terms: Build-Once SPA, S3 OAC, IAM ABAC, JWKS, LRUD, FMV, ATO &amp; more)</span>
         <span class="glossary-chip">Click to Expand</span>

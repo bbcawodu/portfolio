@@ -1,8 +1,10 @@
 import { escapeHtml } from '@openwebclient/ui-kit/dom-utils';
 import { ROLE_PERSPECTIVES } from '../data/index.ts';
 
-/** Renders a calm, single-panel Role-Perspective Deep Dive switcher using WAI-ARIA roving tabs. */
+/** Renders a collapsed-by-default top-of-page 6-Role Stakeholder Deep Dive disclosure with WAI-ARIA roving tabs. */
 export function renderRolePerspectivesHtml(): string {
+  const initialEntry = ROLE_PERSPECTIVES[0]!;
+
   const tabsHtml = ROLE_PERSPECTIVES.map((entry, idx) => {
     const active = idx === 0;
     const id = escapeHtml(entry.id);
@@ -39,17 +41,26 @@ export function renderRolePerspectivesHtml(): string {
   }).join('');
 
   return `
-    <section class="perspective-shell reveal" aria-label="Role-Perspective Deep Dive Switcher">
-      <div class="perspective-head">
-        <div>
-          <span class="sys-tag">Role-Perspective Deep Dive · Single-View Progressive Disclosure</span>
-          <h3>Inspect Through Your Lens</h3>
-        </div>
-        <div class="perspective-tabs" role="tablist" aria-label="Stakeholder perspectives">
-          ${tabsHtml}
-        </div>
+    <div class="perspective-top-band">
+      <div class="wrap">
+        <details class="perspective-disclosure" id="role-perspectives" data-glossary-skip="true" aria-label="Role-Perspective Deep Dive Switcher">
+          <summary class="perspective-summary">
+            <span class="perspective-summary-left">
+              <span class="perspective-summary-title">6-Role Stakeholder Deep Dive</span>
+              <span id="perspective-active-role" class="perspective-role-badge">${escapeHtml(initialEntry.tabLabel)}</span>
+              <span id="perspective-summary-headline" class="perspective-summary-headline">${escapeHtml(initialEntry.headline)}</span>
+            </span>
+            <span class="perspective-summary-chip perspective-chip-expand">Click to Expand</span>
+            <span class="perspective-summary-chip perspective-chip-collapse">Click to Collapse</span>
+          </summary>
+          <div class="perspective-disclosure-body">
+            <div class="perspective-tabs" role="tablist" aria-label="Stakeholder perspectives">
+              ${tabsHtml}
+            </div>
+            ${panelsHtml}
+          </div>
+        </details>
       </div>
-      ${panelsHtml}
-    </section>
+    </div>
   `;
 }

@@ -10,7 +10,6 @@ import { renderCareerDeliverablesHtml, renderSkillGroupsHtml } from './renderCar
 import { renderExecutiveWalkthroughHtml } from './renderExecutiveWalkthrough.ts';
 import { renderGuidedTourHtml } from './renderGuidedTour.ts';
 import { renderHomePage } from './renderHomePage.ts';
-import { renderRolePerspectivesHtml } from './renderRolePerspectives.ts';
 import {
   renderLiveAwsJwksBarHtml,
   renderPublishedPackagesHtml,
@@ -57,7 +56,6 @@ export function renderActivePageBody(
         <h1>Architecture you can run right now.</h1>
         <p class="section-intro">Every system below is MIT open source, governed by executable RFCs, and verified with unit, wire-protocol, AWS CDK, and headless Chromium suites. Authored in maximum-strict TypeScript; configurably governs repositories across a continuous [0, 1] typing topology from dynamic/legacy to maximum-strict across Web, Python, C#/ASP.NET, and C++.</p>
         ${renderGuidedTourHtml('systems')}
-        ${renderRolePerspectivesHtml()}
         ${renderEcosystemTopologyDiagramHtml()}
         ${renderExecutiveWalkthroughHtml(basePath)}
         <div class="filter-bar systems-filter-bar" role="tablist" aria-label="Filter systems by domain">
@@ -81,7 +79,6 @@ export function renderActivePageBody(
         <div class="section-kicker">Dogfooded Production Proof · Package-to-Value ROI Map</div>
         <h1>Built with my own tooling — and why teams adopt it.</h1>
         <p class="section-intro">Every package below maps directly to a concrete CI, cloud-cost, or multi-agent governance problem—reclaiming <strong>1,570+ eng-hrs/yr</strong> and <strong>$35K–$63K/yr</strong> for a 12-engineer team. Inspect the monorepo on <a href="https://github.com/build-once-spa/Build-Once-SPA-Platform" target="_blank" rel="noopener">GitHub (Build-Once-SPA-Platform) ↗</a> or jump into individual package source directories below.</p>
-        ${renderRolePerspectivesHtml()}
         ${renderToolingAndRoiHtml()}
       </div>
     </section>`;

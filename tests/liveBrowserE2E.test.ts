@@ -53,16 +53,23 @@ interface InteractionProbeMetrics {
   wtAfterEnd: string | null;
   wtActivePanel: string | null;
   perspectiveTabCount: number;
+  perspectiveCollapsedByDefault: boolean;
   perspectiveInitialVisibleCount: number;
   perspectiveAfterArrowRight: string | null;
   perspectiveAfterEnd: string | null;
+  perspectiveBadgeAfterEnd: string | null;
   perspectiveVisibleAfterEnd: number;
+  glossaryTermCount: number;
   tourRoleAutoChecked: boolean;
   tourInspectorAutoChecked: boolean;
   tourSweepAutoChecked: boolean;
   tourDismissedOnClick: boolean;
   inspectorHiddenByDefault: boolean;
   inspectorOpenedByShiftD: boolean;
+  inspectorInertWhenStrictOn: boolean;
+  inspectorReasonVisibleWhenStrictOn: boolean;
+  inspectorEnabledWhenStrictOff: boolean;
+  inspectorReasonHiddenWhenStrictOff: boolean;
   inspectorLandscapeHeroDensity: string | null;
   inspectorAfterRotateMode: string | null;
   inspectorTvMode: string | null;
@@ -117,12 +124,16 @@ function buildInteractHarnessHtml(route: string, width: number, height: number):
       wtActivePanel = visiblePanel ? visiblePanel.getAttribute('data-walkthrough-panel') : null;
     }
 
+    const pDisclosure = d.querySelector('#role-perspectives');
+    const perspectiveCollapsedByDefault = Boolean(pDisclosure && !pDisclosure.open);
+    if (pDisclosure) pDisclosure.open = true;
     const pTabs = Array.from(d.querySelectorAll('button[data-perspective-tab]'));
     const pPanels = Array.from(d.querySelectorAll('[data-perspective-panel]'));
     const perspectiveTabCount = pTabs.length;
     const perspectiveInitialVisibleCount = pPanels.filter((p) => !p.hidden).length;
     let perspectiveAfterArrowRight = null;
     let perspectiveAfterEnd = null;
+    let perspectiveBadgeAfterEnd = null;
     let perspectiveVisibleAfterEnd = 0;
     if (pTabs.length === 6) {
       pTabs[0].focus();
@@ -132,12 +143,19 @@ function buildInteractHarnessHtml(route: string, width: number, height: number):
       afterArrow.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'End', bubbles: true }));
       const afterEnd = d.querySelector('button[data-perspective-tab][aria-selected="true"]');
       perspectiveAfterEnd = afterEnd ? afterEnd.getAttribute('data-perspective-tab') : null;
+      perspectiveBadgeAfterEnd = d.querySelector('#perspective-active-role')?.textContent?.trim() || null;
       perspectiveVisibleAfterEnd = pPanels.filter((p) => !p.hidden).length;
     }
+
+    const glossaryTermCount = d.querySelectorAll('main#main sbc-glossary-term').length;
 
     const inspector = d.querySelector('#layout-inspector-drawer');
     const inspectorHiddenByDefault = Boolean(inspector && inspector.hidden);
     let inspectorOpenedByShiftD = false;
+    let inspectorInertWhenStrictOn = false;
+    let inspectorReasonVisibleWhenStrictOn = false;
+    let inspectorEnabledWhenStrictOff = false;
+    let inspectorReasonHiddenWhenStrictOff = false;
     let inspectorLandscapeHeroDensity = null;
     let inspectorAfterRotateMode = null;
     let inspectorTvMode = null;
@@ -147,6 +165,22 @@ function buildInteractHarnessHtml(route: string, width: number, height: number):
     if (inspector) {
       w.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'D', shiftKey: true, bubbles: true }));
       inspectorOpenedByShiftD = !inspector.hidden;
+      const reasonEl = d.querySelector('#inspector-strict-reason');
+      const strictBtn = d.querySelector('#inspector-strict-toggle');
+      const inertControls = [
+        ...Array.from(d.querySelectorAll('button[data-layout-preset]')),
+        d.querySelector('#inspector-width'),
+        d.querySelector('#inspector-height'),
+        d.querySelector('#inspector-rotate-btn'),
+        d.querySelector('#inspector-scale-range'),
+      ].filter(Boolean);
+      inspectorInertWhenStrictOn = inertControls.length > 0 && inertControls.every((el) => el.disabled && el.getAttribute('aria-disabled') === 'true');
+      inspectorReasonVisibleWhenStrictOn = Boolean(reasonEl && !reasonEl.hidden);
+
+      strictBtn && strictBtn.click();
+      inspectorEnabledWhenStrictOff = inertControls.length > 0 && inertControls.every((el) => !el.disabled && el.getAttribute('aria-disabled') === 'false');
+      inspectorReasonHiddenWhenStrictOff = Boolean(reasonEl && reasonEl.hidden);
+
       const landscapeBtn = d.querySelector('button[data-layout-preset="mobile-landscape"]');
       landscapeBtn && landscapeBtn.click();
       inspectorLandscapeHeroDensity = d.documentElement.getAttribute('data-hero-density');
@@ -160,7 +194,6 @@ function buildInteractHarnessHtml(route: string, width: number, height: number):
       sweepBtn && sweepBtn.click();
       const sweepStatus = d.querySelector('#inspector-sweep-status');
       inspectorSweepText = sweepStatus ? sweepStatus.textContent : null;
-      const strictBtn = d.querySelector('#inspector-strict-toggle');
       strictBtn && strictBtn.click();
       inspectorStrictRestored = d.documentElement.getAttribute('data-layout-strict') === 'true';
       w.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
@@ -200,16 +233,23 @@ function buildInteractHarnessHtml(route: string, width: number, height: number):
       wtAfterEnd,
       wtActivePanel,
       perspectiveTabCount,
+      perspectiveCollapsedByDefault,
       perspectiveInitialVisibleCount,
       perspectiveAfterArrowRight,
       perspectiveAfterEnd,
+      perspectiveBadgeAfterEnd,
       perspectiveVisibleAfterEnd,
+      glossaryTermCount,
       tourRoleAutoChecked,
       tourInspectorAutoChecked,
       tourSweepAutoChecked,
       tourDismissedOnClick,
       inspectorHiddenByDefault,
       inspectorOpenedByShiftD,
+      inspectorInertWhenStrictOn,
+      inspectorReasonVisibleWhenStrictOn,
+      inspectorEnabledWhenStrictOff,
+      inspectorReasonHiddenWhenStrictOff,
       inspectorLandscapeHeroDensity,
       inspectorAfterRotateMode,
       inspectorTvMode,
@@ -514,6 +554,7 @@ describe('Portfolio Live Headless Browser Multi-Page & Subpath E2E (RFC-001 §10
         tvModeBeforeDrag: string;
       }>(`(() => {
         document.querySelector('#layout-inspector-toggle')?.click();
+        document.querySelector('#inspector-strict-toggle')?.click();
         document.querySelector('button[data-layout-preset="tv-1080p"]')?.click();
         const tvModeBeforeDrag = document.documentElement.getAttribute('data-layout-mode') || '';
         const range = document.querySelector('#inspector-scale-range');
@@ -659,16 +700,23 @@ describe('Portfolio Live Headless Browser Multi-Page & Subpath E2E (RFC-001 §10
       assert.equal(dMetrics.wtAfterEnd, 'composer', 'Walkthrough tablist must jump to final step on End key');
       assert.equal(dMetrics.wtActivePanel, 'composer', 'Walkthrough panel must switch to composer step');
       assert.equal(dMetrics.perspectiveTabCount, 6, 'Role-Perspective switcher must expose all 6 stakeholder roles');
+      assert.equal(dMetrics.perspectiveCollapsedByDefault, true, '6-Role Stakeholder Deep Dive must be collapsed by default');
       assert.equal(dMetrics.perspectiveInitialVisibleCount, 1, 'Role-Perspective switcher must display strictly 1 panel at a time');
       assert.equal(dMetrics.perspectiveAfterArrowRight, 'engineer', 'Role-Perspective tablist must advance to engineer on ArrowRight');
       assert.equal(dMetrics.perspectiveAfterEnd, 'researcher', 'Role-Perspective tablist must jump to researcher on End key');
+      assert.equal(dMetrics.perspectiveBadgeAfterEnd, 'Academic / CS Researcher', 'Summary role badge must sync on tab selection');
       assert.equal(dMetrics.perspectiveVisibleAfterEnd, 1, 'Role-Perspective switcher must keep only 1 panel visible after switching');
+      assert.ok(dMetrics.glossaryTermCount > 0, `Expected auto-annotated <sbc-glossary-term> prose tooltips on /systems, got ${dMetrics.glossaryTermCount}`);
       assert.equal(dMetrics.tourRoleAutoChecked, true, 'Guided Tour must auto-check role step on role perspective switch');
       assert.equal(dMetrics.tourInspectorAutoChecked, true, 'Guided Tour must auto-check inspector step on Shift+D');
       assert.equal(dMetrics.tourSweepAutoChecked, true, 'Guided Tour must auto-check sweep step on Run 0->1 Sweep');
       assert.equal(dMetrics.tourDismissedOnClick, true, 'Guided Tour must hide cleanly on 1-click Hide Tour button');
       assert.equal(dMetrics.inspectorHiddenByDefault, true, 'Layout inspector drawer must stay hidden by default');
       assert.equal(dMetrics.inspectorOpenedByShiftD, true, 'Shift+D must open the Layout & Device Inspector drawer');
+      assert.equal(dMetrics.inspectorInertWhenStrictOn, true, 'Viewport controls must be disabled/aria-disabled while Auto: ON');
+      assert.equal(dMetrics.inspectorReasonVisibleWhenStrictOn, true, 'Plain-language strict-binding reason must be visible while Auto: ON');
+      assert.equal(dMetrics.inspectorEnabledWhenStrictOff, true, 'Viewport controls must enable when switched to Auto: OFF');
+      assert.equal(dMetrics.inspectorReasonHiddenWhenStrictOff, true, 'Strict-binding reason must hide when Auto: OFF');
       assert.equal(dMetrics.inspectorLandscapeHeroDensity, 'compact', 'Landscape 667x375 preset must trigger compact heroDensity');
       assert.equal(dMetrics.inspectorAfterRotateMode, 'mobile-compact', 'Rotate button must swap 667x375 -> 375x667 (mobile-compact)');
       assert.equal(dMetrics.inspectorTvMode, 'tv-10ft', 'TV 1080p D-Pad preset must resolve tv-10ft mode');

@@ -1,5 +1,6 @@
 import { resolveBasePath, resolveStaticAssetUrl } from '@build-once-spa/runtime-base-path';
 import { SbcAppVersion } from '@openwebclient/ui-kit';
+import { SbcGlossaryTerm } from '@openwebclient/ui-kit/glossary';
 import {
   buildPortfolioHref,
   PORTFOLIO_PAGES,
@@ -22,9 +23,14 @@ declare global {
   }
 }
 
-function registerAppVersionElement(): void {
-  if (typeof customElements !== 'undefined' && !customElements.get('sbc-app-version')) {
+function registerPortfolioCustomElements(): void {
+  if (typeof customElements === 'undefined') return;
+
+  if (!customElements.get('sbc-app-version')) {
     customElements.define('sbc-app-version', SbcAppVersion);
+  }
+  if (!customElements.get('sbc-glossary-term')) {
+    customElements.define('sbc-glossary-term', SbcGlossaryTerm);
   }
 }
 
@@ -43,7 +49,7 @@ function ensurePortfolioHeadStyles(): void {
 export function mountPortfolio(rootEl: HTMLElement | null): void {
   if (!rootEl) return;
 
-  registerAppVersionElement();
+  registerPortfolioCustomElements();
   ensurePortfolioHeadStyles();
   const basePath = resolveBasePath();
   const isFile = typeof location !== 'undefined' && location.protocol === 'file:';

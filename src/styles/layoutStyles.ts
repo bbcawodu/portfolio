@@ -13,11 +13,14 @@ export const PORTFOLIO_LAYOUT_STYLES = `
   .guide-card p { margin: 0; font-size: 0.88rem; color: var(--muted); }
 
   .hero {
-    position: relative; overflow-x: clip; overflow-y: visible; padding: clamp(56px, 7.5vw, 96px) 0 clamp(52px, 6.5vw, 80px);
+    position: relative;
+    overflow-x: clip;
+    overflow-y: visible;
+    padding: clamp(20px, 2.4vw, 28px) 0 clamp(44px, 5.5vw, 68px);
     background: var(--hero-wash), var(--bg);
     border-bottom: 1px solid var(--line-subtle);
   }
-  .hero-grid { display: grid; grid-template-columns: 1.2fr 0.95fr; gap: clamp(28px, 5vw, 56px); align-items: center; }
+  .hero-grid { display: grid; grid-template-columns: 1.2fr 0.95fr; gap: clamp(28px, 5vw, 56px); align-items: start; }
   .kicker {
     display: inline-flex; align-items: center; gap: 0.55rem; margin-bottom: 1rem;
     font: 600 0.74rem/1.3 var(--font-mono); letter-spacing: 0.14em; text-transform: uppercase;
@@ -80,7 +83,13 @@ export const PORTFOLIO_LAYOUT_STYLES = `
   .org-strip { display: flex; flex-wrap: wrap; gap: 0.5rem 1.35rem; align-items: center; }
   .org-chip { font: 500 0.88rem var(--font-sans); color: var(--muted); }
 
-  .section { padding: clamp(48px, 6.5vw, 82px) 0; border-bottom: 1px solid var(--line-subtle); }
+  .section {
+    padding: clamp(32px, 4.5vw, 56px) 0;
+    border-bottom: 1px solid var(--line-subtle);
+  }
+  main#main > .section:first-of-type {
+    padding-top: clamp(20px, 2.4vw, 28px);
+  }
   .section.alt { background: var(--bg-alt); }
   .section-kicker { font: 600 0.72rem var(--font-mono); letter-spacing: 0.14em; text-transform: uppercase; color: var(--accent-strong); margin-bottom: 0.45rem; }
   .section h2 { font-family: var(--font-display); font-size: clamp(2rem, 3.5vw, 2.8rem); font-weight: 600; margin: 0 0 0.65rem; line-height: 1.1; }

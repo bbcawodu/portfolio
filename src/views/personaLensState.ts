@@ -4,6 +4,7 @@ import {
   PERSONA_HERO_LENSES,
   type PersonaLensId,
 } from '../data/personaHeroData.ts';
+import { ROLE_PERSPECTIVES } from '../data/perspectivesData.ts';
 import { buildPortfolioHref, type PortfolioPageId } from '../router.ts';
 import { bindRovingTablist } from './keyboardNavigation.ts';
 
@@ -117,6 +118,14 @@ export function applyPersonaLensToDom(
       rootEl.querySelectorAll<HTMLElement>('[data-perspective-panel]').forEach((p) => {
         p.hidden = p.dataset['perspectivePanel'] !== lens;
       });
+    }
+
+    const entry = ROLE_PERSPECTIVES.find((item) => item.id === lens);
+    if (entry) {
+      const roleBadge = rootEl.querySelector<HTMLElement>('#perspective-active-role');
+      const summaryHeadline = rootEl.querySelector<HTMLElement>('#perspective-summary-headline');
+      if (roleBadge) roleBadge.textContent = entry.tabLabel;
+      if (summaryHeadline) summaryHeadline.textContent = entry.headline;
     }
   }
 }

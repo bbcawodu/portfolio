@@ -11,6 +11,7 @@ import { renderActivePageBody } from './renderActivePage.ts';
 import { renderPortfolioGlossaryHtml } from './renderGlossary.ts';
 import { renderBuildProvenanceDrawer } from './renderHomePage.ts';
 import { renderLayoutInspectorHtml } from './renderLayoutInspector.ts';
+import { renderRolePerspectivesHtml } from './renderRolePerspectives.ts';
 
 const MOBILE_BOTTOM_NAV_IDS: ReadonlyArray<{ id: PortfolioPageId; label: string }> = Object.freeze([
   { id: 'home', label: 'Overview' },
@@ -61,7 +62,7 @@ export function renderPortfolioHtml(
     </aside>
     ${renderLayoutInspectorHtml()}
 
-    <main id="main" tabindex="-1">${renderActivePageBody(activePageId, basePath, isFileProtocol)}</main>
+    <main id="main" tabindex="-1">${renderRolePerspectivesHtml()}${renderActivePageBody(activePageId, basePath, isFileProtocol)}</main>
 
     <footer class="page-footer" aria-label="Contact and Where to Go Next">
       <div class="wrap page-footer-stack">
