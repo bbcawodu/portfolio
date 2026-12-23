@@ -4,6 +4,7 @@ export * from './glossaryData.ts';
 export * from './packagesData.ts';
 export * from './personaHeroData.ts';
 export * from './perspectivesData.ts';
+export * from './priorCareerRolesData.ts';
 export * from './profileData.ts';
 export * from './roiData.ts';
 export * from './systemsData.ts';

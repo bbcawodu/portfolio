@@ -11,26 +11,32 @@ export interface CareerDeliverable {
   costAndTimeImpact: string;
 }
 
-/** High-level prior engineering milestone outside Sony streaming organizations. */
-export interface PriorRoleEntry {
-  period: string;
-  org: string;
-  role: string;
-  scope: string;
-  summary: string;
-  stack?: ReadonlyArray<string>;
-}
-
 /** Verified Funimation & Crunchyroll contributions grounded in 4,224 commits across 35 production repos. */
 export const STREAMING_CAREER_DELIVERABLES: ReadonlyArray<CareerDeliverable> = Object.freeze([
+  {
+    company: 'Crunchyroll (Sony Pictures)',
+    period: '2022 — 2024',
+    role: 'Staff & Senior Software Engineer · Smart TV Tech Lead',
+    title: '0-to-1 Samsung Tizen & LG webOS Smart TV Apps & Production Launch Leadership',
+    evidenceScope: 'Smart TV Tech Lead · Tizen & webOS discovery/player apps, shared UI & release spine',
+    whatIDelivered:
+      'Led 0-to-1 architecture, cross-team development, OEM store certification, and Jan–Feb 2024 production launch of Crunchyroll’s flagship Samsung Tizen and LG webOS Smart TV applications (~20M subscriber footprint)—sustaining >99% crash-free reliability, >=95% console-error-free sessions in Datadog RUM, and <1-hr launch-day DRM/CORS incident mitigation.',
+    beforeState:
+      'Zero native Samsung Tizen or LG webOS Crunchyroll Smart TV apps in market, blocking living-room reach across the two largest global Smart TV ecosystems.',
+    afterState:
+      'Shipped 0-to-1 Tizen & webOS apps to production (>99% crash-free, >=95% console-error-free sessions); praised by Samsung as one of their smoothest partner launches.',
+    costAndTimeImpact:
+      'Unlocked flagship Samsung & LG living-room distribution for ~20M paid subscribers with <1-hr launch MTTR and zero post-launch structural rewrites.',
+  },
   {
     company: 'Crunchyroll (Sony Pictures)',
     period: '2022 — 2025',
     role: 'Staff & Senior Software Engineer',
     title: 'Multi-OEM Smart TV Unification & Dependency Inversion (180+ Shared Packages)',
     evidenceScope: '1,669+ commits · Unified TV shell, Samsung Tizen, LG webOS & Sky TV',
-    whatIDelivered: 'Unified forked Tizen, webOS, and Sky apps behind one DeviceContext capability-contract core across 180+ shared npm packages serving 6+ Smart TV platforms (~20M subscribers) and removing 75,000+ duplicated LOC.',
-    beforeState: '4–6 forked TV repos (~2.5× feature duplication) and 3–5 weeks per new OEM port.',
+    whatIDelivered:
+      'Evolved the 0-to-1 Samsung Tizen and LG webOS foundation into a unified multi-OEM platform—inverting platform coupling behind DeviceContext capability contracts across 180+ shared npm packages serving 6+ Smart TV OEMs (adding Hisense VIDAA, Vizio, Sky & TitanOS) and removing 75,000+ duplicated LOC.',
+    beforeState: 'Separate per-OEM Tizen, webOS, and Sky app repos (~2.5× feature duplication) and 3–5 weeks per additional OEM port.',
     afterState: 'One decoupled multi-OEM core with thin vendor adapters and staged async boot.',
     costAndTimeImpact: '~2,400–3,200 eng-hrs/yr reclaimed (~$240K–$320K/yr at $100/hr) · 60–70% faster OEM launches.',
   },
@@ -40,7 +46,8 @@ export const STREAMING_CAREER_DELIVERABLES: ReadonlyArray<CareerDeliverable> = O
     role: 'Staff & Senior Software Engineer',
     title: 'Adaptive Video Playback (dash.js MSE/ABR/DRM) & 2018 Legacy TV Hardening',
     evidenceScope: '529+ commits · TV & cross-platform video players',
-    whatIDelivered: 'Fixed dash.js MSE track-switching, ABR throughput, Widevine/PlayReady DRM, and 2018 TV OOM/lifecycle defects—sustaining >99th-percentile playback reliability monitored via Datadog & Mux.',
+    whatIDelivered:
+      'Fixed dash.js MSE track-switching, ABR throughput, Widevine/PlayReady DRM, and 2018 TV OOM/lifecycle defects—sustaining >99% crash-free playback reliability and >=95% console-error-free sessions monitored via Datadog RUM & Mux.',
     beforeState: '2018 Smart TV OOM crashes and OEM certification rejections delaying releases by weeks.',
     afterState: 'Hardware capability profiles, bounded memory teardown, and deterministic certification test gates.',
     costAndTimeImpact: '~350–500 eng & QA hrs/yr saved (~$35K–$50K/yr) while protecting legacy-TV retention.',
@@ -115,33 +122,5 @@ export const STREAMING_CAREER_DELIVERABLES: ReadonlyArray<CareerDeliverable> = O
     beforeState: 'Manual engineering builds on every CMS content update (~8–12 eng-hrs/wk interrupted).',
     afterState: 'Hands-free event-driven CMS-to-production deployment pipeline.',
     costAndTimeImpact: '~400–550 eng-hrs/yr reclaimed (~$40K–$55K/yr) from engineering queues.',
-  },
-]);
-
-/** Verified prior enterprise engineering roles outside Sony streaming organizations. */
-export const PRIOR_CAREER_ROLES: ReadonlyArray<PriorRoleEntry> = Object.freeze([
-  {
-    period: 'Sept 2020 — Mar 2021',
-    org: 'JPMorgan Chase',
-    role: 'Associate Software Engineer · Corporate & Investment Bank (CIB)',
-    scope: 'Python (Django, pandas, kdb+) · React / AGGraph · Air-Gapped Global Trading Desks',
-    summary: 'End-to-end ownership of an in-house, air-gapped global PnL & live-charting engine serving Corporate & Investment Bank (CIB) trading desks across global regions. Led cross-stack backend data-pipeline and frontend rendering refactors that improved runtime latency and memory footprint across multi-region live PnL aggregations (exact internal telemetry retained inside JPM’s air-gapped environment); delivered high enough end-to-end impact within 6 months that J.P. Morgan CIB attempted to match an external offer to retain.',
-    stack: ['Python', 'Django', 'pandas', 'kdb+', 'React', 'AGGraph'],
-  },
-  {
-    period: 'Oct 2018 — Sept 2020',
-    org: 'The Home Depot (Global Custom Commerce / Blinds.com)',
-    role: 'Associate Software Engineer',
-    scope: 'Multi-Brand E-Commerce · C# / ASP.NET · RabbitMQ · NServiceBus · SQL Server → MongoDB · Angular / React / JS',
-    summary: 'Led end-to-end delivery across Blinds.com, AmericanBlinds.com, JustBlinds.com, and HomeDepot.com (blinds vertical & cart slice) using C# / ASP.NET, RabbitMQ, NServiceBus, and Microsoft SQL Server; helped direct a live partial database migration to MongoDB, led an in-house blinds pricing calculator tool, and untangled a mixed Angular / React / JS legacy frontend.',
-    stack: ['C# / ASP.NET', 'RabbitMQ', 'NServiceBus', 'SQL Server → MongoDB', 'Angular / React / JS'],
-  },
-  {
-    period: 'Nov 2015 — Aug 2018',
-    org: 'Care Advisors',
-    role: 'Lead Backend Software Engineer',
-    scope: 'Healthcare Navigation · Node.js · Python · Illinois Healthcare Access',
-    summary: 'Led development of web applications enabling navigators to manage consumers and helping consumers across Illinois gain access to affordable healthcare.',
-    stack: ['Node.js', 'Python', 'Healthcare Access'],
   },
 ]);

@@ -158,6 +158,10 @@ describe('Bradley Awodu Platform-Agnostic Multi-Page Portfolio', () => {
   it('should render each dedicated page cleanly with active nav state and Where-to-Go-Next footer', () => {
     const homeHtml = renderPortfolioHtml('/', 'home');
     assert.ok(homeHtml.includes('Bradley Awodu'));
+    assert.ok(homeHtml.includes('0-to-1'), 'Overview must highlight 0-to-1 Samsung Tizen & LG webOS launch leadership');
+    assert.ok(homeHtml.includes('Samsung Tizen') && homeHtml.includes('LG webOS'), 'Overview must explicitly cite Samsung Tizen and LG webOS');
+    assert.ok(homeHtml.includes('&gt;99% Crash-Free') && homeHtml.includes('&gt;=95% Clean RUM'), 'Overview must distinguish >99% crash-free reliability from >=95% console-error-free RUM sessions');
+    assert.ok(!/95%\s+(?:crash-free|error-free)/i.test(homeHtml), 'Overview must never conflate >=95% console-error-free sessions with crash-free or generic error-free rates');
     assert.ok(homeHtml.includes('Structural Impact &amp; Leverage'));
     assert.ok(homeHtml.includes('Build Provenance'));
     assert.ok(homeHtml.includes('<sbc-app-version'));
@@ -186,6 +190,12 @@ describe('Bradley Awodu Platform-Agnostic Multi-Page Portfolio', () => {
     assert.ok(homeHtml.includes('id="layout-inspector-drawer" class="inspector-drawer" role="dialog" aria-modal="false" aria-label="Layout &amp; Device Dogfooding Inspector" hidden'), 'Layout inspector drawer must stay hidden by default');
 
     const impactHtml = renderPortfolioHtml('/', 'impact');
+    assert.ok(impactHtml.includes('All Sony Streaming (9)'), 'Impact page must show 9 Sony Streaming deliverables');
+    assert.ok(impactHtml.includes('Crunchyroll (5)'), 'Impact page must show 5 Crunchyroll deliverables including 0-to-1 Samsung & LG launch');
+    assert.ok(impactHtml.includes('Funimation (4)'), 'Impact page must show 4 Funimation deliverables');
+    assert.ok(impactHtml.includes('0-to-1 Samsung Tizen &amp; LG webOS Smart TV Apps &amp; Production Launch Leadership'), 'Impact page must include dedicated 0-to-1 Samsung & LG launch deliverable');
+    assert.ok(impactHtml.includes('&gt;99% crash-free') && impactHtml.includes('&gt;=95% console-error-free sessions'), 'Impact page must distinguish >99% crash-free from >=95% console-error-free sessions');
+    assert.ok(!/95%\s+(?:crash-free|error-free)/i.test(impactHtml), 'Impact page must never conflate >=95% console-error-free sessions with crash-free or generic error-free rates');
     for (const deliv of STREAMING_CAREER_DELIVERABLES) {
       assert.ok(impactHtml.includes(deliv.title.replace(/&/g, '&amp;')), `Expected deliverable: ${deliv.title}`);
     }

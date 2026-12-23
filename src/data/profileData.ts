@@ -39,8 +39,8 @@ export const PORTFOLIO_FACTS: ReadonlyArray<string> = Object.freeze([
 export const STRUCTURAL_IMPACT_HIGHLIGHTS: ReadonlyArray<StructuralImpactHighlight> = Object.freeze([
   {
     metric: '20M+ Viewers · 14+ Targets',
-    label: 'Multi-OEM Architectural Fan-Out',
-    detail: 'Unified Samsung Tizen, LG webOS, Hisense VIDAA, Vizio & consoles behind one capability-contract core.',
+    label: '0-to-1 TV Launch Lead & Multi-OEM Fan-Out',
+    detail: 'Led Crunchyroll Samsung Tizen & LG webOS 0-to-1 to launch, then unified 14+ living-room targets on one core.',
   },
   {
     metric: '180+ Packages · 75K+ LOC Deleted',
@@ -48,9 +48,9 @@ export const STRUCTURAL_IMPACT_HIGHLIGHTS: ReadonlyArray<StructuralImpactHighlig
     detail: 'Collapsed 4–6 forked TV codebases into inverted shared packages, cutting OEM launch cycles 60–70%.',
   },
   {
-    metric: '>99th-Pct Playback Reliability',
-    label: 'Hardening & Incident MTTR',
-    detail: 'Resolved dash.js MSE/ABR/DRM and 2018 Smart TV OOM defects across Funimation & Crunchyroll.',
+    metric: '>99% Crash-Free · >=95% Clean RUM',
+    label: 'Reliability & Runtime Hygiene',
+    detail: 'Sustained >99% crash-free playback, >=95% console-error-free sessions & <1-hr launch MTTR across Tizen/webOS.',
   },
   {
     metric: `${TOTAL_PUBLISHED_PACKAGES} Live npm Packages · 0 Cycles`,

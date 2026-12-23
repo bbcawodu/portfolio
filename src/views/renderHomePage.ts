@@ -50,7 +50,7 @@ export function renderHomePage(basePath: string, isFile: boolean): string {
         <div>
           <div id="hero-lens-kicker" class="kicker"><span class="kicker-dot" aria-hidden="true"></span>Staff Software Engineer · Client Platforms &amp; Streaming</div>
           <h1 id="hero-lens-headline">I build the client platforms behind the screen.</h1>
-          <p id="hero-lens-lead" class="hero-lead">Multi-OEM Smart TV architectures, build-once edge delivery pipelines, adaptive video engines, and zero-framework web systems — unifying 14+ living-room platforms serving 20M+ viewers across Funimation &amp; Crunchyroll (Sony).</p>
+          <p id="hero-lens-lead" class="hero-lead">Led Crunchyroll’s Samsung Tizen &amp; LG webOS Smart TV apps from 0 to 1 through launch, then unified 14+ living-room platforms serving 20M+ viewers across Funimation &amp; Crunchyroll (Sony) with build-once edge delivery and adaptive video engines.</p>
           <ul class="facts">${PORTFOLIO_FACTS.map((f) => `<li>${escapeHtml(f)}</li>`).join('')}</ul>
           <div class="cta-row">
             <a id="hero-primary-cta" class="btn primary" href="${href('impact')}" data-route-id="impact">Funimation &amp; Crunchyroll Impact →</a>
@@ -106,7 +106,7 @@ export function renderHomePage(basePath: string, isFile: boolean): string {
           <a class="guide-card" href="${href('impact')}" data-route-id="impact">
             <span class="sys-tag">For Hiring Managers &amp; Engineering Leaders</span>
             <h3>Funimation &amp; Crunchyroll Impact →</h3>
-            <p>8 verified production initiatives detailing architectural fan-out, complexity deleted, and before-vs-after ROI.</p>
+            <p>9 verified production initiatives covering 0-to-1 Samsung &amp; LG Smart TV launch leadership, multi-OEM unification, and before-vs-after ROI.</p>
           </a>
           <a class="guide-card" href="${href('systems')}" data-route-id="systems">
             <span class="sys-tag">For Architects &amp; Technical Reviewers</span>
