@@ -38,7 +38,7 @@ export function renderStreamingUnificationDiagramHtml(): string {
       <div class="arch-diagram-head">
         <div>
           <span class="sys-tag">Architecture Blueprint · Sony Streaming (Funimation &amp; Crunchyroll)</span>
-          <h3>Multi-OEM Platform Unification: From 4–6 Forked Apps to 1 Capability-Contract Core</h3>
+          <h3>Multi-OEM Platform Unification: From 0-to-1 Samsung &amp; LG Launches to 1 Capability-Contract Core</h3>
         </div>
         <span class="arch-badge">14+ Living-Room Targets · 20M+ Viewers</span>
       </div>

@@ -94,7 +94,7 @@ function renderBriefHtml(): string {
 
   <h2>Production Systems Impact — Funimation &amp; Crunchyroll (Sony, 2021–Present)</h2>
   <ul>
-    <li><strong>Multi-OEM Living-Room Unification:</strong> Collapsed 4–6 forked Smart TV &amp; console codebases (Samsung Tizen, LG webOS, Hisense VIDAA, Vizio, PlayStation/Xbox) into inverted shared capability-contract packages—cutting new OEM certification cycles <strong>60–70%</strong> across 20M+ subscribers.</li>
+    <li><strong>0-to-1 Flagship Smart TV Launches &amp; Multi-OEM Unification:</strong> Led 0-to-1 architecture, certification, and Jan–Feb 2024 launch of Crunchyroll&rsquo;s Samsung Tizen &amp; LG webOS apps (<strong>&gt;99%</strong> crash-free, <strong>&gt;=95%</strong> Datadog RUM console-error-free sessions, &lt;1-hr launch MTTR), then collapsed forked Smart TV &amp; console codebases into 180+ capability-contract packages (75K+ LOC deleted)—cutting new OEM launch cycles <strong>60–70%</strong> across 20M+ subscribers.</li>
     <li><strong>Adaptive Video &amp; Legacy Smart TV Hardening:</strong> Resolved production <code>dash.js</code> MSE/ABR/EME DRM edge cases and 2018-era Smart TV OOM crashes with bounded viewport memory reclamation and spatial LRUD focus pinning.</li>
     <li><strong>Build-Once CI/CD &amp; Release Provenance:</strong> Eliminated rebuild-per-environment drift with runtime base-path resolution and SHA-verified ephemeral preview promotion. <em>(Audit footnote: corroborated by 4,224 production commits across 35 Sony streaming repositories.)</em></li>
   </ul>
@@ -121,7 +121,7 @@ function renderBriefHtml(): string {
 
   <h2>Career Timeline</h2>
   <div class="timeline">
-    <div class="job"><div class="job-co">Crunchyroll &amp; Funimation</div><div class="job-dt">Mar 2021 – Present</div><div class="job-tx">SWE → Sr SWE → Staff SWE. Multi-OEM TV architecture, playback/DRM core &amp; CI platform.</div></div>
+    <div class="job"><div class="job-co">Crunchyroll &amp; Funimation</div><div class="job-dt">Mar 2021 – Present</div><div class="job-tx">SWE → Sr SWE → Staff SWE &amp; Smart TV Tech Lead. 0-to-1 Samsung/LG TV launch, 180-pkg core &amp; DRM/CI.</div></div>
     <div class="job"><div class="job-co">JPMorgan Chase</div><div class="job-dt">Sep 2020 – Mar 2021</div><div class="job-tx">Software Engineer. Enterprise regulated banking web services &amp; UI engineering.</div></div>
     <div class="job"><div class="job-co">The Home Depot / Blinds.com</div><div class="job-dt">Oct 2018 – Sep 2020</div><div class="job-tx">Software Engineer. High-traffic e-commerce client architecture &amp; checkout reliability.</div></div>
     <div class="job"><div class="job-co">Care Advisors</div><div class="job-dt">Nov 2015 – Aug 2018</div><div class="job-tx">Lead Backend Software Engineer. Healthcare benefits &amp; care-navigation platform services.</div></div>

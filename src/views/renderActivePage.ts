@@ -1,6 +1,11 @@
 import { resolveStaticAssetUrl } from '@build-once-spa/runtime-base-path';
 import { escapeHtml } from '@openwebclient/ui-kit/dom-utils';
-import { PORTFOLIO_SYSTEMS, TOTAL_PUBLISHED_PACKAGES, type ProjectCategory } from '../data/index.ts';
+import {
+  PORTFOLIO_SYSTEMS,
+  STREAMING_CAREER_DELIVERABLES,
+  TOTAL_PUBLISHED_PACKAGES,
+  type ProjectCategory,
+} from '../data/index.ts';
 import type { PortfolioPageId } from '../router.ts';
 import {
   renderEcosystemTopologyDiagramHtml,
@@ -33,16 +38,20 @@ export function renderActivePageBody(
 
   if (pageId === 'impact') {
     const briefUrl = escapeHtml(resolveStaticAssetUrl('bradley-awodu-principal-brief.pdf', { basePath }));
+    const allCount = STREAMING_CAREER_DELIVERABLES.length;
+    const crunchyrollCount = STREAMING_CAREER_DELIVERABLES.filter((d) => d.company.startsWith('Crunchyroll')).length;
+    const funimationCount = allCount - crunchyrollCount;
+
     return `<section id="experience" class="section">
       <div class="wrap">
         <div class="section-kicker">Structural Impact &amp; Delivery Record · Sony Streaming (Funimation &amp; Crunchyroll)</div>
         <h1>Funimation &amp; Crunchyroll Contributions.</h1>
-        <p class="section-intro">Architectural breakdown of multi-OEM unification, playback reliability, and CI/CD leverage across Funimation &amp; Crunchyroll, paired with conservative before-vs-after ROI ($100/hr baseline). Audit footnote: 4,224 commits across 35 production repos. <a href="${briefUrl}" target="_blank" rel="noopener">Download 1-Page Principal Brief (PDF) ↗</a></p>
+        <p class="section-intro">Architectural breakdown of 0-to-1 Samsung &amp; LG Smart TV launch leadership, multi-OEM unification, playback reliability, and CI/CD leverage across Funimation &amp; Crunchyroll, paired with conservative before-vs-after ROI ($100/hr baseline). Audit footnote: 4,224 commits across 35 production repos. <a href="${briefUrl}" target="_blank" rel="noopener">Download 1-Page Principal Brief (PDF) ↗</a></p>
         ${renderStreamingUnificationDiagramHtml()}
         <div class="filter-bar" role="tablist" aria-label="Filter career deliverables by company">
-          <button type="button" role="tab" tabindex="0" aria-selected="true" class="filter-btn active" data-company-filter="all">All Sony Streaming (8)</button>
-          <button type="button" role="tab" tabindex="-1" aria-selected="false" class="filter-btn" data-company-filter="crunchyroll">Crunchyroll (4)</button>
-          <button type="button" role="tab" tabindex="-1" aria-selected="false" class="filter-btn" data-company-filter="funimation">Funimation (4)</button>
+          <button type="button" role="tab" tabindex="0" aria-selected="true" class="filter-btn active" data-company-filter="all">All Sony Streaming (${allCount})</button>
+          <button type="button" role="tab" tabindex="-1" aria-selected="false" class="filter-btn" data-company-filter="crunchyroll">Crunchyroll (${crunchyrollCount})</button>
+          <button type="button" role="tab" tabindex="-1" aria-selected="false" class="filter-btn" data-company-filter="funimation">Funimation (${funimationCount})</button>
         </div>
         ${renderCareerDeliverablesHtml()}
       </div>
