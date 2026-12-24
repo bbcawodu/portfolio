@@ -1,10 +1,10 @@
 /** Single-source executable RFC & upstream ecosystem counts synchronized automatically by `npm run sync:ecosystem`. */
 export const ECOSYSTEM_RFC_STATS = Object.freeze({
   activeRfcCount: 7,
-  executableRuleCount: 77,
-  latestManifestVersion: 'v2.32',
+  executableRuleCount: 82,
+  latestManifestVersion: 'v2.34',
   openclientCustomElementCount: 72,
-  postMortemCount: 8,
+  postMortemCount: 10,
 });
 
 export const ACTIVE_RFC_COUNT = ECOSYSTEM_RFC_STATS.activeRfcCount;
