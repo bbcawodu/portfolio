@@ -4,9 +4,9 @@ export const PORTFOLIO_BRIEF_AND_DIAGRAM_STYLES = `
     font-variant-numeric: tabular-nums;
   }
   .btn, .guide-card, .sys-card, .pkg-link-card {
-    transition: transform 200ms var(--ease-spring), border-color 180ms var(--ease-spring), background 180ms var(--ease-spring);
+    transition: border-color 180ms var(--ease-spring), background 180ms var(--ease-spring), box-shadow 180ms var(--ease-spring);
   }
-  .btn:active { transform: scale(0.985); }
+  .btn:active { opacity: 0.94; }
   .arch-diagram-card, .walkthrough-shell {
     background: var(--surface);
     border: 1px solid var(--line-subtle);

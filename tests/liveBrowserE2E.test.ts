@@ -901,4 +901,167 @@ describe('Portfolio Live Headless Browser Multi-Page & Subpath E2E (RFC-001 §10
       });
     }
   });
+
+  it('[BUG-TOOLTIP-001] should anchor glossary tooltips to the viewport above sticky chrome inside transformed-card candidates', async (t) => {
+    const chrome = findChromeBinary();
+    if (!chrome) {
+      t.diagnostic('Headless Chrome unavailable; skipping glossary tooltip containment probe.');
+      return;
+    }
+
+    const server = http.createServer(async (req, res) => {
+      const url = new URL(req.url || '/', 'http://127.0.0.1');
+      const rel = url.pathname.replace(/^\/+/, '');
+      const candidate = path.join(DIST_DIR, rel || 'index.html');
+      try {
+        const stat = await fsp.stat(candidate);
+        if (stat.isFile()) {
+          const ext = path.extname(candidate);
+          res.writeHead(200, { 'Content-Type': MIME_TYPES[ext] || 'application/octet-stream' });
+          res.end(await fsp.readFile(candidate));
+          return;
+        }
+      } catch {
+        /* SPA fallback */
+      }
+
+      res.writeHead(200, { 'Content-Type': MIME_TYPES['.html'] });
+      res.end(await fsp.readFile(path.join(DIST_DIR, 'index.html')));
+    });
+
+    await new Promise<void>((resolve) => {
+      server.listen(0, '127.0.0.1', () => resolve());
+    });
+    const { port } = server.address() as AddressInfo;
+    const cdp = await launchCdpSession(chrome);
+
+    try {
+      const probes = [
+        { route: '/packages', selector: '.pkg-link-card', width: 1280, height: 900, mobile: false, label: 'desktop Packages' },
+        { route: '/packages', selector: '.pkg-link-card', width: 390, height: 844, mobile: true, label: 'mobile Packages' },
+        { route: '/systems', selector: '.sys-card', width: 1280, height: 900, mobile: false, label: 'desktop Systems' },
+      ] as const;
+
+      for (const probe of probes) {
+        await cdp.setViewport(probe.width, probe.height, probe.mobile);
+        await cdp.navigate(`http://127.0.0.1:${port}${probe.route}`, 500);
+
+        const target = await cdp.evalJson<{
+          found: boolean;
+          x: number;
+          y: number;
+          label: string;
+          cardClass: string;
+        }>(`(() => {
+          const cards = Array.from(document.querySelectorAll('main#main ${probe.selector}'));
+          for (const card of cards) {
+            const terms = Array.from(card.querySelectorAll('sbc-glossary-term'));
+            const term = terms.find((el) => /fsm/i.test(el.getAttribute('label') || el.textContent || ''));
+            if (!term) continue;
+            term.scrollIntoView({ block: 'center', behavior: 'instant' });
+            const rect = term.getBoundingClientRect();
+            return {
+              found: true,
+              x: rect.x + rect.width / 2,
+              y: rect.y + rect.height / 2,
+              label: term.getAttribute('label') || '',
+              cardClass: String(card.className || ''),
+            };
+          }
+          return { found: false, x: 0, y: 0, label: '', cardClass: '' };
+        })()`);
+
+        assert.equal(target.found, true, `Expected an FSM glossary term inside ${probe.selector} on ${probe.route} (${probe.label})`);
+
+        await cdp.send('Input.dispatchMouseEvent', {
+          type: 'mouseMoved',
+          x: Math.round(target.x),
+          y: Math.round(target.y),
+        });
+        await new Promise((resolve) => setTimeout(resolve, 500));
+
+        const state = await cdp.evalJson<{
+          hidden: boolean;
+          visibility: string;
+          display: string;
+          tipTop: number;
+          tipBottom: number;
+          tipLeft: number;
+          tipRight: number;
+          triggerTop: number;
+          triggerBottom: number;
+          cardTransform: string;
+          zIndex: number;
+          headerZIndex: number;
+          vw: number;
+          vh: number;
+        }>(`(() => {
+          const cards = Array.from(document.querySelectorAll('main#main ${probe.selector}'));
+          for (const card of cards) {
+            const terms = Array.from(card.querySelectorAll('sbc-glossary-term'));
+            const term = terms.find((el) => /fsm/i.test(el.getAttribute('label') || el.textContent || ''));
+            const tip = term?.shadowRoot?.querySelector('.tip');
+            const trigger = term?.shadowRoot?.querySelector('.term');
+            if (!term || !tip || !trigger) continue;
+            const tipRect = tip.getBoundingClientRect();
+            const triggerRect = trigger.getBoundingClientRect();
+            const tipStyle = getComputedStyle(tip);
+            const header = document.querySelector('.site-header');
+            return {
+              hidden: tip.hidden,
+              visibility: tipStyle.visibility,
+              display: tipStyle.display,
+              tipTop: tipRect.top,
+              tipBottom: tipRect.bottom,
+              tipLeft: tipRect.left,
+              tipRight: tipRect.right,
+              triggerTop: triggerRect.top,
+              triggerBottom: triggerRect.bottom,
+              cardTransform: getComputedStyle(card).transform,
+              zIndex: Number(tipStyle.zIndex),
+              headerZIndex: header ? Number(getComputedStyle(header).zIndex) : 0,
+              vw: window.innerWidth,
+              vh: window.innerHeight,
+            };
+          }
+          return {
+            hidden: true,
+            visibility: 'hidden',
+            display: 'none',
+            tipTop: 0,
+            tipBottom: 0,
+            tipLeft: 0,
+            tipRight: 0,
+            triggerTop: 0,
+            triggerBottom: 0,
+            cardTransform: 'none',
+            zIndex: 0,
+            headerZIndex: 0,
+            vw: window.innerWidth,
+            vh: window.innerHeight,
+          };
+        })()`);
+
+        const ctx = `${probe.label} ${probe.route}`;
+        assert.equal(state.hidden, false, `Tooltip must be open on ${ctx}`);
+        assert.equal(state.visibility, 'visible', `Tooltip must be visible on ${ctx}`);
+        assert.notEqual(state.display, 'none', `Tooltip must render on ${ctx}`);
+        assert.equal(state.cardTransform, 'none', `Card must not retain a transform containing block on ${ctx}`);
+        const anchoredBelow = Math.abs(state.tipTop - (state.triggerBottom + 10)) <= 1.5;
+        const anchoredAbove = Math.abs(state.tipBottom - (state.triggerTop - 10)) <= 1.5;
+        assert.ok(anchoredBelow || anchoredAbove, `Tooltip must anchor next to trigger on ${ctx}; tipTop=${state.tipTop}, tipBottom=${state.tipBottom}, triggerTop=${state.triggerTop}, triggerBottom=${state.triggerBottom}`);
+        assert.ok(state.tipLeft >= 7.5 && state.tipTop >= 7.5, `Tooltip must clamp inside top/left viewport edges on ${ctx}: left=${state.tipLeft}, top=${state.tipTop}`);
+        assert.ok(state.tipRight <= state.vw - 7.5 && state.tipBottom <= state.vh - 7.5, `Tooltip must clamp inside bottom/right viewport edges on ${ctx}: right=${state.tipRight}, bottom=${state.tipBottom}, viewport=${state.vw}x${state.vh}`);
+        assert.ok(state.zIndex > state.headerZIndex, `Tooltip z-index (${state.zIndex}) must sit above sticky header (${state.headerZIndex}) on ${ctx}`);
+      }
+
+      assert.deepEqual(cdp.consumeErrors(), [], 'Glossary tooltip probe must emit 0 console/page errors');
+    } finally {
+      await cdp.close();
+      server.closeAllConnections();
+      await new Promise<void>((resolve) => {
+        server.close(() => resolve());
+      });
+    }
+  });
 });
