@@ -23,5 +23,5 @@ This file is **generated**. Edit `.ai/core.md` and run `npm run context:sync`. `
 
 ## Pinned org invariants (L1)
 
-<!-- rfc-pin: manifest=v2.29 -->
-Org invariants (RFC-001 and siblings) are pinned to the engineering-rfcs manifest `v2.29`. Read them at that tag; they are never copied here.
+<!-- rfc-pin: manifest=v2.32 -->
+Org invariants (RFC-001 and siblings) are pinned to the engineering-rfcs manifest `v2.32`. Read them at that tag; they are never copied here.
