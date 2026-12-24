@@ -6,9 +6,9 @@ export const PORTFOLIO_LAYOUT_STYLES = `
     display: grid; gap: 0.45rem; text-decoration: none; color: var(--text);
     background: var(--surface); border: 1px solid var(--line-subtle); border-radius: 14px; padding: 1.25rem;
     box-shadow: var(--surface-rim);
-    transition: transform 200ms var(--ease-spring), border-color 150ms var(--ease-spring);
+    transition: border-color 150ms var(--ease-spring), box-shadow 150ms var(--ease-spring);
   }
-  @media (hover: hover) { .guide-card:hover { transform: translateY(-2px); border-color: var(--line); } }
+  @media (hover: hover) { .guide-card:hover { border-color: var(--line); box-shadow: 0 10px 24px rgba(0, 0, 0, 0.18), var(--surface-rim); } }
   .guide-card h3 { margin: 0; font-size: 1.05rem; font-weight: 650; }
   .guide-card p { margin: 0; font-size: 0.88rem; color: var(--muted); }
 
@@ -41,9 +41,9 @@ export const PORTFOLIO_LAYOUT_STYLES = `
     padding: 0.65rem 1.05rem; border-radius: 9px; border: 1px solid var(--line-subtle);
     background: var(--surface); color: var(--text); font: 600 0.85rem/1.25 var(--font-sans);
     box-shadow: var(--surface-rim);
-    cursor: pointer; transition: transform 150ms var(--ease-spring), border-color 140ms var(--ease-spring), background 140ms var(--ease-spring);
+    cursor: pointer; transition: border-color 140ms var(--ease-spring), background 140ms var(--ease-spring);
   }
-  @media (hover: hover) { .btn:hover { transform: translateY(-1px); border-color: var(--line); background: var(--surface-elevated); color: var(--text); } }
+  @media (hover: hover) { .btn:hover { border-color: var(--line); background: var(--surface-elevated); color: var(--text); } }
   .btn.primary { background: var(--cta-bg); color: var(--cta-text); border-color: transparent; font-weight: 650; }
   .btn.primary:hover { opacity: 0.92; color: var(--cta-text); background: var(--cta-bg); }
 
@@ -109,9 +109,9 @@ export const PORTFOLIO_LAYOUT_STYLES = `
   .sys-card {
     background: var(--surface); border: 1px solid var(--line-subtle); border-radius: 14px;
     box-shadow: var(--surface-rim); padding: 1.3rem; display: flex; flex-direction: column; gap: 0.65rem;
-    transition: border-color 160ms var(--ease-spring), transform 200ms var(--ease-spring);
+    transition: border-color 160ms var(--ease-spring), box-shadow 160ms var(--ease-spring);
   }
-  @media (hover: hover) { .sys-card:hover { border-color: var(--line); transform: translateY(-2px); } }
+  @media (hover: hover) { .sys-card:hover { border-color: var(--line); box-shadow: 0 10px 24px rgba(0, 0, 0, 0.18), var(--surface-rim); } }
   .sys-card[hidden] { display: none; }
   .sys-tag { font: 600 0.7rem var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent-strong); }
   .sys-card h3 { margin: 0; font-size: 1.14rem; font-weight: 650; line-height: 1.28; }

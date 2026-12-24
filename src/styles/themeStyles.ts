@@ -25,6 +25,7 @@ export const PORTFOLIO_THEME_STYLES = `
     --z-raised: 10;
     --z-sticky: 100;
     --z-popover: 200;
+    --sbc-z-tooltip: var(--z-popover);
     --z-modal: 300;
     --z-toast: 400;
     --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
@@ -99,6 +100,6 @@ export const PORTFOLIO_THEME_STYLES = `
     to { transform: none; }
   }
   .js .reveal.in {
-    animation: portfolio-reveal-glide 240ms var(--ease-spring) both;
+    animation: portfolio-reveal-glide 240ms var(--ease-spring);
   }
 `;

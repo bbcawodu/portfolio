@@ -45,9 +45,9 @@ export const PORTFOLIO_SECTION_STYLES = `
     display: flex; flex-direction: column; gap: 0.36rem;
     background: var(--surface); border: 1px solid var(--line-subtle); border-radius: 12px;
     box-shadow: var(--surface-rim); padding: 0.9rem 1rem;
-    transition: border-color 140ms var(--ease-spring), transform 140ms var(--ease-spring);
+    transition: border-color 140ms var(--ease-spring), box-shadow 140ms var(--ease-spring);
   }
-  @media (hover: hover) { .pkg-link-card:hover { border-color: var(--line); transform: translateY(-1px); } }
+  @media (hover: hover) { .pkg-link-card:hover { border-color: var(--line); box-shadow: 0 10px 24px rgba(0, 0, 0, 0.18), var(--surface-rim); } }
   .pkg-link-head { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; }
   .pkg-name { font: 600 0.79rem var(--font-mono); color: var(--text); word-break: break-word; }
   .pkg-ver { font: 600 0.7rem var(--font-mono); color: var(--accent-cyan); flex-shrink: 0; }
