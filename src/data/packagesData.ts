@@ -28,7 +28,7 @@ function makePkg(
 
 /** All published packages in the `@build-once-spa/*` cloud-agnostic edge delivery, IaC & governance suite. */
 export const BUILD_ONCE_PACKAGES: ReadonlyArray<PublishedNpmPackage> = Object.freeze([
-  makePkg('@build-once-spa/governance', '0.2.0',
+  makePkg('@build-once-spa/governance', '0.3.0',
     'Parameterized .ts/.json config, RFC-001/005 gates, deterministic 5-state Delivery FSM (auto-reopen on prod failure) & AI agent verification.',
     '5-State Delivery FSM & AI Gates', `${BUILD_ONCE_REPO}/tree/main/packages/governance`),
   makePkg('@build-once-spa/runtime-base-path', '0.1.0',
@@ -46,23 +46,23 @@ export const BUILD_ONCE_PACKAGES: ReadonlyArray<PublishedNpmPackage> = Object.fr
   makePkg('@build-once-spa/cdk-spa-preview', '0.1.1',
     'Optional AWS IaC adapter implementing SpaHostingPort private origin previews & canary routing.',
     'Optional AWS Preview Adapter ($8/mo)', `${BUILD_ONCE_REPO}/tree/main/packages/cdk-spa-preview`),
-  makePkg('@build-once-spa/deploy-cli', '0.4.0',
+  makePkg('@build-once-spa/deploy-cli', '0.4.1',
     'CI-agnostic CLI for version.json stamping, static host adapters & post-deploy live Chromium regression with CDN retry polling.',
     'SHA Stamp & Post-Deploy Live Verify', `${BUILD_ONCE_REPO}/tree/main/packages/deploy-cli`),
   makePkg('@build-once-spa/npm-publisher', '0.1.3',
     'Registry-agnostic topological monorepo publisher & secret-free .npmrc synchronizer.',
     'Topological Multi-Package Publish', `${BUILD_ONCE_REPO}/tree/main/packages/npm-publisher`),
-  makePkg('@build-once-spa/agentic', '0.4.0',
+  makePkg('@build-once-spa/agentic', '0.4.1',
     'Model-agnostic agentic engineering CLI and programmatic API for portable AI context packs, cross-model session handoffs, and cost/freedom-aware routing.',
     'Context Sync, Tool Floor & Cost Router', `${BUILD_ONCE_REPO}/tree/main/packages/agentic`),
 ]);
 
 /** All published packages in the `@openwebclient/*` living-room & zero-framework UI suite. */
 export const OPENCLIENT_PACKAGES: ReadonlyArray<PublishedNpmPackage> = Object.freeze([
-  makePkg('shared-browser-client-components', '0.1.20',
+  makePkg('shared-browser-client-components', '0.1.21',
     'Root convenience entry exporting all 72 Web Components, media engines & legacy ES2017 builds.',
     'All-In-One Living-Room Bundle', OPENCLIENT_REPO),
-  makePkg('@openwebclient/all', '0.1.20',
+  makePkg('@openwebclient/all', '0.1.21',
     'Unified umbrella re-exporting all @openwebclient/* packages and COMPONENT_REGISTRY.',
     'Scoped Umbrella Re-Export', `${OPENCLIENT_REPO}/tree/main/packages/all`),
   makePkg('@openwebclient/core', '0.1.9',
@@ -80,10 +80,10 @@ export const OPENCLIENT_PACKAGES: ReadonlyArray<PublishedNpmPackage> = Object.fr
   makePkg('@openwebclient/backend-ott', '0.1.8',
     'Opt-in OTT/SVOD DI adapter with single-flight 401 refresh, catalog & profiles.',
     'Commercial SVOD / OTT Backend Adapter', `${OPENCLIENT_REPO}/tree/main/packages/backend-ott`),
-  makePkg('@openwebclient/media-core', '0.1.8',
+  makePkg('@openwebclient/media-core', '0.1.9',
     'Zero-Shaka playback controller, BIF trickplay, live subtitles, IPTV M3U parser & QoE telemetry.',
     'Lightweight Playback & Subtitle Engine', `${OPENCLIENT_REPO}/tree/main/packages/media-core`),
-  makePkg('@openwebclient/media-shaka', '0.1.10',
+  makePkg('@openwebclient/media-shaka', '0.1.11',
     'Opt-in Shaka MSE/EME engine, live DVR caption sync, Widevine/FairPlay/HDCP DRM & Tizen AVPlay driver.',
     'Adaptive HLS/DASH, Live DVR & DRM', `${OPENCLIENT_REPO}/tree/main/packages/media-shaka`),
   makePkg('@openwebclient/media-ads', '0.1.8',
@@ -95,7 +95,7 @@ export const OPENCLIENT_PACKAGES: ReadonlyArray<PublishedNpmPackage> = Object.fr
   makePkg('@openwebclient/ui-kit', '0.1.17',
     'BaseElement, theme engine, adaptive top-bar/rail/drawer nav, Cold-Start UX primitives & DevTools overlay.',
     'Zero-Framework Design System & Nav Shell', `${OPENCLIENT_REPO}/tree/main/packages/ui-kit`),
-  makePkg('@openwebclient/ui-player', '0.1.13',
+  makePkg('@openwebclient/ui-player', '0.1.14',
     'Zero-iframe <sbc-video-player>, live subtitle tracks, universal <sbc-source-launcher>, skip button & QoS HUD.',
     'Cinema Video Player & QoS HUD', `${OPENCLIENT_REPO}/tree/main/packages/ui-player`),
   makePkg('@openwebclient/ui-catalog', '0.1.16',

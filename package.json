@@ -11,7 +11,7 @@
     "typecheck": "tsc && tsc -p tsconfig.test.json --noEmit",
     "lint": "npx build-once-gov lint --no-frameworks --root .",
     "quality:check": "npx build-once-gov check-quality --root .",
-    "rfc:score": "npx build-once-gov rfc-score --root . --ref v2.29 --base origin/main --format markdown",
+    "rfc:score": "npx build-once-gov rfc-score --root . --ref v2.32 --base origin/main --format markdown",
     "context:sync": "npx build-once-gov context sync --root .",
     "context:check": "npx build-once-gov context check --root .",
     "dev": "vite",
