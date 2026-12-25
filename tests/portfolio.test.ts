@@ -169,8 +169,8 @@ describe('Bradley Awodu Platform-Agnostic Multi-Page Portfolio', () => {
     assert.ok(homeHtml.includes('Page 1 of 6'));
     assert.ok(homeHtml.includes('bradley-awodu-principal-brief.pdf'), 'Overview must expose 1-Page Principal Brief PDF');
     assert.equal(ACTIVE_RFC_COUNT, 7);
-    assert.ok(EXECUTABLE_RFC_RULE_COUNT >= 84, `Expected >= 84 executable RFC rules, got ${EXECUTABLE_RFC_RULE_COUNT}`);
-    assert.equal(LATEST_RFC_MANIFEST_VERSION, 'v2.36');
+    assert.ok(EXECUTABLE_RFC_RULE_COUNT >= 88, `Expected >= 88 executable RFC rules, got ${EXECUTABLE_RFC_RULE_COUNT}`);
+    assert.equal(LATEST_RFC_MANIFEST_VERSION, 'v2.37');
     assert.ok(OPENCLIENT_CUSTOM_ELEMENT_COUNT >= 66, `Expected >= 66 Custom Elements, got ${OPENCLIENT_CUSTOM_ELEMENT_COUNT}`);
     assert.ok(POST_MORTEM_COUNT >= 5, `Expected >= 5 post-mortems, got ${POST_MORTEM_COUNT}`);
     assert.equal(GUIDED_TOUR_STEPS.length, 4);
