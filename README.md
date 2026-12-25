@@ -7,7 +7,7 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-ffd447.svg)](./LICENSE)
 [![Built With Build-Once-SPA](https://img.shields.io/badge/Built%20With-%40build--once--spa-ff4d7d.svg)](https://github.com/build-once-spa/Build-Once-SPA-Platform)
 [![UI Engine: OpenClient](https://img.shields.io/badge/UI-%40openwebclient%2Fui--kit-38d9f5.svg)](https://github.com/openwebclient/openwebclient)
-[![RFCs v2.34](https://img.shields.io/badge/RFCs-v2.34%20(82%20Rules)-22c55e.svg)](https://github.com/bbcawodu/engineering-rfcs)
+[![RFCs v2.36](https://img.shields.io/badge/RFCs-v2.36%20(84%20Rules)-22c55e.svg)](https://github.com/bbcawodu/engineering-rfcs)
 
 **Jump to:** &nbsp; [**🌐 Live Site ↗**](https://bradleyawodu.com/) &nbsp;·&nbsp; [**📚 Docs Hub →**](./docs/README.md) &nbsp;·&nbsp; [**🧭 Codebase Tour →**](./CODEBASE_TOUR.md) &nbsp;·&nbsp; [**🤖 AI Playbook →**](./docs/how-to/ai-assisted-development.md) &nbsp;·&nbsp; [**🧰 Full Stack Onboarding ↗**](https://github.com/bbcawodu/engineering-rfcs/blob/main/docs/TECH_STACK_ONBOARDING.md) &nbsp;·&nbsp; [**🗺 Multi-Page Sitemap →**](#multi-page-architecture) &nbsp;·&nbsp; [**☁️ Deploy Anywhere →**](#deploy-anywhere-zero-vendor-lock-in) &nbsp;·&nbsp; [**🛠 Local Dev →**](#local-development--verification)
 
