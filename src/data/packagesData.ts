@@ -28,7 +28,7 @@ function makePkg(
 
 /** All published packages in the `@build-once-spa/*` cloud-agnostic edge delivery, IaC & governance suite. */
 export const BUILD_ONCE_PACKAGES: ReadonlyArray<PublishedNpmPackage> = Object.freeze([
-  makePkg('@build-once-spa/governance', '0.3.0',
+  makePkg('@build-once-spa/governance', '0.4.0',
     'Parameterized .ts/.json config, RFC-001/005 gates, deterministic 5-state Delivery FSM (auto-reopen on prod failure) & AI agent verification.',
     '5-State Delivery FSM & AI Gates', `${BUILD_ONCE_REPO}/tree/main/packages/governance`),
   makePkg('@build-once-spa/runtime-base-path', '0.1.0',
@@ -46,13 +46,13 @@ export const BUILD_ONCE_PACKAGES: ReadonlyArray<PublishedNpmPackage> = Object.fr
   makePkg('@build-once-spa/cdk-spa-preview', '0.1.1',
     'Optional AWS IaC adapter implementing SpaHostingPort private origin previews & canary routing.',
     'Optional AWS Preview Adapter ($8/mo)', `${BUILD_ONCE_REPO}/tree/main/packages/cdk-spa-preview`),
-  makePkg('@build-once-spa/deploy-cli', '0.4.1',
+  makePkg('@build-once-spa/deploy-cli', '0.4.2',
     'CI-agnostic CLI for version.json stamping, static host adapters & post-deploy live Chromium regression with CDN retry polling.',
     'SHA Stamp & Post-Deploy Live Verify', `${BUILD_ONCE_REPO}/tree/main/packages/deploy-cli`),
   makePkg('@build-once-spa/npm-publisher', '0.1.3',
     'Registry-agnostic topological monorepo publisher & secret-free .npmrc synchronizer.',
     'Topological Multi-Package Publish', `${BUILD_ONCE_REPO}/tree/main/packages/npm-publisher`),
-  makePkg('@build-once-spa/agentic', '0.4.1',
+  makePkg('@build-once-spa/agentic', '0.5.0',
     'Model-agnostic agentic engineering CLI and programmatic API for portable AI context packs, cross-model session handoffs, and cost/freedom-aware routing.',
     'Context Sync, Tool Floor & Cost Router', `${BUILD_ONCE_REPO}/tree/main/packages/agentic`),
 ]);
