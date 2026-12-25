@@ -110,7 +110,7 @@ export async function fetchLiveEcosystemSnapshot(
   const snapshot: LiveEcosystemSnapshot = Object.freeze({
     activeRfcCount,
     executableRuleCount: manifest.rules.length,
-    latestManifestVersion: typeof manifest.version === 'string' ? manifest.version : 'v2.37',
+    latestManifestVersion: typeof manifest.version === 'string' ? manifest.version : 'v2.38',
     ...(bosCount > 0 ? { buildOncePackageCount: bosCount } : {}),
     ...(owcCount > 0 ? { openclientPackageCount: owcCount } : {}),
     ...(bosCount > 0 && owcCount > 0 ? { totalPublishedPackages: bosCount + owcCount } : {}),
