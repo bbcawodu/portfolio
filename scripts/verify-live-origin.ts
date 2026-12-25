@@ -2,10 +2,9 @@
  * Post-deploy live origin regression gate for Portfolio (RFC-001 Section 10.12).
  * Verifies version.json SHA freshness, zero console/page/404 errors, and element-level SVG + HTML box containment.
  */
-import { spawn } from 'node:child_process';
 import fs from 'node:fs';
-import os from 'node:os';
-import path from 'node:path';
+
+import { launchChromeWithRetry, removeProfileDir } from './chromeStartup.ts';
 
 interface LiveVersionManifest { releaseId?: string; commitSha?: string; }
 interface RouteAuditResult { len: number; overflow: number; navLinks: number; svgLeaks: string[]; htmlEscapes: string[]; stuckOpacity: string[]; }
@@ -30,10 +29,18 @@ function argValue(flag: string, fallback = ''): string {
   return idx >= 0 && process.argv[idx + 1] ? (process.argv[idx + 1] ?? fallback) : fallback;
 }
 
+function numericArg(flag: string, fallback: number, min: number): number {
+  const parsed = Number(argValue(flag, String(fallback)));
+  return Number.isFinite(parsed) && parsed >= min ? Math.floor(parsed) : fallback;
+}
+
 const TARGET_URL = argValue('--url', 'https://bbcawodu-portfolio.web.app/').replace(/\/?$/, '/');
 const EXPECTED_SHA = argValue('--expected-sha', '');
 const RETRIES = Number(argValue('--retry-attempts', '12'));
 const RETRY_DELAY_MS = Number(argValue('--retry-delay-ms', '5000'));
+const CHROME_STARTUP_TIMEOUT_MS = numericArg('--chrome-startup-timeout-ms', 30000, 1000);
+const CHROME_STARTUP_ATTEMPTS = numericArg('--chrome-startup-attempts', 3, 1);
+const CHROME_STARTUP_RETRY_DELAY_MS = numericArg('--chrome-startup-retry-delay-ms', 1500, 0);
 const sleep = (ms: number): Promise<void> => new Promise((r) => setTimeout(r, ms));
 
 const LIVE_BOX_AUDIT_EXPR = `(() => {
@@ -118,24 +125,19 @@ async function waitForVersionManifest(): Promise<LiveVersionManifest> {
 }
 
 async function runChromeSmoke(): Promise<LiveSmokeSummary> {
-  const userDataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'portfolio-live-reg-'));
-  const proc = spawn(
-    findChrome(),
-    ['--headless=new', '--disable-gpu', '--disable-crash-reporter', '--no-sandbox', '--disable-dev-shm-usage', '--remote-debugging-port=0', `--user-data-dir=${userDataDir}`, 'about:blank'],
-    { stdio: ['ignore', 'ignore', 'pipe'] },
-  );
+  const { proc, wsUrl, userDataDir } = await launchChromeWithRetry({
+    chromeBin: findChrome(),
+    timeoutMs: CHROME_STARTUP_TIMEOUT_MS,
+    attempts: CHROME_STARTUP_ATTEMPTS,
+    retryDelayMs: CHROME_STARTUP_RETRY_DELAY_MS,
+    onAttemptFailed: (attempt, error) => {
+      console.warn(
+        `[verify-live-origin] Chrome startup attempt ${attempt}/${CHROME_STARTUP_ATTEMPTS} failed: ${error.message}`,
+      );
+    },
+  });
 
   try {
-    const wsUrl = await new Promise<string>((resolve, reject) => {
-      let stderr = '';
-      const timer = setTimeout(() => reject(new Error(`Chrome startup timeout: ${stderr}`)), 15000);
-      proc.stderr.on('data', (chunk: Buffer) => {
-        stderr += chunk.toString();
-        const match = stderr.match(/DevTools listening on (ws:\/\/[^\s]+)/);
-        if (match?.[1]) { clearTimeout(timer); resolve(match[1]); }
-      });
-    });
-
     const httpBase = wsUrl.replace(/^ws:/, 'http:').replace(/\/devtools\/browser\/.*$/, '');
     const target = (await (await fetch(`${httpBase}/json/new?about:blank`, { method: 'PUT' })).json()) as { webSocketDebuggerUrl: string };
     const ws = new WebSocket(target.webSocketDebuggerUrl);
@@ -232,13 +234,7 @@ async function runChromeSmoke(): Promise<LiveSmokeSummary> {
     proc.stderr?.destroy();
     proc.kill('SIGKILL');
     proc.unref();
-
-    try {
-      fs.rmSync(userDataDir, { recursive: true, force: true, maxRetries: 6, retryDelay: 100 });
-    } catch (cleanupErr: unknown) {
-      const msg = cleanupErr instanceof Error ? cleanupErr.message : String(cleanupErr);
-      console.warn(`[verify-live-origin] non-fatal temp profile cleanup warning: ${msg}`);
-    }
+    removeProfileDir(userDataDir);
   }
 }
 
