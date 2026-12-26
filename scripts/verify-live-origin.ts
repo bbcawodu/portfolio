@@ -5,23 +5,25 @@
 import fs from 'node:fs';
 
 import { launchChromeWithRetry, removeProfileDir } from './chromeStartup.ts';
+import { LIVE_BOX_AUDIT_EXPR } from './liveOriginBoxAuditExpr.ts';
+import { LiveOriginNetworkTracker, type ExternalMetadataOutcome } from './liveOriginNetworkTracker.ts';
 
 interface LiveVersionManifest { releaseId?: string; commitSha?: string; }
 interface RouteAuditResult { len: number; overflow: number; navLinks: number; svgLeaks: string[]; htmlEscapes: string[]; stuckOpacity: string[]; }
-interface LiveSmokeSummary { ok: boolean; desktop: RouteAuditResult | undefined; mobileOverflow: number; failures: string[]; }
+interface LiveSmokeSummary { ok: boolean; desktop: RouteAuditResult | undefined; mobileOverflow: number; externalMetadata: ExternalMetadataOutcome[]; failures: string[]; }
 interface CdpMessage {
   id?: number;
   method?: string;
   error?: { message?: string };
   result?: { result?: { value?: unknown } };
-  params?: { type?: string; args?: Array<{ value?: unknown; description?: string }>; exceptionDetails?: { text?: string }; response?: { status?: number; url?: string } };
-}
-
-function isGitHubPagesSpaFallbackDoc(status: number, resourceType: string, url: string): boolean {
-  if (status !== 404 || resourceType !== 'Document') return false;
-  const cleanUrl = url.split('?')[0]?.split('#')[0] ?? '';
-  if (!cleanUrl || cleanUrl === TARGET_URL || `${cleanUrl}/` === TARGET_URL) return false;
-  return !/\.[a-z0-9]{2,5}$/i.test(cleanUrl);
+  params?: {
+    type?: string;
+    args?: Array<{ value?: unknown; description?: string }>;
+    exceptionDetails?: { text?: string };
+    requestId?: string;
+    request?: { url?: string; method?: string };
+    response?: { status?: number; url?: string };
+  };
 }
 
 function argValue(flag: string, fallback = ''): string {
@@ -41,55 +43,9 @@ const RETRY_DELAY_MS = Number(argValue('--retry-delay-ms', '5000'));
 const CHROME_STARTUP_TIMEOUT_MS = numericArg('--chrome-startup-timeout-ms', 30000, 1000);
 const CHROME_STARTUP_ATTEMPTS = numericArg('--chrome-startup-attempts', 3, 1);
 const CHROME_STARTUP_RETRY_DELAY_MS = numericArg('--chrome-startup-retry-delay-ms', 1500, 0);
+const EXTERNAL_METADATA_RETRIES = numericArg('--external-metadata-retries', 3, 0);
+const EXTERNAL_METADATA_RETRY_BASE_MS = numericArg('--external-metadata-retry-base-ms', 500, 0);
 const sleep = (ms: number): Promise<void> => new Promise((r) => setTimeout(r, ms));
-
-const LIVE_BOX_AUDIT_EXPR = `(() => {
-  const vw = window.innerWidth;
-  const svgLeaks = [];
-  const htmlEscapes = [];
-  const stuckOpacity = [];
-  for (const svg of document.querySelectorAll('svg')) {
-    const sr = svg.getBoundingClientRect();
-    if (sr.width === 0 || sr.height === 0) continue;
-    const rects = Array.from(svg.querySelectorAll('rect'))
-      .map((r) => r.getBBox()).filter((b) => b.width > 0 && b.height > 0)
-      .sort((a, b) => a.width * a.height - b.width * b.height);
-    for (const t of svg.querySelectorAll('text')) {
-      const tb = t.getBBox();
-      if (tb.width === 0 || tb.height === 0) continue;
-      const box = rects.find((b) => tb.y >= b.y - 2 && tb.y + tb.height <= b.y + b.height + 2 && tb.x >= b.x - 8 && tb.x <= b.x + b.width + 8);
-      if (!box) continue;
-      const lp = tb.x - box.x;
-      const rp = box.x + box.width - (tb.x + tb.width);
-      if (lp < 10 || rp < 10) svgLeaks.push((t.textContent || '').trim() + ' (lp=' + lp.toFixed(1) + ',rp=' + rp.toFixed(1) + ')');
-    }
-  }
-  for (const el of document.querySelectorAll('header *, main *, footer *, nav.mobile-bottom-bar *')) {
-    if (el instanceof SVGElement || el.matches('script, style, .skip-link') || el.closest('[hidden], .mobile-drawer, .mobile-drawer-backdrop')) continue;
-    const st = getComputedStyle(el);
-    if (st.display === 'none' || st.display === 'inline' || st.visibility === 'hidden') continue;
-    const r = el.getBoundingClientRect();
-    if (r.width === 0 || r.height === 0) continue;
-    if (r.right > vw + 1.5) htmlEscapes.push(el.tagName + '.' + String(el.className || '').trim() + '>vw');
-    const p = el.parentElement;
-    if (!p || p === document.body || p === document.documentElement) continue;
-    const pst = getComputedStyle(p);
-    if (pst.display === 'inline' || /auto|scroll|hidden|clip/.test(pst.overflowX)) continue;
-    const pr = p.getBoundingClientRect();
-    if (pr.width > 0 && (r.right > pr.right + 1.5 || r.left < pr.left - 1.5)) htmlEscapes.push(el.tagName + '.' + String(el.className || '').trim() + ' escaped ' + p.tagName);
-  }
-  for (const el of document.querySelectorAll('.reveal, .sys-card, .deliv-card')) {
-    if (el.hidden || el.closest('[hidden]')) continue;
-    const st = getComputedStyle(el);
-    if (st.display !== 'none' && parseFloat(st.opacity) < 0.99) stuckOpacity.push(el.tagName + '.' + String(el.className || '').trim());
-  }
-  return {
-    len: (document.body?.innerText || '').trim().length,
-    overflow: Math.max(0, document.documentElement.scrollWidth - vw),
-    navLinks: document.querySelectorAll('nav a, header a').length,
-    svgLeaks, htmlEscapes, stuckOpacity,
-  };
-})()`;
 
 function findChrome(): string {
   const paths = [
@@ -150,7 +106,7 @@ async function runChromeSmoke(): Promise<LiveSmokeSummary> {
     const pending = new Map<number, { resolve: (v: CdpMessage['result']) => void; reject: (e: Error) => void }>();
     const consoleErrors: string[] = [];
     const pageErrors: string[] = [];
-    const failedAssets: string[] = [];
+    const tracker = new LiveOriginNetworkTracker(TARGET_URL);
 
     ws.addEventListener('message', (ev: MessageEvent) => {
       const msg = JSON.parse(String(ev.data)) as CdpMessage;
@@ -163,14 +119,15 @@ async function runChromeSmoke(): Promise<LiveSmokeSummary> {
         consoleErrors.push((msg.params.args ?? []).map((a) => String(a.value ?? a.description ?? '')).join(' '));
       } else if (msg.method === 'Runtime.exceptionThrown') {
         pageErrors.push(msg.params?.exceptionDetails?.text ?? 'uncaught exception');
-      } else if (msg.method === 'Network.responseReceived' && (msg.params?.response?.status ?? 0) >= 400) {
-        const status = msg.params?.response?.status ?? 0;
-        const url = String(msg.params?.response?.url ?? '');
-        const resourceType = String(msg.params?.type ?? '');
-        const isIgnorableFavicon = status === 404 && /\/favicon\.ico(?:$|\?)/i.test(url);
-        if (!isIgnorableFavicon && !isGitHubPagesSpaFallbackDoc(status, resourceType, url)) {
-          failedAssets.push(`${status} ${url}`);
-        }
+      } else if (msg.method === 'Network.requestWillBeSent') {
+        tracker.recordRequest(msg.params?.requestId, msg.params?.request?.method);
+      } else if (msg.method === 'Network.responseReceived') {
+        tracker.recordResponse(
+          msg.params?.requestId,
+          msg.params?.response?.status,
+          msg.params?.response?.url,
+          msg.params?.type,
+        );
       }
     });
 
@@ -224,12 +181,34 @@ async function runChromeSmoke(): Promise<LiveSmokeSummary> {
     }
 
     ws.close();
+
+    const externalMetadata = await tracker.resolveExternalMetadata({
+      maxRetries: EXTERNAL_METADATA_RETRIES,
+      baseDelayMs: EXTERNAL_METADATA_RETRY_BASE_MS,
+      onRetry: (event) => {
+        console.warn(
+          `[verify-live-origin] retrying external metadata ${event.method} ${event.url} (attempt ${event.attempt}/${event.maxRetries}, wait ${event.delayMs}ms after ${event.previousError ?? `HTTP ${event.previousStatus ?? 'error'}`})`,
+        );
+      },
+    });
+    for (const outcome of externalMetadata) {
+      if (outcome.recovered) {
+        console.warn(
+          `[verify-live-origin] external metadata recovered after ${outcome.retries} GET retr${outcome.retries === 1 ? 'y' : 'ies'}: ${outcome.initialStatus} -> ${outcome.lastStatus} ${outcome.url}`,
+        );
+      } else {
+        failures.push(
+          `External metadata failure (${outcome.failureReason ?? 'retries exhausted'}): ${outcome.initialStatus} ${outcome.method} ${outcome.url}`,
+        );
+      }
+    }
+
     if (desktop && desktop.navLinks < 3) failures.push(`Expected >=3 nav links, got ${desktop.navLinks}`);
     if (consoleErrors.length) failures.push(`Console errors: ${consoleErrors.join(' | ')}`);
     if (pageErrors.length) failures.push(`Page errors: ${pageErrors.join(' | ')}`);
-    if (failedAssets.length) failures.push(`HTTP >=400 assets: ${failedAssets.join(', ')}`);
+    if (tracker.hardFailures.length) failures.push(`HTTP >=400 assets: ${tracker.hardFailures.join(', ')}`);
 
-    return { ok: failures.length === 0, desktop, mobileOverflow, failures };
+    return { ok: failures.length === 0, desktop, mobileOverflow, externalMetadata, failures };
   } finally {
     proc.stderr?.destroy();
     proc.kill('SIGKILL');

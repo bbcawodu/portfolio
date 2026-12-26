@@ -402,6 +402,50 @@ describe('Bradley Awodu Platform-Agnostic Multi-Page Portfolio', () => {
     assert.equal(fetchCalls, 3);
   });
 
+  it('should fail soft without throwing when upstream manifest persistently returns 503', async () => {
+    let fetchCalls = 0;
+    let writes = 0;
+    const fakeFetch = (async () => {
+      fetchCalls += 1;
+      return new Response('service unavailable', { status: 503 });
+    }) as typeof fetch;
+    const fakeStorage = {
+      getItem: () => null,
+      setItem: () => {
+        writes += 1;
+      },
+    };
+
+    const snapshot = await fetchLiveEcosystemSnapshot({
+      fetchFn: fakeFetch,
+      storage: fakeStorage,
+      nowMs: () => 1000,
+    });
+
+    assert.equal(snapshot, null);
+    assert.equal(fetchCalls, 3);
+    assert.equal(writes, 0);
+  });
+
+  it('should fail soft when the upstream manifest request rejects with a network error', async () => {
+    let fetchCalls = 0;
+    const fakeFetch = (async (input: string | URL | Request) => {
+      fetchCalls += 1;
+      const url = String(input);
+      if (url.includes('rfc-manifest.json')) throw new TypeError('network down');
+      return new Response(JSON.stringify({ objects: [] }), { status: 200 });
+    }) as typeof fetch;
+
+    const snapshot = await fetchLiveEcosystemSnapshot({
+      fetchFn: fakeFetch,
+      storage: null,
+      nowMs: () => 1000,
+    });
+
+    assert.equal(snapshot, null);
+    assert.equal(fetchCalls, 3);
+  });
+
   it('[SPEC-LAY-001] should deterministically resolve every Display Matrix row, height clamp, strictBinding flag toggle, query override, and 0..1 continuous scale', () => {
     const desktopCtx = { clientClass: 'desktop', inputMode: 'pointer' } as const;
     const tvCtx = { clientClass: 'tv', inputMode: 'dpad' } as const;
