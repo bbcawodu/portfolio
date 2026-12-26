@@ -26,7 +26,8 @@ jobs:
       - run: npm ci
       - run: npm run typecheck
       - run: npm run lint
-      - run: npm test
+      - run: npm run build:ci
+      - run: npm run test:run
       - run: npx build-once-spa stamp-static --dist dist --platform github-pages --base-path /portfolio
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3

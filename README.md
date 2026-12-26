@@ -64,6 +64,7 @@ npm install
 npm run typecheck
 npm run lint
 npm test        # Unit tests + live headless Chrome multi-page & subpath E2E
+npm run verify:ci  # Build-once merge-gate reproduction
 npm run preview
 ```
 

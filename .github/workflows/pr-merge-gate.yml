@@ -20,5 +20,9 @@ jobs:
     uses: build-once-spa/Build-Once-SPA-Platform/.github/workflows/reusable-pr-merge-gate.yml@main
     with:
       config-path: build-once-spa.config.ts
-      test-command: npm test
+      # Build-once: typecheck emits dist-lib once; build:ci runs Vite against it; test:run reuses both outputs.
+      typecheck-command: npm run typecheck
+      lint-command: npm run lint
+      build-command: npm run build:ci
+      test-command: npm run test:run
       gov-cli: npx --yes @build-once-spa/governance@0.4.0
