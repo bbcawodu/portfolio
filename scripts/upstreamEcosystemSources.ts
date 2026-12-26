@@ -95,7 +95,7 @@ export async function pullUpstreamRfcMetrics(workspaceRoot: string): Promise<Ups
   return Object.freeze({
     activeRfcCount: new Set(manifest.rules.map((r) => String(r.rfc ?? '').toUpperCase()).filter(Boolean)).size,
     executableRuleCount: manifest.rules.length,
-    latestManifestVersion: typeof manifest.version === 'string' ? manifest.version : 'v2.38',
+    latestManifestVersion: typeof manifest.version === 'string' ? manifest.version : 'v2.41',
     postMortemCount,
   });
 }
