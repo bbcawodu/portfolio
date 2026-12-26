@@ -32,7 +32,7 @@
 | Quadrant | Guides |
 | :--- | :--- |
 | **Tutorials** | [**01 — Local Multi-Page & Role Lens E2E Lab**](./tutorials/01-local-multi-page-and-role-lens-lab.md) |
-| **How-To Guides** | [**AI Operator Playbook (Single-Entrypoint & Teardown)**](./how-to/ai-assisted-development.md) · [**Agent Setup (`agent-setup.md`)**](./agent-setup.md) |
+| **How-To Guides** | [**AI Operator Playbook (Single-Entrypoint & Teardown)**](./how-to/ai-assisted-development.md) · [**Testing & CI Guide**](./how-to/testing-and-ci.md) · [**Agent Setup (`agent-setup.md`)**](./agent-setup.md) |
 | **Reference** | [**Routes, Role Lens & Upstream Sync Contract**](./reference/routes-role-lens-and-upstream-sync-contract.md) · [**Machine Index (`llms.txt`)**](../llms.txt) |
 | **Explanation** | [**Architecture & Dogfooding Domain Model**](./explanation/architecture-and-domain-model.md) |
 

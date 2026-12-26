@@ -2,7 +2,7 @@
   "name": "bradley-awodu-portfolio",
   "version": "1.0.0",
   "private": true,
-  "description": "Bradley Awodu — Staff Software Engineer portfolio built and deployed with @build-once-spa/* and @openwebclient/* tooling.",
+  "description": "Bradley Awodu \u2014 Staff Software Engineer portfolio built and deployed with @build-once-spa/* and @openwebclient/* tooling.",
   "type": "module",
   "engines": {
     "node": ">=22.18.0"
@@ -16,16 +16,19 @@
     "context:check": "npx build-once-gov context check --root .",
     "dev": "vite",
     "build": "tsc && vite build",
+    "build:ci": "vite build",
     "stamp:firebase": "npx build-once-spa stamp-static --dist dist --platform firebase-hosting --base-path /",
     "stamp:github-pages": "npx build-once-spa stamp-static --dist dist --platform github-pages --base-path /portfolio",
     "stamp:cloudflare": "npx build-once-spa stamp-static --dist dist --platform cloudflare-pages --base-path /",
     "stamp:netlify": "npx build-once-spa stamp-static --dist dist --platform netlify --base-path /",
     "stamp:aws": "npx build-once-spa stamp-static --dist dist --platform generic --base-path /",
     "test": "npm run build && node --test --test-reporter=spec tests/*.test.ts",
+    "test:run": "node --test --test-reporter=spec tests/*.test.ts",
     "sync:ecosystem": "node scripts/sync-ecosystem-manifest.ts",
     "sync:ecosystem:check": "node scripts/sync-ecosystem-manifest.ts --check",
     "build:brief": "node scripts/generate-principal-brief.ts",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "verify:ci": "npm run typecheck && npm run lint && npm run build:ci && npm run test:run"
   },
   "dependencies": {
     "@build-once-spa/runtime-base-path": "^0.1.0",
