@@ -1,5 +1,5 @@
 import { escapeHtml } from '@openwebclient/ui-kit/dom-utils';
-import { PORTFOLIO_GLOSSARY_TERMS } from '../data/index.ts';
+import { PORTFOLIO_GLOSSARY_TERMS } from '../../data/index.ts';
 import { PORTFOLIO_ICONS } from './icons.ts';
 
 /** Renders a collapsible formal-expansion + plain-English glossary available on every portfolio page. */

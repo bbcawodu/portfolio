@@ -179,7 +179,7 @@ describe('Bradley Awodu Platform-Agnostic Multi-Page Portfolio', () => {
     assert.ok(homeHtml.includes('bradley-awodu-principal-brief.pdf'), 'Overview must expose 1-Page Principal Brief PDF');
     assert.equal(ACTIVE_RFC_COUNT, 7);
     assert.ok(EXECUTABLE_RFC_RULE_COUNT >= 84, `Expected >= 84 executable RFC rules, got ${EXECUTABLE_RFC_RULE_COUNT}`);
-    assert.equal(LATEST_RFC_MANIFEST_VERSION, 'v2.45');
+    assert.equal(LATEST_RFC_MANIFEST_VERSION, 'v2.46');
     assert.ok(OPENCLIENT_CUSTOM_ELEMENT_COUNT >= 66, `Expected >= 66 Custom Elements, got ${OPENCLIENT_CUSTOM_ELEMENT_COUNT}`);
     assert.ok(POST_MORTEM_COUNT >= 5, `Expected >= 5 post-mortems, got ${POST_MORTEM_COUNT}`);
     assert.equal(GUIDED_TOUR_STEPS.length, 4);
@@ -459,7 +459,7 @@ describe('Bradley Awodu Platform-Agnostic Multi-Page Portfolio', () => {
     assert.equal(selectTotalPublishedPackages(store.getState()), TOTAL_PUBLISHED_PACKAGES);
     assert.equal(selectEcosystemStats(store.getState()).executableRuleCount, EXECUTABLE_RFC_RULE_COUNT);
     assert.equal(selectEcosystemStats(store.getState()).latestManifestVersion, LATEST_RFC_MANIFEST_VERSION);
-    assert.equal(selectPackageVersion(store.getState(), '@build-once-spa/governance'), '0.17.0');
+    assert.equal(selectPackageVersion(store.getState(), '@build-once-spa/governance'), '0.18.0');
 
     let notifications = 0;
     const unsubscribe = store.subscribe(() => {

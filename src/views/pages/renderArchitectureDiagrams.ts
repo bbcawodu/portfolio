@@ -1,20 +1,18 @@
 import { escapeHtml } from '@openwebclient/ui-kit/dom-utils';
 import {
   BUILD_ONCE_PACKAGE_COUNT,
+  ECOSYSTEM_TOPOLOGY_STAGES,
   OPENCLIENT_CUSTOM_ELEMENT_COUNT,
   OPENCLIENT_PACKAGE_COUNT,
-} from '../data/index.ts';
+  STREAMING_UNIFICATION_STAGES,
+  type ArchitectureDiagramStage,
+} from '../../data/index.ts';
 import {
+  readPortfolioEcosystemState,
   selectEcosystemStats,
   selectRfcRuleCount,
   selectTotalPublishedPackages,
-} from '../selectors/index.ts';
-import { portfolioEcosystemStore } from '../services/ecosystemStore.ts';
-import {
-  ECOSYSTEM_TOPOLOGY_STAGES,
-  STREAMING_UNIFICATION_STAGES,
-  type ArchitectureDiagramStage,
-} from './architectureDiagramData.ts';
+} from '../../selectors/index.ts';
 
 function renderStackedFlowHtml(stages: ReadonlyArray<ArchitectureDiagramStage>): string {
   return `<div class="arch-stacked-flow" aria-label="Architecture Flow Stages">${stages
@@ -88,7 +86,7 @@ export function renderStreamingUnificationDiagramHtml(): string {
 
 /** Inline SVG and mobile-stacked diagram illustrating the 4-layer acyclic cloud-agnostic & zero-trust ecosystem. */
 export function renderEcosystemTopologyDiagramHtml(): string {
-  const ecoState = portfolioEcosystemStore.getState();
+  const ecoState = readPortfolioEcosystemState();
   const ecoStats = selectEcosystemStats(ecoState);
   const totalPackages = selectTotalPublishedPackages(ecoState);
   const rfcRuleCount = selectRfcRuleCount(ecoState);

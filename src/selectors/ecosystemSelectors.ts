@@ -5,7 +5,7 @@ import {
   type PublishedNpmPackage,
 } from '../data/packagesData.ts';
 import { SELF_TOOLING_STACK, type SelfToolingItem } from '../data/profileData.ts';
-import type { EcosystemState } from '../services/ecosystemStore.ts';
+import { portfolioEcosystemStore, type EcosystemState } from '../services/ecosystemStore.ts';
 
 /** Read-only summary view returned by `selectEcosystemStats`. */
 export interface EcosystemStatsSummary {
@@ -109,4 +109,24 @@ export function selectReleaseProvenanceLabel(state: EcosystemState): string {
   if (!state.releaseManifest) return 'immutable build-once bundle';
 
   return `${(state.releaseManifest.commitSha || '').slice(0, 8)} · ${state.releaseManifest.releaseId || 'live'}`;
+}
+
+/** Reads the current `EcosystemState` snapshot through the selectors boundary (`RFC-001 §7.3`). */
+export function readPortfolioEcosystemState(): EcosystemState {
+  return portfolioEcosystemStore.getState();
+}
+
+/** Reads the projected ecosystem stats summary from the reactive portfolio store. */
+export function readPortfolioEcosystemStats(): EcosystemStatsSummary {
+  return selectEcosystemStats(portfolioEcosystemStore.getState());
+}
+
+/** Reads the current published npm package count from the reactive portfolio store. */
+export function readTotalPublishedPackages(): number {
+  return selectTotalPublishedPackages(portfolioEcosystemStore.getState());
+}
+
+/** Reads whether `version.json` provenance loading has completed in the reactive portfolio store. */
+export function readReleaseManifestLoaded(): boolean {
+  return selectReleaseManifestLoaded(portfolioEcosystemStore.getState());
 }

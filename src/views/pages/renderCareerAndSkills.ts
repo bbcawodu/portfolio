@@ -3,8 +3,8 @@ import {
   PRIOR_CAREER_ROLES,
   SKILL_GROUPS,
   STREAMING_CAREER_DELIVERABLES,
-} from '../data/index.ts';
-import { renderSkillIconSvg } from './icons.ts';
+} from '../../data/index.ts';
+import { renderSkillIconSvg } from '../shared/icons.ts';
 
 /** Renders Funimation & Crunchyroll deliverables with explicit before-vs-after cost & time impact. */
 export function renderCareerDeliverablesHtml(): string {

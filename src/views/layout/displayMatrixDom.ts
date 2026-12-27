@@ -1,15 +1,4 @@
-import type { ContainerDimensions, DeviceContext, ResolvedDisplayLayout } from './displayMatrixTypes.ts';
-
-/** Detects coarse-pointer vs fine-pointer `DeviceContext` using CSS media queries with zero `userAgent` leakage. */
-export function detectDeviceContext(): DeviceContext {
-  if (typeof window === 'undefined') return { clientClass: 'desktop', inputMode: 'pointer' };
-
-  const isCoarse = Boolean(window.matchMedia?.('(pointer: coarse)').matches);
-  const width = window.innerWidth || 1280;
-  return isCoarse
-    ? { clientClass: width < 640 ? 'mobile' : 'tablet', inputMode: 'touch' }
-    : { clientClass: 'desktop', inputMode: 'pointer' };
-}
+import type { ContainerDimensions, ResolvedDisplayLayout } from './displayMatrixTypes.ts';
 
 /** Stamps resolved Display Matrix data attributes and CSS custom properties onto a target element. */
 export function applyDisplayLayoutAttributes(target: HTMLElement, layout: ResolvedDisplayLayout): void {

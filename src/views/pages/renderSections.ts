@@ -5,15 +5,15 @@ import {
   PORTFOLIO_SYSTEMS,
   type PortfolioSystemItem,
   type PublishedNpmPackage,
-} from '../data/index.ts';
+} from '../../data/index.ts';
 import {
+  readPortfolioEcosystemState,
   selectEcosystemStats,
   selectPublishedPackages,
   selectSelfToolingStack,
   type EcosystemStatsSummary,
-} from '../selectors/index.ts';
-import { portfolioEcosystemStore } from '../services/ecosystemStore.ts';
-import { PORTFOLIO_ICONS } from './icons.ts';
+} from '../../selectors/index.ts';
+import { PORTFOLIO_ICONS } from '../shared/icons.ts';
 
 /** Renders a 1-click live JWKS verification banner for the deployed Zero-Trust Security Plane. */
 export function renderLiveAwsJwksBarHtml(): string {
@@ -59,7 +59,7 @@ function renderSystemFieldsHtml(
 
 /** Renders filterable open-source architecture & live demo cards with optional 16:9 previews. */
 export function renderSystemsCardsHtml(basePath = '/'): string {
-  const ecoState = portfolioEcosystemStore.getState();
+  const ecoState = readPortfolioEcosystemState();
   const ecoStats = selectEcosystemStats(ecoState);
   const bosPkgCount = selectPublishedPackages(ecoState, 'build-once').length;
 
@@ -99,7 +99,7 @@ function formatPackageNameHtml(name: string): string {
 
 /** Renders the clickable self-tooling stack cards and Build-Once before/after ROI grid. */
 export function renderToolingAndRoiHtml(): string {
-  const ecoState = portfolioEcosystemStore.getState();
+  const ecoState = readPortfolioEcosystemState();
   const ecoStats = selectEcosystemStats(ecoState);
   const toolingStack = selectSelfToolingStack(ecoState);
 
@@ -187,7 +187,7 @@ function renderPackageGrid(packages: ReadonlyArray<PublishedNpmPackage>): string
 
 /** Renders all published npm packages as direct clickable npmjs.com links. */
 export function renderPublishedPackagesHtml(): string {
-  const ecoState = portfolioEcosystemStore.getState();
+  const ecoState = readPortfolioEcosystemState();
   const buildOncePkgs = selectPublishedPackages(ecoState, 'build-once');
   const openclientPkgs = selectPublishedPackages(ecoState, 'openclient');
 

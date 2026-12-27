@@ -1,4 +1,5 @@
-import { PORTFOLIO_ICONS } from './icons.ts';
+import { prefersReducedMotion, writeStorageItem } from '../../platform/index.ts';
+import { PORTFOLIO_ICONS } from '../shared/icons.ts';
 
 const THEME_KEY = 'ba-portfolio-theme';
 
@@ -10,19 +11,13 @@ export function toggleThemeWithTransition(btn: HTMLButtonElement): void {
   const apply = (): void => {
     root.setAttribute('data-theme', next);
     btn.innerHTML = next === 'light' ? PORTFOLIO_ICONS.moon : PORTFOLIO_ICONS.sun;
-
-    try {
-      localStorage.setItem(THEME_KEY, next);
-    } catch {
-      /* storage disabled in private browsing */
-    }
+    writeStorageItem('local', THEME_KEY, next);
   };
 
   const doc = document as Document & {
     startViewTransition?: (cb: () => void) => { ready: Promise<void> };
   };
-  const prefersReduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-  if (!doc.startViewTransition || prefersReduced) {
+  if (!doc.startViewTransition || prefersReducedMotion()) {
     apply();
     return;
   }
@@ -48,7 +43,7 @@ export function toggleThemeWithTransition(btn: HTMLButtonElement): void {
       );
     })
     .catch(() => {
-      /* ignore aborted rapid transitions */
+      // rfc-allow RFC-001-NO-EMPTY-CATCH: ignore aborted rapid View Transitions
     });
 }
 

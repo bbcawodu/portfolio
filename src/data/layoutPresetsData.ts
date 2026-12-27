@@ -1,4 +1,4 @@
-import type { DeviceContext } from './displayMatrixTypes.ts';
+import type { DeviceContext } from '../platform/index.ts';
 
 /** Device preset used by the progressive-disclosure Layout & Device Dogfooding Inspector. */
 export interface LayoutDevicePreset {

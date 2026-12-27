@@ -1,3 +1,4 @@
+import { PORTFOLIO_UPSTREAM_DEFAULTS } from '../config/index.ts';
 import { LATEST_RFC_MANIFEST_VERSION } from '../data/ecosystemStats.ts';
 import {
   collectDiscoveredPackages,
@@ -30,9 +31,8 @@ export interface LiveEcosystemClientOptions {
   readonly nowMs?: () => number;
 }
 
-const DEFAULT_MANIFEST_URL =
-  'https://raw.githubusercontent.com/bbcawodu/engineering-rfcs/main/rules/rfc-manifest.json';
-const DEFAULT_NPM_SEARCH_BASE = 'https://registry.npmjs.org/-/v1/search';
+const DEFAULT_MANIFEST_URL = PORTFOLIO_UPSTREAM_DEFAULTS.rfcManifestUrl;
+const DEFAULT_NPM_SEARCH_BASE = PORTFOLIO_UPSTREAM_DEFAULTS.npmSearchApiUrl;
 const CACHE_KEY = 'ba-portfolio-live-ecosystem-v3';
 const CACHE_TTL_MS = 15 * 60 * 1000;
 
@@ -132,7 +132,7 @@ export async function fetchLiveEcosystemSnapshot(
   try {
     options.storage?.setItem(CACHE_KEY, JSON.stringify({ savedAt: now, data: snapshot }));
   } catch {
-    /* ignore quota/private-mode storage errors */
+    // rfc-allow RFC-001-NO-EMPTY-CATCH: ignore quota and private-mode storage errors
   }
 
   return snapshot;

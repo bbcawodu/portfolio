@@ -1,7 +1,7 @@
+import { LAYOUT_DEVICE_PRESETS } from '../../data/index.ts';
+import { isEditableEventTarget, resolveEventOrigin } from '../interactions/keyboardNavigation.ts';
 import type { DisplayMatrixController } from './bindDisplayMatrix.ts';
-import { isEditableEventTarget, resolveEventOrigin } from './keyboardNavigation.ts';
 import { runContinuousContainmentSweep, syncInspectorLeaksReadout, syncInspectorUi } from './layoutInspectorSync.ts';
-import { LAYOUT_DEVICE_PRESETS } from './layoutPresetsData.ts';
 
 /** Wires Shift+D, Inspect Layout trigger, Escape dismissal, and all 4 Display Matrix dogfooding controls. */
 export function bindLayoutInspector(rootEl: HTMLElement, controller?: DisplayMatrixController): () => void {

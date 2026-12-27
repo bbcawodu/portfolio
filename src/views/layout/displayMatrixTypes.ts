@@ -1,8 +1,4 @@
-/** Device class driving adaptive layout and 10-foot living-room ergonomics. */
-export type ClientClass = 'tv' | 'console' | 'desktop' | 'tablet' | 'mobile';
-
-/** Primary input modality for hit-target and navigation-chrome selection. */
-export type InputMode = 'dpad' | 'pointer' | 'touch';
+export type { ClientClass, DeviceContext, InputMode } from '../../platform/index.ts';
 
 /** Canonical display layout modes produced by the deterministic Display Matrix. */
 export type DisplayLayoutMode =
@@ -27,12 +23,6 @@ export type DiagramMode = 'stacked' | 'horizontal';
 
 /** Source of an active layout override when strict automatic binding is unlocked. */
 export type LayoutOverrideSource = 'api' | 'query' | 'none';
-
-/** Device capability context fed into the deterministic Display Matrix. */
-export interface DeviceContext {
-  readonly clientClass: ClientClass;
-  readonly inputMode: InputMode;
-}
 
 /** Observed container dimensions in CSS pixels. */
 export interface ContainerDimensions {

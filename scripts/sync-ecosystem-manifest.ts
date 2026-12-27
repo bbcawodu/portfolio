@@ -18,9 +18,6 @@ const PLATFORM_DIR = (process.env['ECOSYSTEM_PLATFORM_DIR'] ?? '').trim();
 const OPENCLIENT_DIR = (process.env['ECOSYSTEM_OPENCLIENT_DIR'] ?? '').trim();
 const RFC_DIR = (process.env['ECOSYSTEM_RFC_DIR'] ?? '').trim();
 
-const BUILD_ONCE_REPO = 'https://github.com/build-once-spa/Build-Once-SPA-Platform';
-const OPENCLIENT_REPO = 'https://github.com/openwebclient/openwebclient';
-
 const CURATED_VALUE_LABELS: Readonly<Record<string, string>> = Object.freeze({
   '@build-once-spa/agentic': 'Context Sync, Tool Floor & Cost Router',
   '@build-once-spa/governance': '5-State Delivery FSM & AI Gates',

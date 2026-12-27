@@ -1,8 +1,8 @@
 import { clampScale01, parseLayoutQueryFlags, resolveDisplayLayout } from './displayMatrix.ts';
-import { applyDisplayLayoutAttributes, detectDeviceContext, measureContainer } from './displayMatrixDom.ts';
+import { applyDisplayLayoutAttributes, measureContainer } from './displayMatrixDom.ts';
 import type { ContainerDimensions, DeviceContext, DisplayLayoutMode, ResolvedDisplayLayout } from './displayMatrixTypes.ts';
 
-export { applyDisplayLayoutAttributes, detectDeviceContext };
+export { applyDisplayLayoutAttributes };
 
 /** Options configuring live container observation and override precedence for `bindContainerDisplayMatrix`. */
 export interface DisplayMatrixOptions {

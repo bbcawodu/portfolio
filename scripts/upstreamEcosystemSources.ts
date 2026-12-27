@@ -1,5 +1,6 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
+import { PORTFOLIO_UPSTREAM_DEFAULTS } from '../src/config/index.ts';
 import { LATEST_RFC_MANIFEST_VERSION } from '../src/data/ecosystemStats.ts';
 
 /** Canonical upstream RFC & governance metrics derived from `bbcawodu/engineering-rfcs`. */
@@ -19,10 +20,8 @@ export interface DiscoveredPackageRecord {
 }
 
 const RFC_MANIFEST_URL =
-  process.env['RFC_MANIFEST_URL'] ??
-  'https://raw.githubusercontent.com/bbcawodu/engineering-rfcs/main/rules/rfc-manifest.json';
-const OPENCLIENT_REGISTRY_URL =
-  'https://raw.githubusercontent.com/openwebclient/openwebclient/main/packages/all/src/registry.ts';
+  process.env['RFC_MANIFEST_URL'] ?? PORTFOLIO_UPSTREAM_DEFAULTS.rfcManifestUrl;
+const OPENCLIENT_REGISTRY_URL = PORTFOLIO_UPSTREAM_DEFAULTS.openClientRegistryUrl;
 
 function buildHeaders(): Record<string, string> {
   const token = (process.env['GITHUB_TOKEN'] ?? '').trim();
@@ -97,7 +96,7 @@ export async function pullUpstreamRfcMetrics(
 
   if (postMortemCount === 5) {
     const remoteList = await fetchJsonWithTimeout<ReadonlyArray<{ name?: string }>>(
-      'https://api.github.com/repos/bbcawodu/engineering-rfcs/contents/docs/post-mortems',
+      PORTFOLIO_UPSTREAM_DEFAULTS.postMortemsApiUrl,
     );
     const pmFiles = (remoteList ?? []).filter((f) => /^PM-\d+.*\.md$/i.test(String(f.name ?? '')));
     if (pmFiles.length > 0) postMortemCount = pmFiles.length;

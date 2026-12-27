@@ -4,17 +4,16 @@ import {
   PORTFOLIO_SYSTEMS,
   STREAMING_CAREER_DELIVERABLES,
   type ProjectCategory,
-} from '../data/index.ts';
-import type { PortfolioPageId } from '../router.ts';
-import { selectTotalPublishedPackages } from '../selectors/index.ts';
-import { portfolioEcosystemStore } from '../services/ecosystemStore.ts';
+} from '../../data/index.ts';
+import type { PortfolioPageId } from '../../router.ts';
+import { readTotalPublishedPackages } from '../../selectors/index.ts';
+import { renderGuidedTourHtml } from '../tour/renderGuidedTour.ts';
 import {
   renderEcosystemTopologyDiagramHtml,
   renderStreamingUnificationDiagramHtml,
 } from './renderArchitectureDiagrams.ts';
 import { renderCareerDeliverablesHtml, renderSkillGroupsHtml } from './renderCareerAndSkills.ts';
 import { renderExecutiveWalkthroughHtml } from './renderExecutiveWalkthrough.ts';
-import { renderGuidedTourHtml } from './renderGuidedTour.ts';
 import { renderHomePage } from './renderHomePage.ts';
 import {
   renderLiveAwsJwksBarHtml,
@@ -95,7 +94,7 @@ export function renderActivePageBody(
   }
 
   if (pageId === 'packages') {
-    const totalPackages = selectTotalPublishedPackages(portfolioEcosystemStore.getState());
+    const totalPackages = readTotalPublishedPackages();
 
     return `<section id="packages" class="section alt">
       <div class="wrap">

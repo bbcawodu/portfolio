@@ -5,15 +5,14 @@ import {
   PORTFOLIO_PAGES,
   type PortfolioPageId,
   type PortfolioPageMeta,
-} from '../router.ts';
-import { selectTotalPublishedPackages } from '../selectors/index.ts';
-import { portfolioEcosystemStore } from '../services/ecosystemStore.ts';
-import { PORTFOLIO_ALL_STYLES } from '../styles/index.ts';
-import { PORTFOLIO_ICONS } from './icons.ts';
+} from '../../router.ts';
+import { readTotalPublishedPackages } from '../../selectors/index.ts';
+import { PORTFOLIO_ALL_STYLES } from '../../styles/index.ts';
+import { renderLayoutInspectorHtml } from '../layout/renderLayoutInspector.ts';
+import { PORTFOLIO_ICONS } from '../shared/icons.ts';
+import { renderPortfolioGlossaryHtml } from '../shared/renderGlossary.ts';
 import { renderActivePageBody } from './renderActivePage.ts';
-import { renderPortfolioGlossaryHtml } from './renderGlossary.ts';
 import { renderBuildProvenanceDrawer } from './renderHomePage.ts';
-import { renderLayoutInspectorHtml } from './renderLayoutInspector.ts';
 import { renderRolePerspectivesHtml } from './renderRolePerspectives.ts';
 
 const MOBILE_BOTTOM_NAV_IDS: ReadonlyArray<{ id: PortfolioPageId; label: string }> = Object.freeze([
@@ -40,7 +39,7 @@ export function renderPortfolioHtml(
   includeInlineStyle = true,
 ): string {
   const nav = getAdjacentPages(activePageId);
-  const totalPackages = selectTotalPublishedPackages(portfolioEcosystemStore.getState());
+  const totalPackages = readTotalPublishedPackages();
   const href = (id: PortfolioPageId) => escapeHtml(buildPortfolioHref(id, basePath, isFileProtocol));
   const styleBlock = includeInlineStyle ? `<style>${PORTFOLIO_ALL_STYLES}</style>` : '';
 

@@ -7,6 +7,7 @@
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import { pathToFileURL } from 'node:url';
+import { PORTFOLIO_UPSTREAM_DEFAULTS } from '../src/config/index.ts';
 
 /** Minimal HTTP response contract supporting dependency-injected unit tests. */
 export interface DispatchResponseLike {
@@ -90,7 +91,7 @@ async function resolveBearerToken(
 export async function dispatchRootPortfolioDeploy(
   options: RootDeployDispatchOptions,
 ): Promise<RootDeployDispatchResult> {
-  const targetRepo = options.targetRepo ?? 'bbcawodu/bbcawodu.github.io';
+  const targetRepo = options.targetRepo ?? PORTFOLIO_UPSTREAM_DEFAULTS.rootDeployRepo;
   const apiBase = (options.apiBaseUrl ?? 'https://api.github.com').replace(/\/+$/, '');
   const fetchFn: DispatchFetchLike = options.fetchImpl ?? ((url, init) => fetch(url, init));
 
