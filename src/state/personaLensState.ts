@@ -1,15 +1,5 @@
-import { escapeHtml } from '@openwebclient/ui-kit/dom-utils';
-import {
-  parsePersonaLens,
-  PERSONA_HERO_LENSES,
-  ROLE_PERSPECTIVES,
-  type PersonaLensId,
-} from '../data/index.ts';
+import { parsePersonaLens, PERSONA_HERO_LENSES, type PersonaLensId } from '../data/index.ts';
 import { readStorageItem, removeStorageItem, writeStorageItem } from '../platform/index.ts';
-import { buildPortfolioHref, PORTFOLIO_PAGES } from '../router/index.ts';
-import { readPortfolioEcosystemStats } from '../selectors/index.ts';
-import { renderHeroImpactMetricRowHtml } from '../views/renderHomePage.ts';
-import { bindRovingTablist } from '../controllers/keyboardNavigation.ts';
 
 const STORAGE_KEY = 'ba-portfolio-lens';
 
@@ -46,84 +36,4 @@ export function persistPersonaLens(lens: PersonaLensId): void {
   if (lens === 'default') url.searchParams.delete('lens');
   else url.searchParams.set('lens', PERSONA_HERO_LENSES[lens].urlSlug);
   history.replaceState(history.state, '', `${url.pathname}${url.search}${url.hash}`);
-}
-
-/** Applies the selected persona lens framing in-place to the hero and syncs any role perspective tabs on the page. */
-export function applyPersonaLensToDom(
-  rootEl: HTMLElement,
-  lens: PersonaLensId,
-  basePath: string,
-  isFile: boolean,
-): void {
-  const config = PERSONA_HERO_LENSES[lens];
-  const kickerEl = rootEl.querySelector<HTMLElement>('#hero-lens-kicker');
-  const titleEl = rootEl.querySelector<HTMLElement>('#hero-lens-headline');
-  const leadEl = rootEl.querySelector<HTMLElement>('#hero-lens-lead');
-  const ctaEl = rootEl.querySelector<HTMLAnchorElement>('#hero-primary-cta');
-
-  if (kickerEl) kickerEl.innerHTML = `<span class="kicker-dot" aria-hidden="true"></span>${escapeHtml(config.kicker)}`;
-  if (titleEl) titleEl.textContent = config.headline;
-  if (leadEl) leadEl.textContent = config.lead;
-
-  if (ctaEl) {
-    const targetPage = PORTFOLIO_PAGES.find((p) => p.id === config.primaryCta.pageId)?.id ?? 'home';
-    ctaEl.textContent = config.primaryCta.label;
-    ctaEl.setAttribute('data-route-id', targetPage);
-    ctaEl.setAttribute('href', buildPortfolioHref(targetPage, basePath, isFile));
-  }
-
-  const panelLeftEl = rootEl.querySelector<HTMLElement>('#hero-panel-left');
-  const panelRightEl = rootEl.querySelector<HTMLElement>('#hero-panel-right');
-  const metricsHost = rootEl.querySelector<HTMLElement>('#hero-impact-metrics');
-
-  if (panelLeftEl) panelLeftEl.textContent = config.panelLeft;
-  if (panelRightEl) panelRightEl.textContent = config.panelRight;
-
-  if (metricsHost) {
-    const ecoStats = readPortfolioEcosystemStats();
-    metricsHost.innerHTML = config.metrics
-      .map((item) => renderHeroImpactMetricRowHtml(item, ecoStats))
-      .join('');
-  }
-
-  rootEl.querySelectorAll<HTMLButtonElement>('button[data-hero-lens]').forEach((btn) => {
-    const active = btn.dataset['heroLens'] === lens;
-    btn.classList.toggle('active', active);
-    btn.setAttribute('aria-selected', active ? 'true' : 'false');
-    btn.tabIndex = active ? 0 : -1;
-  });
-
-  const matchingTab = rootEl.querySelector<HTMLButtonElement>(`button[data-perspective-tab="${lens}"]`);
-  if (matchingTab && matchingTab.getAttribute('aria-selected') !== 'true') {
-    rootEl.querySelectorAll<HTMLButtonElement>('button[data-perspective-tab]').forEach((b) => {
-      const active = b === matchingTab;
-      b.classList.toggle('active', active);
-      b.setAttribute('aria-selected', active ? 'true' : 'false');
-      b.tabIndex = active ? 0 : -1;
-    });
-    rootEl.querySelectorAll<HTMLElement>('[data-perspective-panel]').forEach((p) => {
-      p.hidden = p.dataset['perspectivePanel'] !== lens;
-    });
-  }
-
-  const entry = ROLE_PERSPECTIVES.find((item) => item.id === lens);
-  if (entry) {
-    const roleBadge = rootEl.querySelector<HTMLElement>('#perspective-active-role');
-    const summaryHeadline = rootEl.querySelector<HTMLElement>('#perspective-summary-headline');
-    if (roleBadge) roleBadge.textContent = entry.tabLabel;
-    if (summaryHeadline) summaryHeadline.textContent = entry.headline;
-  }
-}
-
-/** Wires the above-the-fold hero persona lens strip with roving keyboard access, localStorage, and `?lens=` URL sync. */
-export function bindHeroPersonaLens(rootEl: HTMLElement, basePath: string, isFile: boolean): () => void {
-  const initialLens = resolveInitialPersonaLens();
-  applyPersonaLensToDom(rootEl, initialLens, basePath, isFile);
-
-  const heroLensBtns = Array.from(rootEl.querySelectorAll<HTMLButtonElement>('button[data-hero-lens]'));
-  return bindRovingTablist(heroLensBtns, (btn) => {
-    const next = parsePersonaLens(btn.dataset['heroLens']) ?? 'default';
-    applyPersonaLensToDom(rootEl, next, basePath, isFile);
-    persistPersonaLens(next);
-  });
 }

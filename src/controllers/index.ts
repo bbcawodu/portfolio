@@ -8,6 +8,7 @@ export {
 export { bindGuidedTour } from './bindGuidedTour.ts';
 export { bindLayoutInspector } from './bindLayoutInspector.ts';
 export { bindPageTablists } from './bindPageTablists.ts';
+export { applyPersonaLensToDom, bindHeroPersonaLens } from './bindPersonaLens.ts';
 export { bindPortfolioInteractions } from './bindPortfolioInteractions.ts';
 export { measureContainer } from './displayMatrixDom.ts';
 export {

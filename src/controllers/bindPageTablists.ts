@@ -1,6 +1,7 @@
 import { parsePersonaLens, ROLE_PERSPECTIVES } from '../data/index.ts';
+import { persistPersonaLens } from '../state/personaLensState.ts';
+import { applyPersonaLensToDom } from './bindPersonaLens.ts';
 import { bindRovingTablist } from './keyboardNavigation.ts';
-import { applyPersonaLensToDom, persistPersonaLens } from '../state/personaLensState.ts';
 import { revealAllElements } from './themeAndReveal.ts';
 
 /** Binds roving keyboard navigation and click filters for systems, deliverables, walkthrough steps, and role tabs. */

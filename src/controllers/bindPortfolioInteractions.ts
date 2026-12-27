@@ -10,13 +10,14 @@ import {
   type AwsJwksProbeResult,
   type PortfolioVersionManifest,
 } from '../api/index.ts';
-import { bindHeroPersonaLens, portfolioEcosystemStore } from '../state/index.ts';
+import { portfolioEcosystemStore } from '../state/index.ts';
 import type { DisplayMatrixController } from './bindDisplayMatrix.ts';
 import { bindLayoutInspector } from './bindLayoutInspector.ts';
 import { PORTFOLIO_ICONS } from '../components/icons.ts';
 import { bindGuidedTour } from './bindGuidedTour.ts';
 import { bindAwsJwksProbe } from './bindAwsJwksProbe.ts';
 import { bindPageTablists } from './bindPageTablists.ts';
+import { bindHeroPersonaLens } from './bindPersonaLens.ts';
 import { bindDrawerDialog, bindMediaFallbackGuards } from './drawerAndMediaGuards.ts';
 import { applyEcosystemStateToDom } from './ecosystemDomSync.ts';
 import { bindRovingNav } from './keyboardNavigation.ts';

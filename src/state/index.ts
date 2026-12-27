@@ -33,9 +33,4 @@ export {
   type EcosystemStoreListener,
 } from './ecosystemStore.ts';
 export { auditLiveBoxContainment, type LiveBoxAuditSummary } from './liveBoxAudit.ts';
-export {
-  applyPersonaLensToDom,
-  bindHeroPersonaLens,
-  persistPersonaLens,
-  resolveInitialPersonaLens,
-} from './personaLensState.ts';
+export { persistPersonaLens, resolveInitialPersonaLens } from './personaLensState.ts';
