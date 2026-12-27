@@ -12,9 +12,11 @@ import {
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = path.resolve(__dirname, '..');
-const WORKSPACE_ROOT = path.resolve(REPO_ROOT, '..');
 const PACKAGES_FILE = path.join(REPO_ROOT, 'src', 'data', 'packagesData.ts');
 const RFC_STATS_FILE = path.join(REPO_ROOT, 'src', 'data', 'ecosystemStats.ts');
+const PLATFORM_DIR = (process.env['ECOSYSTEM_PLATFORM_DIR'] ?? '').trim();
+const OPENCLIENT_DIR = (process.env['ECOSYSTEM_OPENCLIENT_DIR'] ?? '').trim();
+const RFC_DIR = (process.env['ECOSYSTEM_RFC_DIR'] ?? '').trim();
 
 const BUILD_ONCE_REPO = 'https://github.com/build-once-spa/Build-Once-SPA-Platform';
 const OPENCLIENT_REPO = 'https://github.com/openwebclient/openwebclient';
@@ -79,8 +81,8 @@ async function syncPackagesFile(checkOnly: boolean): Promise<string[]> {
   const drifted: string[] = [];
 
   const [bosDiscovered, owcDiscovered] = await Promise.all([
-    discoverWorkspacePackages(path.join(WORKSPACE_ROOT, 'build-once-spa-platform'), false),
-    discoverWorkspacePackages(path.join(WORKSPACE_ROOT, 'shared-browser-client-components'), true),
+    discoverWorkspacePackages(PLATFORM_DIR, false),
+    discoverWorkspacePackages(OPENCLIENT_DIR, true),
   ]);
 
   const bosRes = insertDiscoveredPackages(updated, 'BUILD_ONCE_PACKAGES', 'BUILD_ONCE_REPO', bosDiscovered);
@@ -122,8 +124,8 @@ async function syncPackagesFile(checkOnly: boolean): Promise<string[]> {
 
 async function syncStatsFile(checkOnly: boolean): Promise<string[]> {
   const [rfc, wcCount] = await Promise.all([
-    pullUpstreamRfcMetrics(WORKSPACE_ROOT),
-    pullOpenClientCustomElementCount(WORKSPACE_ROOT),
+    pullUpstreamRfcMetrics(RFC_DIR),
+    pullOpenClientCustomElementCount(OPENCLIENT_DIR),
   ]);
   if (!rfc) return [];
 

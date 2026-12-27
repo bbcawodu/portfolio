@@ -1,5 +1,6 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
+import { LATEST_RFC_MANIFEST_VERSION } from '../src/data/ecosystemStats.ts';
 
 /** Canonical upstream RFC & governance metrics derived from `bbcawodu/engineering-rfcs`. */
 export interface UpstreamRfcMetrics {
@@ -9,7 +10,7 @@ export interface UpstreamRfcMetrics {
   readonly postMortemCount: number;
 }
 
-/** Discovered publishable package record from upstream workspace or npm registry. */
+/** Discovered publishable package record from explicit local override or npm registry. */
 export interface DiscoveredPackageRecord {
   readonly name: string;
   readonly version: string;
@@ -68,11 +69,15 @@ async function readJsonFile<T>(filePath: string): Promise<T | null> {
 }
 
 /** Pulls active RFC count, rule count, manifest version, and post-mortem count from `engineering-rfcs`. */
-export async function pullUpstreamRfcMetrics(workspaceRoot: string): Promise<UpstreamRfcMetrics | null> {
-  const localDir = path.resolve(workspaceRoot, 'engineering-rfcs');
-  const localManifest = await readJsonFile<{ version?: string; rules?: ReadonlyArray<{ rfc?: string }> }>(
-    path.join(localDir, 'rules', 'rfc-manifest.json'),
-  );
+export async function pullUpstreamRfcMetrics(
+  rfcDirOverride = process.env['ECOSYSTEM_RFC_DIR'] ?? '',
+): Promise<UpstreamRfcMetrics | null> {
+  const localDir = rfcDirOverride.trim();
+  const localManifest = localDir
+    ? await readJsonFile<{ version?: string; rules?: ReadonlyArray<{ rfc?: string }> }>(
+        path.join(localDir, 'rules', 'rfc-manifest.json'),
+      )
+    : null;
   const manifest =
     localManifest ??
     (await fetchJsonWithTimeout<{ version?: string; rules?: ReadonlyArray<{ rfc?: string }> }>(RFC_MANIFEST_URL));
@@ -80,11 +85,17 @@ export async function pullUpstreamRfcMetrics(workspaceRoot: string): Promise<Ups
   if (!manifest || !Array.isArray(manifest.rules) || manifest.rules.length === 0) return null;
 
   let postMortemCount = 5;
-  try {
-    const entries = await fs.readdir(path.join(localDir, 'docs', 'post-mortems'));
-    const pmFiles = entries.filter((f) => /^PM-\d+.*\.md$/i.test(f));
-    if (pmFiles.length > 0) postMortemCount = pmFiles.length;
-  } catch {
+  if (localDir) {
+    try {
+      const entries = await fs.readdir(path.join(localDir, 'docs', 'post-mortems'));
+      const pmFiles = entries.filter((f) => /^PM-\d+.*\.md$/i.test(f));
+      if (pmFiles.length > 0) postMortemCount = pmFiles.length;
+    } catch {
+      /* fall through to remote GitHub API */
+    }
+  }
+
+  if (postMortemCount === 5) {
     const remoteList = await fetchJsonWithTimeout<ReadonlyArray<{ name?: string }>>(
       'https://api.github.com/repos/bbcawodu/engineering-rfcs/contents/docs/post-mortems',
     );
@@ -95,39 +106,40 @@ export async function pullUpstreamRfcMetrics(workspaceRoot: string): Promise<Ups
   return Object.freeze({
     activeRfcCount: new Set(manifest.rules.map((r) => String(r.rfc ?? '').toUpperCase()).filter(Boolean)).size,
     executableRuleCount: manifest.rules.length,
-    latestManifestVersion: typeof manifest.version === 'string' ? manifest.version : 'v2.41',
+    latestManifestVersion: typeof manifest.version === 'string' ? manifest.version : LATEST_RFC_MANIFEST_VERSION,
     postMortemCount,
   });
 }
 
 /** Pulls the exact count of registered `sbc-*` Custom Elements from `openwebclient/openwebclient`. */
-export async function pullOpenClientCustomElementCount(workspaceRoot: string): Promise<number | null> {
-  const localPath = path.resolve(
-    workspaceRoot,
-    'shared-browser-client-components',
-    'packages',
-    'all',
-    'src',
-    'registry.ts',
-  );
+export async function pullOpenClientCustomElementCount(
+  openclientDirOverride = process.env['ECOSYSTEM_OPENCLIENT_DIR'] ?? '',
+): Promise<number | null> {
+  const localDir = openclientDirOverride.trim();
   let source: string | null = null;
-  try {
-    source = await fs.readFile(localPath, 'utf8');
-  } catch {
-    source = await fetchTextWithTimeout(OPENCLIENT_REGISTRY_URL);
+  if (localDir) {
+    try {
+      source = await fs.readFile(path.join(localDir, 'packages', 'all', 'src', 'registry.ts'), 'utf8');
+    } catch {
+      source = null;
+    }
   }
 
+  source ??= await fetchTextWithTimeout(OPENCLIENT_REGISTRY_URL);
   if (!source) return null;
 
   const tags = new Set([...source.matchAll(/['"](sbc-[a-z0-9-]+)['"]\s*:/g)].map((m) => m[1]));
   return tags.size > 0 ? tags.size : null;
 }
 
-/** Discovers non-private workspace packages from a sibling repo directory and enriches versions from npmjs.org. */
+/** Discovers non-private packages from an explicit directory override and enriches versions from npmjs.org. */
 export async function discoverWorkspacePackages(
   repoDir: string,
   includeRootPackage: boolean,
 ): Promise<DiscoveredPackageRecord[]> {
+  const cleanDir = repoDir.trim();
+  if (!cleanDir) return [];
+
   const records: DiscoveredPackageRecord[] = [];
   const tryAdd = async (pkgPath: string, directory: string): Promise<void> => {
     const pkg = await readJsonFile<{ name?: string; version?: string; private?: boolean; description?: string }>(
@@ -147,16 +159,16 @@ export async function discoverWorkspacePackages(
   };
 
   if (includeRootPackage) {
-    await tryAdd(path.join(repoDir, 'package.json'), '');
+    await tryAdd(path.join(cleanDir, 'package.json'), '');
   }
 
   try {
-    const dirs = (await fs.readdir(path.join(repoDir, 'packages'), { withFileTypes: true }))
+    const dirs = (await fs.readdir(path.join(cleanDir, 'packages'), { withFileTypes: true }))
       .filter((d) => d.isDirectory())
       .map((d) => d.name)
       .sort();
     for (const dir of dirs) {
-      await tryAdd(path.join(repoDir, 'packages', dir, 'package.json'), `packages/${dir}`);
+      await tryAdd(path.join(cleanDir, 'packages', dir, 'package.json'), `packages/${dir}`);
     }
   } catch {
     return records;
