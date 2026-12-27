@@ -5,18 +5,79 @@ import { bindPageTablists } from '#dist/controllers/bindPageTablists.js';
 import { FakeElement, installFakeBrowserGlobals } from './domTestHarness.ts';
 
 describe('bindPageTablists', () => {
-  it('filters systems/deliverables cards and switches walkthrough and role perspective tabs', () => {
+  it('filters systems/deliverables cards and announces result counts, empty states, and tabpanel linkage', () => {
     const { rootEl, restore } = installFakeBrowserGlobals();
     try {
       rootEl.appendChild(new FakeElement('span', 'perspective-active-role'));
       rootEl.appendChild(new FakeElement('span', 'perspective-summary-headline'));
 
-      const sysBtnAll = rootEl.appendChild(new FakeElement('button', 'f-all', { 'data-filter': 'all' }));
-      const sysBtnEdge = rootEl.appendChild(new FakeElement('button', 'f-edge', { 'data-filter': 'edge' }));
-      const sysCard = rootEl.appendChild(new FakeElement('article', 'sc1', { class: 'sys-card', 'data-categories': 'streaming' }));
+      const sysPanel = rootEl.appendChild(
+        new FakeElement('div', 'systems-filter-panel', {
+          role: 'tabpanel',
+          'aria-labelledby': 'systems-filter-tab-all',
+        }),
+      );
+      const sysStatus = rootEl.appendChild(new FakeElement('p', 'systems-filter-status', {
+        role: 'status',
+        'aria-live': 'polite',
+      }));
+      sysStatus.textContent = 'Showing 3 of 3 systems · All';
+      const sysEmpty = rootEl.appendChild(new FakeElement('p', 'systems-filter-empty'));
+      sysEmpty.hidden = true;
 
-      const cmpBtn = rootEl.appendChild(new FakeElement('button', 'c-cr', { 'data-company-filter': 'crunchyroll' }));
-      const delivCard = rootEl.appendChild(new FakeElement('article', 'dc1', { class: 'deliv-card', 'data-company': 'other' }));
+      const sysBtnAll = rootEl.appendChild(
+        new FakeElement('button', 'systems-filter-tab-all', { 'data-filter': 'all' }),
+      );
+      sysBtnAll.textContent = 'All (3)';
+      const sysBtnEdge = rootEl.appendChild(
+        new FakeElement('button', 'systems-filter-tab-edge', { 'data-filter': 'edge' }),
+      );
+      sysBtnEdge.textContent = 'Edge & Build-Once (1)';
+      const sysBtnDefense = rootEl.appendChild(
+        new FakeElement('button', 'systems-filter-tab-defense', { 'data-filter': 'defense' }),
+      );
+      sysBtnDefense.textContent = 'Defense (0)';
+      const sysCardEdge = rootEl.appendChild(
+        new FakeElement('article', 'sc1', { class: 'sys-card', 'data-categories': 'streaming,edge' }),
+      );
+      const sysCardOther = rootEl.appendChild(
+        new FakeElement('article', 'sc2', { class: 'sys-card', 'data-categories': 'healthcare' }),
+      );
+      const sysCardThird = rootEl.appendChild(
+        new FakeElement('article', 'sc3', { class: 'sys-card', 'data-categories': 'streaming' }),
+      );
+
+      const impactPanel = rootEl.appendChild(
+        new FakeElement('div', 'impact-filter-panel', {
+          role: 'tabpanel',
+          'aria-labelledby': 'impact-filter-tab-all',
+        }),
+      );
+      const impactStatus = rootEl.appendChild(new FakeElement('p', 'impact-filter-status', {
+        role: 'status',
+        'aria-live': 'polite',
+      }));
+      impactStatus.textContent = 'Showing 2 of 2 deliverables · All Sony Streaming';
+      const impactEmpty = rootEl.appendChild(new FakeElement('p', 'impact-filter-empty'));
+      impactEmpty.hidden = true;
+
+      const cmpBtnAll = rootEl.appendChild(
+        new FakeElement('button', 'impact-filter-tab-all', { 'data-company-filter': 'all' }),
+      );
+      cmpBtnAll.textContent = 'All Sony Streaming (2)';
+      const cmpBtnCr = rootEl.appendChild(
+        new FakeElement('button', 'impact-filter-tab-crunchyroll', { 'data-company-filter': 'crunchyroll' }),
+      );
+      cmpBtnCr.textContent = 'Crunchyroll (1)';
+      const cmpBtnFallback = rootEl.appendChild(
+        new FakeElement('button', '', { 'data-company-filter': 'funimation' }),
+      );
+      const delivCr = rootEl.appendChild(
+        new FakeElement('article', 'dc1', { class: 'deliv-card', 'data-company': 'crunchyroll' }),
+      );
+      const delivOther = rootEl.appendChild(
+        new FakeElement('article', 'dc2', { class: 'deliv-card', 'data-company': 'funimation' }),
+      );
 
       const wtBtn = rootEl.appendChild(new FakeElement('button', 'wt1', { 'data-walkthrough-step': 'step2' }));
       const wtPanel = rootEl.appendChild(new FakeElement('div', 'wp1', { 'data-walkthrough-panel': 'step1' }));
@@ -27,12 +88,58 @@ describe('bindPageTablists', () => {
       const disposeTabs = Reflect.apply(bindPageTablists, undefined, [rootEl, '/', false]) as Array<() => void>;
 
       sysBtnEdge.click();
-      assert.equal(sysCard.hidden, true);
-      sysBtnAll.click();
-      assert.equal(sysCard.hidden, false);
+      assert.equal(sysCardEdge.hidden, false);
+      assert.equal(sysCardOther.hidden, true);
+      assert.equal(sysStatus.textContent, 'Showing 1 of 3 systems · Edge & Build-Once');
+      assert.equal(sysPanel.getAttribute('aria-labelledby'), 'systems-filter-tab-edge');
+      assert.equal(sysEmpty.hidden, true);
+      assert.equal(sysBtnEdge.getAttribute('aria-selected'), 'true');
+      assert.equal(sysBtnAll.getAttribute('aria-selected'), 'false');
+      assert.equal(sysBtnEdge.getAttribute('tabindex'), '0');
 
-      cmpBtn.click();
-      assert.equal(delivCard.hidden, true);
+      let statusWrites = 0;
+      let currentStatus = sysStatus.textContent;
+      Object.defineProperty(sysStatus, 'textContent', {
+        configurable: true,
+        get: () => currentStatus,
+        set: (value: string) => {
+          statusWrites += 1;
+          currentStatus = value;
+        },
+      });
+      sysBtnEdge.click();
+      assert.equal(statusWrites, 0, 'Re-selecting the active filter must not rewrite an unchanged live region');
+
+      sysBtnDefense.click();
+      assert.equal(sysStatus.textContent, 'Showing 0 of 3 systems · Defense');
+      assert.equal(sysEmpty.hidden, false);
+      assert.equal(sysCardEdge.hidden, true);
+      assert.equal(sysCardOther.hidden, true);
+      assert.equal(sysCardThird.hidden, true);
+
+      sysBtnAll.click();
+      assert.equal(sysStatus.textContent, 'Showing 3 of 3 systems · All');
+      assert.equal(sysEmpty.hidden, true);
+      assert.equal(sysCardEdge.hidden, false);
+      assert.equal(sysCardOther.hidden, false);
+      assert.equal(sysCardThird.hidden, false);
+
+      cmpBtnCr.click();
+      assert.equal(delivCr.hidden, false);
+      assert.equal(delivOther.hidden, true);
+      assert.equal(impactStatus.textContent, 'Showing 1 of 2 deliverables · Crunchyroll');
+      assert.equal(impactPanel.getAttribute('aria-labelledby'), 'impact-filter-tab-crunchyroll');
+      assert.equal(impactEmpty.hidden, true);
+
+      cmpBtnFallback.click();
+      assert.equal(delivOther.hidden, false);
+      assert.equal(delivCr.hidden, true);
+      assert.equal(impactStatus.textContent, 'Showing 1 of 2 deliverables · funimation');
+      assert.equal(impactPanel.getAttribute('aria-labelledby'), 'impact-filter-tab-crunchyroll');
+
+      cmpBtnAll.click();
+      assert.equal(impactStatus.textContent, 'Showing 2 of 2 deliverables · All Sony Streaming');
+      assert.equal(impactPanel.getAttribute('aria-labelledby'), 'impact-filter-tab-all');
 
       wtBtn.click();
       assert.equal(wtPanel.hidden, true);
@@ -40,6 +147,37 @@ describe('bindPageTablists', () => {
       roleTab.click();
       assert.equal(rolePanel.hidden, true);
 
+      disposeTabs.forEach((fn) => fn());
+    } finally {
+      restore();
+    }
+  });
+
+  it('tolerates filter tablists without live-region, empty-state, or tabpanel markup', () => {
+    const { rootEl, restore } = installFakeBrowserGlobals();
+    try {
+      const fallbackBtn = rootEl.appendChild(new FakeElement('button', '', { 'data-filter': '' }));
+      const card = rootEl.appendChild(
+        new FakeElement('article', 'sc1', { class: 'sys-card', 'data-categories': 'edge' }),
+      );
+
+      const disposeTabs = Reflect.apply(bindPageTablists, undefined, [rootEl, '/', false]) as Array<() => void>;
+
+      fallbackBtn.click();
+      assert.equal(card.hidden, false);
+      assert.equal(fallbackBtn.getAttribute('aria-selected'), 'true');
+
+      disposeTabs.forEach((fn) => fn());
+    } finally {
+      restore();
+    }
+  });
+
+  it('returns no-op cleanups when no filter tablists are present', () => {
+    const { rootEl, restore } = installFakeBrowserGlobals();
+    try {
+      const disposeTabs = Reflect.apply(bindPageTablists, undefined, [rootEl, '/', false]) as Array<() => void>;
+      assert.equal(disposeTabs.length, 4);
       disposeTabs.forEach((fn) => fn());
     } finally {
       restore();

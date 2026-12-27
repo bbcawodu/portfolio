@@ -92,6 +92,17 @@
       }
     },
     {
+      "id": "SPEC-INT-004",
+      "category": "interaction",
+      "title": "Polite filter result-count announcements, tabpanel linkage, and explicit empty states",
+      "contract": "Activating systems or company filter tabs updates a polite role=status result count that matches the visible card count, links tabs to a linked tabpanel via aria-controls, preserves focus and roving keyboard state without redundant live-region rewrites, and reveals an explicit empty state when zero cards match.",
+      "blocking": true,
+      "verification": {
+        "testFile": "__tests__/liveBrowserE2E.test.ts",
+        "testTag": "SPEC-INT-004"
+      }
+    },
+    {
       "id": "SPEC-BIZ-001",
       "category": "business",
       "title": "Platform-agnostic routing, host-neutral dist, and AWS JWKS envelope compatibility",
