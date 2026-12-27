@@ -3,6 +3,7 @@ import {
   resolveAgenticBaseRulesRegistryPath,
 } from '@build-once-spa/agentic';
 import { defineGovernanceConfig } from '@build-once-spa/governance';
+import { PORTFOLIO_REPO_SCAFFOLDS } from './scripts/governanceRepoScaffolds.ts';
 
 export default defineGovernanceConfig({
   presets: ['rfc-001', 'spa-app'],
@@ -122,43 +123,5 @@ export default defineGovernanceConfig({
       postProdFloor: 'agentic',
     },
   },
-  repoScaffolds: {
-    workflows: {
-      mergeGate: {
-        enabled: true,
-        configPath: 'build-once-spa.config.ts',
-        nodeVersionFile: '.nvmrc',
-        runInstall: true,
-        typecheckCommand: 'npm run check:parallel',
-        lintCommand: '',
-        buildCommand: 'npm run build:ci',
-        testCommand: 'npm run test:ci',
-        extraCommand: '',
-        runQualityCheck: false,
-        runPrGate: true,
-        requireTicket: true,
-      },
-      ticketSync: {
-        enabled: true,
-        nodeVersionFile: '.nvmrc',
-        runInstall: true,
-        includeParentRollup: true,
-        includePrDelivery: true,
-      },
-    },
-    prTemplate: {
-      enabled: true,
-      sectionPrompts: {
-        'Testing Instructions': [
-          '**Deployed Ephemeral Preview URL:** `https://<preview-host>/` *(automatically backfilled by `build-once-gov sync-preview` once the PR preview deploys; UI PRs require a verified preview URL or explicit non-UI scope)*',
-          '**Build Provenance Manifest:** `https://<preview-host>/version.json` *(confirm `commitSha` matches PR head)*',
-          '',
-          '<!-- Exact commands run after your final edit and observed results, plus preview happy & sad paths. -->',
-        ].join('\n'),
-        'Before & After Visual Evidence': [
-          '<!-- Required for UI / layout / theme PRs (RFC-005 §2.6). Upload PNGs to an unlisted GitHub Gist (`gh gist create` without `--public`) and verify every raw URL returns HTTP 200; NEVER commit `.png` files into Git. For non-UI governance/CI PRs, state N/A. -->',
-        ].join('\n'),
-      },
-    },
-  },
+  repoScaffolds: PORTFOLIO_REPO_SCAFFOLDS,
 });
