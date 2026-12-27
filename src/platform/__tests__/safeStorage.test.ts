@@ -3,10 +3,11 @@ import { afterEach, describe, it } from 'node:test';
 
 import {
   detectDeviceContext,
+  prefersReducedMotion,
   readStorageItem,
   removeStorageItem,
   writeStorageItem,
-} from '../index.ts';
+} from '../../../dist-lib/platform/index.js';
 
 const originalWindow = globalThis.window;
 
@@ -70,5 +71,32 @@ describe('portfolio platform isolation & safeStorage', () => {
     assert.equal(writeStorageItem('session', 'k', 'v'), false);
     assert.equal(readStorageItem('session', 'k'), null);
     assert.equal(removeStorageItem('session', 'k'), false);
+  });
+
+  it('detects coarse mobile, tablet, fine desktop, and prefersReducedMotion via CSS media queries', () => {
+    Object.defineProperty(globalThis, 'window', { value: undefined, configurable: true, writable: true });
+    assert.equal(prefersReducedMotion(), false);
+
+    Object.defineProperty(globalThis, 'window', {
+      value: {
+        innerWidth: 390,
+        matchMedia: (query: string) => ({ matches: query.includes('coarse') || query.includes('reduce') }),
+      },
+      configurable: true,
+      writable: true,
+    });
+    assert.deepEqual(detectDeviceContext(), { clientClass: 'mobile', inputMode: 'touch' });
+    assert.equal(prefersReducedMotion(), true);
+
+    Object.defineProperty(globalThis, 'window', {
+      value: {
+        innerWidth: 768,
+        matchMedia: (query: string) => ({ matches: query.includes('coarse') }),
+      },
+      configurable: true,
+      writable: true,
+    });
+    assert.deepEqual(detectDeviceContext(), { clientClass: 'tablet', inputMode: 'touch' });
+    assert.equal(prefersReducedMotion(), false);
   });
 });

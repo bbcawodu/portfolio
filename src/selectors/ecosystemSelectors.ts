@@ -5,7 +5,7 @@ import {
   type PublishedNpmPackage,
 } from '../data/packagesData.ts';
 import { SELF_TOOLING_STACK, type SelfToolingItem } from '../data/profileData.ts';
-import { portfolioEcosystemStore, type EcosystemState } from '../services/ecosystemStore.ts';
+import { portfolioEcosystemStore, type EcosystemState } from '../state/index.ts';
 
 /** Read-only summary view returned by `selectEcosystemStats`. */
 export interface EcosystemStatsSummary {

@@ -4,3 +4,4 @@ dist-lib/
 .DS_Store
 rfc-scorecard.md
 rfc-scorecard.sarif
+CODEBASE_TOUR.pdf

@@ -1,4 +1,4 @@
-import type { PortfolioPageId } from '../../router.ts';
+import type { PortfolioPageId } from '../../router/index.ts';
 import type { RolePerspectiveId } from './perspectivesTypes.ts';
 import { STRUCTURAL_IMPACT_HIGHLIGHTS } from '../profileData.ts';
 
