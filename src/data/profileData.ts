@@ -1,3 +1,4 @@
+import { PORTFOLIO_UPSTREAM_DEFAULTS } from '../config/index.ts';
 import { ACTIVE_RFC_COUNT, EXECUTABLE_RFC_RULE_COUNT } from './ecosystemStats.ts';
 import { getPublishedPackageVersion, TOTAL_PUBLISHED_PACKAGES } from './packagesData.ts';
 
@@ -70,7 +71,7 @@ export const SELF_TOOLING_STACK: ReadonlyArray<SelfToolingItem> = Object.freeze(
     version: getPublishedPackageVersion('@build-once-spa/runtime-base-path'),
     npmUrl: 'https://www.npmjs.com/package/@build-once-spa/runtime-base-path',
     role: 'Resolves every asset and route at runtime so this exact bundle deploys unchanged to root domains, PR subpaths, or offline file:// shells.',
-    repoUrl: 'https://github.com/build-once-spa/Build-Once-SPA-Platform/tree/main/packages/runtime-base-path',
+    repoUrl: `${PORTFOLIO_UPSTREAM_DEFAULTS.buildOnceRepoUrl}/tree/main/packages/runtime-base-path`,
   },
   {
     pkg: '@build-once-spa/governance',
@@ -78,7 +79,7 @@ export const SELF_TOOLING_STACK: ReadonlyArray<SelfToolingItem> = Object.freeze(
     version: getPublishedPackageVersion('@build-once-spa/governance'),
     npmUrl: 'https://www.npmjs.com/package/@build-once-spa/governance',
     role: 'Enforces parameterized .ts/.json config, RFC-001/004 AST lint, zero placeholder stubs, PR/ticket sync gates, and vendor-neutral drift auditing.',
-    repoUrl: 'https://github.com/build-once-spa/Build-Once-SPA-Platform/tree/main/packages/governance',
+    repoUrl: `${PORTFOLIO_UPSTREAM_DEFAULTS.buildOnceRepoUrl}/tree/main/packages/governance`,
   },
   {
     pkg: '@build-once-spa/deploy-cli',
@@ -86,7 +87,7 @@ export const SELF_TOOLING_STACK: ReadonlyArray<SelfToolingItem> = Object.freeze(
     version: getPublishedPackageVersion('@build-once-spa/deploy-cli'),
     npmUrl: 'https://www.npmjs.com/package/@build-once-spa/deploy-cli',
     role: 'Stamps immutable release SHA metadata into version.json, emits portable static host fallbacks, and verifies live deployments in headless Chromium.',
-    repoUrl: 'https://github.com/build-once-spa/Build-Once-SPA-Platform/tree/main/packages/deploy-cli',
+    repoUrl: `${PORTFOLIO_UPSTREAM_DEFAULTS.buildOnceRepoUrl}/tree/main/packages/deploy-cli`,
   },
   {
     pkg: '@openwebclient/ui-kit',
@@ -94,6 +95,6 @@ export const SELF_TOOLING_STACK: ReadonlyArray<SelfToolingItem> = Object.freeze(
     version: getPublishedPackageVersion('@openwebclient/ui-kit'),
     npmUrl: 'https://www.npmjs.com/package/@openwebclient/ui-kit',
     role: 'Provides the live <sbc-app-version> Custom Element and strict zero-framework Web Component primitives with zero React or Vue runtime overhead.',
-    repoUrl: 'https://github.com/openwebclient/openwebclient/tree/main/packages/ui-kit',
+    repoUrl: `${PORTFOLIO_UPSTREAM_DEFAULTS.openClientRepoUrl}/tree/main/packages/ui-kit`,
   },
 ]);

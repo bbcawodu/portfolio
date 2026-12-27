@@ -1,7 +1,8 @@
 import fs from 'node:fs/promises';
+import { readGithubToken } from './config/defaults.ts';
 
 function buildHeaders(): Record<string, string> {
-  const token = (process.env['GITHUB_TOKEN'] ?? '').trim();
+  const token = readGithubToken();
   return token ? { Authorization: `Bearer ${token}`, Accept: 'application/vnd.github+json' } : {};
 }
 

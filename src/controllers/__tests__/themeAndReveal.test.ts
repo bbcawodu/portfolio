@@ -5,7 +5,7 @@ import {
   bindRevealObserver,
   revealAllElements,
   toggleThemeWithTransition,
-} from '../../../dist-lib/controllers/themeAndReveal.js';
+} from '#dist/controllers/themeAndReveal.js';
 import { FakeElement, installFakeBrowserGlobals } from './domTestHarness.ts';
 
 describe('themeAndReveal', () => {

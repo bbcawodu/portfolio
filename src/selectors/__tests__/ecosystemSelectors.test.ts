@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { TOTAL_PUBLISHED_PACKAGES } from '../../../dist-lib/data/index.js';
+import { TOTAL_PUBLISHED_PACKAGES } from '#dist/data/index.js';
 import {
   readPortfolioEcosystemState,
   readPortfolioEcosystemStats,
@@ -16,11 +16,11 @@ import {
   selectRfcRuleCount,
   selectSelfToolingStack,
   selectTotalPublishedPackages,
-} from '../../../dist-lib/selectors/index.js';
+} from '#dist/selectors/index.js';
 import {
   createInitialEcosystemState,
   portfolioEcosystemStore,
-} from '../../../dist-lib/state/index.js';
+} from '#dist/state/index.js';
 
 describe('portfolio ecosystem selectors', () => {
   it('derives counts, fallback package versions, and release provenance labels', () => {

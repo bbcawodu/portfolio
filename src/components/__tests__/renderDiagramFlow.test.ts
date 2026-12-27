@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { renderStackedFlowHtml } from '../../../dist-lib/components/renderDiagramFlow.js';
-import { STREAMING_UNIFICATION_STAGES } from '../../../dist-lib/data/index.js';
+import { renderStackedFlowHtml } from '#dist/components/renderDiagramFlow.js';
+import { STREAMING_UNIFICATION_STAGES } from '#dist/data/index.js';
 
 describe('renderDiagramFlow', () => {
   it('renders stacked HTML architecture flow nodes with escaping and connectors', () => {

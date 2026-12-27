@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { applyEcosystemStateToDom } from '../../../dist-lib/controllers/ecosystemDomSync.js';
-import { createInitialEcosystemState } from '../../../dist-lib/state/index.js';
+import { applyEcosystemStateToDom } from '#dist/controllers/ecosystemDomSync.js';
+import { createInitialEcosystemState } from '#dist/state/index.js';
 import { FakeElement, installFakeBrowserGlobals } from './domTestHarness.ts';
 
 describe('ecosystemDomSync', () => {

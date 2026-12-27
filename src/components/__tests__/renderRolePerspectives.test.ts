@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { renderRolePerspectivesHtml } from '../../../dist-lib/components/renderRolePerspectives.js';
+import { renderRolePerspectivesHtml } from '#dist/components/renderRolePerspectives.js';
 
 describe('renderRolePerspectives', () => {
   it('renders Role-Perspective Deep Dive Switcher collapsed by default', () => {

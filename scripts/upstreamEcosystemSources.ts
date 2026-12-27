@@ -1,7 +1,8 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
-import { PORTFOLIO_UPSTREAM_DEFAULTS } from '../src/config/index.ts';
-import { LATEST_RFC_MANIFEST_VERSION } from '../src/data/ecosystemStats.ts';
+import { PORTFOLIO_UPSTREAM_DEFAULTS } from '#src/config/index.js';
+import { LATEST_RFC_MANIFEST_VERSION } from '#src/data/ecosystemStats.js';
+import { readEcosystemSyncEnv, readRfcManifestUrl } from './config/defaults.ts';
 import {
   fetchLatestNpmVersion,
   fetchTextWithTimeout,
@@ -26,8 +27,6 @@ export interface DiscoveredPackageRecord {
   readonly directory: string;
 }
 
-const RFC_MANIFEST_URL =
-  process.env['RFC_MANIFEST_URL'] ?? PORTFOLIO_UPSTREAM_DEFAULTS.rfcManifestUrl;
 const OPENCLIENT_REGISTRY_URL = PORTFOLIO_UPSTREAM_DEFAULTS.openClientRegistryUrl;
 
 interface ParsedRfcManifest {
@@ -45,13 +44,14 @@ function parseManifest(raw: unknown): ParsedRfcManifest | null {
 
 /** Pulls active RFC count, rule count, manifest version, and post-mortem count from `engineering-rfcs`. */
 export async function pullUpstreamRfcMetrics(
-  rfcDirOverride = process.env['ECOSYSTEM_RFC_DIR'] ?? '',
+  rfcDirOverride = readEcosystemSyncEnv().rfcDir,
 ): Promise<UpstreamRfcMetrics | null> {
+  const rfcManifestUrl = readRfcManifestUrl();
   const localDir = rfcDirOverride.trim();
   const rawManifest = localDir
     ? (await readUnknownJsonFile(path.join(localDir, 'rules', 'rfc-manifest.json'))) ??
-      (await fetchUnknownJsonWithTimeout(RFC_MANIFEST_URL))
-    : await fetchUnknownJsonWithTimeout(RFC_MANIFEST_URL);
+      (await fetchUnknownJsonWithTimeout(rfcManifestUrl))
+    : await fetchUnknownJsonWithTimeout(rfcManifestUrl);
 
   const manifest = parseManifest(rawManifest);
   if (!manifest) return null;
@@ -86,7 +86,7 @@ export async function pullUpstreamRfcMetrics(
 
 /** Pulls the exact count of registered `sbc-*` Custom Elements from `openwebclient/openwebclient`. */
 export async function pullOpenClientCustomElementCount(
-  openclientDirOverride = process.env['ECOSYSTEM_OPENCLIENT_DIR'] ?? '',
+  openclientDirOverride = readEcosystemSyncEnv().openclientDir,
 ): Promise<number | null> {
   const localDir = openclientDirOverride.trim();
   let source: string | null = null;

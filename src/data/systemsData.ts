@@ -1,3 +1,4 @@
+import { PORTFOLIO_UPSTREAM_DEFAULTS } from '../config/index.ts';
 import {
   ACTIVE_RFC_COUNT,
   EXECUTABLE_RFC_RULE_COUNT,
@@ -25,7 +26,7 @@ export const PORTFOLIO_SYSTEMS: ReadonlyArray<PortfolioSystemItem> = Object.free
     liveUrl: 'https://build-once-spa-platform.web.app/',
     secondaryUrl: 'https://github.com/openwebclient/openclient-security-plane',
     secondaryLabel: 'Zero-Trust Security Plane ↗',
-    repoUrl: 'https://github.com/build-once-spa/Build-Once-SPA-Platform',
+    repoUrl: PORTFOLIO_UPSTREAM_DEFAULTS.buildOnceRepoUrl,
   },
   {
     id: 'defense-govcloud-fmv',
@@ -39,7 +40,7 @@ export const PORTFOLIO_SYSTEMS: ReadonlyArray<PortfolioSystemItem> = Object.free
     previewImage: 'previews/defense-fmv.jpg',
     previewAlt: 'Defense Sovereign Air-Gapped Enclave and Offline Flight-Test FMV Telemetry Console',
     liveUrl: 'https://build-once-spa-platform.web.app/defense/',
-    repoUrl: 'https://github.com/build-once-spa/Build-Once-SPA-Platform',
+    repoUrl: PORTFOLIO_UPSTREAM_DEFAULTS.buildOnceRepoUrl,
   },
   {
     id: 'openwebclient',
@@ -78,7 +79,7 @@ export const PORTFOLIO_SYSTEMS: ReadonlyArray<PortfolioSystemItem> = Object.free
     summary: 'Eliminates rebuild-per-environment CI sprawl and closes the "Hallucinated Done" loop for AI agents and product teams: tickets stay in Merged · Pending Live until a real headless browser confirms live SHA parity & zero errors—auto-reopening as Verification Failed if anything drifts.',
     proof: '170+ unit, IaC, governance & live Chrome E2E tests · Provider-agnostic SpaHostingPort, ChangesetPort & TaskTrackerPort',
     stack: ['TypeScript', 'Cloud-Agnostic IaC', 'ChangesetPort / FSM', 'AI Harness'],
-    repoUrl: 'https://github.com/build-once-spa/Build-Once-SPA-Platform',
+    repoUrl: PORTFOLIO_UPSTREAM_DEFAULTS.buildOnceRepoUrl,
   },
   {
     id: 'security-plane',
@@ -103,7 +104,7 @@ export const PORTFOLIO_SYSTEMS: ReadonlyArray<PortfolioSystemItem> = Object.free
     previewImage: 'previews/bio-imaging.jpg',
     previewAlt: 'WebGL GLSL 16-bit Shepp-Logan phantom medical slice viewer and 3D B-DNA double helix workbench',
     liveUrl: 'https://build-once-spa-platform.web.app/bio/',
-    repoUrl: 'https://github.com/build-once-spa/Build-Once-SPA-Platform',
+    repoUrl: PORTFOLIO_UPSTREAM_DEFAULTS.buildOnceRepoUrl,
   },
   {
     id: 'finance-pnl-explorer',
@@ -117,7 +118,7 @@ export const PORTFOLIO_SYSTEMS: ReadonlyArray<PortfolioSystemItem> = Object.free
     previewImage: 'previews/finance-pnl.jpg',
     previewAlt: 'Global Financial PnL multi-region time-series chart, 10-decile forecast calibration curve, and live 50K TypedArray benchmark',
     liveUrl: 'https://build-once-spa-platform.web.app/finance/',
-    repoUrl: 'https://github.com/build-once-spa/Build-Once-SPA-Platform',
+    repoUrl: PORTFOLIO_UPSTREAM_DEFAULTS.buildOnceRepoUrl,
   },
   {
     id: 'engineering-rfcs',
@@ -128,7 +129,7 @@ export const PORTFOLIO_SYSTEMS: ReadonlyArray<PortfolioSystemItem> = Object.free
     summary: 'Versioned engineering and multi-agent AI governance standards (RFC-004) compiled into a JSON manifest consumed by CI gates—preventing parallel-agent drift, placeholder stubs, and circular imports without flaky LLM judges.',
     proof: `Pinned ${LATEST_RFC_MANIFEST_VERSION} manifest · Deterministic CI hard gates · 0 circular deps`,
     stack: ['AI Governance (RFC-004)', 'AST Linting', 'DAG Cycles', 'SARIF'],
-    repoUrl: 'https://github.com/bbcawodu/engineering-rfcs',
+    repoUrl: PORTFOLIO_UPSTREAM_DEFAULTS.engineeringRfcsRepoUrl,
   },
   {
     id: 'cs-guides',

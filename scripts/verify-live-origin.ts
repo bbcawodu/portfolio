@@ -2,6 +2,8 @@
  * Post-deploy live origin regression gate for Portfolio (RFC-001 Section 10.12).
  * Verifies version.json SHA freshness, zero console/page/404 errors, and element-level SVG + HTML box containment.
  */
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import {
   LIVE_BOX_AUDIT_EXPR,
   LiveOriginNetworkTracker,
@@ -19,15 +21,27 @@ import {
   type RouteAuditResult,
 } from './live-origin/index.ts';
 
-interface LiveSmokeSummary {
-  ok: boolean;
-  desktop: RouteAuditResult | undefined;
-  mobileOverflow: number;
-  externalMetadata: ExternalMetadataOutcome[];
-  failures: string[];
+/** Structured live-origin headless Chromium smoke verification summary. */
+export interface LiveSmokeSummary {
+  ok: boolean; desktop: RouteAuditResult | undefined; mobileOverflow: number;
+  externalMetadata: ExternalMetadataOutcome[]; failures: string[];
 }
 
 const sleep = (ms: number): Promise<void> => new Promise((r) => setTimeout(r, ms));
+
+/** Evaluates desktop link floor, console/page errors, and HTTP >=400 failures into `failures`. */
+export function collectGlobalSmokeFailures(
+  failures: string[],
+  desktop: RouteAuditResult | undefined,
+  consoleErrors: readonly string[],
+  pageErrors: readonly string[],
+  hardFailures: readonly string[],
+): void {
+  if (desktop && desktop.navLinks < 3) failures.push(`Expected >=3 nav links, got ${desktop.navLinks}`);
+  if (consoleErrors.length) failures.push(`Console errors: ${consoleErrors.join(' | ')}`);
+  if (pageErrors.length) failures.push(`Page errors: ${pageErrors.join(' | ')}`);
+  if (hardFailures.length) failures.push(`HTTP >=400 assets: ${hardFailures.join(', ')}`);
+}
 
 async function runChromeSmoke(): Promise<LiveSmokeSummary> {
   const cfg = VERIFY_ORIGIN_CONFIG;
@@ -84,7 +98,6 @@ async function runChromeSmoke(): Promise<LiveSmokeSummary> {
     await send('Page.enable');
     await send('Runtime.enable');
     await send('Network.enable');
-
     const failures: string[] = [];
     let desktop: RouteAuditResult | undefined;
     let mobileOverflow = 0;
@@ -117,13 +130,7 @@ async function runChromeSmoke(): Promise<LiveSmokeSummary> {
     ws.close();
 
     const externalMetadata = await resolveExternalMetadataFailures(tracker, failures);
-
-    if (desktop && desktop.navLinks < 3) failures.push(`Expected >=3 nav links, got ${desktop.navLinks}`);
-    if (consoleErrors.length) failures.push(`Console errors: ${consoleErrors.join(' | ')}`);
-
-    if (pageErrors.length) failures.push(`Page errors: ${pageErrors.join(' | ')}`);
-    if (tracker.hardFailures.length) failures.push(`HTTP >=400 assets: ${tracker.hardFailures.join(', ')}`);
-
+    collectGlobalSmokeFailures(failures, desktop, consoleErrors, pageErrors, tracker.hardFailures);
     return { ok: failures.length === 0, desktop, mobileOverflow, externalMetadata, failures };
   } finally {
     proc.stderr?.destroy();
@@ -133,7 +140,10 @@ async function runChromeSmoke(): Promise<LiveSmokeSummary> {
   }
 }
 
-const manifest = await waitForVersionManifest();
-const smoke = await runChromeSmoke();
-console.log(JSON.stringify({ ok: smoke.ok, targetUrl: VERIFY_ORIGIN_CONFIG.targetUrl, manifest, smoke }, null, 2));
-if (!smoke.ok) process.exit(1);
+const isDirectRun = Boolean(process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url));
+if (isDirectRun) {
+  const manifest = await waitForVersionManifest();
+  const smoke = await runChromeSmoke();
+  console.log(JSON.stringify({ ok: smoke.ok, targetUrl: VERIFY_ORIGIN_CONFIG.targetUrl, manifest, smoke }, null, 2));
+  if (!smoke.ok) process.exit(1);
+}

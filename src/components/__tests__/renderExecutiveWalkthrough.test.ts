@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { renderExecutiveWalkthroughHtml } from '../../../dist-lib/components/renderExecutiveWalkthrough.js';
+import { renderExecutiveWalkthroughHtml } from '#dist/components/renderExecutiveWalkthrough.js';
 
 describe('renderExecutiveWalkthrough', () => {
   it('renders the 90-Second Executive Walkthrough interactive section', () => {

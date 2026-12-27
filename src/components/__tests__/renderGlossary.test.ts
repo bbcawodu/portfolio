@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { renderPortfolioGlossaryHtml } from '../../../dist-lib/components/renderGlossary.js';
-import { PORTFOLIO_GLOSSARY_TERMS } from '../../../dist-lib/data/index.js';
+import { renderPortfolioGlossaryHtml } from '#dist/components/renderGlossary.js';
+import { PORTFOLIO_GLOSSARY_TERMS } from '#dist/data/index.js';
 
 describe('renderGlossary', () => {
   it('renders collapsed glossary panel containing every canonical term', () => {

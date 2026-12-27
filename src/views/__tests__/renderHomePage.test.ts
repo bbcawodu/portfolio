@@ -1,12 +1,12 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { STRUCTURAL_IMPACT_HIGHLIGHTS } from '../../../dist-lib/data/index.js';
-import { readPortfolioEcosystemStats } from '../../../dist-lib/selectors/index.js';
+import { STRUCTURAL_IMPACT_HIGHLIGHTS } from '#dist/data/index.js';
+import { readPortfolioEcosystemStats } from '#dist/selectors/index.js';
 import {
   renderHeroImpactMetricRowHtml,
   renderHomePage,
-} from '../../../dist-lib/views/renderHomePage.js';
+} from '#dist/views/renderHomePage.js';
 
 describe('renderHomePage', () => {
   it('renders hero overview, SMART TV claims, guided tour bar, lens pills, and metric rows', () => {

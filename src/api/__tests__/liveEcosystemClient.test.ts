@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { fetchLiveEcosystemSnapshot } from '../../../dist-lib/api/liveEcosystemClient.js';
+import { fetchLiveEcosystemSnapshot } from '#dist/api/liveEcosystemClient.js';
 
 describe('liveEcosystemClient', () => {
   it('hydrates live RFC manifest and npm scope counts with TTL caching and graceful fallbacks', async () => {

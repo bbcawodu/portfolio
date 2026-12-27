@@ -10,8 +10,8 @@
 <!-- List exact files changed and link any architectural context. -->
 
 ## Testing Instructions
-**Deployed Ephemeral Preview URL:** `https://<preview-host>/` *(automatically backfilled by `build-once-gov sync-preview` once the PR preview deploys; UI PRs require a verified preview URL or explicit non-UI scope)*
-**Build Provenance Manifest:** `https://<preview-host>/version.json` *(confirm `commitSha` matches PR head)*
+**Deployed Ephemeral Preview URL:** *(automatically backfilled by `build-once-gov sync-preview` once the PR preview deploys; UI PRs require a verified preview URL or explicit non-UI scope)*
+**Build Provenance Manifest:** *(automatically backfilled alongside the preview URL; confirm `commitSha` matches PR head)*
 
 <!-- Exact commands run after your final edit and observed results, plus preview happy & sad paths. -->
 

@@ -39,7 +39,7 @@ Because `portfolio` is **`public-oss`**, keep **`agy`** for cross-route UX/share
 
 - **Cloud-Agnostic Copy:** Keep platform descriptions cloud-agnostic (GCP Firebase Hosting Spark primary + AWS/Cloudflare/GitHub Pages adapters; AWS retained specifically for `openclient-security-plane`).
 - **Visual & Preview Parity (`RFC-005`):** Every UI PR must include `2×N` unlisted Before/After screenshots covering every modified route plus the live Firebase preview URL in `## Testing Instructions`.
-- **Real-Browser Custom-Domain Verification (`PM-005`):** After merge, verify `https://bradleyawodu.com/` in headless Chrome with real browser headers (never `curl /version.json` alone).
+- **Real-Browser Custom-Domain Verification (`PM-005`):** After merge, verify [bradleyawodu.com](https://bradleyawodu.com/) in headless Chrome with real browser headers (never `curl /version.json` alone).
 
 ---
 

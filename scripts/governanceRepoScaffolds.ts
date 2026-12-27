@@ -22,16 +22,16 @@ export const PORTFOLIO_REPO_SCAFFOLDS: RepoScaffoldsConfig = {
         firebaseSiteId: 'bbcawodu-portfolio',
         distDir: 'dist',
         verifyExpectSelector: 'main',
-        deployCli: 'npx --yes @build-once-spa/deploy-cli@0.5.12',
-        govCli: 'npx --yes @build-once-spa/governance@0.20.0',
+        deployCli: 'npx --yes @build-once-spa/deploy-cli@0.5.14',
+        govCli: 'npx --yes @build-once-spa/governance@0.21.1',
       },
       pages: {
         basePath: '/portfolio',
         distDir: 'dist',
         verifyLiveUrl: 'https://bbcawodu.github.io/portfolio/',
         verifyExpectSelector: 'main',
-        deployCli: 'npx --yes @build-once-spa/deploy-cli@0.5.12',
-        govCli: 'npx --yes @build-once-spa/governance@0.20.0',
+        deployCli: 'npx --yes @build-once-spa/deploy-cli@0.5.14',
+        govCli: 'npx --yes @build-once-spa/governance@0.21.1',
         postDeployJobName: 'sync-root-domain',
         postDeployCommand: 'node scripts/dispatch-root-deploy.ts',
         postDeployVerifyCommand:
@@ -41,9 +41,9 @@ export const PORTFOLIO_REPO_SCAFFOLDS: RepoScaffoldsConfig = {
     rfcCompliance: {
       enabled: true,
       configPath: 'build-once-spa.config.ts',
-      rfcRef: 'v2.48',
+      rfcRef: 'v2.49',
       allFiles: true,
-      govCli: 'npx --yes @build-once-spa/governance@0.20.0',
+      govCli: 'npx --yes @build-once-spa/governance@0.21.1',
     },
     ticketSync: {
       enabled: true,
@@ -57,8 +57,8 @@ export const PORTFOLIO_REPO_SCAFFOLDS: RepoScaffoldsConfig = {
     enabled: true,
     sectionPrompts: {
       'Testing Instructions': [
-        '**Deployed Ephemeral Preview URL:** `https://<preview-host>/` *(automatically backfilled by `build-once-gov sync-preview` once the PR preview deploys; UI PRs require a verified preview URL or explicit non-UI scope)*',
-        '**Build Provenance Manifest:** `https://<preview-host>/version.json` *(confirm `commitSha` matches PR head)*',
+        '**Deployed Ephemeral Preview URL:** *(automatically backfilled by `build-once-gov sync-preview` once the PR preview deploys; UI PRs require a verified preview URL or explicit non-UI scope)*',
+        '**Build Provenance Manifest:** *(automatically backfilled alongside the preview URL; confirm `commitSha` matches PR head)*',
         '',
         '<!-- Exact commands run after your final edit and observed results, plus preview happy & sad paths. -->',
       ].join('\n'),

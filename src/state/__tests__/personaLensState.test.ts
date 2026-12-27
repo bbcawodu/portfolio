@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { persistPersonaLens, resolveInitialPersonaLens } from '../../../dist-lib/state/index.js';
-import { installFakeBrowserGlobals } from '../../controllers/__tests__/domTestHarness.ts';
+import { persistPersonaLens, resolveInitialPersonaLens } from '#dist/state/index.js';
+import { installFakeBrowserGlobals } from '#src/controllers/__tests__/domTestHarness.js';
 
 describe('portfolio personaLensState URL & storage precedence', () => {
   it('resolves ?lens=, ?persona=, localStorage fallback, and syncs address bar cleanly', () => {

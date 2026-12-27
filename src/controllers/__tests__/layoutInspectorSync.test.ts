@@ -1,12 +1,12 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { bindContainerDisplayMatrix } from '../../../dist-lib/controllers/bindDisplayMatrix.js';
+import { bindContainerDisplayMatrix } from '#dist/controllers/bindDisplayMatrix.js';
 import {
   runContinuousContainmentSweep,
   syncInspectorLeaksReadout,
   syncInspectorUi,
-} from '../../../dist-lib/controllers/layoutInspectorSync.js';
+} from '#dist/controllers/layoutInspectorSync.js';
 import { FakeElement, installFakeBrowserGlobals } from './domTestHarness.ts';
 
 describe('layoutInspectorSync', () => {

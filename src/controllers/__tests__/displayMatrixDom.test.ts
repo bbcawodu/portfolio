@@ -4,8 +4,8 @@ import { describe, it } from 'node:test';
 import {
   applyDisplayLayoutAttributes,
   measureContainer,
-} from '../../../dist-lib/controllers/displayMatrixDom.js';
-import { resolveDisplayLayout } from '../../../dist-lib/state/index.js';
+} from '#dist/controllers/displayMatrixDom.js';
+import { resolveDisplayLayout } from '#dist/state/index.js';
 
 describe('displayMatrixDom', () => {
   it('stamps Display Matrix DOM attributes, CSS vars, and container dimensions', () => {

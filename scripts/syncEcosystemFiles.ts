@@ -1,6 +1,7 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { readEcosystemSyncEnv } from './config/defaults.ts';
 import {
   discoverWorkspacePackages,
   pullOpenClientCustomElementCount,
@@ -13,9 +14,6 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = path.resolve(__dirname, '..');
 const PACKAGES_FILE = path.join(REPO_ROOT, 'src', 'data', 'packagesData.ts');
 const RFC_STATS_FILE = path.join(REPO_ROOT, 'src', 'data', 'ecosystemStats.ts');
-const PLATFORM_DIR = (process.env['ECOSYSTEM_PLATFORM_DIR'] ?? '').trim();
-const OPENCLIENT_DIR = (process.env['ECOSYSTEM_OPENCLIENT_DIR'] ?? '').trim();
-const RFC_DIR = (process.env['ECOSYSTEM_RFC_DIR'] ?? '').trim();
 
 const CURATED_VALUE_LABELS: Readonly<Record<string, string>> = Object.freeze({
   '@build-once-spa/agentic': 'Context Sync, Tool Floor & Cost Router',
@@ -77,9 +75,10 @@ export async function syncPackagesFile(checkOnly: boolean): Promise<string[]> {
   let updated = await fs.readFile(PACKAGES_FILE, 'utf8');
   const drifted: string[] = [];
 
+  const { platformDir, openclientDir } = readEcosystemSyncEnv();
   const [bosDiscovered, owcDiscovered] = await Promise.all([
-    discoverWorkspacePackages(PLATFORM_DIR, false),
-    discoverWorkspacePackages(OPENCLIENT_DIR, true),
+    discoverWorkspacePackages(platformDir, false),
+    discoverWorkspacePackages(openclientDir, true),
   ]);
 
   const bosRes = insertDiscoveredPackages(updated, 'BUILD_ONCE_PACKAGES', 'BUILD_ONCE_REPO', bosDiscovered);
@@ -111,9 +110,10 @@ export async function syncPackagesFile(checkOnly: boolean): Promise<string[]> {
 
 /** Synchronizes `src/data/ecosystemStats.ts` with upstream RFC and custom-element counts. */
 export async function syncStatsFile(checkOnly: boolean): Promise<string[]> {
+  const { rfcDir, openclientDir } = readEcosystemSyncEnv();
   const [rfc, wcCount] = await Promise.all([
-    pullUpstreamRfcMetrics(RFC_DIR),
-    pullOpenClientCustomElementCount(OPENCLIENT_DIR),
+    pullUpstreamRfcMetrics(rfcDir),
+    pullOpenClientCustomElementCount(openclientDir),
   ]);
   if (!rfc) return [];
 

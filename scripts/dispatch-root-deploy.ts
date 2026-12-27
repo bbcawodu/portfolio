@@ -7,7 +7,8 @@
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import { pathToFileURL } from 'node:url';
-import { PORTFOLIO_UPSTREAM_DEFAULTS } from '../src/config/index.ts';
+import { PORTFOLIO_UPSTREAM_DEFAULTS } from '#src/config/index.js';
+import { readDispatchDeployEnv } from './config/defaults.ts';
 
 /** Minimal HTTP response contract supporting dependency-injected unit tests. */
 export interface DispatchResponseLike {
@@ -122,10 +123,7 @@ export async function dispatchRootPortfolioDeploy(
 }
 
 async function runCli(): Promise<void> {
-  const sha = process.env['GITHUB_SHA'] ?? 'manual';
-  const appId = process.env['GOV_APP_ID'];
-  const privateKeyPem = process.env['GOV_APP_PRIVATE_KEY'];
-  const fallbackToken = process.env['SYNC_TOKEN'];
+  const { sha, appId, privateKeyPem, fallbackToken, outputPath } = readDispatchDeployEnv();
   const result = await dispatchRootPortfolioDeploy({
     sha,
     ...(typeof appId === 'string' ? { appId } : {}),
@@ -133,7 +131,6 @@ async function runCli(): Promise<void> {
     ...(typeof fallbackToken === 'string' ? { fallbackToken } : {}),
   });
 
-  const outputPath = process.env['GITHUB_OUTPUT'];
   if (outputPath) fs.appendFileSync(outputPath, `dispatched=${String(result.dispatched)}\n`, 'utf8');
   if (!result.dispatched) console.log(`::warning::${result.reason}`);
   console.log(JSON.stringify(result));

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { PORTFOLIO_ICONS, renderSkillIconSvg } from '../../../dist-lib/components/icons.js';
+import { PORTFOLIO_ICONS, renderSkillIconSvg } from '#dist/components/icons.js';
 
 describe('icons', () => {
   it('renders accessible aria-hidden monochrome SVG icons with zero emojis', () => {

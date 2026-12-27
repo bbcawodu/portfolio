@@ -1,5 +1,3 @@
-import fs from 'node:fs';
-
 /** Live site build provenance manifest returned by `/version.json`. */
 export interface LiveVersionManifest {
   releaseId?: string;
@@ -48,20 +46,6 @@ export function numericArg(flag: string, fallback: number, min: number): number 
 /** Narrows an unknown value to a non-null plain object record. */
 export function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
-}
-
-/** Locates an available Chrome or Chromium binary on macOS or Linux CI runners. */
-export function findChromeBinary(): string {
-  const paths = [
-    process.env['CHROME_PATH'],
-    '/usr/bin/google-chrome',
-    '/usr/bin/chromium',
-    '/usr/bin/chromium-browser',
-    '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
-  ].filter((p): p is string => Boolean(p));
-
-  for (const p of paths) if (fs.existsSync(p)) return p;
-  throw new Error('No Chrome/Chromium binary found for post-deploy regression');
 }
 
 /** Parses the remote `/version.json` payload without unsafe type assertions. */

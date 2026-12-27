@@ -5,8 +5,8 @@ import {
   PERSONA_HERO_LENSES,
   PERSONA_LENS_ORDER,
   ROLE_PERSPECTIVES,
-} from '../../../../dist-lib/data/perspectives/index.js';
-import { PORTFOLIO_PAGES } from '../../../../dist-lib/router/index.js';
+} from '#dist/data/perspectives/index.js';
+import { PORTFOLIO_PAGES } from '#dist/router/index.js';
 
 describe('portfolio stakeholder perspectives & hero lenses', () => {
   it('defines complete 7-role hero lenses and stakeholder deep dives', () => {

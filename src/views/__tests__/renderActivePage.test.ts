@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { PORTFOLIO_PAGES } from '../../../dist-lib/router/index.js';
-import { renderActivePageBody } from '../../../dist-lib/views/renderActivePage.js';
+import { PORTFOLIO_PAGES } from '#dist/router/index.js';
+import { renderActivePageBody } from '#dist/views/renderActivePage.js';
 
 describe('renderActivePage', () => {
   it('renders dedicated body HTML for every portfolio route', () => {

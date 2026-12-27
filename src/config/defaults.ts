@@ -9,6 +9,8 @@ export const PORTFOLIO_UPSTREAM_DEFAULTS = Object.freeze({
   npmSearchApiUrl: 'https://registry.npmjs.org/-/v1/search',
   buildOnceRepoUrl: 'https://github.com/build-once-spa/Build-Once-SPA-Platform',
   openClientRepoUrl: 'https://github.com/openwebclient/openwebclient',
+  engineeringRfcsRepoName: 'bbcawodu/engineering-rfcs',
+  engineeringRfcsRepoUrl: 'https://github.com/bbcawodu/engineering-rfcs',
   buildOnceScope: '@build-once-spa',
   openClientScope: '@openwebclient',
   canonicalSiteUrl: 'https://bbcawodu-portfolio.web.app/',

@@ -1,5 +1,5 @@
-import fs from 'node:fs';
-import { PORTFOLIO_UPSTREAM_DEFAULTS } from '../../src/config/index.ts';
+import { PORTFOLIO_UPSTREAM_DEFAULTS } from '#src/config/index.js';
+import { resolveChromeExecutablePath } from '../config/defaults.ts';
 import type { ExternalMetadataOutcome, LiveOriginNetworkTracker } from './liveOriginNetworkTracker.ts';
 import {
   parseVersionManifest,
@@ -35,16 +35,7 @@ export const VERIFY_ORIGIN_CONFIG = Object.freeze({
 
 /** Locates an available Chrome or Chromium binary on macOS or Linux CI runners. */
 export function findChromeBinary(): string {
-  const paths = [
-    process.env['CHROME_PATH'],
-    '/usr/bin/google-chrome',
-    '/usr/bin/chromium',
-    '/usr/bin/chromium-browser',
-    '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
-  ].filter((p): p is string => Boolean(p));
-
-  for (const p of paths) if (fs.existsSync(p)) return p;
-  throw new Error('No Chrome/Chromium binary found for post-deploy regression');
+  return resolveChromeExecutablePath('CHROME_PATH');
 }
 
 /** Polls `/version.json` until HTTP 200 and optional `expectedSha` match or retries exhaust. */

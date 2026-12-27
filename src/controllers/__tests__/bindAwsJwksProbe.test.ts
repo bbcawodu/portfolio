@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { bindAwsJwksProbe } from '../../../dist-lib/controllers/bindAwsJwksProbe.js';
+import { bindAwsJwksProbe } from '#dist/controllers/bindAwsJwksProbe.js';
 import { FakeElement, installFakeBrowserGlobals } from './domTestHarness.ts';
 
 describe('bindAwsJwksProbe', () => {

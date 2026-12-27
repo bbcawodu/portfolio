@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { bindPageTablists } from '../../../dist-lib/controllers/bindPageTablists.js';
+import { bindPageTablists } from '#dist/controllers/bindPageTablists.js';
 import { FakeElement, installFakeBrowserGlobals } from './domTestHarness.ts';
 
 describe('bindPageTablists', () => {

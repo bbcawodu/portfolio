@@ -4,7 +4,7 @@ import { describe, it } from 'node:test';
 import {
   bindDrawerDialog,
   bindMediaFallbackGuards,
-} from '../../../dist-lib/controllers/drawerAndMediaGuards.js';
+} from '#dist/controllers/drawerAndMediaGuards.js';
 import { FakeElement, installFakeBrowserGlobals } from './domTestHarness.ts';
 
 describe('drawerAndMediaGuards', () => {

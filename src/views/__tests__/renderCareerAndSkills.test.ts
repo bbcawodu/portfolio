@@ -5,12 +5,12 @@ import {
   PRIOR_CAREER_ROLES,
   SKILL_GROUPS,
   STREAMING_CAREER_DELIVERABLES,
-} from '../../../dist-lib/data/index.js';
-import { renderActivePageBody } from '../../../dist-lib/views/renderActivePage.js';
+} from '#dist/data/index.js';
+import { renderActivePageBody } from '#dist/views/renderActivePage.js';
 import {
   renderCareerDeliverablesHtml,
   renderSkillGroupsHtml,
-} from '../../../dist-lib/views/renderCareerAndSkills.js';
+} from '#dist/views/renderCareerAndSkills.js';
 
 describe('renderCareerAndSkills', () => {
   it('renders Funimation & Crunchyroll deliverables, prior roles, and skill matrix cleanly', () => {
