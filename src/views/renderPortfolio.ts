@@ -4,7 +4,10 @@ import {
   getAdjacentPages,
   PORTFOLIO_PAGES,
   type PortfolioPageId,
+  type PortfolioPageMeta,
 } from '../router.ts';
+import { selectTotalPublishedPackages } from '../selectors/index.ts';
+import { portfolioEcosystemStore } from '../services/ecosystemStore.ts';
 import { PORTFOLIO_ALL_STYLES } from '../styles/index.ts';
 import { PORTFOLIO_ICONS } from './icons.ts';
 import { renderActivePageBody } from './renderActivePage.ts';
@@ -21,6 +24,14 @@ const MOBILE_BOTTOM_NAV_IDS: ReadonlyArray<{ id: PortfolioPageId; label: string 
   { id: 'packages', label: 'Packages' },
 ]);
 
+function renderNavLabelHtml(page: PortfolioPageMeta, totalPackages: number): string {
+  if (page.id === 'packages') {
+    return `<span><span data-live-stat="npm-total">${totalPackages}</span> Packages</span>`;
+  }
+
+  return escapeHtml(page.navLabel);
+}
+
 /** Renders Bradley Awodu's platform-agnostic, multi-page portfolio with active nav and progressive provenance. */
 export function renderPortfolioHtml(
   basePath: string,
@@ -29,6 +40,7 @@ export function renderPortfolioHtml(
   includeInlineStyle = true,
 ): string {
   const nav = getAdjacentPages(activePageId);
+  const totalPackages = selectTotalPublishedPackages(portfolioEcosystemStore.getState());
   const href = (id: PortfolioPageId) => escapeHtml(buildPortfolioHref(id, basePath, isFileProtocol));
   const styleBlock = includeInlineStyle ? `<style>${PORTFOLIO_ALL_STYLES}</style>` : '';
 
@@ -41,7 +53,7 @@ export function renderPortfolioHtml(
         <nav class="header-nav" aria-label="Primary Navigation">
           ${PORTFOLIO_PAGES.map((p) => {
             const on = p.id === activePageId;
-            return `<a href="${href(p.id)}" data-route-id="${p.id}" class="${on ? 'active' : ''}" ${on ? 'aria-current="page"' : ''}>${escapeHtml(p.navLabel)}</a>`;
+            return `<a href="${href(p.id)}" data-route-id="${p.id}" class="${on ? 'active' : ''}" ${on ? 'aria-current="page"' : ''}>${renderNavLabelHtml(p, totalPackages)}</a>`;
           }).join('')}
         </nav>
         <div class="header-actions">
@@ -57,7 +69,7 @@ export function renderPortfolioHtml(
       <button id="mobile-close-btn" class="icon-btn" type="button" aria-label="Close navigation menu" style="align-self:flex-end;">${PORTFOLIO_ICONS.close}</button>
       ${PORTFOLIO_PAGES.map((p) => {
         const on = p.id === activePageId;
-        return `<a href="${href(p.id)}" data-route-id="${p.id}" class="${on ? 'active' : ''}" ${on ? 'aria-current="page"' : ''}>${escapeHtml(p.navLabel)}</a>`;
+        return `<a href="${href(p.id)}" data-route-id="${p.id}" class="${on ? 'active' : ''}" ${on ? 'aria-current="page"' : ''}>${renderNavLabelHtml(p, totalPackages)}</a>`;
       }).join('')}
     </aside>
     ${renderLayoutInspectorHtml()}

@@ -2,8 +2,10 @@ import { bindGlossaryTooltips } from '@openwebclient/ui-kit/glossary';
 import { PORTFOLIO_GLOSSARY_DICTIONARY, ROLE_PERSPECTIVES } from '../data/index.ts';
 import { parsePersonaLens } from '../data/personaHeroData.ts';
 import type { PortfolioPageId } from '../router.ts';
+import { selectReleaseManifestLoaded } from '../selectors/index.ts';
 import {
   fetchLiveEcosystemSnapshot,
+  portfolioEcosystemStore,
   type AwsJwksProbeResult,
   type PortfolioVersionManifest,
 } from '../services/index.ts';
@@ -12,6 +14,7 @@ import type { DisplayMatrixController } from './bindDisplayMatrix.ts';
 import { bindGuidedTour } from './bindGuidedTour.ts';
 import { bindLayoutInspector } from './bindLayoutInspector.ts';
 import { bindDrawerDialog, bindMediaFallbackGuards } from './drawerAndMediaGuards.ts';
+import { applyEcosystemStateToDom } from './ecosystemDomSync.ts';
 import { PORTFOLIO_ICONS } from './icons.ts';
 import { bindRovingNav, bindRovingTablist } from './keyboardNavigation.ts';
 import { applyPersonaLensToDom, bindHeroPersonaLens, persistPersonaLens } from './personaLensState.ts';
@@ -159,14 +162,20 @@ export function bindPortfolioInteractions(
   teardowns.push(bindMediaFallbackGuards(rootEl));
   bindAwsJwksProbe(rootEl, verifyAwsJwks);
 
-  const shaEl = rootEl.querySelector('#rt-sha');
-  void loadVersion().then((data) => {
-    if (disposed || !shaEl) return;
+  if (!selectReleaseManifestLoaded(portfolioEcosystemStore.getState())) {
+    void loadVersion().then((data) => {
+      if (disposed) return;
 
-    shaEl.textContent = data
-      ? `${(data.commitSha || '').slice(0, 8)} · ${data.releaseId || 'live'}`
-      : 'immutable build-once bundle';
-  });
+      portfolioEcosystemStore.setReleaseManifest(data);
+    });
+  }
+
+  applyEcosystemStateToDom(rootEl, portfolioEcosystemStore.getState());
+  teardowns.push(
+    portfolioEcosystemStore.subscribe((state) => {
+      if (!disposed) applyEcosystemStateToDom(rootEl, state);
+    }),
+  );
 
   const isLiveRemoteOrigin =
     !isFile &&
@@ -181,17 +190,7 @@ export function bindPortfolioInteractions(
     }).then((snap) => {
       if (disposed || !snap) return;
 
-      rootEl.querySelectorAll<HTMLElement>('[data-live-stat="rfc-rules"]').forEach((el) => {
-        el.textContent = String(snap.executableRuleCount);
-      });
-      rootEl.querySelectorAll<HTMLElement>('[data-live-stat="rfc-version"]').forEach((el) => {
-        el.textContent = snap.latestManifestVersion;
-      });
-      if (snap.totalPublishedPackages) {
-        rootEl.querySelectorAll<HTMLElement>('[data-live-stat="npm-total"]').forEach((el) => {
-          el.textContent = String(snap.totalPublishedPackages);
-        });
-      }
+      portfolioEcosystemStore.hydrate(snap);
     });
   }
 

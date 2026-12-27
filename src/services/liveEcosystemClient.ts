@@ -1,3 +1,5 @@
+import { LATEST_RFC_MANIFEST_VERSION } from '../data/ecosystemStats.ts';
+
 /** Live upstream RFC manifest and npm scope counts hydrated after initial paint (RFC-003 §2.6). */
 export interface LiveEcosystemSnapshot {
   readonly activeRfcCount: number;
@@ -6,6 +8,7 @@ export interface LiveEcosystemSnapshot {
   readonly buildOncePackageCount?: number;
   readonly openclientPackageCount?: number;
   readonly totalPublishedPackages?: number;
+  readonly packageVersions?: Readonly<Record<string, string>>;
 }
 
 /** Injectable dependencies for deterministic offline/local testing of live ecosystem hydration. */
@@ -18,10 +21,19 @@ export interface LiveEcosystemClientOptions {
   readonly nowMs?: () => number;
 }
 
+interface NpmSearchResponse {
+  readonly objects?: ReadonlyArray<{
+    readonly package?: {
+      readonly name?: string;
+      readonly version?: string;
+    };
+  }>;
+}
+
 const DEFAULT_MANIFEST_URL =
   'https://raw.githubusercontent.com/bbcawodu/engineering-rfcs/main/rules/rfc-manifest.json';
 const DEFAULT_NPM_SEARCH_BASE = 'https://registry.npmjs.org/-/v1/search';
-const CACHE_KEY = 'ba-portfolio-live-ecosystem-v1';
+const CACHE_KEY = 'ba-portfolio-live-ecosystem-v2';
 const CACHE_TTL_MS = 15 * 60 * 1000;
 
 async function fetchJson<T>(
@@ -65,6 +77,41 @@ function readCached(
   }
 }
 
+function collectPackageVersions(
+  bosSearch: NpmSearchResponse | null,
+  owcSearch: NpmSearchResponse | null,
+): Readonly<Record<string, string>> | undefined {
+  const versions: Record<string, string> = {};
+
+  for (const entry of bosSearch?.objects ?? []) {
+    const name = entry.package?.name;
+    const version = entry.package?.version;
+    if (
+      typeof name === 'string' &&
+      name.startsWith('@build-once-spa/') &&
+      typeof version === 'string' &&
+      version.length > 0
+    ) {
+      versions[name] = version;
+    }
+  }
+
+  for (const entry of owcSearch?.objects ?? []) {
+    const name = entry.package?.name;
+    const version = entry.package?.version;
+    if (
+      typeof name === 'string' &&
+      (name.startsWith('@openwebclient/') || name === 'shared-browser-client-components') &&
+      typeof version === 'string' &&
+      version.length > 0
+    ) {
+      versions[name] = version;
+    }
+  }
+
+  return Object.keys(versions).length > 0 ? Object.freeze(versions) : undefined;
+}
+
 /** Fetches live RFC manifest & npm scope counts from canonical upstream sources with TTL caching. */
 export async function fetchLiveEcosystemSnapshot(
   options: LiveEcosystemClientOptions = {},
@@ -82,16 +129,8 @@ export async function fetchLiveEcosystemSnapshot(
 
   const [manifest, bosSearch, owcSearch] = await Promise.all([
     fetchJson<{ version?: string; rules?: ReadonlyArray<{ rfc?: string }> }>(fetchFn, manifestUrl, timeoutMs),
-    fetchJson<{ objects?: ReadonlyArray<{ package?: { name?: string } }> }>(
-      fetchFn,
-      `${npmBase}?text=%40build-once-spa&size=50`,
-      timeoutMs,
-    ),
-    fetchJson<{ objects?: ReadonlyArray<{ package?: { name?: string } }> }>(
-      fetchFn,
-      `${npmBase}?text=%40openwebclient&size=50`,
-      timeoutMs,
-    ),
+    fetchJson<NpmSearchResponse>(fetchFn, `${npmBase}?text=%40build-once-spa&size=50`, timeoutMs),
+    fetchJson<NpmSearchResponse>(fetchFn, `${npmBase}?text=%40openwebclient&size=50`, timeoutMs),
   ]);
 
   if (!manifest || !Array.isArray(manifest.rules) || manifest.rules.length === 0) return null;
@@ -106,14 +145,19 @@ export async function fetchLiveEcosystemSnapshot(
     String(o.package?.name ?? '').startsWith('@openwebclient/'),
   ).length;
   const owcCount = owcScopedCount > 0 ? owcScopedCount + 1 : 0;
+  const packageVersions = collectPackageVersions(bosSearch, owcSearch);
 
   const snapshot: LiveEcosystemSnapshot = Object.freeze({
     activeRfcCount,
     executableRuleCount: manifest.rules.length,
-    latestManifestVersion: typeof manifest.version === 'string' ? manifest.version : 'v2.38',
+    latestManifestVersion:
+      typeof manifest.version === 'string' && manifest.version.length > 0
+        ? manifest.version
+        : LATEST_RFC_MANIFEST_VERSION,
     ...(bosCount > 0 ? { buildOncePackageCount: bosCount } : {}),
     ...(owcCount > 0 ? { openclientPackageCount: owcCount } : {}),
     ...(bosCount > 0 && owcCount > 0 ? { totalPublishedPackages: bosCount + owcCount } : {}),
+    ...(packageVersions ? { packageVersions } : {}),
   });
 
   try {

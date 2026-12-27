@@ -1064,4 +1064,119 @@ describe('Portfolio Live Headless Browser Multi-Page & Subpath E2E (RFC-001 §10
       });
     }
   });
+
+  it('[RFC-004-UX-RATCHET] should keep /systems walkthrough above fold, skip .pkg-value glossary, keep mobile role bar 1-row, and live-sync DOM via ecosystemStore', async (t) => {
+    const chrome = findChromeBinary();
+    if (!chrome) {
+      t.diagnostic('Headless Chrome unavailable; skipping UX ratchet live check.');
+      return;
+    }
+
+    const server = http.createServer(async (req, res) => {
+      const url = new URL(req.url || '/', 'http://127.0.0.1');
+      const rel = url.pathname.replace(/^\/+/, '');
+      const candidate = path.join(DIST_DIR, rel || 'index.html');
+      try {
+        const stat = await fsp.stat(candidate);
+        if (stat.isFile()) {
+          res.writeHead(200, { 'Content-Type': MIME_TYPES[path.extname(candidate)] || 'application/octet-stream' });
+          res.end(await fsp.readFile(candidate));
+          return;
+        }
+      } catch {
+        /* SPA fallback */
+      }
+      res.writeHead(200, { 'Content-Type': MIME_TYPES['.html'] });
+      res.end(await fsp.readFile(path.join(DIST_DIR, 'index.html')));
+    });
+
+    await new Promise<void>((resolve) => {
+      server.listen(0, '127.0.0.1', () => resolve());
+    });
+    const { port } = server.address() as AddressInfo;
+    const cdp = await launchCdpSession(chrome);
+
+    try {
+      await cdp.setViewport(1440, 900, false);
+      await cdp.navigate(`http://127.0.0.1:${port}/systems`, 320);
+
+      const sysMetrics = await cdp.evalJson<{
+        wtTop: number;
+        diagramTop: number;
+        svgRuleText: string;
+        hydratedRuleText: string;
+      }>(`(() => {
+        const wt = document.querySelector('button[data-walkthrough-step]')?.getBoundingClientRect();
+        const diag = document.querySelector('.arch-diagram-card')?.getBoundingClientRect();
+        const tspanBefore = document.querySelector('tspan[data-live-stat="rfc-rules"]')?.textContent || '';
+        window.__PORTFOLIO_ECOSYSTEM_STORE__.hydrate({
+          activeRfcCount: 7,
+          executableRuleCount: 91,
+          latestManifestVersion: 'v2.99',
+          totalPublishedPackages: 26,
+          packageVersions: { '@build-once-spa/governance': '0.99.0' },
+        });
+        window.__PORTFOLIO_ECOSYSTEM_STORE__.setReleaseManifest({ commitSha: 'cafe123456', releaseId: 'sha-cafe1234' });
+        const tspanAfter = document.querySelector('tspan[data-live-stat="rfc-rules"]')?.textContent || '';
+        return {
+          wtTop: Math.round(wt?.top ?? 9999),
+          diagramTop: Math.round(diag?.top ?? 0),
+          svgRuleText: tspanBefore,
+          hydratedRuleText: tspanAfter,
+        };
+      })()`);
+
+      assert.ok(sysMetrics.wtTop < 650, `Expected /systems walkthrough above fold at 1440x900, got top=${sysMetrics.wtTop}px`);
+      assert.ok(sysMetrics.wtTop < sysMetrics.diagramTop, 'Expected interactive walkthrough to precede static topology diagram on /systems');
+      assert.equal(sysMetrics.hydratedRuleText, '91', 'Expected SVG <tspan data-live-stat="rfc-rules"> to live-sync from ecosystemStore');
+
+      await cdp.navigate(`http://127.0.0.1:${port}/packages`, 300);
+      const pkgMetrics = await cdp.evalJson<{
+        kickerGlossaryCount: number;
+        govVer: string;
+        navTotal: string;
+        shaText: string;
+      }>(`(() => ({
+        kickerGlossaryCount: document.querySelectorAll('.pkg-value sbc-glossary-term').length,
+        govVer: document.querySelector('[data-live-pkg-ver="@build-once-spa/governance"]')?.textContent || '',
+        navTotal: document.querySelector('.header-nav [data-live-stat="npm-total"]')?.textContent || '',
+        shaText: document.querySelector('#rt-sha')?.textContent || '',
+      }))()`);
+
+      assert.equal(pkgMetrics.kickerGlossaryCount, 0, 'Expected 0 glossary tooltip elements inside .pkg-value kickers');
+      assert.ok(pkgMetrics.govVer.length > 0, 'Expected [data-live-pkg-ver] badge on /packages');
+      assert.ok(Number(pkgMetrics.navTotal) >= 24, 'Expected live package count inside nav');
+      assert.ok(pkgMetrics.shaText.length > 0, 'Expected provenance SHA text in #rt-sha');
+
+      await cdp.setViewport(390, 844, true);
+      await cdp.navigate(`http://127.0.0.1:${port}/`, 300);
+      const mobileMetrics = await cdp.evalJson<{
+        summaryHeight: number;
+        titleTop: number;
+        chipTop: number;
+        overflow: number;
+      }>(`(() => {
+        const sum = document.querySelector('#role-perspectives summary')?.getBoundingClientRect();
+        const title = document.querySelector('.perspective-summary-title')?.getBoundingClientRect();
+        const chip = document.querySelector('.perspective-chip-expand')?.getBoundingClientRect();
+        return {
+          summaryHeight: Math.round(sum?.height ?? 999),
+          titleTop: Math.round(title?.top ?? 0),
+          chipTop: Math.round(chip?.top ?? 999),
+          overflow: document.documentElement.scrollWidth - window.innerWidth,
+        };
+      })()`);
+
+      assert.ok(mobileMetrics.summaryHeight <= 56, `Expected 1-row compact role summary at 390px, got ${mobileMetrics.summaryHeight}px`);
+      assert.ok(Math.abs(mobileMetrics.titleTop - mobileMetrics.chipTop) <= 12, 'Role title and Click to Expand chip must align on 1 row at 390px');
+      assert.ok(mobileMetrics.overflow <= 0, `Expected 0 mobile overflow, got ${mobileMetrics.overflow}px`);
+      assert.deepEqual(cdp.consumeErrors(), [], 'UX ratchet live probe must emit 0 console/page errors');
+    } finally {
+      await cdp.close();
+      server.closeAllConnections();
+      await new Promise<void>((resolve) => {
+        server.close(() => resolve());
+      });
+    }
+  });
 });

@@ -223,8 +223,13 @@ export const PORTFOLIO_INSPECTOR_AND_PERSPECTIVE_STYLES = `
   [data-layout-mode="mobile-compact"] .perspective-body,
   [data-layout-mode="tablet-split"] .perspective-body { grid-template-columns: 1fr; }
   [data-layout-mode="mobile-compact"] .perspective-metrics { grid-template-columns: 1fr; }
-  [data-layout-mode="mobile-compact"] .perspective-disclosure { padding: 0 0.85rem; }
+  [data-layout-mode="mobile-compact"] .perspective-disclosure { padding: 0 0.7rem; }
   [data-layout-mode="mobile-compact"] .perspective-disclosure[open] { padding-bottom: 0.95rem; }
+  [data-layout-mode="mobile-compact"] .perspective-summary { flex-wrap: nowrap; gap: 0.35rem; min-height: 40px; padding: 0.2rem 0; }
+  [data-layout-mode="mobile-compact"] .perspective-summary-left { flex-wrap: nowrap; gap: 0.35rem; overflow: hidden; }
+  [data-layout-mode="mobile-compact"] .perspective-summary-title { font-size: 0.64rem; letter-spacing: 0.02em; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  [data-layout-mode="mobile-compact"] .perspective-role-badge { font-size: 0.66rem; padding: 0.14rem 0.42rem; flex-shrink: 0; }
+  [data-layout-mode="mobile-compact"] .perspective-summary-chip { font-size: 0.65rem; padding: 0.18rem 0.45rem; }
   [data-layout-mode="mobile-compact"] .perspective-summary-headline { display: none; }
   @container portfolio-main (max-width: 820px) {
     .perspective-body { grid-template-columns: 1fr; }
