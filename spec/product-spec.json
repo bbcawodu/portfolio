@@ -10,7 +10,7 @@
       "contract": "All 6 portfolio routes render with scrollWidth <= innerWidth at 390x844 mobile and 1280x720 desktop with zero broken preview images.",
       "blocking": true,
       "verification": {
-        "testFile": "tests/liveBrowserE2E.test.ts",
+        "testFile": "__tests__/liveBrowserE2E.test.ts",
         "testTag": "SPEC-VIS-001"
       }
     },
@@ -21,7 +21,7 @@
       "contract": "Styles define semantic --z-* elevation tokens, top-edge specular rims, balanced/pretty typography, tabular numerals, reduced-motion and forced-colors rules, and zero raw color emojis in product chrome.",
       "blocking": true,
       "verification": {
-        "testFile": "tests/portfolio.test.ts",
+        "testFile": "src/styles/__tests__/styles.test.ts",
         "testTag": "SPEC-VIS-002"
       }
     },
@@ -32,7 +32,7 @@
       "contract": "Across all 6 routes and breakpoints (390px, 768px, 1024px, 1280px, 1440px) plus the continuous 0..1 scale sweep (320px..1920px), zero SVG text nodes overflow or fall within <10px of their enclosing rect, zero HTML children escape their parent box, and zero visible cards stall at opacity: 0.",
       "blocking": true,
       "verification": {
-        "testFile": "tests/liveBrowserE2E.test.ts",
+        "testFile": "__tests__/liveBrowserE2E.test.ts",
         "testTag": "SPEC-VIS-003"
       }
     },
@@ -43,7 +43,7 @@
       "contract": "index.html inlines critical dark/light theme CSS (#0b0c10 / #fafafa) in <head> before JS executes (eliminating white/Times-New-Roman flash), and mountPortfolio mounts #portfolio-styles once in document.head prior to rendering #app so route switches never tear down or flash unstyled DOM.",
       "blocking": true,
       "verification": {
-        "testFile": "tests/liveBrowserE2E.test.ts",
+        "testFile": "__tests__/liveBrowserE2E.test.ts",
         "testTag": "SPEC-VIS-004"
       }
     },
@@ -54,7 +54,7 @@
       "contract": "Resizing bidirectionally (1280px -> 390px -> 1280px) transitions data-layout-mode (desktop-standard -> mobile-compact -> desktop-standard) and data-nav-chrome (top-bar -> bottom-bar -> top-bar), while toggleable strictBinding/overrideMode (?layout=<mode|auto>, ?layoutScale=<0..1>) overrides and snaps back deterministically.",
       "blocking": true,
       "verification": {
-        "testFile": "tests/liveBrowserE2E.test.ts",
+        "testFile": "__tests__/liveBrowserE2E.test.ts",
         "testTag": "SPEC-LAY-001"
       }
     },
@@ -65,7 +65,7 @@
       "contract": "A skip-to-main-content link targets #main, and primary nav plus filter/walkthrough tablists support roving Arrow/Home/End keyboard focus without clipping focus halos.",
       "blocking": true,
       "verification": {
-        "testFile": "tests/liveBrowserE2E.test.ts",
+        "testFile": "__tests__/liveBrowserE2E.test.ts",
         "testTag": "SPEC-INT-001"
       }
     },
@@ -76,7 +76,7 @@
       "contract": "Opening the mobile navigation drawer focuses inside the dialog, traps Tab navigation, and pressing Escape closes the drawer while restoring focus to #mobile-menu-btn.",
       "blocking": true,
       "verification": {
-        "testFile": "tests/liveBrowserE2E.test.ts",
+        "testFile": "__tests__/liveBrowserE2E.test.ts",
         "testTag": "SPEC-INT-002"
       }
     },
@@ -87,7 +87,7 @@
       "contract": "Activating system filter tabs or walkthrough tabs updates aria-selected, roving tabindex, and visible card/panel state deterministically.",
       "blocking": true,
       "verification": {
-        "testFile": "tests/liveBrowserE2E.test.ts",
+        "testFile": "__tests__/liveBrowserE2E.test.ts",
         "testTag": "SPEC-INT-003"
       }
     },
@@ -98,7 +98,7 @@
       "contract": "Routing resolves identically across /, subpaths, and file:// hashes, dist/ stays host-neutral, and probeAwsJwksEndpoint parses both raw RFC 7517 { keys } and API Gateway { data: { keys } } envelopes.",
       "blocking": true,
       "verification": {
-        "testFile": "tests/portfolio.test.ts",
+        "testFile": "src/__tests__/portfolio.test.ts",
         "testTag": "SPEC-BIZ-001"
       }
     },
@@ -109,7 +109,7 @@
       "contract": "Headless Chromium hydrates root routes and subpath mounts with 0 asset 404s, 0 runtime console/page errors, and >=40px interactive control hit targets.",
       "blocking": true,
       "verification": {
-        "testFile": "tests/liveBrowserE2E.test.ts",
+        "testFile": "__tests__/liveBrowserE2E.test.ts",
         "testTag": "SPEC-PERF-001"
       }
     }

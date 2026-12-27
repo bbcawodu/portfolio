@@ -15,7 +15,7 @@ export const PORTFOLIO_GUIDED_TOUR_STYLES = `
     padding: 0.22rem 0.55rem; border-radius: 999px;
     background: var(--bg-alt); border: 1px solid var(--line-subtle); color: var(--accent-cyan);
   }
-  .tour-progress.complete { color: #4ade80; border-color: rgba(74, 222, 128, 0.35); }
+  .tour-progress.complete { color: var(--status-ok); border-color: rgba(74, 222, 128, 0.35); }
   .tour-dismiss-btn {
     min-height: var(--min-hit-target, 40px); padding: 0.36rem 0.72rem; border-radius: 8px;
     border: 1px solid var(--line-subtle); background: var(--bg-alt); color: var(--muted);
@@ -33,11 +33,11 @@ export const PORTFOLIO_GUIDED_TOUR_STYLES = `
     transition: border-color 140ms var(--ease-spring), background 140ms var(--ease-spring);
   }
   .tour-step:hover { border-color: var(--line); background: var(--surface-elevated); }
-  .tour-step.done { border-color: rgba(74, 222, 128, 0.42); background: color-mix(in srgb, #4ade80 7%, var(--bg-alt)); }
+  .tour-step.done { border-color: rgba(74, 222, 128, 0.42); background: color-mix(in srgb, var(--status-ok) 7%, var(--bg-alt)); }
   .tour-check {
     flex-shrink: 0; font: 700 0.74rem/1.35 var(--font-mono); color: var(--muted);
   }
-  .tour-step.done .tour-check { color: #4ade80; }
+  .tour-step.done .tour-check { color: var(--status-ok); }
   .tour-step-copy { display: grid; gap: 0.14rem; min-width: 0; }
   .tour-step-title { font: 600 0.76rem/1.28 var(--font-sans); color: var(--text); overflow-wrap: break-word; }
   .tour-step-why { font: 500 0.71rem/1.35 var(--font-sans); color: var(--muted); overflow-wrap: break-word; }

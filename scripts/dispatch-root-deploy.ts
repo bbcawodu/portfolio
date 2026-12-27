@@ -59,6 +59,10 @@ function signAppJwt(appId: string, privateKeyPem: string): string {
   return `${signingInput}.${toBase64Url(sig)}`;
 }
 
+function readObjectProp(raw: unknown, key: string): unknown {
+  return typeof raw === 'object' && raw !== null ? Reflect.get(raw, key) : undefined;
+}
+
 async function resolveBearerToken(
   options: RootDeployDispatchOptions,
   apiBase: string,
@@ -73,14 +77,14 @@ async function resolveBearerToken(
       return { token: null, reason: `GitHub App installation lookup for ${targetRepo} returned HTTP ${instRes.status}; grant App access to ${targetRepo} for instant root sync.` };
     }
 
-    const instData = (await instRes.json()) as { id?: number };
-    const tokRes = await fetchFn(`${apiBase}/app/installations/${instData.id}/access_tokens`, { method: 'POST', headers });
+    const instId = readObjectProp(await instRes.json(), 'id');
+    const tokRes = await fetchFn(`${apiBase}/app/installations/${typeof instId === 'number' ? instId : ''}/access_tokens`, { method: 'POST', headers });
     if (!tokRes.ok) {
       return { token: null, reason: `GitHub App token mint failed with HTTP ${tokRes.status}.` };
     }
 
-    const tokData = (await tokRes.json()) as { token?: string };
-    if (tokData.token) return { token: tokData.token };
+    const tok = readObjectProp(await tokRes.json(), 'token');
+    if (typeof tok === 'string' && tok.length > 0) return { token: tok };
   }
 
   if (options.fallbackToken?.trim()) return { token: options.fallbackToken.trim() };
@@ -119,11 +123,14 @@ export async function dispatchRootPortfolioDeploy(
 
 async function runCli(): Promise<void> {
   const sha = process.env['GITHUB_SHA'] ?? 'manual';
+  const appId = process.env['GOV_APP_ID'];
+  const privateKeyPem = process.env['GOV_APP_PRIVATE_KEY'];
+  const fallbackToken = process.env['SYNC_TOKEN'];
   const result = await dispatchRootPortfolioDeploy({
     sha,
-    appId: process.env['GOV_APP_ID'],
-    privateKeyPem: process.env['GOV_APP_PRIVATE_KEY'],
-    fallbackToken: process.env['SYNC_TOKEN'],
+    ...(typeof appId === 'string' ? { appId } : {}),
+    ...(typeof privateKeyPem === 'string' ? { privateKeyPem } : {}),
+    ...(typeof fallbackToken === 'string' ? { fallbackToken } : {}),
   });
 
   const outputPath = process.env['GITHUB_OUTPUT'];

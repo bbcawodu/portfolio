@@ -1,6 +1,7 @@
 import { PORTFOLIO_BRIEF_AND_DIAGRAM_STYLES } from './briefAndDiagramStyles.ts';
 import { PORTFOLIO_CHROME_STYLES } from './chromeStyles.ts';
 import { PORTFOLIO_CRAFT_STYLES } from './craftStyles.ts';
+import { PORTFOLIO_DIAGRAM_THEME_TOKENS } from './diagramThemeTokens.ts';
 import { PORTFOLIO_DISPLAY_MATRIX_STYLES } from './displayMatrixStyles.ts';
 import { PORTFOLIO_GUIDED_TOUR_STYLES } from './guidedTourStyles.ts';
 import { PORTFOLIO_INSPECTOR_STYLES } from './inspectorStyles.ts';
@@ -13,6 +14,7 @@ import { PORTFOLIO_THEME_STYLES } from './themeStyles.ts';
 /** Combined stylesheet injected into the platform-agnostic portfolio document. */
 export const PORTFOLIO_ALL_STYLES = [
   PORTFOLIO_THEME_STYLES,
+  PORTFOLIO_DIAGRAM_THEME_TOKENS,
   PORTFOLIO_CHROME_STYLES,
   PORTFOLIO_LAYOUT_STYLES,
   PORTFOLIO_SECTION_CARD_STYLES,

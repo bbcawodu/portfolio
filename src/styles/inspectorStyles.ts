@@ -96,15 +96,15 @@ export const PORTFOLIO_INSPECTOR_STYLES = `
     margin: 0; font: 700 0.78rem var(--font-mono); font-variant-numeric: tabular-nums; color: var(--text);
     overflow-wrap: break-word;
   }
-  .inspector-leaks-ok { color: #4ade80 !important; }
-  .inspector-leaks-warn { color: #fbbf24 !important; }
+  .inspector-leaks-ok { color: var(--status-ok) !important; }
+  .inspector-leaks-warn { color: var(--status-warn) !important; }
   .inspector-sweep-status {
     font: 600 0.73rem/1.4 var(--font-mono); font-variant-numeric: tabular-nums;
     color: var(--muted); background: var(--bg); border: 1px solid var(--line-subtle);
     border-radius: 9px; padding: 0.5rem 0.65rem;
   }
-  .inspector-sweep-status.ok { color: #4ade80; border-color: rgba(74, 222, 128, 0.35); }
-  .inspector-sweep-status.warn { color: #fbbf24; border-color: rgba(251, 191, 36, 0.4); }
+  .inspector-sweep-status.ok { color: var(--status-ok); border-color: rgba(74, 222, 128, 0.35); }
+  .inspector-sweep-status.warn { color: var(--status-warn); border-color: rgba(251, 191, 36, 0.4); }
 
   @media (max-width: 1023px) {
     :root:not([data-nav-chrome]) .inspector-trigger { width: 40px; padding: 0; justify-content: center; }

@@ -6,17 +6,17 @@ import {
   PORTFOLIO_PAGES,
   resolvePortfolioRoute,
   type PortfolioPageId,
-} from './router.ts';
-import { portfolioEcosystemStore, type EcosystemStore } from './services/ecosystemStore.ts';
-import { fetchVersionManifest, probeAwsJwksEndpoint } from './services/index.ts';
+} from './router/index.ts';
+import { portfolioEcosystemStore, type EcosystemStore } from './state/index.ts';
+import { fetchVersionManifest, probeAwsJwksEndpoint } from './api/index.ts';
 import { PORTFOLIO_ALL_STYLES } from './styles/index.ts';
 import { detectDeviceContext } from './platform/index.ts';
 import {
   bindContainerDisplayMatrix,
   bindPortfolioInteractions,
-  renderPortfolioHtml,
   type DisplayMatrixController,
-} from './views/index.ts';
+} from './controllers/index.ts';
+import { renderPortfolioHtml } from './views/index.ts';
 
 declare global {
   interface Window {
@@ -69,8 +69,8 @@ export function mountPortfolio(rootEl: HTMLElement | null): void {
     teardownRoute?.();
     teardownRoute = null;
 
-    const pageMeta = PORTFOLIO_PAGES.find((p) => p.id === pageId) ?? PORTFOLIO_PAGES[0]!;
-    if (typeof document !== 'undefined') document.title = pageMeta.title;
+    const pageMeta = PORTFOLIO_PAGES.find((p) => p.id === pageId) ?? PORTFOLIO_PAGES[0];
+    if (pageMeta && typeof document !== 'undefined') document.title = pageMeta.title;
 
     if (pushUrl && typeof history !== 'undefined' && typeof history.pushState === 'function') {
       const nextHref = buildPortfolioHref(pageId, basePath, isFile);
