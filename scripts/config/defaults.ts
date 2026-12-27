@@ -1,5 +1,5 @@
 import fs from 'node:fs';
-import { PORTFOLIO_UPSTREAM_DEFAULTS } from '#src/config/index.js';
+import { PORTFOLIO_UPSTREAM_DEFAULTS } from '#src/shared/config/index.js';
 
 /** Environment overrides for `scripts/sync-ecosystem-manifest.ts` and `upstreamEcosystemSources.ts`. */
 export interface EcosystemSyncEnv {

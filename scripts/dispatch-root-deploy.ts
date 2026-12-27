@@ -7,7 +7,7 @@
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import { pathToFileURL } from 'node:url';
-import { PORTFOLIO_UPSTREAM_DEFAULTS } from '#src/config/index.js';
+import { PORTFOLIO_UPSTREAM_DEFAULTS } from '#src/shared/config/index.js';
 import { readDispatchDeployEnv } from './config/defaults.ts';
 
 /** Minimal HTTP response contract supporting dependency-injected unit tests. */

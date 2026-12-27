@@ -1,7 +1,7 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
-import { PORTFOLIO_UPSTREAM_DEFAULTS } from '#src/config/index.js';
-import { LATEST_RFC_MANIFEST_VERSION } from '#src/data/ecosystemStats.js';
+import { PORTFOLIO_UPSTREAM_DEFAULTS } from '#src/shared/config/index.js';
+import { LATEST_RFC_MANIFEST_VERSION } from '#src/shared/data/ecosystemStats.js';
 import { readEcosystemSyncEnv, readRfcManifestUrl } from './config/defaults.ts';
 import {
   fetchLatestNpmVersion,

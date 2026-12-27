@@ -1,4 +1,4 @@
-import { PORTFOLIO_UPSTREAM_DEFAULTS } from '#src/config/index.js';
+import { PORTFOLIO_UPSTREAM_DEFAULTS } from '#src/shared/config/index.js';
 import { resolveChromeExecutablePath } from '../config/defaults.ts';
 import type { ExternalMetadataOutcome, LiveOriginNetworkTracker } from './liveOriginNetworkTracker.ts';
 import {
