@@ -31,6 +31,7 @@ export default defineGovernanceConfig({
       'dist-lib/styles/**/*.js',
       'dist-lib/views/**/*.js',
       'scripts/live-origin/chromeStartup.ts',
+      'scripts/config/defaults.ts',
       'scripts/dispatch-root-deploy.ts',
       'scripts/live-origin/externalMetadataRetry.ts',
       'scripts/live-origin/liveOriginNetworkTracker.ts',
@@ -54,7 +55,7 @@ export default defineGovernanceConfig({
   },
   rfcScore: {
     rfcRepo: 'bbcawodu/engineering-rfcs',
-    rfcRef: 'v2.48',
+    rfcRef: 'v2.49',
     baseRef: 'origin/main',
     allFiles: true,
     failUnder: 85,
@@ -115,7 +116,7 @@ export default defineGovernanceConfig({
       { kind: 'claude-md', path: 'CLAUDE.md' },
       { kind: 'gemini-md', path: 'GEMINI.md' },
     ],
-    rfc: { ref: 'v2.48' },
+    rfc: { ref: 'v2.49' },
     rules: {
       extends: [resolveAgenticBaseRulesRegistryPath()],
     },

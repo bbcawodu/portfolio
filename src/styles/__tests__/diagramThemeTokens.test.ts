@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { describe, it } from 'node:test';
 
-import { PORTFOLIO_DIAGRAM_THEME_TOKENS } from '../../../dist-lib/styles/diagramThemeTokens.js';
+import { PORTFOLIO_DIAGRAM_THEME_TOKENS } from '#dist/styles/diagramThemeTokens.js';
 
 const ROOT = path.resolve(import.meta.dirname, '../../..');
 const BARE_WHITE_ALPHA = /rgba\(\s*255\s*,\s*255\s*,\s*255\s*,\s*[0-9.]+\s*\)/g;

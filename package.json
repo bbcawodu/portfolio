@@ -4,6 +4,12 @@
   "private": true,
   "description": "Bradley Awodu \u2014 Staff Software Engineer portfolio built and deployed with @build-once-spa/* and @openwebclient/* tooling.",
   "type": "module",
+  "imports": {
+    "#dist/*": "./dist-lib/*",
+    "#src/*.js": "./src/*.ts",
+    "#src/*": "./src/*",
+    "#scripts/*": "./scripts/*"
+  },
   "engines": {
     "node": ">=22.18.0"
   },
@@ -38,14 +44,14 @@
     "verify:ci": "npm run check:parallel && npm run build:ci && npm run test:ci"
   },
   "dependencies": {
-    "@build-once-spa/runtime-base-path": "^0.1.0",
-    "@openwebclient/ui-kit": "^0.1.14"
+    "@build-once-spa/runtime-base-path": "^0.1.2",
+    "@openwebclient/ui-kit": "^0.1.18"
   },
   "devDependencies": {
-    "@build-once-spa/agentic": "^0.14.4",
-    "@build-once-spa/deploy-cli": "^0.5.12",
-    "@build-once-spa/governance": "^0.20.0",
-    "@build-once-spa/vite": "^0.1.1",
+    "@build-once-spa/agentic": "^0.15.1",
+    "@build-once-spa/deploy-cli": "^0.5.14",
+    "@build-once-spa/governance": "^0.21.1",
+    "@build-once-spa/vite": "^0.1.3",
     "@types/node": "^22.10.2",
     "typescript": "^5.9.3",
     "vite": "^8.4.4"

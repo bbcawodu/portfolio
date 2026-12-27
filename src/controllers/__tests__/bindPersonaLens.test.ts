@@ -4,7 +4,7 @@ import { describe, it } from 'node:test';
 import {
   applyPersonaLensToDom,
   bindHeroPersonaLens,
-} from '../../../dist-lib/controllers/bindPersonaLens.js';
+} from '#dist/controllers/bindPersonaLens.js';
 import { FakeElement, installFakeBrowserGlobals } from './domTestHarness.ts';
 
 describe('bindPersonaLens', () => {

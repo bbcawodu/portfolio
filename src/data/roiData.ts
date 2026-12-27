@@ -1,3 +1,4 @@
+import { PORTFOLIO_UPSTREAM_DEFAULTS } from '../config/index.ts';
 import { getPublishedPackage } from './packagesData.ts';
 
 /** Package or open-source repository attribution linking an ROI row to its concrete implementation. */
@@ -27,8 +28,8 @@ function pkgRef(pkgName: string): ToolingPackageRef {
 }
 
 const ENGINEERING_RFCS_REF: ToolingPackageRef = Object.freeze({
-  name: 'bbcawodu/engineering-rfcs',
-  githubUrl: 'https://github.com/bbcawodu/engineering-rfcs',
+  name: PORTFOLIO_UPSTREAM_DEFAULTS.engineeringRfcsRepoName,
+  githubUrl: PORTFOLIO_UPSTREAM_DEFAULTS.engineeringRfcsRepoUrl,
 });
 
 /** Quantified before-vs-after ROI for a mid-size 12-engineer SPA/CTV team (transparent baseline). */

@@ -4,7 +4,7 @@ import { describe, it } from 'node:test';
 import {
   GUIDED_TOUR_STEPS,
   renderGuidedTourHtml,
-} from '../../../dist-lib/components/renderGuidedTour.js';
+} from '#dist/components/renderGuidedTour.js';
 
 describe('renderGuidedTour', () => {
   it('renders Guided Tour quest bar with 4 steps and progress readout', () => {

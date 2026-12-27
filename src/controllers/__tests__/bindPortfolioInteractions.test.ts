@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { bindPortfolioInteractions } from '../../../dist-lib/controllers/bindPortfolioInteractions.js';
-import { portfolioEcosystemStore } from '../../../dist-lib/state/index.js';
+import { bindPortfolioInteractions } from '#dist/controllers/bindPortfolioInteractions.js';
+import { portfolioEcosystemStore } from '#dist/state/index.js';
 import { FakeElement, installFakeBrowserGlobals } from './domTestHarness.ts';
 
 describe('bindPortfolioInteractions', () => {

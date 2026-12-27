@@ -6,7 +6,7 @@
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-ffd447.svg)](../../LICENSE)
 
-**Jump to:** &nbsp; [**← Docs Hub**](../README.md) &nbsp;·&nbsp; [**Dogfooding Flow →**](#dogfooding-and-multi-origin-delivery) &nbsp;·&nbsp; [**Where to Go Next →**](#where-to-go-next)
+**Jump to:** &nbsp; [**← Docs Hub**](../README.md) &nbsp;·&nbsp; [**🏛️ Explanation Index →**](./README.md) &nbsp;·&nbsp; [**Dogfooding Flow →**](#dogfooding-and-multi-origin-delivery) &nbsp;·&nbsp; [**Where to Go Next →**](#where-to-go-next)
 
 </div>
 
@@ -25,11 +25,11 @@ flowchart TD
     BUILD --> GHP
 ```
 
-Rather than building a throwaway static brochure, `portfolio` serves as a live production consumer of `@build-once-spa/runtime-base-path`, `@build-once-spa/deploy-cli`, `@build-once-spa/governance`, and `@openwebclient/ui-kit`. Every PR deploys an ephemeral Firebase preview channel, runs headless Chrome E2E across all 6 pages, and verifies live `version.json` SHA parity after merge.
+Rather than building a throwaway static brochure, `portfolio` **dogfoods** (runs in production as a real consumer) `@build-once-spa/runtime-base-path`, `@build-once-spa/deploy-cli`, `@build-once-spa/governance`, and `@openwebclient/ui-kit` (published from the `openwebclient/` workspace repo alongside root package `shared-browser-client-components`). Client navigation uses `history.pushState()` (HTML5 browser URL updates without full-page reloads), while every PR deploys an ephemeral Firebase preview channel, runs headless Chrome **E2E** (end-to-end) checks across all 6 pages, and verifies live `version.json` **SHA** (Secure Hash Algorithm commit digest) parity after merge.
 
 ---
 
 ## Where to Go Next
 
 - **Status:** You understand the portfolio's dogfooding and multi-origin architecture.
-- **Next Logical Steps:** [**🧭 Codebase Tour →**](../../CODEBASE_TOUR.md) &nbsp;·&nbsp; [**🧪 Multi-Page Lab →**](../tutorials/01-local-multi-page-and-role-lens-lab.md) &nbsp;·&nbsp; [**← Docs Hub**](../README.md)
+- **Next Logical Steps:** [**🧭 Codebase Tour →**](../../CODEBASE_TOUR.md) &nbsp;·&nbsp; [**🧪 Multi-Page Lab →**](../tutorials/01-local-multi-page-and-role-lens-lab.md) &nbsp;·&nbsp; [**🏛️ Explanation Index →**](./README.md)

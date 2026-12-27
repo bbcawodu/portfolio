@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import http from 'node:http';
 import { describe, it } from 'node:test';
 
-import { fetchVersionManifest } from '../../../dist-lib/api/versionClient.js';
+import { fetchVersionManifest } from '#dist/api/versionClient.js';
 
 describe('versionClient', () => {
   it('fetches and parses version.json manifests cleanly with fail-soft fallbacks', async () => {

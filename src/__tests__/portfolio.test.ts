@@ -9,7 +9,7 @@ import {
   buildPortfolioHref,
   getAdjacentPages,
   resolvePortfolioRoute,
-} from '../../dist-lib/index.js';
+} from '#dist/index.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = path.resolve(__dirname, '../..');

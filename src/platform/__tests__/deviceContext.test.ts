@@ -4,8 +4,8 @@ import { describe, it } from 'node:test';
 import {
   detectDeviceContext,
   prefersReducedMotion,
-} from '../../../dist-lib/platform/deviceContext.js';
-import { installFakeBrowserGlobals } from '../../controllers/__tests__/domTestHarness.ts';
+} from '#dist/platform/deviceContext.js';
+import { installFakeBrowserGlobals } from '#src/controllers/__tests__/domTestHarness.js';
 
 function setWindowMatchMedia(matchesFn: ((query: string) => { matches: boolean }) | undefined): void {
   Object.defineProperty(window, 'matchMedia', {

@@ -4,7 +4,7 @@ import { describe, it } from 'node:test';
 import {
   collectDiscoveredPackages,
   collectPackageVersions,
-} from '../../../dist-lib/api/npmSearchParser.js';
+} from '#dist/api/npmSearchParser.js';
 
 describe('npmSearchParser', () => {
   it('returns undefined when npm search payloads are empty or missing tracked packages', () => {

@@ -6,7 +6,7 @@ import {
   buildPortfolioHref,
   getAdjacentPages,
   resolvePortfolioRoute,
-} from '../../../dist-lib/router/index.js';
+} from '#dist/router/index.js';
 
 describe('portfolio SPA router & canonical sitemap', () => {
   it('resolves pathname, subpath, and hash routes deterministically', () => {

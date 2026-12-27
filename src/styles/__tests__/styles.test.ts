@@ -5,7 +5,7 @@ import {
   PORTFOLIO_ALL_STYLES,
   PORTFOLIO_PAGES,
   renderPortfolioHtml,
-} from '../../../dist-lib/index.js';
+} from '#dist/index.js';
 
 describe('portfolio styles & visual chrome tokens', () => {
   it('[SPEC-VIS-002] enforces semantic z-index hierarchy, tokens, typography, a11y media queries, and zero chrome emojis', () => {

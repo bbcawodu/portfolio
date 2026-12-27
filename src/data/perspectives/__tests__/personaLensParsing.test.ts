@@ -4,7 +4,7 @@ import { describe, it } from 'node:test';
 import {
   PERSONA_LENS_ORDER,
   parsePersonaLens,
-} from '../../../../dist-lib/data/perspectives/personaLensParsing.js';
+} from '#dist/data/perspectives/personaLensParsing.js';
 
 describe('personaLensParsing', () => {
   it('parses canonical lens IDs and outreach aliases case-insensitively and handles invalid input', () => {

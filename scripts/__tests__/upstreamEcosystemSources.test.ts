@@ -19,14 +19,14 @@ describe('upstreamEcosystemSources', () => {
       await fs.mkdir(path.join(rfcDir, 'docs', 'post-mortems'), { recursive: true });
       await fs.writeFile(
         path.join(rfcDir, 'rules', 'rfc-manifest.json'),
-        JSON.stringify({ version: 'v2.48', rules: [{ rfc: 'RFC-001' }, { rfc: 'RFC-004' }] }),
+        JSON.stringify({ version: 'v2.49', rules: [{ rfc: 'RFC-001' }, { rfc: 'RFC-004' }] }),
         'utf8',
       );
       await fs.writeFile(path.join(rfcDir, 'docs', 'post-mortems', 'PM-001.md'), '# PM', 'utf8');
       const metrics = await pullUpstreamRfcMetrics(rfcDir);
       assert.equal(metrics?.activeRfcCount, 2);
       assert.equal(metrics?.executableRuleCount, 2);
-      assert.equal(metrics?.latestManifestVersion, 'v2.48');
+      assert.equal(metrics?.latestManifestVersion, 'v2.49');
 
       const owcDir = path.join(tmp, 'owc');
       await fs.mkdir(path.join(owcDir, 'packages', 'all', 'src'), { recursive: true });

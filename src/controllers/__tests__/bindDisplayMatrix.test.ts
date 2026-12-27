@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { bindContainerDisplayMatrix } from '../../../dist-lib/controllers/index.js';
+import { bindContainerDisplayMatrix } from '#dist/controllers/index.js';
 import { installFakeBrowserGlobals, FakeElement } from './domTestHarness.ts';
 
 describe('portfolio bindContainerDisplayMatrix controller', () => {

@@ -1,0 +1,97 @@
+{
+  "schemaVersion": "1.0",
+  "generatedBy": "scripts/refresh-visual-assets.ts",
+  "entries": [
+    {
+      "asset": "og-preview.jpg",
+      "surface": "OpenGraph & Twitter Social Card",
+      "route": "/",
+      "liveOrigin": "https://bradleyawodu.com/",
+      "viewport": "1200x630",
+      "dimensions": "1200x630",
+      "owner": "portfolio",
+      "capturedAt": "2026-12-27T10:50:34.651Z",
+      "sourceCommit": "84a28e402b0e99ebb5030abd359a797f2c31c68c",
+      "status": "captured-local-preview",
+      "sizeBytes": 139077
+    },
+    {
+      "asset": "previews/clinical-portal.jpg",
+      "surface": "Healthcare / HIPAA Multi-Tenant Clinical Portal",
+      "route": "/systems",
+      "liveOrigin": "https://build-once-spa-platform.web.app/",
+      "viewport": "1280x720",
+      "dimensions": "1280x720",
+      "owner": "build-once-spa-platform",
+      "capturedAt": "2026-12-18T11:27:34Z",
+      "sourceCommit": "aaab7c34107ccc8fde1c59caaa90867f72b0d31d",
+      "status": "verified-external-baseline",
+      "sizeBytes": 143030
+    },
+    {
+      "asset": "previews/defense-fmv.jpg",
+      "surface": "Defense / Sovereign Air-Gapped Enclave & FMV Console",
+      "route": "/systems",
+      "liveOrigin": "https://build-once-spa-platform.web.app/defense/",
+      "viewport": "1280x720",
+      "dimensions": "1280x720",
+      "owner": "build-once-spa-platform",
+      "capturedAt": "2026-12-18T11:27:34Z",
+      "sourceCommit": "aaab7c34107ccc8fde1c59caaa90867f72b0d31d",
+      "status": "verified-external-baseline",
+      "sizeBytes": 112733
+    },
+    {
+      "asset": "previews/openwebclient-workbench.jpg",
+      "surface": "OpenClient Component Workbench",
+      "route": "/systems",
+      "liveOrigin": "https://openwebclient-workbench.web.app/",
+      "viewport": "1280x720",
+      "dimensions": "1280x720",
+      "owner": "openwebclient",
+      "capturedAt": "2026-12-18T11:27:34Z",
+      "sourceCommit": "aaab7c34107ccc8fde1c59caaa90867f72b0d31d",
+      "status": "verified-external-baseline",
+      "sizeBytes": 136726
+    },
+    {
+      "asset": "previews/media-composer.jpg",
+      "surface": "OpenClient Media Composer",
+      "route": "/systems",
+      "liveOrigin": "https://openwebclient-media.web.app/",
+      "viewport": "1280x720",
+      "dimensions": "1280x720",
+      "owner": "best-media-software-system-ever",
+      "capturedAt": "2026-12-18T11:27:34Z",
+      "sourceCommit": "aaab7c34107ccc8fde1c59caaa90867f72b0d31d",
+      "status": "verified-external-baseline",
+      "sizeBytes": 128062
+    },
+    {
+      "asset": "previews/bio-imaging.jpg",
+      "surface": "WebGL Bio-Imaging & 2-Bit Genetic Codec Workbench",
+      "route": "/systems",
+      "liveOrigin": "https://build-once-spa-platform.web.app/bio/",
+      "viewport": "1280x720",
+      "dimensions": "1280x720",
+      "owner": "build-once-spa-platform",
+      "capturedAt": "2026-12-18T11:27:34Z",
+      "sourceCommit": "aaab7c34107ccc8fde1c59caaa90867f72b0d31d",
+      "status": "verified-external-baseline",
+      "sizeBytes": 110686
+    },
+    {
+      "asset": "previews/finance-pnl.jpg",
+      "surface": "Global Financial PnL & Forecast Time-Series Explorer",
+      "route": "/systems",
+      "liveOrigin": "https://build-once-spa-platform.web.app/finance/",
+      "viewport": "1280x720",
+      "dimensions": "1280x720",
+      "owner": "build-once-spa-platform",
+      "capturedAt": "2026-12-18T11:27:34Z",
+      "sourceCommit": "aaab7c34107ccc8fde1c59caaa90867f72b0d31d",
+      "status": "verified-external-baseline",
+      "sizeBytes": 118066
+    }
+  ]
+}

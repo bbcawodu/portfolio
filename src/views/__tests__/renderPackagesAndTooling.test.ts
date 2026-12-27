@@ -6,12 +6,12 @@ import {
   OPENCLIENT_PACKAGES,
   SELF_TOOLING_STACK,
   TOTAL_PUBLISHED_PACKAGES,
-} from '../../../dist-lib/data/index.js';
+} from '#dist/data/index.js';
 import {
   renderPackageCardHtml,
   renderPublishedPackagesHtml,
   renderToolingAndRoiHtml,
-} from '../../../dist-lib/views/renderPackagesAndTooling.js';
+} from '#dist/views/renderPackagesAndTooling.js';
 
 describe('renderPackagesAndTooling', () => {
   it('renders self-tooling stack, ROI rows, and all published package cards with glossary-skip tags', () => {

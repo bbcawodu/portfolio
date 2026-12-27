@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { bindContainerDisplayMatrix, bindLayoutInspector } from '../../../dist-lib/controllers/index.js';
+import { bindContainerDisplayMatrix, bindLayoutInspector } from '#dist/controllers/index.js';
 import { FakeElement, installFakeBrowserGlobals } from './domTestHarness.ts';
 
 function buildInspectorDom(rootEl: FakeElement) {

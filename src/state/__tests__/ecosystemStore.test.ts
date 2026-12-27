@@ -6,7 +6,7 @@ import {
   LATEST_RFC_MANIFEST_VERSION,
   TOTAL_PUBLISHED_PACKAGES,
   getPublishedPackageVersion,
-} from '../../../dist-lib/data/index.js';
+} from '#dist/data/index.js';
 import {
   selectEcosystemStats,
   selectPackageVersion,
@@ -15,12 +15,12 @@ import {
   selectReleaseProvenanceLabel,
   selectSelfToolingStack,
   selectTotalPublishedPackages,
-} from '../../../dist-lib/selectors/index.js';
+} from '#dist/selectors/index.js';
 import {
   createEcosystemStore,
   portfolioEcosystemStore,
-} from '../../../dist-lib/state/ecosystemStore.js';
-import { renderPortfolioHtml } from '../../../dist-lib/views/index.js';
+} from '#dist/state/ecosystemStore.js';
+import { renderPortfolioHtml } from '#dist/views/index.js';
 
 describe('ecosystemStore reactive state', () => {
   it('propagates reactive ecosystemStore updates and renders live provenance HTML', () => {

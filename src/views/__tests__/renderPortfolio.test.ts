@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { PORTFOLIO_PAGES } from '../../../dist-lib/router/index.js';
-import { renderPortfolioHtml } from '../../../dist-lib/views/renderPortfolio.js';
+import { PORTFOLIO_PAGES } from '#dist/router/index.js';
+import { renderPortfolioHtml } from '#dist/views/renderPortfolio.js';
 
 describe('renderPortfolio', () => {
   it('renders Bradley Awodu shell, footer progression, progressive panels, and zero inline styles across routes', () => {

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { renderLayoutInspectorHtml } from '../../../dist-lib/components/renderLayoutInspector.js';
+import { renderLayoutInspectorHtml } from '#dist/components/renderLayoutInspector.js';
 
 describe('renderLayoutInspector', () => {
   it('renders Layout Inspector drawer with strict default lock controls', () => {

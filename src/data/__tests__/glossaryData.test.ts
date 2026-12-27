@@ -6,7 +6,7 @@ import {
   PORTFOLIO_GLOSSARY_DICTIONARY,
   PORTFOLIO_GLOSSARY_TERMS,
   buildPortfolioGlossaryDictionary,
-} from '../../../dist-lib/data/glossaryData.js';
+} from '#dist/data/glossaryData.js';
 
 describe('glossaryData', () => {
   it('builds a frozen GlossaryDictionary matching every PORTFOLIO_GLOSSARY_TERMS entry', () => {

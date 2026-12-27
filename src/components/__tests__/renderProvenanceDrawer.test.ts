@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { renderBuildProvenanceDrawer } from '../../../dist-lib/components/renderProvenanceDrawer.js';
+import { renderBuildProvenanceDrawer } from '#dist/components/renderProvenanceDrawer.js';
 
 describe('renderProvenanceDrawer', () => {
   it('renders build provenance drawer with custom sbc-app-version element', () => {

@@ -1,5 +1,6 @@
 import { resolveStaticAssetUrl } from '@build-once-spa/runtime-base-path';
 import { escapeHtml } from '@openwebclient/ui-kit/dom-utils';
+import { PORTFOLIO_UPSTREAM_DEFAULTS } from '../config/index.ts';
 import {
   PORTFOLIO_SYSTEMS,
   STREAMING_CAREER_DELIVERABLES,
@@ -89,7 +90,7 @@ export function renderActivePageBody(
       <div class="wrap">
         <div class="section-kicker">Dogfooded Production Proof · Package-to-Value ROI Map</div>
         <h1>Built with my own tooling — and why teams adopt it.</h1>
-        <p class="section-intro">Every package below maps directly to a concrete CI, cloud-cost, or multi-agent governance problem—reclaiming <strong>1,570+ eng-hrs/yr</strong> and <strong>$35K–$63K/yr</strong> for a 12-engineer team. Inspect the monorepo on <a href="https://github.com/build-once-spa/Build-Once-SPA-Platform" target="_blank" rel="noopener">GitHub (Build-Once-SPA-Platform) ↗</a> or jump into individual package source directories below.</p>
+        <p class="section-intro">Every package below maps directly to a concrete CI, cloud-cost, or multi-agent governance problem—reclaiming <strong>1,570+ eng-hrs/yr</strong> and <strong>$35K–$63K/yr</strong> for a 12-engineer team. Inspect the monorepo on <a href="${escapeHtml(PORTFOLIO_UPSTREAM_DEFAULTS.buildOnceRepoUrl)}" target="_blank" rel="noopener">GitHub (Build-Once-SPA-Platform) ↗</a> or jump into individual package source directories below.</p>
         ${renderToolingAndRoiHtml()}
       </div>
     </section>`;

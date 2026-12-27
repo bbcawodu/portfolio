@@ -4,7 +4,7 @@ import { describe, it } from 'node:test';
 import {
   renderEcosystemTopologyDiagramHtml,
   renderStreamingUnificationDiagramHtml,
-} from '../../../dist-lib/components/renderArchitectureDiagrams.js';
+} from '#dist/components/renderArchitectureDiagrams.js';
 
 describe('renderArchitectureDiagrams', () => {
   it('renders SVG unification and ecosystem topology diagrams with semantic theme tokens', () => {

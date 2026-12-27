@@ -7,7 +7,7 @@ import {
   readStorageItem,
   removeStorageItem,
   writeStorageItem,
-} from '../../../dist-lib/platform/index.js';
+} from '#dist/platform/index.js';
 
 const originalWindow = globalThis.window;
 

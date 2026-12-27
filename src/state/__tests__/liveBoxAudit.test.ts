@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { auditLiveBoxContainment } from '../../../dist-lib/state/index.js';
-import { FakeElement, installFakeBrowserGlobals } from '../../controllers/__tests__/domTestHarness.ts';
+import { auditLiveBoxContainment } from '#dist/state/index.js';
+import { FakeElement, installFakeBrowserGlobals } from '#src/controllers/__tests__/domTestHarness.js';
 
 describe('portfolio auditLiveBoxContainment state verifier', () => {
   it('returns zeroed summary safely under SSR when document/window are undefined', () => {

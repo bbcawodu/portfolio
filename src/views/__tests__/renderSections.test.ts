@@ -4,11 +4,11 @@ import { describe, it } from 'node:test';
 import {
   OPENCLIENT_CUSTOM_ELEMENT_COUNT,
   PORTFOLIO_SYSTEMS,
-} from '../../../dist-lib/data/index.js';
+} from '#dist/data/index.js';
 import {
   renderLiveAwsJwksBarHtml,
   renderSystemsCardsHtml,
-} from '../../../dist-lib/views/renderSections.js';
+} from '#dist/views/renderSections.js';
 
 describe('renderSections', () => {
   it('renders all portfolio systems cards, eager previews, and live AWS JWKS verification bar', () => {

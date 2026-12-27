@@ -10,7 +10,7 @@ import {
   getPublishedPackage,
   getPublishedPackageVersion,
   npmPackageUrl,
-} from '../../../dist-lib/data/packagesData.js';
+} from '#dist/data/packagesData.js';
 
 describe('packagesData', () => {
   it('derives consistent package counts, npm URLs, and lookup helpers', () => {

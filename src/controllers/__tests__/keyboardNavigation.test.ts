@@ -6,7 +6,7 @@ import {
   bindRovingTablist,
   isEditableEventTarget,
   resolveEventOrigin,
-} from '../../../dist-lib/controllers/keyboardNavigation.js';
+} from '#dist/controllers/keyboardNavigation.js';
 import { FakeElement, installFakeBrowserGlobals } from './domTestHarness.ts';
 
 describe('keyboardNavigation', () => {

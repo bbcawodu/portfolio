@@ -9,7 +9,7 @@ import {
   resolveDisplayLayout,
   sampleContinuousScaleSteps,
   scaleToContainerWidth,
-} from '../../../dist-lib/state/displayMatrix.js';
+} from '#dist/state/displayMatrix.js';
 
 describe('displayMatrix state resolver', () => {
   it('[SPEC-LAY-001] resolves every Display Matrix row, clamp, strictBinding toggle, query override, and 0..1 scale', () => {

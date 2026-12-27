@@ -1,3 +1,5 @@
+import { PORTFOLIO_UPSTREAM_DEFAULTS } from '../config/index.ts';
+
 /** Published npm package metadata with value framing plus direct npmjs.com and GitHub source links. */
 export interface PublishedNpmPackage {
   name: string;
@@ -8,8 +10,8 @@ export interface PublishedNpmPackage {
   summary: string;
 }
 
-const BUILD_ONCE_REPO = 'https://github.com/build-once-spa/Build-Once-SPA-Platform';
-const OPENCLIENT_REPO = 'https://github.com/openwebclient/openwebclient';
+const BUILD_ONCE_REPO = PORTFOLIO_UPSTREAM_DEFAULTS.buildOnceRepoUrl;
+const OPENCLIENT_REPO = PORTFOLIO_UPSTREAM_DEFAULTS.openClientRepoUrl;
 
 /** Builds a direct, clickable npmjs.com URL for any scoped or unscoped package name. */
 export function npmPackageUrl(pkgName: string): string {

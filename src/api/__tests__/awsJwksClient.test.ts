@@ -7,7 +7,7 @@ import {
   DEFAULT_AWS_JWKS_URL,
   extractJwksKeys,
   probeAwsJwksEndpoint,
-} from '../../../dist-lib/api/awsJwksClient.js';
+} from '#dist/api/awsJwksClient.js';
 
 describe('awsJwksClient', () => {
   it('[SPEC-BIZ-001] parses raw RFC 7517 { keys }, API Gateway envelopes, and HTTP error responses', async () => {

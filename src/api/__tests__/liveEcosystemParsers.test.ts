@@ -5,14 +5,14 @@ import {
   parseCachedEcosystemSnapshot,
   parseNpmSearchResponse,
   parseRfcManifestPayload,
-} from '../../../dist-lib/api/liveEcosystemParsers.js';
+} from '#dist/api/liveEcosystemParsers.js';
 
 describe('liveEcosystemParsers', () => {
   it('validates malformed RFC, npm search, and cached snapshot payloads without throws', () => {
     assert.equal(parseRfcManifestPayload(null), null);
     assert.equal(parseRfcManifestPayload({ rules: [] }), null);
-    assert.deepEqual(parseRfcManifestPayload({ version: 'v2.48', rules: [null, { rfc: 'RFC-001' }] }), {
-      version: 'v2.48',
+    assert.deepEqual(parseRfcManifestPayload({ version: 'v2.49', rules: [null, { rfc: 'RFC-001' }] }), {
+      version: 'v2.49',
       rules: [{}, { rfc: 'RFC-001' }],
     });
 
@@ -31,8 +31,8 @@ describe('liveEcosystemParsers', () => {
         savedAt: 1500,
         data: {
           activeRfcCount: 7,
-          executableRuleCount: 90,
-          latestManifestVersion: 'v2.48',
+          executableRuleCount: 98,
+          latestManifestVersion: 'v2.49',
           packageVersions: { '@build-once-spa/vite': '0.1.1' },
           discoveredPackages: [
             {
@@ -49,7 +49,7 @@ describe('liveEcosystemParsers', () => {
       1000,
     );
     assert.ok(validCached);
-    assert.equal(validCached.latestManifestVersion, 'v2.48');
+    assert.equal(validCached.latestManifestVersion, 'v2.49');
     assert.equal(validCached.discoveredPackages?.length, 1);
   });
 });

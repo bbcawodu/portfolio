@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { bindGuidedTour } from '../../../dist-lib/controllers/index.js';
+import { bindGuidedTour } from '#dist/controllers/index.js';
 import { FakeElement, installFakeBrowserGlobals } from './domTestHarness.ts';
 
 describe('portfolio bindGuidedTour controller', () => {

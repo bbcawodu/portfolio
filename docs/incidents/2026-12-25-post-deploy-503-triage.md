@@ -11,7 +11,7 @@ The failure was a **transient HTTP 503 from external metadata**, not a same-orig
 ## Evidence
 
 - Failed job log failure summary:
-  `HTTP >=400 assets: 503 https://raw.githubusercontent.com/bbcawodu/engineering-rfcs/main/rules/rfc-manifest.json` (reported 3× while auditing `/`, `/impact`, `/systems` on `https://bbcawodu.github.io/portfolio/`).
+  `HTTP >=400 assets: 503 https://raw.githubusercontent.com/bbcawodu/engineering-rfcs/main/rules/rfc-manifest.json` (reported 3× while auditing `/`, `/impact`, `/systems` on [bbcawodu.github.io/portfolio](https://bbcawodu.github.io/portfolio/)).
 - Same run's product health was clean: `desktop.len=3586`, `overflow=0`, `navLinks=12`, empty `svgLeaks`/`htmlEscapes`/`stuckOpacity`, `mobileOverflow=0`.
 - `manifest.commitSha` matched the deployed SHA `846dd69cc74cc44de14279b900056c839e49f8cc` (`releaseId: sha-846dd69c`).
 - Triage evidence in ticket `#75`: the upstream manifest URL returned HTTP 200 at `2026-12-25 18:00 UTC`, `version.json` returned 200 with matching SHA, and local `verify_live_origins.ts` passed `10/10` across all origins.
