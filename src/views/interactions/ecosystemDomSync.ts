@@ -8,7 +8,7 @@ import {
   selectTotalPublishedPackages,
 } from '../../selectors/index.ts';
 import type { EcosystemState } from '../../services/ecosystemStore.ts';
-import { renderPackageCardHtml } from '../pages/renderSections.ts';
+import { renderPackageCardHtml } from '../pages/renderPackagesAndTooling.ts';
 
 function syncStatNodes(rootEl: HTMLElement, key: string, value: string): void {
   rootEl.querySelectorAll(`[data-live-stat="${key}"]`).forEach((el) => {

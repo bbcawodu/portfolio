@@ -12,7 +12,7 @@ import { renderLayoutInspectorHtml } from '../layout/renderLayoutInspector.ts';
 import { PORTFOLIO_ICONS } from '../shared/icons.ts';
 import { renderPortfolioGlossaryHtml } from '../shared/renderGlossary.ts';
 import { renderActivePageBody } from './renderActivePage.ts';
-import { renderBuildProvenanceDrawer } from './renderHomePage.ts';
+import { renderBuildProvenanceDrawer } from './renderProvenanceDrawer.ts';
 import { renderRolePerspectivesHtml } from './renderRolePerspectives.ts';
 
 const MOBILE_BOTTOM_NAV_IDS: ReadonlyArray<{ id: PortfolioPageId; label: string }> = Object.freeze([

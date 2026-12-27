@@ -16,10 +16,12 @@ import { renderCareerDeliverablesHtml, renderSkillGroupsHtml } from './renderCar
 import { renderExecutiveWalkthroughHtml } from './renderExecutiveWalkthrough.ts';
 import { renderHomePage } from './renderHomePage.ts';
 import {
-  renderLiveAwsJwksBarHtml,
   renderPublishedPackagesHtml,
-  renderSystemsCardsHtml,
   renderToolingAndRoiHtml,
+} from './renderPackagesAndTooling.ts';
+import {
+  renderLiveAwsJwksBarHtml,
+  renderSystemsCardsHtml,
 } from './renderSections.ts';
 
 function countSystemsInCategory(category: ProjectCategory): number {
