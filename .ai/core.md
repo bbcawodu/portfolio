@@ -12,7 +12,7 @@ Follow the pinned org invariants (**RFC-001** through **RFC-007**, `bbcawodu/eng
 ## Required Verification Before Completing Changes
 
 ```bash
-npm run context:check && npm run typecheck && npm run lint && npm run quality:check && npm test
+npm run check:parallel && npm test
 ```
 
 ## Editing this file
