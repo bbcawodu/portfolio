@@ -36,6 +36,7 @@ import {
   createEcosystemStore,
   extractJwksKeys,
   fetchLiveEcosystemSnapshot,
+  getPublishedPackageVersion,
   parseLayoutQueryFlags,
   parsePersonaLens,
   portfolioEcosystemStore,
@@ -459,7 +460,10 @@ describe('Bradley Awodu Platform-Agnostic Multi-Page Portfolio', () => {
     assert.equal(selectTotalPublishedPackages(store.getState()), TOTAL_PUBLISHED_PACKAGES);
     assert.equal(selectEcosystemStats(store.getState()).executableRuleCount, EXECUTABLE_RFC_RULE_COUNT);
     assert.equal(selectEcosystemStats(store.getState()).latestManifestVersion, LATEST_RFC_MANIFEST_VERSION);
-    assert.equal(selectPackageVersion(store.getState(), '@build-once-spa/governance'), '0.18.0');
+    assert.equal(
+      selectPackageVersion(store.getState(), '@build-once-spa/governance'),
+      getPublishedPackageVersion('@build-once-spa/governance'),
+    );
 
     let notifications = 0;
     const unsubscribe = store.subscribe(() => {
