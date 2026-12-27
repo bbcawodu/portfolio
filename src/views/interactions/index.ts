@@ -1,4 +1,5 @@
 export { bindAwsJwksProbe } from './bindAwsJwksProbe.ts';
+export { bindPageTablists } from './bindPageTablists.ts';
 export { bindPortfolioInteractions } from './bindPortfolioInteractions.ts';
 export {
   bindDrawerDialog,

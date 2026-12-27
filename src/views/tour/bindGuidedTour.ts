@@ -8,17 +8,9 @@ const STORAGE_HIDDEN_KEY = 'portfolio.guidedTour.hidden.v1';
 const memoryCompleted = new Set<GuidedTourStepId>();
 let memoryDismissed = false;
 
-function readStorage(key: string): string | null {
-  return readStorageItem('session', key);
-}
-
-function writeStorage(key: string, value: string): boolean {
-  return writeStorageItem('session', key, value);
-}
-
 function loadCompletedSteps(): Set<GuidedTourStepId> {
   const validIds = new Set<string>(GUIDED_TOUR_STEPS.map((s) => s.id));
-  const raw = readStorage(STORAGE_DONE_KEY);
+  const raw = readStorageItem('session', STORAGE_DONE_KEY);
   if (raw) {
     raw
       .split(',')
@@ -59,7 +51,7 @@ export function bindGuidedTour(
   const bar = rootEl.querySelector<HTMLElement>('#guided-tour-bar');
   if (!bar) return () => {};
 
-  if (memoryDismissed || readStorage(STORAGE_HIDDEN_KEY) === '1') {
+  if (memoryDismissed || readStorageItem('session', STORAGE_HIDDEN_KEY) === '1') {
     bar.hidden = true;
     return () => {};
   }
@@ -74,7 +66,7 @@ export function bindGuidedTour(
     completed.add(stepId);
     memoryCompleted.clear();
     completed.forEach((id) => memoryCompleted.add(id));
-    writeStorage(STORAGE_DONE_KEY, Array.from(completed).join(','));
+    writeStorageItem('session', STORAGE_DONE_KEY, Array.from(completed).join(','));
     syncTourBarDom(bar, completed);
   };
 
@@ -92,7 +84,7 @@ export function bindGuidedTour(
 
   bindEl(bar.querySelector('#guided-tour-dismiss'), 'click', () => {
     memoryDismissed = true;
-    writeStorage(STORAGE_HIDDEN_KEY, '1');
+    writeStorageItem('session', STORAGE_HIDDEN_KEY, '1');
     bar.hidden = true;
   });
 
