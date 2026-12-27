@@ -1,57 +1,9 @@
 import { escapeHtml } from '@openwebclient/ui-kit/dom-utils';
-import {
-  ACTIVE_RFC_COUNT,
-  EXECUTABLE_RFC_RULE_COUNT,
-  LATEST_RFC_MANIFEST_VERSION,
-  ROLE_PERSPECTIVES,
-  TOTAL_PUBLISHED_PACKAGES,
-} from '../data/index.ts';
-import { selectEcosystemStats, type EcosystemStatsSummary } from '../selectors/index.ts';
-import { portfolioEcosystemStore } from '../services/ecosystemStore.ts';
-
-function formatLivePerspectiveHtml(
-  raw: string,
-  ecoStats: EcosystemStatsSummary,
-  enableLiveStats: boolean,
-): string {
-  const escaped = escapeHtml(raw);
-  if (!enableLiveStats) return escaped;
-
-  return escaped
-    .replace(
-      `${TOTAL_PUBLISHED_PACKAGES} Packages`,
-      `<span data-live-stat="npm-total">${ecoStats.totalPublishedPackages}</span> Packages`,
-    )
-    .replace(
-      `${TOTAL_PUBLISHED_PACKAGES} published`,
-      `<span data-live-stat="npm-total">${ecoStats.totalPublishedPackages}</span> published`,
-    )
-    .replace(
-      `${EXECUTABLE_RFC_RULE_COUNT} Rules`,
-      `<span data-live-stat="rfc-rules">${ecoStats.executableRuleCount}</span> Rules`,
-    )
-    .replace(
-      `${EXECUTABLE_RFC_RULE_COUNT} executable`,
-      `<span data-live-stat="rfc-rules">${ecoStats.executableRuleCount}</span> executable`,
-    )
-    .replace(
-      `${ACTIVE_RFC_COUNT} Executable`,
-      `<span data-live-stat="rfc-count">${ecoStats.activeRfcCount}</span> Executable`,
-    )
-    .replace(
-      `${ACTIVE_RFC_COUNT} versioned`,
-      `<span data-live-stat="rfc-count">${ecoStats.activeRfcCount}</span> versioned`,
-    )
-    .replace(
-      `(${escapeHtml(LATEST_RFC_MANIFEST_VERSION)})`,
-      `(<span data-live-stat="rfc-version">${escapeHtml(ecoStats.latestManifestVersion)}</span>)`,
-    );
-}
+import { ROLE_PERSPECTIVES } from '../data/index.ts';
 
 /** Renders a collapsed-by-default top-of-page 6-Role Stakeholder Deep Dive disclosure with WAI-ARIA roving tabs. */
 export function renderRolePerspectivesHtml(): string {
   const initialEntry = ROLE_PERSPECTIVES[0]!;
-  const ecoStats = selectEcosystemStats(portfolioEcosystemStore.getState());
 
   const tabsHtml = ROLE_PERSPECTIVES.map((entry, idx) => {
     const active = idx === 0;
@@ -63,15 +15,11 @@ export function renderRolePerspectivesHtml(): string {
   const panelsHtml = ROLE_PERSPECTIVES.map((entry, idx) => {
     const active = idx === 0;
     const id = escapeHtml(entry.id);
-    const livePanel = entry.id === 'default' || entry.id === 'engineer';
-    const bulletsHtml = entry.bullets
-      .map((b) => `<li>${formatLivePerspectiveHtml(b, ecoStats, livePanel)}</li>`)
-      .join('');
+    const bulletsHtml = entry.bullets.map((b) => `<li>${escapeHtml(b)}</li>`).join('');
 
     const metricsHtml = entry.metrics
       .map(
-        (m) =>
-          `<div class="perspective-metric"><span class="perspective-metric-val">${formatLivePerspectiveHtml(m.value, ecoStats, livePanel)}</span><span class="perspective-metric-label">${formatLivePerspectiveHtml(m.label, ecoStats, livePanel)}</span></div>`,
+        (m) => `<div class="perspective-metric"><span class="perspective-metric-val">${escapeHtml(m.value)}</span><span class="perspective-metric-label">${escapeHtml(m.label)}</span></div>`,
       )
       .join('');
 

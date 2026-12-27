@@ -1,55 +1,29 @@
 import {
-  selectEcosystemStats,
   selectLatestManifestVersion,
   selectPackageVersion,
-  selectPublishedPackages,
   selectReleaseProvenanceLabel,
   selectRfcRuleCount,
   selectTotalPublishedPackages,
 } from '../selectors/index.ts';
 import type { EcosystemState } from '../services/ecosystemStore.ts';
-import { renderPackageCardHtml } from './renderSections.ts';
 
-function syncStatNodes(rootEl: HTMLElement, key: string, value: string): void {
-  rootEl.querySelectorAll(`[data-live-stat="${key}"]`).forEach((el) => {
-    el.textContent = value;
-  });
-}
-
-function syncDynamicPackageGrids(rootEl: HTMLElement, state: EcosystemState): void {
-  for (const scope of ['build-once', 'openclient'] as const) {
-    const grid = rootEl.querySelector<HTMLElement>(`[data-live-pkg-grid="${scope}"]`);
-    if (!grid) continue;
-
-    const existingNames = new Set(
-      Array.from(grid.querySelectorAll<HTMLElement>('[data-live-pkg-card]')).map(
-        (el) => el.dataset['livePkgCard'] ?? '',
-      ),
-    );
-
-    for (const pkg of selectPublishedPackages(state, scope)) {
-      if (existingNames.has(pkg.name)) continue;
-
-      existingNames.add(pkg.name);
-      grid.insertAdjacentHTML('beforeend', renderPackageCardHtml(pkg, false));
-    }
-  }
-}
-
-/** Applies single-source `EcosystemState` values to mounted DOM telemetry, package grids, and release provenance. */
+/** Applies single-source `EcosystemState` values to mounted DOM telemetry, release provenance, and package versions. */
 export function applyEcosystemStateToDom(rootEl: HTMLElement, state: EcosystemState): void {
-  const ecoStats = selectEcosystemStats(state);
-  const bosPkgs = selectPublishedPackages(state, 'build-once');
-  const owcPkgs = selectPublishedPackages(state, 'openclient');
+  const ruleCount = String(selectRfcRuleCount(state));
+  const manifestVersion = selectLatestManifestVersion(state);
+  const totalPackages = String(selectTotalPublishedPackages(state));
 
-  syncStatNodes(rootEl, 'rfc-count', String(ecoStats.activeRfcCount));
-  syncStatNodes(rootEl, 'rfc-rules', String(selectRfcRuleCount(state)));
-  syncStatNodes(rootEl, 'rfc-version', selectLatestManifestVersion(state));
-  syncStatNodes(rootEl, 'npm-total', String(selectTotalPublishedPackages(state)));
-  syncStatNodes(rootEl, 'bos-pkg-count', String(bosPkgs.length));
-  syncStatNodes(rootEl, 'owc-pkg-count', String(owcPkgs.length));
+  rootEl.querySelectorAll('[data-live-stat="rfc-rules"]').forEach((el) => {
+    el.textContent = ruleCount;
+  });
 
-  syncDynamicPackageGrids(rootEl, state);
+  rootEl.querySelectorAll('[data-live-stat="rfc-version"]').forEach((el) => {
+    el.textContent = manifestVersion;
+  });
+
+  rootEl.querySelectorAll('[data-live-stat="npm-total"]').forEach((el) => {
+    el.textContent = totalPackages;
+  });
 
   rootEl.querySelectorAll<HTMLElement>('[data-live-pkg-ver]').forEach((el) => {
     const pkgName = el.dataset['livePkgVer'];
