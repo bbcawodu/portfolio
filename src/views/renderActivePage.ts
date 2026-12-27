@@ -52,11 +52,15 @@ export function renderActivePageBody(
         <p class="section-intro">Architectural breakdown of 0-to-1 Samsung &amp; LG Smart TV launch leadership, multi-OEM unification, playback reliability, and CI/CD leverage across Funimation &amp; Crunchyroll, paired with conservative before-vs-after ROI ($100/hr baseline). Audit footnote: 4,224 commits across 35 production repos. <a href="${briefUrl}" target="_blank" rel="noopener">Download 1-Page Principal Brief (PDF) ↗</a></p>
         ${renderStreamingUnificationDiagramHtml()}
         <div class="filter-bar" role="tablist" aria-label="Filter career deliverables by company">
-          <button type="button" role="tab" tabindex="0" aria-selected="true" class="filter-btn active" data-company-filter="all">All Sony Streaming (${allCount})</button>
-          <button type="button" role="tab" tabindex="-1" aria-selected="false" class="filter-btn" data-company-filter="crunchyroll">Crunchyroll (${crunchyrollCount})</button>
-          <button type="button" role="tab" tabindex="-1" aria-selected="false" class="filter-btn" data-company-filter="funimation">Funimation (${funimationCount})</button>
+          <button type="button" role="tab" id="impact-filter-tab-all" aria-controls="impact-filter-panel" tabindex="0" aria-selected="true" class="filter-btn active" data-company-filter="all">All Sony Streaming (${allCount})</button>
+          <button type="button" role="tab" id="impact-filter-tab-crunchyroll" aria-controls="impact-filter-panel" tabindex="-1" aria-selected="false" class="filter-btn" data-company-filter="crunchyroll">Crunchyroll (${crunchyrollCount})</button>
+          <button type="button" role="tab" id="impact-filter-tab-funimation" aria-controls="impact-filter-panel" tabindex="-1" aria-selected="false" class="filter-btn" data-company-filter="funimation">Funimation (${funimationCount})</button>
         </div>
-        ${renderCareerDeliverablesHtml()}
+        <div id="impact-filter-panel" role="tabpanel" aria-labelledby="impact-filter-tab-all">
+          <p id="impact-filter-status" class="filter-status" role="status" aria-live="polite">Showing ${allCount} of ${allCount} deliverables · All Sony Streaming</p>
+          <p id="impact-filter-empty" class="filter-empty" hidden>No deliverables match this company filter. Select All Sony Streaming to see every deliverable.</p>
+          ${renderCareerDeliverablesHtml()}
+        </div>
       </div>
     </section>`;
   }
@@ -71,16 +75,20 @@ export function renderActivePageBody(
         ${renderGuidedTourHtml('systems')}
         ${renderEcosystemTopologyDiagramHtml()}
         <div class="filter-bar systems-filter-bar" role="tablist" aria-label="Filter systems by domain">
-          <button type="button" role="tab" tabindex="0" aria-selected="true" class="filter-btn active" data-filter="all">All (${countSystemsInCategory('all')})</button>
-          <button type="button" role="tab" tabindex="-1" aria-selected="false" class="filter-btn" data-filter="streaming">Streaming &amp; TV (${countSystemsInCategory('streaming')})</button>
-          <button type="button" role="tab" tabindex="-1" aria-selected="false" class="filter-btn" data-filter="healthcare">Healthcare &amp; Bio (${countSystemsInCategory('healthcare')})</button>
-          <button type="button" role="tab" tabindex="-1" aria-selected="false" class="filter-btn" data-filter="defense">Defense / Air-Gap (${countSystemsInCategory('defense')})</button>
-          <button type="button" role="tab" tabindex="-1" aria-selected="false" class="filter-btn" data-filter="edge">Edge &amp; Build-Once (${countSystemsInCategory('edge')})</button>
-          <button type="button" role="tab" tabindex="-1" aria-selected="false" class="filter-btn" data-filter="security">Security (${countSystemsInCategory('security')})</button>
-          <button type="button" role="tab" tabindex="-1" aria-selected="false" class="filter-btn" data-filter="systems">Systems &amp; Finance (${countSystemsInCategory('systems')})</button>
+          <button type="button" role="tab" id="systems-filter-tab-all" aria-controls="systems-filter-panel" tabindex="0" aria-selected="true" class="filter-btn active" data-filter="all">All (${countSystemsInCategory('all')})</button>
+          <button type="button" role="tab" id="systems-filter-tab-streaming" aria-controls="systems-filter-panel" tabindex="-1" aria-selected="false" class="filter-btn" data-filter="streaming">Streaming &amp; TV (${countSystemsInCategory('streaming')})</button>
+          <button type="button" role="tab" id="systems-filter-tab-healthcare" aria-controls="systems-filter-panel" tabindex="-1" aria-selected="false" class="filter-btn" data-filter="healthcare">Healthcare &amp; Bio (${countSystemsInCategory('healthcare')})</button>
+          <button type="button" role="tab" id="systems-filter-tab-defense" aria-controls="systems-filter-panel" tabindex="-1" aria-selected="false" class="filter-btn" data-filter="defense">Defense / Air-Gap (${countSystemsInCategory('defense')})</button>
+          <button type="button" role="tab" id="systems-filter-tab-edge" aria-controls="systems-filter-panel" tabindex="-1" aria-selected="false" class="filter-btn" data-filter="edge">Edge &amp; Build-Once (${countSystemsInCategory('edge')})</button>
+          <button type="button" role="tab" id="systems-filter-tab-security" aria-controls="systems-filter-panel" tabindex="-1" aria-selected="false" class="filter-btn" data-filter="security">Security (${countSystemsInCategory('security')})</button>
+          <button type="button" role="tab" id="systems-filter-tab-systems" aria-controls="systems-filter-panel" tabindex="-1" aria-selected="false" class="filter-btn" data-filter="systems">Systems &amp; Finance (${countSystemsInCategory('systems')})</button>
         </div>
+        <p id="systems-filter-status" class="filter-status" role="status" aria-live="polite">Showing ${countSystemsInCategory('all')} of ${countSystemsInCategory('all')} systems · All</p>
         ${renderLiveAwsJwksBarHtml()}
-        <div class="systems-grid">${renderSystemsCardsHtml(basePath)}</div>
+        <div id="systems-filter-panel" role="tabpanel" aria-labelledby="systems-filter-tab-all">
+          <p id="systems-filter-empty" class="filter-empty" hidden>No systems match this domain filter. Select All to see every system.</p>
+          <div class="systems-grid">${renderSystemsCardsHtml(basePath)}</div>
+        </div>
       </div>
     </section>`;
   }

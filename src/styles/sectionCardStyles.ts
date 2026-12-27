@@ -10,6 +10,10 @@ export const PORTFOLIO_SECTION_CARD_STYLES = `
   }
   .filter-btn.active { background: var(--cta-bg); color: var(--cta-text); border-color: transparent; box-shadow: none; }
 
+  .filter-status { margin: -0.95rem 0 1.2rem; font: 500 0.76rem/1.4 var(--font-mono); color: var(--muted); }
+  .filter-empty { margin: 0 0 1.2rem; padding: 0.8rem 1rem; border: 1px dashed var(--line-subtle); border-radius: 10px; color: var(--muted); font-size: 0.88rem; }
+  .filter-empty[hidden] { display: none; }
+
   .systems-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(310px, 100%), 1fr)); gap: 1.25rem; }
   .sys-card {
     background: var(--surface); border: 1px solid var(--line-subtle); border-radius: 14px;

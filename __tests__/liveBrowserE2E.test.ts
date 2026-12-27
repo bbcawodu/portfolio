@@ -1210,4 +1210,235 @@ describe('Portfolio Live Headless Browser Multi-Page & Subpath E2E (RFC-001 §10
       });
     }
   });
+
+  it('[SPEC-INT-004] should announce polite filter result counts, link tabs to tabpanels, and show explicit empty states', async (t) => {
+    const chrome = findChromeBinary();
+    if (!chrome) {
+      t.diagnostic('Headless Chrome unavailable; skipping filter result-announcement probe.');
+      return;
+    }
+
+    const server = http.createServer(async (req, res) => {
+      const url = new URL(req.url || '/', 'http://127.0.0.1');
+      const rel = url.pathname.replace(/^\/+/, '');
+      const candidate = path.join(DIST_DIR, rel || 'index.html');
+      try {
+        const stat = await fsp.stat(candidate);
+        if (stat.isFile()) {
+          res.writeHead(200, { 'Content-Type': MIME_TYPES[path.extname(candidate)] || 'application/octet-stream' });
+          res.end(await fsp.readFile(candidate));
+          return;
+        }
+      } catch {
+        /* SPA fallback */
+      }
+      res.writeHead(200, { 'Content-Type': MIME_TYPES['.html'] });
+      res.end(await fsp.readFile(path.join(DIST_DIR, 'index.html')));
+    });
+
+    await new Promise<void>((resolve) => {
+      server.listen(0, '127.0.0.1', () => resolve());
+    });
+    const { port } = server.address() as AddressInfo;
+    const cdp = await launchCdpSession(chrome);
+
+    try {
+      await cdp.setViewport(1280, 720, false);
+      await cdp.navigate(`http://127.0.0.1:${port}/systems`, 320);
+
+      const systems = await cdp.evalJson<{
+        initialStatus: string;
+        tabCount: number;
+        allControlsLinked: boolean;
+        statusRole: string | null;
+        statusLive: string | null;
+        panelRole: string | null;
+        panelLabelledBy: string | null;
+        selectedId: string | null;
+        selectedFilter: string | null;
+        visibleCards: number;
+        totalCards: number;
+        focusId: string | null;
+        selectedButtonFocused: boolean;
+        statusText: string;
+        statusNodeStableOnRepeat: boolean;
+        emptyHidden: boolean;
+      }>(`(() => {
+        const tabs = Array.from(document.querySelectorAll('button[data-filter]'));
+        const status = document.querySelector('#systems-filter-status');
+        const empty = document.querySelector('#systems-filter-empty');
+        const panel = document.querySelector('#systems-filter-panel');
+        const initialStatus = status?.textContent || '';
+        const allTab = tabs[0];
+        allTab?.focus();
+        allTab?.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
+        const selected = document.querySelector('button[data-filter][aria-selected="true"]');
+        const nodeBefore = status?.firstChild;
+        if (selected instanceof HTMLElement) selected.click();
+        return {
+          initialStatus,
+          tabCount: tabs.length,
+          allControlsLinked: tabs.length > 0 && tabs.every((tab) => tab.getAttribute('aria-controls') === 'systems-filter-panel'),
+          statusRole: status?.getAttribute('role') || null,
+          statusLive: status?.getAttribute('aria-live') || null,
+          panelRole: panel?.getAttribute('role') || null,
+          panelLabelledBy: panel?.getAttribute('aria-labelledby') || null,
+          selectedId: selected?.id || null,
+          selectedFilter: selected?.getAttribute('data-filter') || null,
+          visibleCards: Array.from(document.querySelectorAll('.sys-card')).filter((card) => !card.hidden).length,
+          totalCards: document.querySelectorAll('.sys-card').length,
+          focusId: document.activeElement?.id || null,
+          selectedButtonFocused: document.activeElement === selected,
+          statusText: status?.textContent || '',
+          statusNodeStableOnRepeat: Boolean(status && nodeBefore && status.firstChild === nodeBefore),
+          emptyHidden: Boolean(empty?.hidden),
+        };
+      })()`);
+
+      assert.equal(systems.initialStatus, 'Showing 10 of 10 systems · All');
+      assert.equal(systems.tabCount, 7);
+      assert.equal(systems.allControlsLinked, true, 'All systems filter tabs must reference the results tabpanel via aria-controls');
+      assert.equal(systems.statusRole, 'status');
+      assert.equal(systems.statusLive, 'polite');
+      assert.equal(systems.panelRole, 'tabpanel');
+      assert.equal(systems.panelLabelledBy, 'systems-filter-tab-streaming');
+      assert.equal(systems.selectedId, 'systems-filter-tab-streaming');
+      assert.equal(systems.selectedFilter, 'streaming');
+      assert.equal(systems.visibleCards, 2);
+      assert.equal(systems.totalCards, 10);
+      assert.equal(systems.focusId, 'systems-filter-tab-streaming', 'ArrowRight must keep focus on the newly selected filter tab');
+      assert.equal(systems.selectedButtonFocused, true);
+      assert.equal(systems.statusText, 'Showing 2 of 10 systems · Streaming & TV');
+      assert.equal(systems.statusNodeStableOnRepeat, true, 'Re-selecting the active filter must not rewrite the live region');
+      assert.equal(systems.emptyHidden, true);
+
+      const systemsEmpty = await cdp.evalJson<{
+        statusText: string;
+        visibleCards: number;
+        emptyHidden: boolean;
+        emptyText: string;
+        panelLabelledBy: string | null;
+        focusId: string | null;
+      }>(`(() => {
+        Array.from(document.querySelectorAll('.sys-card')).forEach((card) => card.setAttribute('data-categories', 'none'));
+        const tab = document.querySelector('button[data-filter="healthcare"]');
+        tab?.focus();
+        if (tab instanceof HTMLElement) tab.click();
+        const empty = document.querySelector('#systems-filter-empty');
+        return {
+          statusText: document.querySelector('#systems-filter-status')?.textContent || '',
+          visibleCards: Array.from(document.querySelectorAll('.sys-card')).filter((card) => !card.hidden).length,
+          emptyHidden: Boolean(empty?.hidden),
+          emptyText: empty?.textContent || '',
+          panelLabelledBy: document.querySelector('#systems-filter-panel')?.getAttribute('aria-labelledby') || null,
+          focusId: document.activeElement?.id || null,
+        };
+      })()`);
+
+      assert.equal(systemsEmpty.statusText, 'Showing 0 of 10 systems · Healthcare & Bio');
+      assert.equal(systemsEmpty.visibleCards, 0);
+      assert.equal(systemsEmpty.emptyHidden, false, 'Zero matching systems must reveal the explicit empty state');
+      assert.match(systemsEmpty.emptyText, /No systems match this domain filter/);
+      assert.equal(systemsEmpty.panelLabelledBy, 'systems-filter-tab-healthcare');
+      assert.equal(systemsEmpty.focusId, 'systems-filter-tab-healthcare');
+
+      await cdp.navigate(`http://127.0.0.1:${port}/impact`, 320);
+
+      const impact = await cdp.evalJson<{
+        initialStatus: string;
+        tabCount: number;
+        allControlsLinked: boolean;
+        statusRole: string | null;
+        statusLive: string | null;
+        panelRole: string | null;
+        panelLabelledBy: string | null;
+        selectedId: string | null;
+        visibleCards: number;
+        totalCards: number;
+        focusId: string | null;
+        selectedButtonFocused: boolean;
+        statusText: string;
+        statusNodeStableOnRepeat: boolean;
+        emptyHidden: boolean;
+      }>(`(() => {
+        const tabs = Array.from(document.querySelectorAll('button[data-company-filter]'));
+        const status = document.querySelector('#impact-filter-status');
+        const empty = document.querySelector('#impact-filter-empty');
+        const panel = document.querySelector('#impact-filter-panel');
+        const initialStatus = status?.textContent || '';
+        const companyTab = document.querySelector('button[data-company-filter="crunchyroll"]');
+        companyTab?.focus();
+        if (companyTab instanceof HTMLElement) companyTab.click();
+        const selected = document.querySelector('button[data-company-filter][aria-selected="true"]');
+        const nodeBefore = status?.firstChild;
+        if (selected instanceof HTMLElement) selected.click();
+        return {
+          initialStatus,
+          tabCount: tabs.length,
+          allControlsLinked: tabs.length > 0 && tabs.every((tab) => tab.getAttribute('aria-controls') === 'impact-filter-panel'),
+          statusRole: status?.getAttribute('role') || null,
+          statusLive: status?.getAttribute('aria-live') || null,
+          panelRole: panel?.getAttribute('role') || null,
+          panelLabelledBy: panel?.getAttribute('aria-labelledby') || null,
+          selectedId: selected?.id || null,
+          visibleCards: Array.from(document.querySelectorAll('.deliv-card')).filter((card) => !card.hidden).length,
+          totalCards: document.querySelectorAll('.deliv-card').length,
+          focusId: document.activeElement?.id || null,
+          selectedButtonFocused: document.activeElement === selected,
+          statusText: status?.textContent || '',
+          statusNodeStableOnRepeat: Boolean(status && nodeBefore && status.firstChild === nodeBefore),
+          emptyHidden: Boolean(empty?.hidden),
+        };
+      })()`);
+
+      assert.equal(impact.initialStatus, 'Showing 9 of 9 deliverables · All Sony Streaming');
+      assert.equal(impact.tabCount, 3);
+      assert.equal(impact.allControlsLinked, true, 'All company filter tabs must reference the results tabpanel via aria-controls');
+      assert.equal(impact.statusRole, 'status');
+      assert.equal(impact.statusLive, 'polite');
+      assert.equal(impact.panelRole, 'tabpanel');
+      assert.equal(impact.panelLabelledBy, 'impact-filter-tab-crunchyroll');
+      assert.equal(impact.selectedId, 'impact-filter-tab-crunchyroll');
+      assert.equal(impact.visibleCards, 5);
+      assert.equal(impact.totalCards, 9);
+      assert.equal(impact.focusId, 'impact-filter-tab-crunchyroll');
+      assert.equal(impact.selectedButtonFocused, true);
+      assert.equal(impact.statusText, 'Showing 5 of 9 deliverables · Crunchyroll');
+      assert.equal(impact.statusNodeStableOnRepeat, true);
+      assert.equal(impact.emptyHidden, true);
+
+      const impactEmpty = await cdp.evalJson<{
+        statusText: string;
+        visibleCards: number;
+        emptyHidden: boolean;
+        emptyText: string;
+        panelLabelledBy: string | null;
+      }>(`(() => {
+        Array.from(document.querySelectorAll('.deliv-card')).forEach((card) => card.setAttribute('data-company', 'none'));
+        const tab = document.querySelector('button[data-company-filter="funimation"]');
+        if (tab instanceof HTMLElement) tab.click();
+        const empty = document.querySelector('#impact-filter-empty');
+        return {
+          statusText: document.querySelector('#impact-filter-status')?.textContent || '',
+          visibleCards: Array.from(document.querySelectorAll('.deliv-card')).filter((card) => !card.hidden).length,
+          emptyHidden: Boolean(empty?.hidden),
+          emptyText: empty?.textContent || '',
+          panelLabelledBy: document.querySelector('#impact-filter-panel')?.getAttribute('aria-labelledby') || null,
+        };
+      })()`);
+
+      assert.equal(impactEmpty.statusText, 'Showing 0 of 9 deliverables · Funimation');
+      assert.equal(impactEmpty.visibleCards, 0);
+      assert.equal(impactEmpty.emptyHidden, false, 'Zero matching deliverables must reveal the explicit empty state');
+      assert.match(impactEmpty.emptyText, /No deliverables match this company filter/);
+      assert.equal(impactEmpty.panelLabelledBy, 'impact-filter-tab-funimation');
+      assert.deepEqual(cdp.consumeErrors(), [], 'Filter result-announcement probe must emit 0 console/page errors');
+    } finally {
+      await cdp.close();
+      server.closeAllConnections();
+      await new Promise<void>((resolve) => {
+        server.close(() => resolve());
+      });
+    }
+  });
 });
