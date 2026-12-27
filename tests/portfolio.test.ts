@@ -497,6 +497,44 @@ describe('Bradley Awodu Platform-Agnostic Multi-Page Portfolio', () => {
     }
   });
 
+  it('should guard against stale RFC pins, flex-gap double spaces, mid-scope package wrapping, and kicker glossary clutter', async () => {
+    const srcFiles = [
+      'src/data/ecosystemStats.ts',
+      'src/services/liveEcosystemClient.ts',
+      'src/services/ecosystemStore.ts',
+      'scripts/generate-principal-brief.ts',
+    ];
+    for (const relPath of srcFiles) {
+      const content = await fs.readFile(path.join(REPO_ROOT, relPath), 'utf8');
+      assert.ok(!/v2\.(?:38|41)\b/.test(content), `Found stale RFC version literal in ${relPath}`);
+    }
+
+    const pdfBytes = await fs.readFile(path.join(REPO_ROOT, 'public', 'bradley-awodu-principal-brief.pdf'));
+    assert.ok(pdfBytes.subarray(0, 5).toString('ascii') === '%PDF-', 'Principal brief must be a valid PDF');
+    assert.ok(pdfBytes.length > 50_000, 'Principal brief PDF must be non-empty');
+
+    const homeHtml = renderPortfolioHtml('/', 'home');
+    assert.ok(
+      homeHtml.includes('<span><span data-live-stat="npm-total">'),
+      'Overview CTA and nav must wrap dynamic package count inside <span> to avoid flex-gap double spacing',
+    );
+    assert.ok(
+      !homeHtml.includes('class="btn" href="/packages" data-route-id="packages"><span data-live-stat="npm-total">'),
+      'Overview package CTA must not leave <span data-live-stat> as a direct flex child next to bare text',
+    );
+
+    const packagesHtml = renderPortfolioHtml('/', 'packages');
+    const toolingHtml = renderPortfolioHtml('/', 'tooling');
+    assert.ok(packagesHtml.includes('@build-once-spa/<wbr>governance'), 'Scoped packages must expose /<wbr> break hints');
+    assert.ok(toolingHtml.includes('@build-once-spa/<wbr>governance'), 'Tooling cards must expose /<wbr> break hints');
+    const pkgValueMatches = [...packagesHtml.matchAll(/<span class="pkg-value"([^>]*)>/g)];
+    assert.ok(pkgValueMatches.length === TOTAL_PUBLISHED_PACKAGES, 'Expected one .pkg-value kicker per package card');
+    assert.ok(
+      pkgValueMatches.every((m) => (m[1] ?? '').includes('data-glossary-skip="true"')),
+      'All uppercase .pkg-value kickers must opt out of glossary annotation',
+    );
+  });
+
   it('should fail soft without throwing when upstream manifest persistently returns 503', async () => {
     let fetchCalls = 0;
     let writes = 0;

@@ -7,6 +7,7 @@ import {
   resolvePortfolioRoute,
   type PortfolioPageId,
 } from './router.ts';
+import { portfolioEcosystemStore, type EcosystemStore } from './services/ecosystemStore.ts';
 import { fetchVersionManifest, probeAwsJwksEndpoint } from './services/index.ts';
 import { PORTFOLIO_ALL_STYLES } from './styles/index.ts';
 import {
@@ -20,6 +21,7 @@ import {
 declare global {
   interface Window {
     __PORTFOLIO_DISPLAY_MATRIX__?: DisplayMatrixController;
+    __PORTFOLIO_ECOSYSTEM_STORE__?: EcosystemStore;
   }
 }
 
@@ -58,6 +60,7 @@ export function mountPortfolio(rootEl: HTMLElement | null): void {
 
   if (typeof window !== 'undefined') {
     window.__PORTFOLIO_DISPLAY_MATRIX__ = displayMatrix;
+    window.__PORTFOLIO_ECOSYSTEM_STORE__ = portfolioEcosystemStore;
   }
 
   let teardownRoute: (() => void) | null = null;
