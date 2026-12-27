@@ -22,7 +22,7 @@
 ## Build-once CI contract
 
 - **Merge gate (`.github/workflows/pr-merge-gate.yml`):** `typecheck` compiles once, `lint` runs, `build:ci` produces `dist/` from that emit, then `test:run` consumes both artifacts. The required check context remains `merge-gate / typecheck-lint-test-and-pr-gate`.
-- **Pages deploy (`.github/workflows/pages.yml`):** runs the same `typecheck → lint → build:ci → test:run` sequence before `stamp-static`; no duplicate `tsc`/Vite build. Post-deploy regression and root-domain sync are unchanged, including the #75 transient-503 classification/retry behavior in `scripts/verify-live-origin.ts`.
+- **Pages deploy (`.github/workflows/build-once-delivery.yml`):** runs the same `check:parallel` + `build:ci` + `test:ci` DAG once and promotes the artifact to Firebase Hosting and GitHub Pages. Post-deploy regression and root-domain sync include the #75 transient-503 classification/retry behavior in `scripts/verify-live-origin.ts`.
 - **Local convenience scripts** (`build`, `test`) remain standalone and self-building.
 - **Staleness & fail-closed:** every job starts from a clean checkout + `npm ci`; artifacts are same-job, same-commit generated outputs; steps remain serial/fail-closed.
 

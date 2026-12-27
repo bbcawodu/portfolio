@@ -21,6 +21,6 @@ jobs:
     uses: build-once-spa/Build-Once-SPA-Platform/.github/workflows/reusable-rfc-compliance.yml@main
     with:
       config-path: build-once-spa.config.ts
-      rfc-ref: v2.46
+      rfc-ref: v2.48
       all-files: true
-      gov-cli: npx --yes @build-once-spa/governance@0.19.2
+      gov-cli: npx --yes @build-once-spa/governance@0.20.0

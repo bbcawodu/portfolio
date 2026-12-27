@@ -3,6 +3,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { describe, it } from 'node:test';
 
+import { PORTFOLIO_DIAGRAM_THEME_TOKENS } from '../../../dist-lib/styles/diagramThemeTokens.js';
+
 const ROOT = path.resolve(import.meta.dirname, '../../..');
 const BARE_WHITE_ALPHA = /rgba\(\s*255\s*,\s*255\s*,\s*255\s*,\s*[0-9.]+\s*\)/g;
 
@@ -33,7 +35,13 @@ function findBare(file: string): string[] {
   return hits;
 }
 
-describe('portfolio tint tokens (theme-safe white-alpha literals)', () => {
+describe('diagramThemeTokens (theme-safe palette & white-alpha tokens)', () => {
+  it('defines semantic diagram & status CSS variables', () => {
+    for (const token of ['--status-ok', '--status-warn', '--diagram-canvas', '--diagram-gold', '--diagram-cyan']) {
+      assert.ok(PORTFOLIO_DIAGRAM_THEME_TOKENS.includes(token), `Missing token ${token}`);
+    }
+  });
+
   it('should have 0 bare rgba(255,255,255,a) literals outside token definitions', () => {
     const files = [...listSources(path.join(ROOT, 'src')), path.join(ROOT, 'index.html')];
     assert.deepEqual(files.flatMap(findBare), []);

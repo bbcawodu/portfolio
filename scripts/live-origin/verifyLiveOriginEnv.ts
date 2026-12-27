@@ -1,5 +1,5 @@
 import fs from 'node:fs';
-import { PORTFOLIO_UPSTREAM_DEFAULTS } from '../src/config/index.ts';
+import { PORTFOLIO_UPSTREAM_DEFAULTS } from '../../src/config/index.ts';
 import type { ExternalMetadataOutcome, LiveOriginNetworkTracker } from './liveOriginNetworkTracker.ts';
 import {
   parseVersionManifest,

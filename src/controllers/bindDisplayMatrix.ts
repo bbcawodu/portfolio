@@ -4,7 +4,7 @@ import type {
   DeviceContext,
   DisplayLayoutMode,
   ResolvedDisplayLayout,
-} from '../state/displayMatrixTypes.ts';
+} from '../state/types.ts';
 import { applyDisplayLayoutAttributes, measureContainer } from './displayMatrixDom.ts';
 
 export { applyDisplayLayoutAttributes };

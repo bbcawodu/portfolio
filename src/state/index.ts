@@ -23,7 +23,7 @@ export type {
   NavChromeMode,
   ResolvedDisplayLayout,
   ResolveDisplayLayoutOptions,
-} from './displayMatrixTypes.ts';
+} from './types.ts';
 export {
   createEcosystemStore,
   createInitialEcosystemState,

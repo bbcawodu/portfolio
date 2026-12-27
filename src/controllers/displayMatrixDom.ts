@@ -1,4 +1,4 @@
-import type { ContainerDimensions, ResolvedDisplayLayout } from '../state/displayMatrixTypes.ts';
+import type { ContainerDimensions, ResolvedDisplayLayout } from '../state/types.ts';
 
 /** Stamps resolved Display Matrix data attributes and CSS custom properties onto a target element. */
 export function applyDisplayLayoutAttributes(target: HTMLElement, layout: ResolvedDisplayLayout): void {

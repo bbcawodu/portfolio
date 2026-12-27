@@ -22,16 +22,16 @@ export const PORTFOLIO_REPO_SCAFFOLDS: RepoScaffoldsConfig = {
         firebaseSiteId: 'bbcawodu-portfolio',
         distDir: 'dist',
         verifyExpectSelector: 'main',
-        deployCli: 'npx --yes @build-once-spa/deploy-cli@0.5.11',
-        govCli: 'npx --yes @build-once-spa/governance@0.19.2',
+        deployCli: 'npx --yes @build-once-spa/deploy-cli@0.5.12',
+        govCli: 'npx --yes @build-once-spa/governance@0.20.0',
       },
       pages: {
         basePath: '/portfolio',
         distDir: 'dist',
         verifyLiveUrl: 'https://bbcawodu.github.io/portfolio/',
         verifyExpectSelector: 'main',
-        deployCli: 'npx --yes @build-once-spa/deploy-cli@0.5.11',
-        govCli: 'npx --yes @build-once-spa/governance@0.19.2',
+        deployCli: 'npx --yes @build-once-spa/deploy-cli@0.5.12',
+        govCli: 'npx --yes @build-once-spa/governance@0.20.0',
         postDeployJobName: 'sync-root-domain',
         postDeployCommand: 'node scripts/dispatch-root-deploy.ts',
         postDeployVerifyCommand:
@@ -41,9 +41,9 @@ export const PORTFOLIO_REPO_SCAFFOLDS: RepoScaffoldsConfig = {
     rfcCompliance: {
       enabled: true,
       configPath: 'build-once-spa.config.ts',
-      rfcRef: 'v2.46',
+      rfcRef: 'v2.48',
       allFiles: true,
-      govCli: 'npx --yes @build-once-spa/governance@0.19.2',
+      govCli: 'npx --yes @build-once-spa/governance@0.20.0',
     },
     ticketSync: {
       enabled: true,
