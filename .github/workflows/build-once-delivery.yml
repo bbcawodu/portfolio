@@ -10,7 +10,7 @@ on:
   workflow_dispatch:
 
 concurrency:
-  group: build-once-delivery-${{ github.event_name == 'pull_request' && github.event.action == 'closed' && format('cleanup-pr-{0}', github.event.pull_request.number) || github.ref }}
+  group: build-once-delivery-${{ github.event_name == 'pull_request' && github.event.action == 'closed' && format('cleanup-pr-{0}', github.event.pull_request.number) || (github.event_name == 'pull_request' && (github.event.action == 'edited' || github.event.action == 'labeled' || github.event.action == 'unlabeled') && format('meta-pr-{0}', github.event.pull_request.number)) || github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' && github.event.action != 'closed' }}
 
 permissions:
@@ -22,7 +22,7 @@ permissions:
 
 jobs:
   build-and-verify:
-    if: ${{ !(github.event_name == 'pull_request' && github.event.action == 'closed') }}
+    if: ${{ !(github.event_name == 'pull_request' && (github.event.action == 'closed' || (github.event.action == 'edited' || github.event.action == 'labeled' || github.event.action == 'unlabeled'))) }}
     uses: build-once-spa/Build-Once-SPA-Platform/.github/workflows/reusable-pr-merge-gate.yml@main
     with:
       config-path: build-once-spa.config.ts
@@ -40,7 +40,7 @@ jobs:
 
   deploy-firebase:
     needs: build-and-verify
-    if: ${{ (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && (always() && (needs.build-and-verify.result == 'success' || (github.event_name == 'pull_request' && github.event.action == 'closed'))) }}
+    if: ${{ (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && (always() && ((needs.build-and-verify.result == 'success' && !(github.event_name == 'pull_request' && (github.event.action == 'edited' || github.event.action == 'labeled' || github.event.action == 'unlabeled'))) || (github.event_name == 'pull_request' && github.event.action == 'closed'))) }}
     uses: build-once-spa/Build-Once-SPA-Platform/.github/workflows/reusable-firebase-hosting-deploy.yml@main
     with:
       gcp-project-id: openweb-static-hosting
@@ -49,8 +49,8 @@ jobs:
       dist-dir: dist
       channel-id: ${{ github.event_name == 'pull_request' && format('pr-{0}', github.event.pull_request.number) || 'live' }}
       verify-expect-selector: 'main'
-      deploy-cli: npx --yes @build-once-spa/deploy-cli@0.5.10
-      gov-cli: npx --yes @build-once-spa/governance@0.19.0
+      deploy-cli: npx --yes @build-once-spa/deploy-cli@0.5.11
+      gov-cli: npx --yes @build-once-spa/governance@0.19.1
     secrets:
       GCP_WORKLOAD_IDENTITY_PROVIDER: ${{ secrets.GCP_WORKLOAD_IDENTITY_PROVIDER }}
       GCP_SERVICE_ACCOUNT: ${{ secrets.GCP_SERVICE_ACCOUNT }}
@@ -69,8 +69,8 @@ jobs:
       base-path: /portfolio
       verify-live-url: https://bbcawodu.github.io/portfolio/
       verify-expect-selector: 'main'
-      deploy-cli: npx --yes @build-once-spa/deploy-cli@0.5.10
-      gov-cli: npx --yes @build-once-spa/governance@0.19.0
+      deploy-cli: npx --yes @build-once-spa/deploy-cli@0.5.11
+      gov-cli: npx --yes @build-once-spa/governance@0.19.1
     secrets:
       GOV_APP_ID: ${{ secrets.GOV_APP_ID }}
       GOV_APP_PRIVATE_KEY: ${{ secrets.GOV_APP_PRIVATE_KEY }}
@@ -98,7 +98,7 @@ jobs:
 
   pr-policy-gate:
     needs: [build-and-verify, deploy-firebase]
-    if: ${{ always() && github.event_name == 'pull_request' && github.event.action != 'closed' && needs.build-and-verify.result == 'success' && (needs.deploy-firebase.result == 'success' || needs.deploy-firebase.result == 'skipped') }}
+    if: ${{ always() && github.event_name == 'pull_request' && github.event.action != 'closed' && ((github.event_name == 'pull_request' && (github.event.action == 'edited' || github.event.action == 'labeled' || github.event.action == 'unlabeled')) || (needs.build-and-verify.result == 'success' && (needs.deploy-firebase.result == 'success' || needs.deploy-firebase.result == 'skipped'))) }}
     uses: build-once-spa/Build-Once-SPA-Platform/.github/workflows/reusable-pr-merge-gate.yml@main
     with:
       config-path: build-once-spa.config.ts

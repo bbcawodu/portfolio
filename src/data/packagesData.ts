@@ -28,7 +28,7 @@ function makePkg(
 
 /** All published packages in the `@build-once-spa/*` cloud-agnostic edge delivery, IaC & governance suite. */
 export const BUILD_ONCE_PACKAGES: ReadonlyArray<PublishedNpmPackage> = Object.freeze([
-  makePkg('@build-once-spa/governance', '0.19.0',
+  makePkg('@build-once-spa/governance', '0.19.1',
     'Parameterized .ts/.json config, RFC-001/005 gates, deterministic 5-state Delivery FSM (auto-reopen on prod failure) & AI agent verification.',
     '5-State Delivery FSM & AI Gates', `${BUILD_ONCE_REPO}/tree/main/packages/governance`),
   makePkg('@build-once-spa/runtime-base-path', '0.1.0',
