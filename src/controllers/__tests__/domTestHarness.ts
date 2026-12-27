@@ -157,10 +157,26 @@ export function installFakeBrowserGlobals(href = 'https://bradleyawodu.com/'): {
     setItem: (k: string, v: string) => void store.set(k, v),
     removeItem: (k: string) => void store.delete(k),
   };
+  const historyState: {
+    state: unknown;
+    pushState: (data: unknown, unused: string, next?: string | URL | null) => void;
+    replaceState: (data: unknown, unused: string, next?: string | URL | null) => void;
+  } = {
+    state: null,
+    pushState: (data: unknown, _unused: string, next?: string | URL | null) => {
+      historyState.state = data;
+      if (next !== undefined && next !== null) url.href = new URL(String(next), url.origin).href;
+    },
+    replaceState: (data: unknown, _unused: string, next?: string | URL | null) => {
+      historyState.state = data;
+      if (next !== undefined && next !== null) url.href = new URL(String(next), url.origin).href;
+    },
+  };
   const win = new EventTarget();
   Object.assign(win, {
     innerWidth: 1280,
     location: url,
+    history: historyState,
     localStorage: fakeStorage,
     sessionStorage: fakeStorage,
     matchMedia: () => ({ matches: false }),
@@ -180,7 +196,7 @@ export function installFakeBrowserGlobals(href = 'https://bradleyawodu.com/'): {
   setGlobal('location', url);
   setGlobal('localStorage', fakeStorage);
   setGlobal('sessionStorage', fakeStorage);
-  setGlobal('history', { state: null, replaceState: (_s: unknown, _t: string, next: string) => { url.href = new URL(next, url.origin).href; } });
+  setGlobal('history', historyState);
   setGlobal('document', { documentElement: docEl, body: rootEl, activeElement: null, querySelectorAll: (s: string) => docEl.querySelectorAll(s), createElement: (t: string) => new FakeElement(t) });
   setGlobal('getComputedStyle', () => ({ display: 'block', visibility: 'visible', overflowX: 'visible', opacity: '1' }));
 

@@ -6,9 +6,10 @@ import { fileURLToPath } from 'node:url';
 
 import {
   PORTFOLIO_PAGES,
-  buildPortfolioHref,
+  createPortfolioRouter,
   getAdjacentPages,
-  resolvePortfolioRoute,
+  resolvePortfolioHref,
+  resolvePortfolioPageId,
 } from '#dist/index.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -31,14 +32,42 @@ interface ProductSpecFile {
 describe('portfolio root router, dist bundle contract & product spec parity', () => {
   it('[SPEC-BIZ-001] resolves routes cleanly across root /, subpaths, and offline file:// hashes', () => {
     assert.equal(PORTFOLIO_PAGES.length, 6);
-    assert.equal(resolvePortfolioRoute('/', '', '/'), 'home');
-    assert.equal(resolvePortfolioRoute('/impact', '', '/'), 'impact');
-    assert.equal(resolvePortfolioRoute('/previews/pr-42/systems', '', '/previews/pr-42'), 'systems');
-    assert.equal(resolvePortfolioRoute('/opt/site/index.html', '#/packages', ''), 'packages');
-    assert.equal(resolvePortfolioRoute('/unknown-page', '', '/'), 'home');
-    assert.equal(buildPortfolioHref('impact', '/previews/pr-42', false), '/previews/pr-42/impact');
-    assert.equal(buildPortfolioHref('skills', '', true), '#/skills');
-    assert.equal(buildPortfolioHref('home', '', true), '#/');
+
+    const rootRouter = createPortfolioRouter({
+      runtimeGlobal: { location: { protocol: 'https:', pathname: '/' } },
+    });
+    assert.equal(resolvePortfolioPageId(rootRouter.resolveCurrent()), 'home');
+
+    const impactRouter = createPortfolioRouter({
+      runtimeGlobal: { location: { protocol: 'https:', pathname: '/impact' } },
+    });
+    assert.equal(resolvePortfolioPageId(impactRouter.resolveCurrent()), 'impact');
+
+    const subpathRouter = createPortfolioRouter({
+      runtimeGlobal: { location: { protocol: 'https:', pathname: '/previews/pr-42/systems' } },
+    });
+    assert.equal(subpathRouter.basePath, '/previews/pr-42');
+    assert.equal(resolvePortfolioPageId(subpathRouter.resolveCurrent()), 'systems');
+    assert.equal(subpathRouter.resolveHref('/impact'), '/previews/pr-42/impact');
+
+    const fileRouter = createPortfolioRouter({
+      runtimeGlobal: {
+        location: { protocol: 'file:', pathname: '/opt/site/index.html', hash: '#/packages' },
+      },
+    });
+    assert.equal(fileRouter.historyMode, 'hash');
+    assert.equal(resolvePortfolioPageId(fileRouter.resolveCurrent()), 'packages');
+    assert.equal(fileRouter.resolveHref('/skills'), '#/skills');
+    assert.equal(fileRouter.resolveHref('/'), '#/');
+
+    const unknownRouter = createPortfolioRouter({
+      runtimeGlobal: { location: { protocol: 'https:', pathname: '/unknown-page' } },
+    });
+    assert.equal(resolvePortfolioPageId(unknownRouter.resolveCurrent()), 'home');
+
+    assert.equal(resolvePortfolioHref('impact', '/previews/pr-42', false), '/previews/pr-42/impact');
+    assert.equal(resolvePortfolioHref('skills', '', true), '#/skills');
+    assert.equal(resolvePortfolioHref('home', '', true), '#/');
 
     const first = getAdjacentPages('home');
     assert.equal(first.prev, null);

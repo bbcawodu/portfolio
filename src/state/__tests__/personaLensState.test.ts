@@ -13,6 +13,7 @@ describe('portfolio personaLensState URL & storage precedence', () => {
 
       persistPersonaLens('engineer');
       assert.match(window.location.href, /\?lens=engineer/);
+      assert.doesNotMatch(window.location.href, /persona=/);
       assert.equal(resolveInitialPersonaLens('?lens=unknown'), 'engineer');
 
       persistPersonaLens('default');
@@ -21,6 +22,26 @@ describe('portfolio personaLensState URL & storage precedence', () => {
       assert.equal(resolveInitialPersonaLens('?lens=cto'), 'executive');
       assert.equal(resolveInitialPersonaLens('?persona=founder-ceo'), 'founder');
       assert.equal(resolveInitialPersonaLens('?lens=nonexistent'), 'default');
+    } finally {
+      restore();
+    }
+  });
+
+  it('synchronizes ?lens through the shared query helper while preserving other params, hash, and history state', () => {
+    const { restore } = installFakeBrowserGlobals(
+      'https://bradleyawodu.com/systems?layout=auto&persona=cto&lens=founder#contact',
+    );
+    try {
+      history.state = { pageId: 'systems' };
+      persistPersonaLens('researcher');
+      assert.equal(window.location.search, '?layout=auto&lens=researcher');
+      assert.equal(window.location.hash, '#contact');
+      assert.deepEqual(history.state, { pageId: 'systems' });
+
+      persistPersonaLens('default');
+      assert.equal(window.location.search, '?layout=auto');
+      assert.equal(resolveInitialPersonaLens('?lens=cto&persona=founder'), 'executive');
+      assert.equal(resolveInitialPersonaLens('?persona=founder-ceo'), 'founder');
     } finally {
       restore();
     }

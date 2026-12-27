@@ -44,6 +44,7 @@
     "verify:ci": "npm run check:parallel && npm run build:ci && npm run test:ci"
   },
   "dependencies": {
+    "@build-once-spa/client-router": "^0.1.0",
     "@build-once-spa/runtime-base-path": "^0.1.2",
     "@openwebclient/ui-kit": "^0.1.18"
   },

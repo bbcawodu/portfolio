@@ -5,7 +5,7 @@ import {
   ROLE_PERSPECTIVES,
   type PersonaLensId,
 } from '../data/index.ts';
-import { buildPortfolioHref, PORTFOLIO_PAGES } from '../router/index.ts';
+import { PORTFOLIO_PAGES, resolvePortfolioHref } from '../router/index.ts';
 import { readPortfolioEcosystemStats } from '../selectors/index.ts';
 import { persistPersonaLens, resolveInitialPersonaLens } from '../state/personaLensState.ts';
 import { renderHeroImpactMetricRowHtml } from '../views/renderHomePage.ts';
@@ -32,7 +32,7 @@ export function applyPersonaLensToDom(
     const targetPage = PORTFOLIO_PAGES.find((p) => p.id === config.primaryCta.pageId)?.id ?? 'home';
     ctaEl.textContent = config.primaryCta.label;
     ctaEl.setAttribute('data-route-id', targetPage);
-    ctaEl.setAttribute('href', buildPortfolioHref(targetPage, basePath, isFile));
+    ctaEl.setAttribute('href', resolvePortfolioHref(targetPage, basePath, isFile));
   }
 
   const panelLeftEl = rootEl.querySelector<HTMLElement>('#hero-panel-left');

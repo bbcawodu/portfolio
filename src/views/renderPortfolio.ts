@@ -1,8 +1,8 @@
 import { escapeHtml } from '@openwebclient/ui-kit/dom-utils';
 import {
-  buildPortfolioHref,
   getAdjacentPages,
   PORTFOLIO_PAGES,
+  resolvePortfolioHref,
   type PortfolioPageId,
   type PortfolioPageMeta,
 } from '../router/index.ts';
@@ -42,7 +42,7 @@ export function renderPortfolioHtml(
 ): string {
   const nav = getAdjacentPages(activePageId);
   const totalPackages = readTotalPublishedPackages();
-  const href = (id: PortfolioPageId) => escapeHtml(buildPortfolioHref(id, basePath, isFileProtocol));
+  const href = (id: PortfolioPageId) => escapeHtml(resolvePortfolioHref(id, basePath, isFileProtocol));
   const styleBlock = includeInlineStyle ? `<style>${PORTFOLIO_ALL_STYLES}</style>` : '';
 
   return `
