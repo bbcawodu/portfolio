@@ -1,4 +1,4 @@
-import type { AwsJwksProbeResult } from '../services/index.ts';
+import type { AwsJwksProbeResult } from '../../services/index.ts';
 
 /** Binds the 1-click Live AWS KMS JWKS verification button on `/systems` (zero raw fetch in views). */
 export function bindAwsJwksProbe(

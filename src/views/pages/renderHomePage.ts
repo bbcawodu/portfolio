@@ -12,17 +12,17 @@ import {
   STRUCTURAL_IMPACT_HIGHLIGHTS,
   TOTAL_PUBLISHED_PACKAGES,
   type HeroImpactMetricRow,
-} from '../data/index.ts';
-import { buildPortfolioHref, type PortfolioPageId } from '../router.ts';
+} from '../../data/index.ts';
+import { buildPortfolioHref, type PortfolioPageId } from '../../router.ts';
 import {
-  selectEcosystemStats,
+  readPortfolioEcosystemState,
+  readPortfolioEcosystemStats,
   selectPackageVersion,
   selectReleaseProvenanceLabel,
   selectTotalPublishedPackages,
   type EcosystemStatsSummary,
-} from '../selectors/index.ts';
-import { portfolioEcosystemStore } from '../services/ecosystemStore.ts';
-import { renderGuidedTourHtml } from './renderGuidedTour.ts';
+} from '../../selectors/index.ts';
+import { renderGuidedTourHtml } from '../tour/renderGuidedTour.ts';
 
 function npmLink(name: string, label = name): string {
   return `<a href="${escapeHtml(npmPackageUrl(name))}" target="_blank" rel="noopener">${escapeHtml(label)}</a>`;
@@ -34,7 +34,7 @@ function npmVersionLink(name: string, prefix: string, version: string): string {
 
 /** Renders the progressive-disclosure build provenance footer drawer. */
 export function renderBuildProvenanceDrawer(basePath: string): string {
-  const ecoState = portfolioEcosystemStore.getState();
+  const ecoState = readPortfolioEcosystemState();
   const uiKitVer = selectPackageVersion(ecoState, '@openwebclient/ui-kit');
   const govVer = selectPackageVersion(ecoState, '@build-once-spa/governance');
   const deployVer = selectPackageVersion(ecoState, '@build-once-spa/deploy-cli');
@@ -90,8 +90,8 @@ export function renderHeroImpactMetricRowHtml(
 export function renderHomePage(basePath: string, isFile: boolean): string {
   const href = (id: PortfolioPageId) => escapeHtml(buildPortfolioHref(id, basePath, isFile));
   const briefPdfUrl = escapeHtml(resolveStaticAssetUrl('bradley-awodu-principal-brief.pdf', { basePath }));
-  const ecoState = portfolioEcosystemStore.getState();
-  const ecoStats = selectEcosystemStats(ecoState);
+  const ecoState = readPortfolioEcosystemState();
+  const ecoStats = readPortfolioEcosystemStats();
   const totalPackages = selectTotalPublishedPackages(ecoState);
 
   return `

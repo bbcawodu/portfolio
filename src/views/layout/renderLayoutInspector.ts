@@ -1,6 +1,6 @@
 import { escapeHtml } from '@openwebclient/ui-kit/dom-utils';
-import { PORTFOLIO_ICONS } from './icons.ts';
-import { LAYOUT_DEVICE_PRESETS, SCALE_BREAKPOINT_TICKS } from './layoutPresetsData.ts';
+import { LAYOUT_DEVICE_PRESETS, SCALE_BREAKPOINT_TICKS } from '../../data/index.ts';
+import { PORTFOLIO_ICONS } from '../shared/icons.ts';
 
 /** Renders the progressive-disclosure Shift+D / Inspect Layout 4-control dogfooding drawer. */
 export function renderLayoutInspectorHtml(): string {

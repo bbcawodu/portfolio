@@ -10,10 +10,10 @@ import {
 import { portfolioEcosystemStore, type EcosystemStore } from './services/ecosystemStore.ts';
 import { fetchVersionManifest, probeAwsJwksEndpoint } from './services/index.ts';
 import { PORTFOLIO_ALL_STYLES } from './styles/index.ts';
+import { detectDeviceContext } from './platform/index.ts';
 import {
   bindContainerDisplayMatrix,
   bindPortfolioInteractions,
-  detectDeviceContext,
   renderPortfolioHtml,
   type DisplayMatrixController,
 } from './views/index.ts';

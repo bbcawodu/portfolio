@@ -3,6 +3,7 @@
  * Verifies version.json SHA freshness, zero console/page/404 errors, and element-level SVG + HTML box containment.
  */
 import fs from 'node:fs';
+import { PORTFOLIO_UPSTREAM_DEFAULTS } from '../src/config/index.ts';
 
 import { launchChromeWithRetry, removeProfileDir } from './chromeStartup.ts';
 import { LIVE_BOX_AUDIT_EXPR } from './liveOriginBoxAuditExpr.ts';
@@ -36,7 +37,7 @@ function numericArg(flag: string, fallback: number, min: number): number {
   return Number.isFinite(parsed) && parsed >= min ? Math.floor(parsed) : fallback;
 }
 
-const TARGET_URL = argValue('--url', 'https://bbcawodu-portfolio.web.app/').replace(/\/?$/, '/');
+const TARGET_URL = argValue('--url', PORTFOLIO_UPSTREAM_DEFAULTS.canonicalSiteUrl).replace(/\/?$/, '/');
 const EXPECTED_SHA = argValue('--expected-sha', '');
 const RETRIES = Number(argValue('--retry-attempts', '12'));
 const RETRY_DELAY_MS = Number(argValue('--retry-delay-ms', '5000'));

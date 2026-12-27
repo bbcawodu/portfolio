@@ -1,10 +1,9 @@
 import {
   ACTIVE_RFC_COUNT,
-  BUILD_ONCE_PACKAGE_COUNT,
   EXECUTABLE_RFC_RULE_COUNT,
   OPENCLIENT_CUSTOM_ELEMENT_COUNT,
-  OPENCLIENT_PACKAGE_COUNT,
-} from '../data/index.ts';
+} from './ecosystemStats.ts';
+import { BUILD_ONCE_PACKAGE_COUNT, OPENCLIENT_PACKAGE_COUNT } from './packagesData.ts';
 
 /** Single stacked architecture stage used by both responsive HTML cards and SVG boxes. */
 export interface ArchitectureDiagramStage {

@@ -1,21 +1,24 @@
 import { bindGlossaryTooltips } from '@openwebclient/ui-kit/glossary';
-import { PORTFOLIO_GLOSSARY_DICTIONARY, ROLE_PERSPECTIVES } from '../data/index.ts';
-import { parsePersonaLens } from '../data/personaHeroData.ts';
-import type { PortfolioPageId } from '../router.ts';
-import { selectReleaseManifestLoaded } from '../selectors/index.ts';
+import { PORTFOLIO_GLOSSARY_DICTIONARY, ROLE_PERSPECTIVES } from '../../data/index.ts';
+import { parsePersonaLens } from '../../data/personaHeroData.ts';
+import type { PortfolioPageId } from '../../router.ts';
+import {
+  readPortfolioEcosystemState,
+  readReleaseManifestLoaded,
+} from '../../selectors/index.ts';
 import {
   fetchLiveEcosystemSnapshot,
   portfolioEcosystemStore,
   type AwsJwksProbeResult,
   type PortfolioVersionManifest,
-} from '../services/index.ts';
+} from '../../services/index.ts';
+import type { DisplayMatrixController } from '../layout/bindDisplayMatrix.ts';
+import { bindLayoutInspector } from '../layout/bindLayoutInspector.ts';
+import { PORTFOLIO_ICONS } from '../shared/icons.ts';
+import { bindGuidedTour } from '../tour/bindGuidedTour.ts';
 import { bindAwsJwksProbe } from './bindAwsJwksProbe.ts';
-import type { DisplayMatrixController } from './bindDisplayMatrix.ts';
-import { bindGuidedTour } from './bindGuidedTour.ts';
-import { bindLayoutInspector } from './bindLayoutInspector.ts';
 import { bindDrawerDialog, bindMediaFallbackGuards } from './drawerAndMediaGuards.ts';
 import { applyEcosystemStateToDom } from './ecosystemDomSync.ts';
-import { PORTFOLIO_ICONS } from './icons.ts';
 import { bindRovingNav, bindRovingTablist } from './keyboardNavigation.ts';
 import { applyPersonaLensToDom, bindHeroPersonaLens, persistPersonaLens } from './personaLensState.ts';
 import { bindRevealObserver, revealAllElements, toggleThemeWithTransition } from './themeAndReveal.ts';
@@ -162,7 +165,7 @@ export function bindPortfolioInteractions(
   teardowns.push(bindMediaFallbackGuards(rootEl));
   bindAwsJwksProbe(rootEl, verifyAwsJwks);
 
-  if (!selectReleaseManifestLoaded(portfolioEcosystemStore.getState())) {
+  if (!readReleaseManifestLoaded()) {
     void loadVersion().then((data) => {
       if (disposed) return;
 
@@ -170,7 +173,7 @@ export function bindPortfolioInteractions(
     });
   }
 
-  applyEcosystemStateToDom(rootEl, portfolioEcosystemStore.getState());
+  applyEcosystemStateToDom(rootEl, readPortfolioEcosystemState());
   teardowns.push(
     portfolioEcosystemStore.subscribe((state) => {
       if (!disposed) applyEcosystemStateToDom(rootEl, state);

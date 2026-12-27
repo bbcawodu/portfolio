@@ -3,13 +3,13 @@ import {
   parsePersonaLens,
   PERSONA_HERO_LENSES,
   type PersonaLensId,
-} from '../data/personaHeroData.ts';
-import { ROLE_PERSPECTIVES } from '../data/perspectivesData.ts';
-import { buildPortfolioHref, type PortfolioPageId } from '../router.ts';
-import { selectEcosystemStats } from '../selectors/index.ts';
-import { portfolioEcosystemStore } from '../services/ecosystemStore.ts';
+} from '../../data/personaHeroData.ts';
+import { ROLE_PERSPECTIVES } from '../../data/perspectivesData.ts';
+import { readStorageItem, removeStorageItem, writeStorageItem } from '../../platform/index.ts';
+import { buildPortfolioHref, type PortfolioPageId } from '../../router.ts';
+import { readPortfolioEcosystemStats } from '../../selectors/index.ts';
+import { renderHeroImpactMetricRowHtml } from '../pages/renderHomePage.ts';
 import { bindRovingTablist } from './keyboardNavigation.ts';
-import { renderHeroImpactMetricRowHtml } from './renderHomePage.ts';
 
 const STORAGE_KEY = 'ba-portfolio-lens';
 
@@ -23,27 +23,17 @@ export function resolveInitialPersonaLens(search?: string): PersonaLensId {
     if (fromQuery) return fromQuery;
   }
 
-  try {
-    const saved = typeof localStorage !== 'undefined' ? localStorage.getItem(STORAGE_KEY) : null;
-    const fromStorage = parsePersonaLens(saved);
-    if (fromStorage) return fromStorage;
-  } catch {
-    // Storage unavailable in restricted/private contexts
-  }
+  const saved = readStorageItem('local', STORAGE_KEY);
+  const fromStorage = parsePersonaLens(saved);
+  if (fromStorage) return fromStorage;
 
   return 'default';
 }
 
 /** Persists the active persona lens to `localStorage` and synchronizes `?lens=` cleanly in the address bar. */
 export function persistPersonaLens(lens: PersonaLensId): void {
-  try {
-    if (typeof localStorage !== 'undefined') {
-      if (lens === 'default') localStorage.removeItem(STORAGE_KEY);
-      else localStorage.setItem(STORAGE_KEY, lens);
-    }
-  } catch {
-    // Storage unavailable
-  }
+  if (lens === 'default') removeStorageItem('local', STORAGE_KEY);
+  else writeStorageItem('local', STORAGE_KEY, lens);
 
   if (typeof window === 'undefined' || typeof history === 'undefined' || typeof history.replaceState !== 'function') {
     return;
@@ -89,7 +79,7 @@ export function applyPersonaLensToDom(
   if (panelRightEl) panelRightEl.textContent = config.panelRight;
 
   if (metricsHost) {
-    const ecoStats = selectEcosystemStats(portfolioEcosystemStore.getState());
+    const ecoStats = readPortfolioEcosystemStats();
     metricsHost.innerHTML = config.metrics
       .map((item) => renderHeroImpactMetricRowHtml(item, ecoStats))
       .join('');

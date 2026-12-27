@@ -5,9 +5,8 @@ import {
   LATEST_RFC_MANIFEST_VERSION,
   ROLE_PERSPECTIVES,
   TOTAL_PUBLISHED_PACKAGES,
-} from '../data/index.ts';
-import { selectEcosystemStats, type EcosystemStatsSummary } from '../selectors/index.ts';
-import { portfolioEcosystemStore } from '../services/ecosystemStore.ts';
+} from '../../data/index.ts';
+import { readPortfolioEcosystemStats, type EcosystemStatsSummary } from '../../selectors/index.ts';
 
 function formatLivePerspectiveHtml(
   raw: string,
@@ -51,7 +50,7 @@ function formatLivePerspectiveHtml(
 /** Renders a collapsed-by-default top-of-page 6-Role Stakeholder Deep Dive disclosure with WAI-ARIA roving tabs. */
 export function renderRolePerspectivesHtml(): string {
   const initialEntry = ROLE_PERSPECTIVES[0]!;
-  const ecoStats = selectEcosystemStats(portfolioEcosystemStore.getState());
+  const ecoStats = readPortfolioEcosystemStats();
 
   const tabsHtml = ROLE_PERSPECTIVES.map((entry, idx) => {
     const active = idx === 0;

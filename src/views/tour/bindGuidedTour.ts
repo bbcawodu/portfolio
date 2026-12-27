@@ -1,4 +1,5 @@
-import type { PortfolioPageId } from '../router.ts';
+import { readStorageItem, writeStorageItem } from '../../platform/index.ts';
+import type { PortfolioPageId } from '../../router.ts';
 import { GUIDED_TOUR_STEPS, type GuidedTourStepId } from './renderGuidedTour.ts';
 
 const STORAGE_DONE_KEY = 'portfolio.guidedTour.done.v1';
@@ -8,21 +9,11 @@ const memoryCompleted = new Set<GuidedTourStepId>();
 let memoryDismissed = false;
 
 function readStorage(key: string): string | null {
-  try {
-    return typeof sessionStorage !== 'undefined' ? sessionStorage.getItem(key) : null;
-  } catch {
-    return null;
-  }
+  return readStorageItem('session', key);
 }
 
 function writeStorage(key: string, value: string): boolean {
-  try {
-    if (typeof sessionStorage === 'undefined') return false;
-    sessionStorage.setItem(key, value);
-    return true;
-  } catch {
-    return false;
-  }
+  return writeStorageItem('session', key, value);
 }
 
 function loadCompletedSteps(): Set<GuidedTourStepId> {

@@ -1,3 +1,5 @@
+import { PORTFOLIO_UPSTREAM_DEFAULTS } from '../config/index.ts';
+
 /** npm search API payload slice returned by `registry.npmjs.org/-/v1/search`. */
 export interface NpmSearchResponse {
   readonly objects?: ReadonlyArray<{
@@ -22,8 +24,8 @@ export interface LiveDiscoveredPackage {
   readonly githubUrl: string;
 }
 
-const BUILD_ONCE_REPO = 'https://github.com/build-once-spa/Build-Once-SPA-Platform';
-const OPENCLIENT_REPO = 'https://github.com/openwebclient/openwebclient';
+const BUILD_ONCE_REPO = PORTFOLIO_UPSTREAM_DEFAULTS.buildOnceRepoUrl;
+const OPENCLIENT_REPO = PORTFOLIO_UPSTREAM_DEFAULTS.openClientRepoUrl;
 
 function isTrackedScopePackage(name: string): boolean {
   return (

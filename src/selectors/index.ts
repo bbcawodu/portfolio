@@ -1,4 +1,8 @@
 export {
+  readPortfolioEcosystemState,
+  readPortfolioEcosystemStats,
+  readReleaseManifestLoaded,
+  readTotalPublishedPackages,
   selectEcosystemStats,
   selectLatestManifestVersion,
   selectPackageVersion,
