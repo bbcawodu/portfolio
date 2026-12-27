@@ -6,7 +6,7 @@ import {
   OPENCLIENT_PACKAGES,
   TOTAL_PUBLISHED_PACKAGES,
 } from '../data/packagesData.ts';
-import type { LiveEcosystemSnapshot } from './liveEcosystemClient.ts';
+import type { LiveDiscoveredPackage, LiveEcosystemSnapshot } from './liveEcosystemClient.ts';
 import type { PortfolioVersionManifest } from './versionClient.ts';
 
 /** Single-source reactive runtime state for upstream RFC metrics, package versions, and release provenance. */
@@ -20,6 +20,7 @@ export interface EcosystemState {
   readonly openclientPackageCount: number;
   readonly totalPublishedPackages: number;
   readonly packageVersions: Readonly<Record<string, string>>;
+  readonly discoveredPackages: ReadonlyArray<LiveDiscoveredPackage>;
   readonly isLiveHydrated: boolean;
   readonly releaseManifest: PortfolioVersionManifest | null;
   readonly releaseManifestLoaded: boolean;
@@ -58,6 +59,7 @@ export function createInitialEcosystemState(): EcosystemState {
     openclientPackageCount: OPENCLIENT_PACKAGE_COUNT,
     totalPublishedPackages: TOTAL_PUBLISHED_PACKAGES,
     packageVersions: buildInitialPackageVersions(),
+    discoveredPackages: Object.freeze([]),
     isLiveHydrated: false,
     releaseManifest: null,
     releaseManifestLoaded: false,
@@ -78,19 +80,47 @@ export function createEcosystemStore(
   return {
     getState: () => currentState,
     hydrate: (snapshot: LiveEcosystemSnapshot): EcosystemState => {
-      const nextVersions = snapshot.packageVersions
-        ? Object.freeze({ ...currentState.packageVersions, ...snapshot.packageVersions })
-        : currentState.packageVersions;
+      const discoveredVersions = Object.fromEntries(
+        (snapshot.discoveredPackages ?? []).map((pkg) => [pkg.name, pkg.version] as const),
+      );
+      const nextVersions =
+        snapshot.packageVersions || snapshot.discoveredPackages
+          ? Object.freeze({
+              ...currentState.packageVersions,
+              ...discoveredVersions,
+              ...(snapshot.packageVersions ?? {}),
+            })
+          : currentState.packageVersions;
+
+      const nextDiscovered = snapshot.discoveredPackages
+        ? Object.freeze([...snapshot.discoveredPackages])
+        : currentState.discoveredPackages;
+      const nextManifest = snapshot.latestManifestVersion.trim();
 
       currentState = Object.freeze({
         ...currentState,
-        activeRfcCount: snapshot.activeRfcCount,
-        executableRuleCount: snapshot.executableRuleCount,
-        latestManifestVersion: snapshot.latestManifestVersion,
-        buildOncePackageCount: snapshot.buildOncePackageCount ?? currentState.buildOncePackageCount,
-        openclientPackageCount: snapshot.openclientPackageCount ?? currentState.openclientPackageCount,
-        totalPublishedPackages: snapshot.totalPublishedPackages ?? currentState.totalPublishedPackages,
+        activeRfcCount:
+          snapshot.activeRfcCount > 0 ? snapshot.activeRfcCount : currentState.activeRfcCount,
+        executableRuleCount:
+          snapshot.executableRuleCount > 0
+            ? snapshot.executableRuleCount
+            : currentState.executableRuleCount,
+        latestManifestVersion:
+          nextManifest.length > 0 ? nextManifest : currentState.latestManifestVersion,
+        buildOncePackageCount: Math.max(
+          currentState.buildOncePackageCount,
+          snapshot.buildOncePackageCount ?? 0,
+        ),
+        openclientPackageCount: Math.max(
+          currentState.openclientPackageCount,
+          snapshot.openclientPackageCount ?? 0,
+        ),
+        totalPublishedPackages: Math.max(
+          currentState.totalPublishedPackages,
+          snapshot.totalPublishedPackages ?? 0,
+        ),
         packageVersions: nextVersions,
+        discoveredPackages: nextDiscovered,
         isLiveHydrated: true,
       });
       notify();

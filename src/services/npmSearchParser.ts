@@ -1,0 +1,111 @@
+/** npm search API payload slice returned by `registry.npmjs.org/-/v1/search`. */
+export interface NpmSearchResponse {
+  readonly objects?: ReadonlyArray<{
+    readonly package?: {
+      readonly name?: string;
+      readonly version?: string;
+      readonly description?: string;
+      readonly links?: {
+        readonly npm?: string;
+        readonly repository?: string;
+      };
+    };
+  }>;
+}
+
+/** Package record extracted from live npm search results for dynamic store discovery. */
+export interface LiveDiscoveredPackage {
+  readonly name: string;
+  readonly version: string;
+  readonly description: string;
+  readonly npmUrl: string;
+  readonly githubUrl: string;
+}
+
+const BUILD_ONCE_REPO = 'https://github.com/build-once-spa/Build-Once-SPA-Platform';
+const OPENCLIENT_REPO = 'https://github.com/openwebclient/openwebclient';
+
+function isTrackedScopePackage(name: string): boolean {
+  return (
+    name.startsWith('@build-once-spa/') ||
+    name.startsWith('@openwebclient/') ||
+    name === 'shared-browser-client-components'
+  );
+}
+
+function resolveRepositoryUrl(name: string, repoLink?: string): string {
+  if (typeof repoLink === 'string' && repoLink.startsWith('https://github.com/')) {
+    return repoLink;
+  }
+
+  return name.startsWith('@build-once-spa/') ? BUILD_ONCE_REPO : OPENCLIENT_REPO;
+}
+
+/** Collects a frozen `name -> version` map from `@build-once-spa` and `@openwebclient` npm search payloads. */
+export function collectPackageVersions(
+  bosSearch: NpmSearchResponse | null,
+  owcSearch: NpmSearchResponse | null,
+): Readonly<Record<string, string>> | undefined {
+  const versions: Record<string, string> = {};
+
+  for (const response of [bosSearch, owcSearch]) {
+    for (const entry of response?.objects ?? []) {
+      const name = entry.package?.name;
+      const version = entry.package?.version;
+      if (
+        typeof name === 'string' &&
+        isTrackedScopePackage(name) &&
+        typeof version === 'string' &&
+        version.length > 0
+      ) {
+        versions[name] = version;
+      }
+    }
+  }
+
+  return Object.keys(versions).length > 0 ? Object.freeze(versions) : undefined;
+}
+
+/** Collects normalized package metadata records from existing npm search payloads (`0` extra requests). */
+export function collectDiscoveredPackages(
+  bosSearch: NpmSearchResponse | null,
+  owcSearch: NpmSearchResponse | null,
+): ReadonlyArray<LiveDiscoveredPackage> | undefined {
+  const seen = new Map<string, LiveDiscoveredPackage>();
+
+  for (const response of [bosSearch, owcSearch]) {
+    for (const entry of response?.objects ?? []) {
+      const pkg = entry.package;
+      const name = pkg?.name;
+      const version = pkg?.version;
+
+      if (
+        typeof name !== 'string' ||
+        !isTrackedScopePackage(name) ||
+        typeof version !== 'string' ||
+        version.length === 0 ||
+        seen.has(name)
+      ) {
+        continue;
+      }
+
+      const npmUrl =
+        typeof pkg?.links?.npm === 'string' && pkg.links.npm.startsWith('https://')
+          ? pkg.links.npm
+          : `https://www.npmjs.com/package/${name}`;
+
+      seen.set(
+        name,
+        Object.freeze({
+          name,
+          version,
+          description: typeof pkg?.description === 'string' ? pkg.description : '',
+          npmUrl,
+          githubUrl: resolveRepositoryUrl(name, pkg?.links?.repository),
+        }),
+      );
+    }
+  }
+
+  return seen.size > 0 ? Object.freeze([...seen.values()]) : undefined;
+}
