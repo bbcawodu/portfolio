@@ -22,6 +22,7 @@ export default defineGovernanceConfig({
       'dist-lib/api/**/*.js',
       'dist-lib/components/**/*.js',
       'dist-lib/config/**/*.js',
+      'dist-lib/controllers/**/*.js',
       'dist-lib/data/**/*.js',
       'dist-lib/platform/**/*.js',
       'dist-lib/router/**/*.js',
@@ -34,6 +35,10 @@ export default defineGovernanceConfig({
       'scripts/live-origin/externalMetadataRetry.ts',
       'scripts/live-origin/liveOriginNetworkTracker.ts',
       'scripts/live-origin/liveOriginResponsePolicy.ts',
+      'scripts/live-origin/verifyLiveOriginEnv.ts',
+      'scripts/live-origin/verifyLiveOriginParsers.ts',
+      'scripts/upstreamHttp.ts',
+      'scripts/upstreamEcosystemSources.ts',
     ],
     excludes: ['**/__tests__/**'],
     tests: [
