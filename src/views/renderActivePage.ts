@@ -3,10 +3,11 @@ import { escapeHtml } from '@openwebclient/ui-kit/dom-utils';
 import {
   PORTFOLIO_SYSTEMS,
   STREAMING_CAREER_DELIVERABLES,
-  TOTAL_PUBLISHED_PACKAGES,
   type ProjectCategory,
 } from '../data/index.ts';
 import type { PortfolioPageId } from '../router.ts';
+import { selectTotalPublishedPackages } from '../selectors/index.ts';
+import { portfolioEcosystemStore } from '../services/ecosystemStore.ts';
 import {
   renderEcosystemTopologyDiagramHtml,
   renderStreamingUnificationDiagramHtml,
@@ -64,9 +65,9 @@ export function renderActivePageBody(
         <div class="section-kicker">Selected Open-Source Systems &amp; Live Production Demos</div>
         <h1>Architecture you can run right now.</h1>
         <p class="section-intro">Every system below is MIT open source, governed by executable RFCs, and verified with unit, wire-protocol, IaC policy, and headless Chromium suites. Authored in maximum-strict TypeScript; configurably governs repositories across a continuous [0, 1] typing topology from dynamic/legacy to maximum-strict across Web, Python, C#/ASP.NET, and C++.</p>
+        ${renderExecutiveWalkthroughHtml(basePath)}
         ${renderGuidedTourHtml('systems')}
         ${renderEcosystemTopologyDiagramHtml()}
-        ${renderExecutiveWalkthroughHtml(basePath)}
         <div class="filter-bar systems-filter-bar" role="tablist" aria-label="Filter systems by domain">
           <button type="button" role="tab" tabindex="0" aria-selected="true" class="filter-btn active" data-filter="all">All (${countSystemsInCategory('all')})</button>
           <button type="button" role="tab" tabindex="-1" aria-selected="false" class="filter-btn" data-filter="streaming">Streaming &amp; TV (${countSystemsInCategory('streaming')})</button>
@@ -94,10 +95,12 @@ export function renderActivePageBody(
   }
 
   if (pageId === 'packages') {
+    const totalPackages = selectTotalPublishedPackages(portfolioEcosystemStore.getState());
+
     return `<section id="packages" class="section alt">
       <div class="wrap">
         <div class="section-kicker">Live on npmjs.org &amp; GitHub · Topological Multi-Package Architecture</div>
-        <h1>All ${TOTAL_PUBLISHED_PACKAGES} Published npm Packages.</h1>
+        <h1>All <span data-live-stat="npm-total">${totalPackages}</span> Published npm Packages.</h1>
         <p class="section-intro">Every package lists the exact problem it solves plus direct links to its GitHub source directory and live npmjs.com release.</p>
         ${renderPublishedPackagesHtml()}
       </div>

@@ -1,21 +1,16 @@
 import { resolveStaticAssetUrl } from '@build-once-spa/runtime-base-path';
 import { escapeHtml } from '@openwebclient/ui-kit/dom-utils';
 import {
-  ACTIVE_RFC_COUNT,
-  BUILD_ONCE_PACKAGE_COUNT,
-  BUILD_ONCE_PACKAGES,
   BUILD_ONCE_ROI_ROWS,
-  EXECUTABLE_RFC_RULE_COUNT,
-  LATEST_RFC_MANIFEST_VERSION,
-  OPENCLIENT_CUSTOM_ELEMENT_COUNT,
-  OPENCLIENT_PACKAGE_COUNT,
-  OPENCLIENT_PACKAGES,
   PORTFOLIO_SYSTEMS,
-  POST_MORTEM_COUNT,
-  SELF_TOOLING_STACK,
-  TOTAL_PUBLISHED_PACKAGES,
   type PublishedNpmPackage,
 } from '../data/index.ts';
+import {
+  selectEcosystemStats,
+  selectPublishedPackages,
+  selectSelfToolingStack,
+} from '../selectors/index.ts';
+import { portfolioEcosystemStore } from '../services/ecosystemStore.ts';
 import { PORTFOLIO_ICONS } from './icons.ts';
 
 /** Renders a 1-click live JWKS verification banner for the deployed Zero-Trust Security Plane. */
@@ -63,16 +58,24 @@ export function renderSystemsCardsHtml(basePath = '/'): string {
   }).join('');
 }
 
+function formatPackageNameHtml(name: string): string {
+  return escapeHtml(name).replace('/', '/<wbr>');
+}
+
 /** Renders the clickable self-tooling stack cards and Build-Once before/after ROI grid. */
 export function renderToolingAndRoiHtml(): string {
-  const stackCards = SELF_TOOLING_STACK.map((t) => {
+  const ecoState = portfolioEcosystemStore.getState();
+  const ecoStats = selectEcosystemStats(ecoState);
+  const toolingStack = selectSelfToolingStack(ecoState);
+
+  const stackCards = toolingStack.map((t) => {
     const npmLink = t.npmUrl
-      ? `<a href="${escapeHtml(t.npmUrl)}" target="_blank" rel="noopener">npm v${escapeHtml(t.version)} ↗</a>`
+      ? `<a href="${escapeHtml(t.npmUrl)}" target="_blank" rel="noopener">npm v<span data-live-pkg-ver="${escapeHtml(t.pkg)}">${escapeHtml(t.version)}</span> ↗</a>`
       : '';
     return `
       <article class="tool-card reveal">
         <span class="sys-tag">${escapeHtml(t.valueLabel)}</span>
-        <div class="tool-pkg">${escapeHtml(t.pkg)}</div>
+        <div class="tool-pkg">${formatPackageNameHtml(t.pkg)}</div>
         <p class="tool-card-role">${escapeHtml(t.role)}</p>
         <div class="pkg-actions">
           <a href="${escapeHtml(t.repoUrl)}" target="_blank" rel="noopener">GitHub Source ↗</a>
@@ -110,15 +113,15 @@ export function renderToolingAndRoiHtml(): string {
     <div class="jwks-bar" aria-label="Verified Ecosystem Dogfooding Telemetry">
       <div class="jwks-copy">
         <span class="sys-tag">Measured Multi-Repo Proof · Dogfooded Across 7 Public Repositories &amp; 9 Live Origins</span>
-        <div class="jwks-title"><span data-live-stat="npm-total">${TOTAL_PUBLISHED_PACKAGES}</span> Acyclic npm Packages · ${OPENCLIENT_CUSTOM_ELEMENT_COUNT} Web Components · <span data-live-stat="rfc-rules">${EXECUTABLE_RFC_RULE_COUNT}</span> Executable Rules (<span data-live-stat="rfc-version">${escapeHtml(LATEST_RFC_MANIFEST_VERSION)}</span>)</div>
-        <div class="jwks-status">Every post-mortem (PM-001–PM-00${POST_MORTEM_COUNT}) ratchets into deterministic RFC-001..00${ACTIVE_RFC_COUNT} CI gates, enforcing 0 circular imports, a $0/mo cloud-agnostic static hosting floor, and a $0.05–$1.50/mo zero-trust serverless security floor.</div>
+        <div class="jwks-title"><span data-live-stat="npm-total">${ecoStats.totalPublishedPackages}</span> Acyclic npm Packages · ${ecoStats.openclientCustomElementCount} Web Components · <span data-live-stat="rfc-rules">${ecoStats.executableRuleCount}</span> Executable Rules (<span data-live-stat="rfc-version">${escapeHtml(ecoStats.latestManifestVersion)}</span>)</div>
+        <div class="jwks-status">Every post-mortem (PM-001–PM-00${ecoStats.postMortemCount}) ratchets into deterministic RFC-001..00${ecoStats.activeRfcCount} CI gates, enforcing 0 circular imports, a $0/mo cloud-agnostic static hosting floor, and a $0.05–$1.50/mo zero-trust serverless security floor.</div>
       </div>
     </div>
   `;
 
   return `
     ${telemetryBanner}
-    <div class="pkg-group-title">Powering This Live Site — Package Value &amp; Source (${SELF_TOOLING_STACK.length} Active Packages)</div>
+    <div class="pkg-group-title">Powering This Live Site — Package Value &amp; Source (${toolingStack.length} Active Packages)</div>
     <div class="tooling-grid">${stackCards}</div>
     <div class="pkg-group-title">Problem → Package → Measured ROI (12-Engineer Team Baseline)</div>
     <div class="roi-grid">${roiRows}</div>
@@ -131,10 +134,10 @@ function renderPackageGrid(packages: ReadonlyArray<PublishedNpmPackage>): string
       (pkg) => `
         <article class="pkg-link-card reveal">
           <div class="pkg-link-head">
-            <span class="pkg-name">${escapeHtml(pkg.name)}</span>
-            <span class="pkg-ver">v${escapeHtml(pkg.version)}</span>
+            <span class="pkg-name">${formatPackageNameHtml(pkg.name)}</span>
+            <span class="pkg-ver">v<span data-live-pkg-ver="${escapeHtml(pkg.name)}">${escapeHtml(pkg.version)}</span></span>
           </div>
-          <span class="pkg-value">${escapeHtml(pkg.valueLabel)}</span>
+          <span class="pkg-value" data-glossary-skip="true">${escapeHtml(pkg.valueLabel)}</span>
           <span class="pkg-desc">${escapeHtml(pkg.summary)}</span>
           <div class="pkg-actions">
             <a href="${escapeHtml(pkg.githubUrl)}" target="_blank" rel="noopener">GitHub Source ↗</a>
@@ -148,10 +151,14 @@ function renderPackageGrid(packages: ReadonlyArray<PublishedNpmPackage>): string
 
 /** Renders all published npm packages as direct clickable npmjs.com links. */
 export function renderPublishedPackagesHtml(): string {
+  const ecoState = portfolioEcosystemStore.getState();
+  const buildOncePkgs = selectPublishedPackages(ecoState, 'build-once');
+  const openclientPkgs = selectPublishedPackages(ecoState, 'openclient');
+
   return `
-    <div class="pkg-group-title">@build-once-spa/* — Multi-Cloud Edge Delivery, IaC &amp; Governance (${BUILD_ONCE_PACKAGE_COUNT} Published Packages)</div>
-    <div class="pkg-grid">${renderPackageGrid(BUILD_ONCE_PACKAGES)}</div>
-    <div class="pkg-group-title">@openwebclient/* — Zero-Framework Living-Room UI &amp; Streaming (${OPENCLIENT_PACKAGE_COUNT} Published Packages)</div>
-    <div class="pkg-grid">${renderPackageGrid(OPENCLIENT_PACKAGES)}</div>
+    <div class="pkg-group-title">@build-once-spa/* — Multi-Cloud Edge Delivery, IaC &amp; Governance (${buildOncePkgs.length} Published Packages)</div>
+    <div class="pkg-grid">${renderPackageGrid(buildOncePkgs)}</div>
+    <div class="pkg-group-title">@openwebclient/* — Zero-Framework Living-Room UI &amp; Streaming (${openclientPkgs.length} Published Packages)</div>
+    <div class="pkg-grid">${renderPackageGrid(openclientPkgs)}</div>
   `;
 }

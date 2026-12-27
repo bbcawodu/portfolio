@@ -1,12 +1,15 @@
 import { escapeHtml } from '@openwebclient/ui-kit/dom-utils';
 import {
-  ACTIVE_RFC_COUNT,
   BUILD_ONCE_PACKAGE_COUNT,
-  EXECUTABLE_RFC_RULE_COUNT,
   OPENCLIENT_CUSTOM_ELEMENT_COUNT,
   OPENCLIENT_PACKAGE_COUNT,
-  TOTAL_PUBLISHED_PACKAGES,
 } from '../data/index.ts';
+import {
+  selectEcosystemStats,
+  selectRfcRuleCount,
+  selectTotalPublishedPackages,
+} from '../selectors/index.ts';
+import { portfolioEcosystemStore } from '../services/ecosystemStore.ts';
 import {
   ECOSYSTEM_TOPOLOGY_STAGES,
   STREAMING_UNIFICATION_STAGES,
@@ -85,6 +88,11 @@ export function renderStreamingUnificationDiagramHtml(): string {
 
 /** Inline SVG and mobile-stacked diagram illustrating the 4-layer acyclic cloud-agnostic & zero-trust ecosystem. */
 export function renderEcosystemTopologyDiagramHtml(): string {
+  const ecoState = portfolioEcosystemStore.getState();
+  const ecoStats = selectEcosystemStats(ecoState);
+  const totalPackages = selectTotalPublishedPackages(ecoState);
+  const rfcRuleCount = selectRfcRuleCount(ecoState);
+
   return `
     <figure class="arch-diagram-card reveal" aria-label="4-Layer Cloud-Agnostic Delivery and Zero-Trust Ecosystem Diagram">
       <div class="arch-diagram-head">
@@ -92,7 +100,7 @@ export function renderEcosystemTopologyDiagramHtml(): string {
           <span class="sys-tag">Live Open-Source Topology · Strict Acyclic DAG (0 Circular Deps)</span>
           <h3>From Executable RFCs to Cloud-Agnostic Edge Delivery &amp; Zero-Trust Security</h3>
         </div>
-        <span class="arch-badge">${TOTAL_PUBLISHED_PACKAGES} npm Packages · ${EXECUTABLE_RFC_RULE_COUNT} RFC Rules</span>
+        <span class="arch-badge"><span data-live-stat="npm-total">${totalPackages}</span> npm Packages · <span data-live-stat="rfc-rules">${rfcRuleCount}</span> RFC Rules</span>
       </div>
       <svg class="arch-svg" width="1060" height="228" viewBox="0 0 1060 228" role="img" aria-label="Diagram showing 4-layer DAG from Engineering RFCs through Build-Once-SPA Platform and OpenClient Web Components to 7 Live Apps and Zero-Trust Security Plane">
         <defs>
@@ -103,7 +111,7 @@ export function renderEcosystemTopologyDiagramHtml(): string {
         <rect x="14" y="30" width="224" height="168" rx="12" fill="#13151e" stroke="rgba(212,168,67,0.45)" />
         <text x="30" y="56" fill="#d4a843" font-size="10" font-family="ui-monospace,monospace" font-weight="700">SPECS · GOVERNANCE</text>
         <text x="30" y="82" fill="#f8fafc" font-size="13" font-weight="700">engineering-rfcs</text>
-        <text x="30" y="108" fill="#94a3b8" font-size="11">• RFC-001..00${ACTIVE_RFC_COUNT} (${EXECUTABLE_RFC_RULE_COUNT} rules)</text>
+        <text x="30" y="108" fill="#94a3b8" font-size="11">• RFC-001..00${ecoStats.activeRfcCount} (<tspan data-live-stat="rfc-rules">${rfcRuleCount}</tspan> rules)</text>
         <text x="30" y="128" fill="#94a3b8" font-size="11">• AI Governance &amp; Stubs</text>
         <text x="30" y="148" fill="#94a3b8" font-size="11">• FM-5 Parity CI Gate</text>
         <text x="30" y="176" fill="#d4a843" font-size="10" font-family="ui-monospace,monospace">Deterministic AST Rules</text>
