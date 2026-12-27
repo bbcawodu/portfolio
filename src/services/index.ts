@@ -7,6 +7,14 @@ export {
   type RawJwksPayload,
 } from './awsJwksClient.ts';
 export {
+  createEcosystemStore,
+  createInitialEcosystemState,
+  portfolioEcosystemStore,
+  type EcosystemState,
+  type EcosystemStore,
+  type EcosystemStoreListener,
+} from './ecosystemStore.ts';
+export {
   fetchLiveEcosystemSnapshot,
   type LiveEcosystemClientOptions,
   type LiveEcosystemSnapshot,

@@ -33,16 +33,25 @@ import {
   TOTAL_PUBLISHED_PACKAGES,
   buildPortfolioHref,
   containerWidthToScale,
+  createEcosystemStore,
   extractJwksKeys,
   fetchLiveEcosystemSnapshot,
   parseLayoutQueryFlags,
   parsePersonaLens,
+  portfolioEcosystemStore,
   probeAwsJwksEndpoint,
   renderPortfolioHtml,
   resolveDisplayLayout,
   resolvePortfolioRoute,
   sampleContinuousScaleSteps,
   scaleToContainerWidth,
+  selectEcosystemStats,
+  selectPackageVersion,
+  selectPublishedPackages,
+  selectReleaseManifestLoaded,
+  selectReleaseProvenanceLabel,
+  selectSelfToolingStack,
+  selectTotalPublishedPackages,
 } from '../dist-lib/index.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -169,8 +178,8 @@ describe('Bradley Awodu Platform-Agnostic Multi-Page Portfolio', () => {
     assert.ok(homeHtml.includes('Page 1 of 6'));
     assert.ok(homeHtml.includes('bradley-awodu-principal-brief.pdf'), 'Overview must expose 1-Page Principal Brief PDF');
     assert.equal(ACTIVE_RFC_COUNT, 7);
-    assert.ok(EXECUTABLE_RFC_RULE_COUNT >= 78, `Expected >= 78 executable RFC rules, got ${EXECUTABLE_RFC_RULE_COUNT}`);
-    assert.equal(LATEST_RFC_MANIFEST_VERSION, 'v2.38');
+    assert.ok(EXECUTABLE_RFC_RULE_COUNT >= 84, `Expected >= 84 executable RFC rules, got ${EXECUTABLE_RFC_RULE_COUNT}`);
+    assert.equal(LATEST_RFC_MANIFEST_VERSION, 'v2.45');
     assert.ok(OPENCLIENT_CUSTOM_ELEMENT_COUNT >= 66, `Expected >= 66 Custom Elements, got ${OPENCLIENT_CUSTOM_ELEMENT_COUNT}`);
     assert.ok(POST_MORTEM_COUNT >= 5, `Expected >= 5 post-mortems, got ${POST_MORTEM_COUNT}`);
     assert.equal(GUIDED_TOUR_STEPS.length, 4);
@@ -377,12 +386,17 @@ describe('Bradley Awodu Platform-Agnostic Multi-Page Portfolio', () => {
       }
       if (url.includes('build-once-spa')) {
         return new Response(
-          JSON.stringify({ objects: [{ package: { name: '@build-once-spa/agentic' } }, { package: { name: '@build-once-spa/governance' } }] }),
+          JSON.stringify({
+            objects: [
+              { package: { name: '@build-once-spa/agentic', version: '0.14.1' } },
+              { package: { name: '@build-once-spa/governance', version: '0.17.0' } },
+            ],
+          }),
           { status: 200 },
         );
       }
       return new Response(
-        JSON.stringify({ objects: [{ package: { name: '@openwebclient/ui-kit' } }] }),
+        JSON.stringify({ objects: [{ package: { name: '@openwebclient/ui-kit', version: '0.1.99' } }] }),
         { status: 200 },
       );
     }) as typeof fetch;
@@ -395,11 +409,92 @@ describe('Bradley Awodu Platform-Agnostic Multi-Page Portfolio', () => {
     assert.equal(first.buildOncePackageCount, 2);
     assert.equal(first.openclientPackageCount, 2);
     assert.equal(first.totalPublishedPackages, 4);
+    assert.equal(first.packageVersions?.['@build-once-spa/governance'], '0.17.0');
+    assert.equal(first.packageVersions?.['@openwebclient/ui-kit'], '0.1.99');
     assert.equal(fetchCalls, 3);
 
     const cached = await fetchLiveEcosystemSnapshot({ fetchFn: fakeFetch, storage: fakeStorage, nowMs: () => 2000 });
     assert.deepEqual(cached, first);
     assert.equal(fetchCalls, 3);
+
+    const fallbackSnap = await fetchLiveEcosystemSnapshot({
+      fetchFn: (async (input: string | URL | Request) => {
+        if (String(input).includes('rfc-manifest.json')) {
+          return new Response(JSON.stringify({ rules: [{ rfc: 'RFC-001' }] }), { status: 200 });
+        }
+        return new Response(JSON.stringify({ objects: [] }), { status: 200 });
+      }) as typeof fetch,
+      storage: null,
+      nowMs: () => 5000,
+    });
+    assert.equal(fallbackSnap?.latestManifestVersion, LATEST_RFC_MANIFEST_VERSION);
+  });
+
+  it('should expose reactive single-source ecosystemStore via selectors and propagate updates into rendered views', () => {
+    const store = createEcosystemStore();
+    assert.equal(selectTotalPublishedPackages(store.getState()), TOTAL_PUBLISHED_PACKAGES);
+    assert.equal(selectReleaseManifestLoaded(store.getState()), false);
+    assert.equal(selectReleaseProvenanceLabel(store.getState()), 'loading version.json...');
+
+    let notifications = 0;
+    const unsubscribe = store.subscribe(() => {
+      notifications += 1;
+    });
+
+    store.hydrate({
+      activeRfcCount: 8,
+      executableRuleCount: 92,
+      latestManifestVersion: 'v2.99',
+      buildOncePackageCount: 10,
+      openclientPackageCount: 16,
+      totalPublishedPackages: 26,
+      packageVersions: {
+        '@build-once-spa/governance': '0.99.0',
+        '@openwebclient/ui-kit': '0.9.0',
+      },
+    });
+    assert.equal(notifications, 1);
+    assert.equal(selectEcosystemStats(store.getState()).isLiveHydrated, true);
+    assert.equal(selectPackageVersion(store.getState(), '@build-once-spa/governance'), '0.99.0');
+    assert.equal(
+      selectPublishedPackages(store.getState(), 'build-once').find((p) => p.name === '@build-once-spa/governance')?.version,
+      '0.99.0',
+    );
+    assert.equal(
+      selectSelfToolingStack(store.getState()).find((t) => t.pkg === '@openwebclient/ui-kit')?.version,
+      '0.9.0',
+    );
+
+    store.setReleaseManifest({ commitSha: 'abcdef1234567890', releaseId: 'sha-abcdef12' });
+    assert.equal(notifications, 2);
+    assert.equal(selectReleaseManifestLoaded(store.getState()), true);
+    assert.equal(selectReleaseProvenanceLabel(store.getState()), 'abcdef12 · sha-abcdef12');
+
+    unsubscribe();
+    store.setReleaseManifest(null);
+    assert.equal(notifications, 2);
+    assert.equal(selectReleaseProvenanceLabel(store.getState()), 'immutable build-once bundle');
+
+    try {
+      portfolioEcosystemStore.hydrate({
+        activeRfcCount: 7,
+        executableRuleCount: 90,
+        latestManifestVersion: 'v2.50',
+        totalPublishedPackages: 25,
+        packageVersions: { '@build-once-spa/governance': '0.88.0' },
+      });
+      portfolioEcosystemStore.setReleaseManifest({ commitSha: 'deadbeef00', releaseId: 'sha-deadbeef' });
+
+      const toolingHtml = renderPortfolioHtml('/', 'tooling');
+      const packagesHtml = renderPortfolioHtml('/', 'packages');
+      assert.ok(toolingHtml.includes('deadbeef · sha-deadbeef'), 'Provenance drawer must render store release label');
+      assert.ok(toolingHtml.includes('data-live-pkg-ver="@build-once-spa/governance">0.88.0</span>'), 'Tooling card must reflect store package version');
+      assert.ok(packagesHtml.includes('All <span data-live-stat="npm-total">25</span> Published npm Packages.'), 'Packages heading must reflect store package total');
+      assert.ok(packagesHtml.includes('<span data-live-stat="npm-total">25</span> Packages'), 'Nav must reflect store package total');
+      assert.ok(packagesHtml.includes('data-live-pkg-ver="@build-once-spa/governance">0.88.0</span>'), 'Packages grid must reflect store package version');
+    } finally {
+      portfolioEcosystemStore.reset();
+    }
   });
 
   it('should fail soft without throwing when upstream manifest persistently returns 503', async () => {

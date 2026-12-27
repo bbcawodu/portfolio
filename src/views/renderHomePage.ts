@@ -1,27 +1,37 @@
 import { resolveStaticAssetUrl } from '@build-once-spa/runtime-base-path';
 import { escapeHtml } from '@openwebclient/ui-kit/dom-utils';
 import {
-  getPublishedPackageVersion,
   npmPackageUrl,
   ORGANIZATIONS_AND_PLATFORMS,
   PERSONA_HERO_LENSES,
   PERSONA_LENS_ORDER,
   PORTFOLIO_FACTS,
   STRUCTURAL_IMPACT_HIGHLIGHTS,
-  TOTAL_PUBLISHED_PACKAGES,
 } from '../data/index.ts';
 import { buildPortfolioHref, type PortfolioPageId } from '../router.ts';
+import {
+  selectPackageVersion,
+  selectReleaseProvenanceLabel,
+  selectTotalPublishedPackages,
+} from '../selectors/index.ts';
+import { portfolioEcosystemStore } from '../services/ecosystemStore.ts';
 import { renderGuidedTourHtml } from './renderGuidedTour.ts';
 
 function npmLink(name: string, label = name): string {
   return `<a href="${escapeHtml(npmPackageUrl(name))}" target="_blank" rel="noopener">${escapeHtml(label)}</a>`;
 }
 
+function npmVersionLink(name: string, prefix: string, version: string): string {
+  return `<a href="${escapeHtml(npmPackageUrl(name))}" target="_blank" rel="noopener">${escapeHtml(prefix)}<span data-live-pkg-ver="${escapeHtml(name)}">${escapeHtml(version)}</span> ↗</a>`;
+}
+
 /** Renders the progressive-disclosure build provenance footer drawer. */
 export function renderBuildProvenanceDrawer(basePath: string): string {
-  const uiKitVer = getPublishedPackageVersion('@openwebclient/ui-kit');
-  const govVer = getPublishedPackageVersion('@build-once-spa/governance');
-  const deployVer = getPublishedPackageVersion('@build-once-spa/deploy-cli');
+  const ecoState = portfolioEcosystemStore.getState();
+  const uiKitVer = selectPackageVersion(ecoState, '@openwebclient/ui-kit');
+  const govVer = selectPackageVersion(ecoState, '@build-once-spa/governance');
+  const deployVer = selectPackageVersion(ecoState, '@build-once-spa/deploy-cli');
+  const releaseLabel = selectReleaseProvenanceLabel(ecoState);
 
   return `
     <details class="provenance-drawer">
@@ -31,9 +41,9 @@ export function renderBuildProvenanceDrawer(basePath: string): string {
       </summary>
       <dl class="runtime-kv">
         <div><dt>Runtime Base Path</dt><dd id="rt-base-path">${escapeHtml(basePath || '/')} (${npmLink('@build-once-spa/runtime-base-path', 'npm ↗')})</dd></div>
-        <div><dt>Release SHA</dt><dd id="rt-sha">loading version.json...</dd></div>
-        <div><dt>UI Engine</dt><dd>${npmLink('@openwebclient/ui-kit', `@openwebclient/ui-kit@${uiKitVer} ↗`)}</dd></div>
-        <div><dt>Governance &amp; Deploy CLI</dt><dd>${npmLink('@build-once-spa/governance', `@build-once-spa/governance@${govVer} ↗`)} · ${npmLink('@build-once-spa/deploy-cli', `deploy-cli@${deployVer} ↗`)}</dd></div>
+        <div><dt>Release SHA</dt><dd id="rt-sha">${escapeHtml(releaseLabel)}</dd></div>
+        <div><dt>UI Engine</dt><dd>${npmVersionLink('@openwebclient/ui-kit', '@openwebclient/ui-kit@', uiKitVer)}</dd></div>
+        <div><dt>Governance &amp; Deploy CLI</dt><dd>${npmVersionLink('@build-once-spa/governance', '@build-once-spa/governance@', govVer)} · ${npmVersionLink('@build-once-spa/deploy-cli', 'deploy-cli@', deployVer)}</dd></div>
       </dl>
     </details>
   `;
@@ -43,6 +53,7 @@ export function renderBuildProvenanceDrawer(basePath: string): string {
 export function renderHomePage(basePath: string, isFile: boolean): string {
   const href = (id: PortfolioPageId) => escapeHtml(buildPortfolioHref(id, basePath, isFile));
   const briefPdfUrl = escapeHtml(resolveStaticAssetUrl('bradley-awodu-principal-brief.pdf', { basePath }));
+  const totalPackages = selectTotalPublishedPackages(portfolioEcosystemStore.getState());
 
   return `
     <section class="hero">
@@ -56,7 +67,7 @@ export function renderHomePage(basePath: string, isFile: boolean): string {
             <a id="hero-primary-cta" class="btn primary" href="${href('impact')}" data-route-id="impact">Funimation &amp; Crunchyroll Impact →</a>
             <a class="btn" href="${href('systems')}" data-route-id="systems">Live Systems &amp; Demos →</a>
             <a class="btn" href="${briefPdfUrl}" target="_blank" rel="noopener">1-Page Principal Brief (PDF) ↗</a>
-            <a class="btn" href="${href('packages')}" data-route-id="packages"><span data-live-stat="npm-total">${TOTAL_PUBLISHED_PACKAGES}</span> npm Packages →</a>
+            <a class="btn" href="${href('packages')}" data-route-id="packages"><span><span data-live-stat="npm-total">${totalPackages}</span> npm Packages →</span></a>
           </div>
           <div class="persona-lens-wrap" aria-label="Role framing selector">
             <span class="persona-lens-label">Viewing as:</span>
@@ -115,7 +126,7 @@ export function renderHomePage(basePath: string, isFile: boolean): string {
           </a>
           <a class="guide-card" href="${href('tooling')}" data-route-id="tooling">
             <span class="sys-tag">For Platform &amp; Infra Engineers</span>
-            <h3>Built With My Tooling &amp; ${TOTAL_PUBLISHED_PACKAGES} Packages →</h3>
+            <h3>Built With My Tooling &amp; <span data-live-stat="npm-total">${totalPackages}</span> Packages →</h3>
             <p>See the cost &amp; engineering-time return (<abbr title="Return on Investment">ROI</abbr>) behind Build-Once-SPA and inspect every published npm package directly.</p>
           </a>
         </div>
