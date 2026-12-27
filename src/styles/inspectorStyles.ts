@@ -46,7 +46,7 @@ export const PORTFOLIO_INSPECTOR_STYLES = `
   }
   .inspector-drawer [disabled],
   .inspector-drawer [aria-disabled="true"] {
-    opacity: 0.48;
+    opacity: 0.68;
     cursor: not-allowed;
     pointer-events: none;
   }
