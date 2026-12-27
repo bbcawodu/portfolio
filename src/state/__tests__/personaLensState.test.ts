@@ -18,6 +18,9 @@ describe('portfolio personaLensState URL & storage precedence', () => {
       persistPersonaLens('default');
       assert.doesNotMatch(window.location.href, /\?lens=/);
       assert.equal(resolveInitialPersonaLens(), 'default');
+      assert.equal(resolveInitialPersonaLens('?lens=cto'), 'executive');
+      assert.equal(resolveInitialPersonaLens('?persona=founder-ceo'), 'founder');
+      assert.equal(resolveInitialPersonaLens('?lens=nonexistent'), 'default');
     } finally {
       restore();
     }

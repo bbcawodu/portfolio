@@ -1,34 +1,15 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { bindHeroPersonaLens, bindPageTablists, bindRovingNav } from '../../../dist-lib/controllers/index.js';
+
+import { bindPageTablists } from '../../../dist-lib/controllers/bindPageTablists.js';
 import { FakeElement, installFakeBrowserGlobals } from './domTestHarness.ts';
 
-describe('portfolio bindPageTablists, bindHeroPersonaLens, and bindRovingNav controllers', () => {
-  it('filters systems/deliverables cards, switches role lens DOM + URL, and navigates header links with Arrow keys', () => {
+describe('bindPageTablists', () => {
+  it('filters systems/deliverables cards and switches walkthrough and role perspective tabs', () => {
     const { rootEl, restore } = installFakeBrowserGlobals();
     try {
-      const nav = rootEl.appendChild(new FakeElement('nav', '', { class: 'header-nav' }));
-      const l1 = nav.appendChild(new FakeElement('a', 'n1', { href: '#home' }));
-      const l2 = nav.appendChild(new FakeElement('a', 'n2', { href: '#systems' }));
-      const disposeNav = Reflect.apply(bindRovingNav, undefined, [nav]) as () => void;
-
-      const navEvent = new KeyboardEvent('keydown', { key: 'ArrowRight' });
-      Object.defineProperty(navEvent, 'composedPath', { value: () => [l1], configurable: true });
-      nav.dispatchEvent(navEvent);
-      assert.equal(l2.focusCount, 1);
-
-      rootEl.appendChild(new FakeElement('div', 'hero-lens-kicker'));
-      rootEl.appendChild(new FakeElement('h1', 'hero-lens-headline'));
-      rootEl.appendChild(new FakeElement('p', 'hero-lens-lead'));
-      rootEl.appendChild(new FakeElement('a', 'hero-primary-cta'));
-      rootEl.appendChild(new FakeElement('span', 'hero-panel-left'));
-      rootEl.appendChild(new FakeElement('span', 'hero-panel-right'));
-      rootEl.appendChild(new FakeElement('div', 'hero-impact-metrics'));
       rootEl.appendChild(new FakeElement('span', 'perspective-active-role'));
       rootEl.appendChild(new FakeElement('span', 'perspective-summary-headline'));
-
-      const heroDef = rootEl.appendChild(new FakeElement('button', 'hl-def', { 'data-hero-lens': 'default' }));
-      const heroEng = rootEl.appendChild(new FakeElement('button', 'hl-eng', { 'data-hero-lens': 'engineer' }));
 
       const sysBtnAll = rootEl.appendChild(new FakeElement('button', 'f-all', { 'data-filter': 'all' }));
       const sysBtnEdge = rootEl.appendChild(new FakeElement('button', 'f-edge', { 'data-filter': 'edge' }));
@@ -43,12 +24,7 @@ describe('portfolio bindPageTablists, bindHeroPersonaLens, and bindRovingNav con
       const roleTab = rootEl.appendChild(new FakeElement('button', 'rt-exec', { 'data-perspective-tab': 'executive' }));
       const rolePanel = rootEl.appendChild(new FakeElement('div', 'rp-def', { 'data-perspective-panel': 'default' }));
 
-      const disposeLens = Reflect.apply(bindHeroPersonaLens, undefined, [rootEl, '/', false]) as () => void;
       const disposeTabs = Reflect.apply(bindPageTablists, undefined, [rootEl, '/', false]) as Array<() => void>;
-
-      assert.equal(heroDef.getAttribute('aria-selected'), 'true');
-      heroEng.click();
-      assert.match(window.location.href, /lens=engineer/);
 
       sysBtnEdge.click();
       assert.equal(sysCard.hidden, true);
@@ -64,8 +40,6 @@ describe('portfolio bindPageTablists, bindHeroPersonaLens, and bindRovingNav con
       roleTab.click();
       assert.equal(rolePanel.hidden, true);
 
-      disposeNav();
-      disposeLens();
       disposeTabs.forEach((fn) => fn());
     } finally {
       restore();

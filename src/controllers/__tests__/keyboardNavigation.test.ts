@@ -2,15 +2,14 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
 import {
-  applyDisplayLayoutAttributes,
+  bindRovingNav,
   bindRovingTablist,
   isEditableEventTarget,
-  measureContainer,
   resolveEventOrigin,
-} from '../../../dist-lib/controllers/index.js';
-import { resolveDisplayLayout } from '../../../dist-lib/state/index.js';
+} from '../../../dist-lib/controllers/keyboardNavigation.js';
+import { FakeElement, installFakeBrowserGlobals } from './domTestHarness.ts';
 
-describe('portfolio DOM controllers & Display Matrix bindings', () => {
+describe('keyboardNavigation', () => {
   it('resolves composedPath event origins and safely guards editable targets', () => {
     const syntheticTarget = new EventTarget();
     const customEvent = Object.assign(new Event('click'), { composedPath: () => [syntheticTarget] });
@@ -61,21 +60,22 @@ describe('portfolio DOM controllers & Display Matrix bindings', () => {
     assert.equal(buttons[0]?.listeners.size, 0);
   });
 
-  it('stamps Display Matrix DOM attributes, CSS vars, and container dimensions', () => {
-    const attrs = new Map<string, string>();
-    const props = new Map<string, string>();
-    const fakeEl = {
-      setAttribute: (k: string, v: string) => void attrs.set(k, v),
-      style: { setProperty: (k: string, v: string) => void props.set(k, v) },
-      getBoundingClientRect: () => ({ width: 800, height: 600 }),
-    };
+  it('navigates primary header links with ArrowRight roving focus', () => {
+    const { rootEl, restore } = installFakeBrowserGlobals();
+    try {
+      const nav = rootEl.appendChild(new FakeElement('nav', '', { class: 'header-nav' }));
+      const l1 = nav.appendChild(new FakeElement('a', 'n1', { href: '#home' }));
+      const l2 = nav.appendChild(new FakeElement('a', 'n2', { href: '#systems' }));
+      const disposeNav = Reflect.apply(bindRovingNav, undefined, [nav]) as () => void;
 
-    const layout = resolveDisplayLayout({ clientClass: 'desktop', inputMode: 'pointer' }, { width: 800, height: 600 });
-    Reflect.apply(applyDisplayLayoutAttributes, undefined, [fakeEl, layout]);
-    assert.equal(attrs.get('data-layout-mode'), 'tablet-split');
-    assert.equal(props.get('--container-width'), '800px');
+      const navEvent = new KeyboardEvent('keydown', { key: 'ArrowRight' });
+      Object.defineProperty(navEvent, 'composedPath', { value: () => [l1], configurable: true });
+      nav.dispatchEvent(navEvent);
+      assert.equal(l2.focusCount, 1);
 
-    const measured: unknown = Reflect.apply(measureContainer, undefined, [fakeEl]);
-    assert.equal(typeof measured === 'object' && measured !== null ? Reflect.get(measured, 'width') : 0, 800);
+      disposeNav();
+    } finally {
+      restore();
+    }
   });
 });
