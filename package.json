@@ -16,7 +16,11 @@
     "context:check": "npx build-once-agentic context check --root .",
     "repo:sync": "npx build-once-gov repo sync --root .",
     "repo:check": "npx build-once-gov repo check --root .",
-    "check:parallel": "build-once-gov run-parallel context:check repo:check typecheck lint quality:check --compact",
+    "doc:budget": "npx build-once-gov check-doc-budget --root .",
+    "test:coverage:gate": "npx build-once-gov coverage-gate --root .",
+    "test:e2e": "node --test --test-reporter=spec tests/liveBrowserE2E.test.ts",
+    "test:ci": "build-once-gov run-parallel test:coverage:gate test:e2e --compact",
+    "check:parallel": "build-once-gov run-parallel context:check repo:check doc:budget typecheck lint quality:check --compact",
     "dev": "vite",
     "build": "tsc && vite build",
     "build:ci": "vite build",
@@ -31,7 +35,7 @@
     "sync:ecosystem:check": "node scripts/sync-ecosystem-manifest.ts --check",
     "build:brief": "node scripts/generate-principal-brief.ts",
     "preview": "vite preview",
-    "verify:ci": "npm run check:parallel && npm run build:ci && npm run test:run"
+    "verify:ci": "npm run check:parallel && npm run build:ci && npm run test:ci"
   },
   "dependencies": {
     "@build-once-spa/runtime-base-path": "^0.1.0",

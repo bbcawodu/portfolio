@@ -23,12 +23,12 @@ jobs:
       config-path: build-once-spa.config.ts
       node-version-file: .nvmrc
       run-install: true
-      typecheck-command: 'npm run typecheck'
-      lint-command: 'npm run lint'
+      typecheck-command: 'npm run check:parallel'
+      lint-command: ''
       build-command: 'npm run build:ci'
-      test-command: 'npm run test:run'
-      extra-command: 'npm exec --no -- build-once-gov run-parallel context:check repo:check --compact'
-      run-quality-check: true
+      test-command: 'npm run test:ci'
+      extra-command: ''
+      run-quality-check: false
       run-pr-gate: true
       require-ticket: true
       gov-cli: npm exec --no -- build-once-gov
