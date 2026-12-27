@@ -10,7 +10,15 @@ export async function fetchVersionManifest(url: string): Promise<PortfolioVersio
     const res = await fetch(url, { signal: AbortSignal.timeout(4000) });
     if (!res.ok) return null;
 
-    return (await res.json()) as PortfolioVersionManifest;
+    const raw: unknown = await res.json();
+    if (typeof raw !== 'object' || raw === null) return null;
+
+    const manifest: PortfolioVersionManifest = {};
+    const commitSha = Reflect.get(raw, 'commitSha');
+    const releaseId = Reflect.get(raw, 'releaseId');
+    if (typeof commitSha === 'string') manifest.commitSha = commitSha;
+    if (typeof releaseId === 'string') manifest.releaseId = releaseId;
+    return manifest;
   } catch {
     return null;
   }

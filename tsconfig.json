@@ -16,6 +16,9 @@
     "noImplicitOverride": true,
     "noFallthroughCasesInSwitch": true,
     "rewriteRelativeImportExtensions": true,
+    "exactOptionalPropertyTypes": true,
+    "noPropertyAccessFromIndexSignature": true,
+    "verbatimModuleSyntax": true,
     "skipLibCheck": true,
     "declaration": true
   },

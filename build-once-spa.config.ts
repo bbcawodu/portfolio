@@ -11,8 +11,8 @@ export default defineGovernanceConfig({
     noFrameworks: true,
     emptyDirs: { enabled: true },
     siblingPaths: { enabled: true },
-    strictHygiene: { mode: 'audit' },
-    structure: { mode: 'audit' },
+    strictHygiene: { mode: 'enforce' },
+    structure: { mode: 'enforce' },
   },
   coverage: {
     minLines: 80,
@@ -37,12 +37,10 @@ export default defineGovernanceConfig({
     ],
     excludes: ['**/__tests__/**'],
     tests: [
+      'src/__tests__/*.test.ts',
       'src/**/__tests__/*.test.ts',
-      'tests/portfolio.test.ts',
-      'tests/chromeStartup.test.ts',
-      'tests/dispatchRootDeploy.test.ts',
+      'scripts/__tests__/*.test.ts',
       'tests/liveOriginNetworkPolicy.test.ts',
-      'tests/tintTokens.test.ts',
     ],
   },
   docBudget: {
@@ -53,6 +51,7 @@ export default defineGovernanceConfig({
     rfcRepo: 'bbcawodu/engineering-rfcs',
     rfcRef: 'v2.46',
     baseRef: 'origin/main',
+    allFiles: true,
     failUnder: 85,
     warnUnder: 95,
   },

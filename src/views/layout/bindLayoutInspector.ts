@@ -25,7 +25,7 @@ export function bindLayoutInspector(rootEl: HTMLElement, controller?: DisplayMat
     toggleBtn?.classList.toggle('active', open);
 
     if (open) {
-      lastTrigger = (document.activeElement as HTMLElement | null) ?? toggleBtn;
+      lastTrigger = (document.activeElement instanceof HTMLElement ? document.activeElement : null) ?? toggleBtn;
       syncInspectorUi(rootEl, controller.getLayout(), activePresetId);
       closeBtn?.focus();
       return;
@@ -133,7 +133,9 @@ export function bindLayoutInspector(rootEl: HTMLElement, controller?: DisplayMat
   bindEl(scaleRange, 'input', () => applyScaleScrub(false));
   bindEl(scaleRange, 'change', () => applyScaleScrub(true));
   bindEl(sweepBtn, 'click', onSweep);
-  bindEl(window, 'keydown', onKeyDown as EventListener);
+  bindEl(window, 'keydown', (event: Event) => {
+    if (event instanceof KeyboardEvent) onKeyDown(event);
+  });
 
   const unsubscribe = controller.subscribe((layout) => {
     if (isOpen) syncInspectorUi(rootEl, layout, activePresetId, isScrubbingScale);

@@ -39,6 +39,41 @@ export function extractJwksKeys(body: RawJwksPayload | null | undefined): Readon
   return Array.isArray(keys) ? keys : [];
 }
 
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null;
+}
+
+function toJwkEntry(value: unknown): RawJwkEntry | null {
+  if (!isRecord(value)) return null;
+
+  const entry: RawJwkEntry = {};
+  if (typeof value['kid'] === 'string') entry.kid = value['kid'];
+  if (typeof value['alg'] === 'string') entry.alg = value['alg'];
+
+  if (typeof value['crv'] === 'string') entry.crv = value['crv'];
+  if (typeof value['kty'] === 'string') entry.kty = value['kty'];
+
+  return entry;
+}
+
+function parseRawJwksPayload(raw: unknown): RawJwksPayload {
+  if (!isRecord(raw)) return {};
+
+  const payload: RawJwksPayload = {};
+  if (Array.isArray(raw['keys'])) {
+    payload.keys = raw['keys'].map(toJwkEntry).filter((e): e is RawJwkEntry => e !== null);
+  }
+
+  const nested = raw['data'];
+  if (isRecord(nested) && Array.isArray(nested['keys'])) {
+    payload.data = {
+      keys: nested['keys'].map(toJwkEntry).filter((e): e is RawJwkEntry => e !== null),
+    };
+  }
+
+  return payload;
+}
+
 /** Queries the live AWS KMS-backed JWKS endpoint outside UI views (RFC-003 §2.6). */
 export async function probeAwsJwksEndpoint(
   endpoint = DEFAULT_AWS_JWKS_URL,
@@ -56,7 +91,7 @@ export async function probeAwsJwksEndpoint(
       return { ok: false, endpoint, latencyMs, keyCount: 0, errorMessage: `HTTP ${res.status}` };
     }
 
-    const body = (await res.json()) as RawJwksPayload;
+    const body = parseRawJwksPayload(await res.json());
     const keys = extractJwksKeys(body);
     const first = keys[0];
 
@@ -65,11 +100,11 @@ export async function probeAwsJwksEndpoint(
       endpoint,
       latencyMs,
       keyCount: keys.length,
-      kid: first?.kid,
-      alg: first?.alg,
-      crv: first?.crv,
-      kty: first?.kty,
-      errorMessage: first?.kid ? undefined : 'No active JWK returned',
+      ...(first?.kid ? { kid: first.kid } : {}),
+      ...(first?.alg ? { alg: first.alg } : {}),
+      ...(first?.crv ? { crv: first.crv } : {}),
+      ...(first?.kty ? { kty: first.kty } : {}),
+      ...(!first?.kid ? { errorMessage: 'No active JWK returned' } : {}),
     };
   } catch (err: unknown) {
     const latencyMs = Math.max(

@@ -53,10 +53,10 @@ import {
   selectReleaseProvenanceLabel,
   selectSelfToolingStack,
   selectTotalPublishedPackages,
-} from '../dist-lib/index.js';
+} from '../../dist-lib/index.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const REPO_ROOT = path.resolve(__dirname, '..');
+const REPO_ROOT = path.resolve(__dirname, '../..');
 
 interface ProductSpecFile {
   schemaVersion: string;

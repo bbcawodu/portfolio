@@ -65,12 +65,15 @@ export const PORTFOLIO_CHROME_STYLES = `
   .page-footer { border-top: 1px solid var(--line-subtle); background: var(--bg-alt); padding: 2rem 0 2.75rem; }
   .page-footer-stack { display: grid; gap: 1.25rem; }
   .page-footer-row { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; }
+  .page-footer-kicker { margin-bottom: 0.25rem; }
   .contact-strip {
     display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.9rem;
     padding-top: 1.15rem; border-top: 1px solid var(--line-subtle); font-size: 0.88rem; color: var(--muted);
   }
   .contact-strip strong { color: var(--text); }
   .footer-note { margin-top: 0.25rem; font: 500 0.8rem var(--font-mono); color: var(--muted); }
+  .page-footer-summary { margin: 0; }
+  .mobile-drawer-close { align-self: flex-end; }
 
   .mobile-drawer-backdrop {
     display: none; position: fixed; inset: 0; z-index: var(--z-modal);

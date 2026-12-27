@@ -5,7 +5,8 @@ export function bindAwsJwksProbe(
   rootEl: HTMLElement,
   verifyAwsJwks?: () => Promise<AwsJwksProbeResult>,
 ): void {
-  const btn = rootEl.querySelector('#btn-verify-aws-jwks') as HTMLButtonElement | null;
+  const rawBtn = rootEl.querySelector('#btn-verify-aws-jwks');
+  const btn = rawBtn instanceof HTMLButtonElement ? rawBtn : null;
   const statusEl = rootEl.querySelector('#aws-jwks-status');
   if (!btn || !statusEl || !verifyAwsJwks) return;
 

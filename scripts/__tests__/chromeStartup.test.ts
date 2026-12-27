@@ -8,7 +8,7 @@ import {
   formatChromeStderr,
   launchChromeWithRetry,
   removeProfileDir,
-} from '../scripts/chromeStartup.ts';
+} from '../chromeStartup.ts';
 
 function makeFakeChrome(script: string): { dir: string; bin: string } {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'portfolio-fake-chrome-'));

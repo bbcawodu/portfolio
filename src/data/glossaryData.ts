@@ -100,7 +100,7 @@ export function buildPortfolioGlossaryDictionary(): GlossaryDictionary {
       term: item.term,
       formalExpansion: item.formalExpansion,
       definition: `${item.formalExpansion} — ${item.plainLanguage}`,
-      aliases: item.aliases,
+      ...(item.aliases ? { aliases: item.aliases } : {}),
     });
   }
 

@@ -6,7 +6,7 @@ import {
   dispatchRootPortfolioDeploy,
   type DispatchFetchLike,
   type DispatchResponseLike,
-} from '../scripts/dispatch-root-deploy.ts';
+} from '../dispatch-root-deploy.ts';
 
 function mockResponse(status: number, body: unknown): DispatchResponseLike {
   return {

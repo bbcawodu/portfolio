@@ -81,7 +81,8 @@ export function buildPortfolioHref(
   basePath: string,
   isFileProtocol = false,
 ): string {
-  const page = PORTFOLIO_PAGES.find((p) => p.id === pageId) ?? PORTFOLIO_PAGES[0]!;
+  const page = PORTFOLIO_PAGES.find((p) => p.id === pageId) ?? PORTFOLIO_PAGES[0];
+  if (!page) return '/';
   if (isFileProtocol) {
     return page.path === '/' ? '#/' : `#${page.path}`;
   }
@@ -99,11 +100,15 @@ export function getAdjacentPages(pageId: PortfolioPageId): {
   index: number;
   total: number;
 } {
-  const index = Math.max(0, PORTFOLIO_PAGES.findIndex((p) => p.id === pageId));
+  const matched = PORTFOLIO_PAGES.findIndex((p) => p.id === pageId);
+  const index = matched >= 0 ? matched : 0;
+  const current = PORTFOLIO_PAGES[index] ?? PORTFOLIO_PAGES[0];
+  if (!current) throw new Error('PORTFOLIO_PAGES must contain at least one route');
+
   return {
-    current: PORTFOLIO_PAGES[index]!,
-    prev: index > 0 ? PORTFOLIO_PAGES[index - 1]! : null,
-    next: index < PORTFOLIO_PAGES.length - 1 ? PORTFOLIO_PAGES[index + 1]! : null,
+    current,
+    prev: index > 0 ? (PORTFOLIO_PAGES[index - 1] ?? null) : null,
+    next: index < PORTFOLIO_PAGES.length - 1 ? (PORTFOLIO_PAGES[index + 1] ?? null) : null,
     index,
     total: PORTFOLIO_PAGES.length,
   };

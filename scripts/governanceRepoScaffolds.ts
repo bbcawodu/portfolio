@@ -42,6 +42,7 @@ export const PORTFOLIO_REPO_SCAFFOLDS: RepoScaffoldsConfig = {
       enabled: true,
       configPath: 'build-once-spa.config.ts',
       rfcRef: 'v2.46',
+      allFiles: true,
       govCli: 'npx --yes @build-once-spa/governance@0.19.1',
     },
     ticketSync: {

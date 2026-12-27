@@ -1,6 +1,6 @@
 import { bindGlossaryTooltips } from '@openwebclient/ui-kit/glossary';
 import { PORTFOLIO_GLOSSARY_DICTIONARY } from '../../data/index.ts';
-import type { PortfolioPageId } from '../../router.ts';
+import { PORTFOLIO_PAGES, type PortfolioPageId } from '../../router.ts';
 import {
   readPortfolioEcosystemState,
   readReleaseManifestLoaded,
@@ -41,16 +41,18 @@ export function bindPortfolioInteractions(
       link.addEventListener('click', (event) => {
         if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
 
-        const pageId = link.dataset['routeId'] as PortfolioPageId | undefined;
-        if (!pageId) return;
+        const rawRouteId = link.dataset['routeId'];
+        const matchedPage = PORTFOLIO_PAGES.find((p) => p.id === rawRouteId);
+        if (!matchedPage) return;
 
         event.preventDefault();
-        onNavigate(pageId);
+        onNavigate(matchedPage.id);
       });
     });
   }
 
-  const themeBtn = rootEl.querySelector('#theme-toggle') as HTMLButtonElement | null;
+  const rawThemeBtn = rootEl.querySelector('#theme-toggle');
+  const themeBtn = rawThemeBtn instanceof HTMLButtonElement ? rawThemeBtn : null;
   if (themeBtn) {
     themeBtn.innerHTML =
       document.documentElement.getAttribute('data-theme') === 'light'

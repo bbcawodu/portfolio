@@ -37,7 +37,7 @@ export const DISPLAY_LAYOUT_MATRIX: Readonly<Record<DisplayLayoutMode, DisplayLa
 
 /** Type guard checking whether an unknown string is a valid `DisplayLayoutMode`. */
 export function isDisplayLayoutMode(value: string | null | undefined): value is DisplayLayoutMode {
-  return typeof value === 'string' && (DISPLAY_LAYOUT_MODES as ReadonlyArray<string>).includes(value);
+  return typeof value === 'string' && DISPLAY_LAYOUT_MODES.some((mode) => mode === value);
 }
 
 /** Clamps any numeric input into the normalized continuous `[0, 1]` scale range. */

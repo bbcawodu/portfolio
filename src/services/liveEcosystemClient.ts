@@ -1,10 +1,14 @@
 import { PORTFOLIO_UPSTREAM_DEFAULTS } from '../config/index.ts';
 import { LATEST_RFC_MANIFEST_VERSION } from '../data/ecosystemStats.ts';
 import {
+  parseCachedEcosystemSnapshot,
+  parseNpmSearchResponse,
+  parseRfcManifestPayload,
+} from './liveEcosystemParsers.ts';
+import {
   collectDiscoveredPackages,
   collectPackageVersions,
   type LiveDiscoveredPackage,
-  type NpmSearchResponse,
 } from './npmSearchParser.ts';
 
 export type { LiveDiscoveredPackage };
@@ -36,11 +40,11 @@ const DEFAULT_NPM_SEARCH_BASE = PORTFOLIO_UPSTREAM_DEFAULTS.npmSearchApiUrl;
 const CACHE_KEY = 'ba-portfolio-live-ecosystem-v3';
 const CACHE_TTL_MS = 15 * 60 * 1000;
 
-async function fetchJson<T>(
+async function fetchUnknownJson(
   fetchFn: typeof fetch,
   url: string,
   timeoutMs: number,
-): Promise<T | null> {
+): Promise<unknown | null> {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
 
@@ -48,7 +52,8 @@ async function fetchJson<T>(
     const res = await fetchFn(url, { signal: controller.signal });
     if (!res.ok) return null;
 
-    return (await res.json()) as T;
+    const data: unknown = await res.json();
+    return data;
   } catch {
     return null;
   } finally {
@@ -64,14 +69,7 @@ function readCached(
 
   try {
     const raw = storage.getItem(CACHE_KEY);
-    if (!raw) return null;
-
-    const parsed = JSON.parse(raw) as { savedAt?: number; data?: LiveEcosystemSnapshot };
-    if (typeof parsed.savedAt !== 'number' || now - parsed.savedAt > CACHE_TTL_MS || !parsed.data) {
-      return null;
-    }
-
-    return parsed.data;
+    return raw ? parseCachedEcosystemSnapshot(raw, now, CACHE_TTL_MS) : null;
   } catch {
     return null;
   }
@@ -92,13 +90,16 @@ export async function fetchLiveEcosystemSnapshot(
   const manifestUrl = options.manifestUrl ?? DEFAULT_MANIFEST_URL;
   const npmBase = options.npmSearchBaseUrl ?? DEFAULT_NPM_SEARCH_BASE;
 
-  const [manifest, bosSearch, owcSearch] = await Promise.all([
-    fetchJson<{ version?: string; rules?: ReadonlyArray<{ rfc?: string }> }>(fetchFn, manifestUrl, timeoutMs),
-    fetchJson<NpmSearchResponse>(fetchFn, `${npmBase}?text=%40build-once-spa&size=50`, timeoutMs),
-    fetchJson<NpmSearchResponse>(fetchFn, `${npmBase}?text=%40openwebclient&size=50`, timeoutMs),
+  const [rawManifest, rawBosSearch, rawOwcSearch] = await Promise.all([
+    fetchUnknownJson(fetchFn, manifestUrl, timeoutMs),
+    fetchUnknownJson(fetchFn, `${npmBase}?text=%40build-once-spa&size=50`, timeoutMs),
+    fetchUnknownJson(fetchFn, `${npmBase}?text=%40openwebclient&size=50`, timeoutMs),
   ]);
 
-  if (!manifest || !Array.isArray(manifest.rules) || manifest.rules.length === 0) return null;
+  const manifest = parseRfcManifestPayload(rawManifest);
+  if (!manifest) return null;
+  const bosSearch = parseNpmSearchResponse(rawBosSearch);
+  const owcSearch = parseNpmSearchResponse(rawOwcSearch);
 
   const activeRfcCount = new Set(
     manifest.rules.map((r) => String(r.rfc ?? '').toUpperCase()).filter(Boolean),

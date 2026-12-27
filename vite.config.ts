@@ -8,9 +8,15 @@ import { buildOnceSpaVitePlugin } from '@build-once-spa/vite';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const DIST_DIR = path.join(__dirname, 'dist');
 
+function resolveVitePlugins(): PluginOption[] {
+  const spaPlugin: unknown = buildOnceSpaVitePlugin();
+  const isPlugin = (p: unknown): p is PluginOption => typeof p === 'object' && p !== null;
+  return isPlugin(spaPlugin) ? [spaPlugin] : [];
+}
+
 export default defineConfig({
   plugins: [
-    buildOnceSpaVitePlugin() as PluginOption,
+    ...resolveVitePlugins(),
     {
       name: 'platform-agnostic-portfolio-bundle',
       async closeBundle() {

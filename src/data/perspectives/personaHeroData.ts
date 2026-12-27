@@ -3,10 +3,10 @@ import {
   EXECUTABLE_RFC_RULE_COUNT,
   LATEST_RFC_MANIFEST_VERSION,
   OPENCLIENT_CUSTOM_ELEMENT_COUNT,
-} from './ecosystemStats.ts';
-import { TOTAL_PUBLISHED_PACKAGES } from './packagesData.ts';
+} from '../ecosystemStats.ts';
+import { TOTAL_PUBLISHED_PACKAGES } from '../packagesData.ts';
 import type { PersonaHeroLens, PersonaLensId } from './personaLensParsing.ts';
-import { STRUCTURAL_IMPACT_HIGHLIGHTS } from './profileData.ts';
+import { STRUCTURAL_IMPACT_HIGHLIGHTS } from '../profileData.ts';
 
 /** Role-tailored hero framing cards backed strictly by verified production and live-demo evidence. */
 export const PERSONA_HERO_LENSES: Readonly<Record<PersonaLensId, PersonaHeroLens>> = Object.freeze({

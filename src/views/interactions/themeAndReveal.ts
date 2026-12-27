@@ -14,10 +14,8 @@ export function toggleThemeWithTransition(btn: HTMLButtonElement): void {
     writeStorageItem('local', THEME_KEY, next);
   };
 
-  const doc = document as Document & {
-    startViewTransition?: (cb: () => void) => { ready: Promise<void> };
-  };
-  if (!doc.startViewTransition || prefersReducedMotion()) {
+  const startVt: unknown = Reflect.get(document, 'startViewTransition');
+  if (typeof startVt !== 'function' || prefersReducedMotion()) {
     apply();
     return;
   }
@@ -30,8 +28,11 @@ export function toggleThemeWithTransition(btn: HTMLButtonElement): void {
     Math.max(y, window.innerHeight - y),
   );
 
-  const vt = doc.startViewTransition(apply);
-  void vt.ready
+  const vt: unknown = Reflect.apply(startVt, document, [apply]);
+  const ready: unknown = typeof vt === 'object' && vt !== null ? Reflect.get(vt, 'ready') : null;
+  if (!(ready instanceof Promise)) return;
+
+  void ready
     .then(() => {
       document.documentElement.animate(
         { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${radius}px at ${x}px ${y}px)`] },

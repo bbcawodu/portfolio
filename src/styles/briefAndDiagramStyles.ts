@@ -40,12 +40,14 @@ export const PORTFOLIO_BRIEF_AND_DIAGRAM_STYLES = `
     height: auto;
     display: block;
     border-radius: 12px;
-    background: #0a0c12;
+    background: var(--diagram-canvas);
     border: 1px solid var(--line-subtle);
   }
+  .arch-svg-slot { stroke: var(--diagram-rim); }
+  .arch-svg-core-rim { stroke: var(--diagram-rim-strong); }
   .arch-stacked-flow { display: none; gap: 0.55rem; }
   .arch-stack-node {
-    background: #0f121b; border: 1px solid var(--line-subtle); border-radius: 12px;
+    background: var(--diagram-node-bg); border: 1px solid var(--line-subtle); border-radius: 12px;
     padding: 0.85rem 0.95rem; display: grid; gap: 0.32rem; min-width: 0;
   }
   .arch-stack-node.tone-rose { border-color: rgba(244, 63, 94, 0.42); }
@@ -53,10 +55,10 @@ export const PORTFOLIO_BRIEF_AND_DIAGRAM_STYLES = `
   .arch-stack-node.tone-cyan { border-color: rgba(56, 189, 248, 0.48); }
   .arch-stack-node.tone-emerald { border-color: rgba(16, 185, 129, 0.48); }
   .arch-stack-kicker { font: 700 0.68rem/1.2 var(--font-mono); letter-spacing: 0.08em; color: var(--accent-strong); }
-  .arch-stack-title { font: 700 0.94rem/1.25 var(--font-sans); color: #f8fafc; }
-  .arch-stack-sub { font: 600 0.84rem/1.25 var(--font-sans); color: #cbd5e1; }
-  .arch-stack-list { margin: 0.15rem 0 0; padding-left: 1.05rem; display: grid; gap: 0.2rem; font-size: 0.8rem; color: #94a3b8; }
-  .arch-stack-foot { margin-top: 0.2rem; font: 600 0.72rem/1.3 var(--font-mono); color: #6ee7b7; }
+  .arch-stack-title { font: 700 0.94rem/1.25 var(--font-sans); color: var(--diagram-text); }
+  .arch-stack-sub { font: 600 0.84rem/1.25 var(--font-sans); color: var(--diagram-text-sub); }
+  .arch-stack-list { margin: 0.15rem 0 0; padding-left: 1.05rem; display: grid; gap: 0.2rem; font-size: 0.8rem; color: var(--diagram-text-muted); }
+  .arch-stack-foot { margin-top: 0.2rem; font: 600 0.72rem/1.3 var(--font-mono); color: var(--diagram-emerald); }
   .arch-stack-arrow { text-align: center; font: 700 0.95rem/1 var(--font-mono); color: var(--accent-strong); }
   .wt-tabs { display: flex; flex-wrap: wrap; gap: 0.42rem; }
   .wt-panel {

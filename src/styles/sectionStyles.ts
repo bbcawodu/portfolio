@@ -83,8 +83,8 @@ export const PORTFOLIO_SECTION_STYLES = `
   .jwks-copy { display: grid; gap: 0.2rem; }
   .jwks-title { font-weight: 700; font-size: 0.92rem; color: var(--text); }
   .jwks-status { font: 500 0.78rem var(--font-mono); color: var(--muted); word-break: break-word; }
-  .jwks-status.ok { color: #4ade80; }
-  .jwks-status.fail { color: #fbbf24; }
+  .jwks-status.ok { color: var(--status-ok); }
+  .jwks-status.fail { color: var(--status-warn); }
   abbr[title] { text-decoration: underline dotted var(--accent-cyan); text-underline-offset: 3px; cursor: help; }
   .glossary-panel {
     background: var(--surface); border: 1px solid var(--line-subtle); border-radius: 12px;

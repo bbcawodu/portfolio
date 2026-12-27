@@ -120,7 +120,7 @@ export function renderActivePageBody(
       <div class="wrap">
         <div class="section-kicker">Let&rsquo;s Build Something Durable</div>
         <h2>Open to Staff / Principal Client Platform, Streaming &amp; Systems roles.</h2>
-        <p class="section-intro" style="margin-inline:auto;">If your team ships living-room TV apps, adaptive video players, regulated web platforms, or developer delivery tooling, I&rsquo;d love to talk architecture.</p>
+        <p class="section-intro contact-intro">If your team ships living-room TV apps, adaptive video players, regulated web platforms, or developer delivery tooling, I&rsquo;d love to talk architecture.</p>
         <div class="cta-row">
           <a class="btn primary" href="https://www.linkedin.com/in/bradley-awodu/" target="_blank" rel="noopener">Connect on LinkedIn ↗</a>
           <a class="btn" href="${escapeHtml(resolveStaticAssetUrl('bradley-awodu-principal-brief.pdf', { basePath }))}" target="_blank" rel="noopener">1-Page Principal Brief (PDF) ↗</a>

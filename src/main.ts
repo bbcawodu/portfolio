@@ -69,8 +69,8 @@ export function mountPortfolio(rootEl: HTMLElement | null): void {
     teardownRoute?.();
     teardownRoute = null;
 
-    const pageMeta = PORTFOLIO_PAGES.find((p) => p.id === pageId) ?? PORTFOLIO_PAGES[0]!;
-    if (typeof document !== 'undefined') document.title = pageMeta.title;
+    const pageMeta = PORTFOLIO_PAGES.find((p) => p.id === pageId) ?? PORTFOLIO_PAGES[0];
+    if (pageMeta && typeof document !== 'undefined') document.title = pageMeta.title;
 
     if (pushUrl && typeof history !== 'undefined' && typeof history.pushState === 'function') {
       const nextHref = buildPortfolioHref(pageId, basePath, isFile);

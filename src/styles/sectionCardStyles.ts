@@ -53,6 +53,7 @@ export const PORTFOLIO_SECTION_CARD_STYLES = `
   .skill-group li:not(:last-child)::after { content: ' · '; color: var(--accent); opacity: 0.6; }
 
   .contact-section { text-align: center; background: var(--hero-wash), var(--bg); }
+  .contact-section .contact-intro { margin-inline: auto; }
   .contact-section .cta-row { justify-content: center; margin-top: 1.2rem; }
 
   @media (max-width: 860px) {

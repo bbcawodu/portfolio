@@ -8,13 +8,16 @@ const STORAGE_HIDDEN_KEY = 'portfolio.guidedTour.hidden.v1';
 const memoryCompleted = new Set<GuidedTourStepId>();
 let memoryDismissed = false;
 
+function isGuidedTourStepId(value: string | undefined): value is GuidedTourStepId {
+  return typeof value === 'string' && GUIDED_TOUR_STEPS.some((s) => s.id === value);
+}
+
 function loadCompletedSteps(): Set<GuidedTourStepId> {
-  const validIds = new Set<string>(GUIDED_TOUR_STEPS.map((s) => s.id));
   const raw = readStorageItem('session', STORAGE_DONE_KEY);
   if (raw) {
     raw
       .split(',')
-      .filter((id): id is GuidedTourStepId => validIds.has(id))
+      .filter((id): id is GuidedTourStepId => isGuidedTourStepId(id))
       .forEach((id) => memoryCompleted.add(id));
   }
 
@@ -32,7 +35,8 @@ function syncTourBarDom(bar: HTMLElement, completed: ReadonlySet<GuidedTourStepI
   }
 
   bar.querySelectorAll<HTMLButtonElement>('button[data-tour-step]').forEach((btn) => {
-    const id = btn.dataset['tourStep'] as GuidedTourStepId | undefined;
+    const rawId = btn.dataset['tourStep'];
+    const id = isGuidedTourStepId(rawId) ? rawId : undefined;
     const isDone = Boolean(id && completed.has(id));
     btn.dataset['tourDone'] = String(isDone);
     btn.classList.toggle('done', isDone);
@@ -90,7 +94,8 @@ export function bindGuidedTour(
 
   bar.querySelectorAll<HTMLButtonElement>('button[data-tour-step]').forEach((btn) => {
     bindEl(btn, 'click', () => {
-      const stepId = btn.dataset['tourStep'] as GuidedTourStepId | undefined;
+      const rawStepId = btn.dataset['tourStep'];
+      const stepId = isGuidedTourStepId(rawStepId) ? rawStepId : undefined;
       if (stepId === 'role' || stepId === 'jwks') {
         if (stepId === 'role') {
           const heroLens = rootEl.querySelector<HTMLButtonElement>('button[data-hero-lens]');
@@ -121,8 +126,7 @@ export function bindGuidedTour(
   rootEl.querySelectorAll<HTMLButtonElement>('button[data-perspective-tab], button[data-hero-lens]').forEach((tab) => {
     bindEl(tab, 'click', () => markDone('role'));
     bindEl(tab, 'keydown', (ev: Event) => {
-      const key = (ev as KeyboardEvent).key;
-      if (key === 'ArrowRight' || key === 'ArrowLeft' || key === 'Home' || key === 'End') markDone('role');
+      if (ev instanceof KeyboardEvent && ['ArrowRight', 'ArrowLeft', 'Home', 'End'].includes(ev.key)) markDone('role');
     });
   });
 
@@ -134,8 +138,7 @@ export function bindGuidedTour(
   });
 
   bindEl(window, 'keydown', (ev: Event) => {
-    const ke = ev as KeyboardEvent;
-    if (ke.shiftKey && !ke.ctrlKey && !ke.metaKey && !ke.altKey && ke.key.toLowerCase() === 'd') {
+    if (ev instanceof KeyboardEvent && ev.shiftKey && !ev.ctrlKey && !ev.metaKey && !ev.altKey && ev.key.toLowerCase() === 'd') {
       markDone('inspector');
     }
   });

@@ -49,7 +49,8 @@ function formatLivePerspectiveHtml(
 
 /** Renders a collapsed-by-default top-of-page 6-Role Stakeholder Deep Dive disclosure with WAI-ARIA roving tabs. */
 export function renderRolePerspectivesHtml(): string {
-  const initialEntry = ROLE_PERSPECTIVES[0]!;
+  const initialEntry = ROLE_PERSPECTIVES[0];
+  if (!initialEntry) return '';
   const ecoStats = readPortfolioEcosystemStats();
 
   const tabsHtml = ROLE_PERSPECTIVES.map((entry, idx) => {

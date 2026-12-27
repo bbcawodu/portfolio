@@ -27,7 +27,7 @@ export function bindDrawerDialog(opts: DrawerDialogOptions): () => void {
     menuBtn?.setAttribute('aria-expanded', open ? 'true' : 'false');
 
     if (open) {
-      lastTrigger = (document.activeElement as HTMLElement | null) ?? menuBtn;
+      lastTrigger = (document.activeElement instanceof HTMLElement ? document.activeElement : null) ?? menuBtn;
       const firstFocusable = closeBtn ?? drawer.querySelector<HTMLElement>(FOCUSABLE_SELECTOR);
       firstFocusable?.focus();
       return;
@@ -57,9 +57,10 @@ export function bindDrawerDialog(opts: DrawerDialogOptions): () => void {
     const focusables = Array.from(drawer.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR));
     if (focusables.length === 0) return;
 
-    const first = focusables[0]!;
-    const last = focusables[focusables.length - 1]!;
-    const active = document.activeElement as HTMLElement | null;
+    const first = focusables[0];
+    const last = focusables[focusables.length - 1];
+    if (!first || !last) return;
+    const active = document.activeElement instanceof HTMLElement ? document.activeElement : null;
 
     if (event.shiftKey && (active === first || !drawer.contains(active))) {
       event.preventDefault();

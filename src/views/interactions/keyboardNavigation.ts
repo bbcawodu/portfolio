@@ -42,8 +42,8 @@ export function bindRovingTablist(
     });
   };
 
-  const initial = buttons.find((b) => b.getAttribute('aria-selected') === 'true') ?? buttons[0]!;
-  syncTabindex(initial);
+  const initial = buttons.find((b) => b.getAttribute('aria-selected') === 'true') ?? buttons[0];
+  if (initial) syncTabindex(initial);
 
   const cleanups: Array<() => void> = [];
 

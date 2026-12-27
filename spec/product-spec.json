@@ -21,7 +21,7 @@
       "contract": "Styles define semantic --z-* elevation tokens, top-edge specular rims, balanced/pretty typography, tabular numerals, reduced-motion and forced-colors rules, and zero raw color emojis in product chrome.",
       "blocking": true,
       "verification": {
-        "testFile": "tests/portfolio.test.ts",
+        "testFile": "src/__tests__/portfolio.test.ts",
         "testTag": "SPEC-VIS-002"
       }
     },
@@ -98,7 +98,7 @@
       "contract": "Routing resolves identically across /, subpaths, and file:// hashes, dist/ stays host-neutral, and probeAwsJwksEndpoint parses both raw RFC 7517 { keys } and API Gateway { data: { keys } } envelopes.",
       "blocking": true,
       "verification": {
-        "testFile": "tests/portfolio.test.ts",
+        "testFile": "src/__tests__/portfolio.test.ts",
         "testTag": "SPEC-BIZ-001"
       }
     },

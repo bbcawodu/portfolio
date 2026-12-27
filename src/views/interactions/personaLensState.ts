@@ -6,7 +6,7 @@ import {
   type PersonaLensId,
 } from '../../data/index.ts';
 import { readStorageItem, removeStorageItem, writeStorageItem } from '../../platform/index.ts';
-import { buildPortfolioHref, type PortfolioPageId } from '../../router.ts';
+import { buildPortfolioHref, PORTFOLIO_PAGES } from '../../router.ts';
 import { readPortfolioEcosystemStats } from '../../selectors/index.ts';
 import { renderHeroImpactMetricRowHtml } from '../pages/renderHomePage.ts';
 import { bindRovingTablist } from './keyboardNavigation.ts';
@@ -66,9 +66,10 @@ export function applyPersonaLensToDom(
   if (leadEl) leadEl.textContent = config.lead;
 
   if (ctaEl) {
+    const targetPage = PORTFOLIO_PAGES.find((p) => p.id === config.primaryCta.pageId)?.id ?? 'home';
     ctaEl.textContent = config.primaryCta.label;
-    ctaEl.setAttribute('data-route-id', config.primaryCta.pageId);
-    ctaEl.setAttribute('href', buildPortfolioHref(config.primaryCta.pageId as PortfolioPageId, basePath, isFile));
+    ctaEl.setAttribute('data-route-id', targetPage);
+    ctaEl.setAttribute('href', buildPortfolioHref(targetPage, basePath, isFile));
   }
 
   const panelLeftEl = rootEl.querySelector<HTMLElement>('#hero-panel-left');

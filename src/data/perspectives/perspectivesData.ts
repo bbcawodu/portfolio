@@ -3,8 +3,8 @@ import {
   EXECUTABLE_RFC_RULE_COUNT,
   LATEST_RFC_MANIFEST_VERSION,
   OPENCLIENT_CUSTOM_ELEMENT_COUNT,
-} from './ecosystemStats.ts';
-import { TOTAL_PUBLISHED_PACKAGES } from './packagesData.ts';
+} from '../ecosystemStats.ts';
+import { TOTAL_PUBLISHED_PACKAGES } from '../packagesData.ts';
 import type { RolePerspectiveEntry } from './perspectivesTypes.ts';
 
 /** Ordered stakeholder perspectives (Default + 6 roles) displayed via single-panel progressive disclosure. */

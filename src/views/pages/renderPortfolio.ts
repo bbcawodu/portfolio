@@ -65,7 +65,7 @@ export function renderPortfolioHtml(
 
     <div id="mobile-backdrop" class="mobile-drawer-backdrop" aria-hidden="true"></div>
     <aside id="mobile-drawer" class="mobile-drawer" role="dialog" aria-modal="true" aria-hidden="true" aria-label="Mobile Navigation">
-      <button id="mobile-close-btn" class="icon-btn" type="button" aria-label="Close navigation menu" style="align-self:flex-end;">${PORTFOLIO_ICONS.close}</button>
+      <button id="mobile-close-btn" class="icon-btn mobile-drawer-close" type="button" aria-label="Close navigation menu">${PORTFOLIO_ICONS.close}</button>
       ${PORTFOLIO_PAGES.map((p) => {
         const on = p.id === activePageId;
         return `<a href="${href(p.id)}" data-route-id="${p.id}" class="${on ? 'active' : ''}" ${on ? 'aria-current="page"' : ''}>${renderNavLabelHtml(p, totalPackages)}</a>`;
@@ -79,8 +79,8 @@ export function renderPortfolioHtml(
       <div class="wrap page-footer-stack">
         <div class="page-footer-row">
           <div>
-            <div class="section-kicker" style="margin-bottom:0.25rem;">Page ${nav.index + 1} of ${nav.total} · ${escapeHtml(nav.current.navLabel)}</div>
-            <div class="footer-note" style="margin:0;">${nav.next ? `Next up: ${escapeHtml(nav.next.summary)}` : 'You have reached the end of the portfolio — connect directly below or return to Overview.'}</div>
+            <div class="section-kicker page-footer-kicker">Page ${nav.index + 1} of ${nav.total} · ${escapeHtml(nav.current.navLabel)}</div>
+            <div class="footer-note page-footer-summary">${nav.next ? `Next up: ${escapeHtml(nav.next.summary)}` : 'You have reached the end of the portfolio — connect directly below or return to Overview.'}</div>
           </div>
           <div class="cta-row">
             ${nav.prev ? `<a class="btn" href="${href(nav.prev.id)}" data-route-id="${nav.prev.id}">← ${escapeHtml(nav.prev.navLabel)}</a>` : ''}
