@@ -1,8 +1,11 @@
 export {
-  buildPortfolioHref,
+  createPortfolioRouter,
   getAdjacentPages,
   PORTFOLIO_PAGES,
-  resolvePortfolioRoute,
+  PORTFOLIO_ROUTES,
+  resolvePortfolioHref,
+  resolvePortfolioPageId,
   type PortfolioPageId,
   type PortfolioPageMeta,
+  type PortfolioRouterOptions,
 } from './portfolioRouter.ts';

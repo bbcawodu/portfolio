@@ -43,8 +43,9 @@ describe('main mountPortfolio bootstrap', () => {
     Reflect.set(globalThis.document, 'getElementById', (id: string) => docEl.querySelector(`#${id}`));
     Reflect.set(globalThis.document, 'createElement', (tag: string) => new MutableIdElement(tag));
 
+    let cleanup: (() => void) | null = null;
     try {
-      Reflect.apply(mountPortfolio, undefined, [rootEl]);
+      cleanup = Reflect.apply(mountPortfolio, undefined, [rootEl]) as () => void;
 
       assert.equal(defined.has('sbc-app-version'), true);
       assert.equal(defined.has('sbc-glossary-term'), true);
@@ -58,13 +59,45 @@ describe('main mountPortfolio bootstrap', () => {
       window.dispatchEvent(new Event('popstate'));
       assert.equal(headEl.querySelectorAll('#portfolio-styles').length, 1);
       assert.ok(rootEl.innerHTML.includes('Systems'));
+      assert.match(String(Reflect.get(globalThis.document, 'title')), /Open-Source Systems/);
+
+      cleanup();
+      cleanup();
+      window.location.pathname = '/impact';
+      window.dispatchEvent(new Event('popstate'));
+      assert.ok(rootEl.innerHTML.includes('Systems'));
     } finally {
+      cleanup?.();
       portfolioEcosystemStore.reset();
       if (prevCustomElements) {
         Object.defineProperty(globalThis, 'customElements', prevCustomElements);
       } else {
         Reflect.deleteProperty(globalThis, 'customElements');
       }
+      restore();
+    }
+  });
+
+  it('mounts packaged file:// apps with hash routing, document.title updates, and hashchange teardown', () => {
+    const { rootEl, restore } = installFakeBrowserGlobals('file:///opt/app/index.html#/systems');
+    try {
+      const cleanup = mountPortfolio(rootEl);
+
+      assert.ok(rootEl.innerHTML.includes('Systems'));
+      assert.match(String(Reflect.get(globalThis.document, 'title')), /Open-Source Systems/);
+      assert.ok(rootEl.innerHTML.includes('href="#/packages"'));
+
+      window.location.hash = '#/skills';
+      window.dispatchEvent(new Event('hashchange'));
+      assert.ok(rootEl.innerHTML.includes('Skills &amp; Contact'));
+      assert.match(String(Reflect.get(globalThis.document, 'title')), /Skills & Contact/);
+
+      cleanup();
+      window.location.hash = '#/impact';
+      window.dispatchEvent(new Event('hashchange'));
+      assert.ok(rootEl.innerHTML.includes('Skills &amp; Contact'));
+    } finally {
+      portfolioEcosystemStore.reset();
       restore();
     }
   });

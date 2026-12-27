@@ -12,7 +12,7 @@ import {
   TOTAL_PUBLISHED_PACKAGES,
   type HeroImpactMetricRow,
 } from '../data/index.ts';
-import { buildPortfolioHref, type PortfolioPageId } from '../router/index.ts';
+import { resolvePortfolioHref, type PortfolioPageId } from '../router/index.ts';
 import {
   readPortfolioEcosystemState,
   readPortfolioEcosystemStats,
@@ -53,7 +53,7 @@ export function renderHeroImpactMetricRowHtml(
 
 /** Renders the Overview landing page featuring deep structural impact metrics and 30-second walk-in paths. */
 export function renderHomePage(basePath: string, isFile: boolean): string {
-  const href = (id: PortfolioPageId) => escapeHtml(buildPortfolioHref(id, basePath, isFile));
+  const href = (id: PortfolioPageId) => escapeHtml(resolvePortfolioHref(id, basePath, isFile));
   const briefPdfUrl = escapeHtml(resolveStaticAssetUrl('bradley-awodu-principal-brief.pdf', { basePath }));
   const ecoState = readPortfolioEcosystemState();
   const ecoStats = readPortfolioEcosystemStats();

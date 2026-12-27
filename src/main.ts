@@ -1,10 +1,9 @@
-import { resolveBasePath, resolveStaticAssetUrl } from '@build-once-spa/runtime-base-path';
 import { SbcAppVersion } from '@openwebclient/ui-kit';
 import { SbcGlossaryTerm } from '@openwebclient/ui-kit/glossary';
 import {
-  buildPortfolioHref,
+  createPortfolioRouter,
   PORTFOLIO_PAGES,
-  resolvePortfolioRoute,
+  resolvePortfolioPageId,
   type PortfolioPageId,
 } from './router/index.ts';
 import { portfolioEcosystemStore, type EcosystemStore } from './state/index.ts';
@@ -47,15 +46,17 @@ function ensurePortfolioHeadStyles(): void {
   document.head.appendChild(styleEl);
 }
 
-/** Mounts Bradley Awodu's platform-agnostic multi-page portfolio with real SPA history routing. */
-export function mountPortfolio(rootEl: HTMLElement | null): void {
-  if (!rootEl) return;
+/** Mounts Bradley Awodu's platform-agnostic multi-page portfolio on the shared SPA client router. */
+export function mountPortfolio(rootEl: HTMLElement | null): () => void {
+  if (!rootEl) return () => {};
 
   registerPortfolioCustomElements();
   ensurePortfolioHeadStyles();
-  const basePath = resolveBasePath();
-  const isFile = typeof location !== 'undefined' && location.protocol === 'file:';
-  const loadVersion = () => fetchVersionManifest(resolveStaticAssetUrl('version.json', { basePath }));
+
+  const router = createPortfolioRouter();
+  const basePath = router.basePath;
+  const isHashRouting = router.historyMode === 'hash';
+  const loadVersion = () => fetchVersionManifest(router.resolveAsset('version.json'));
   const displayMatrix = bindContainerDisplayMatrix(rootEl, detectDeviceContext());
 
   if (typeof window !== 'undefined') {
@@ -64,33 +65,28 @@ export function mountPortfolio(rootEl: HTMLElement | null): void {
   }
 
   let teardownRoute: (() => void) | null = null;
+  let active = true;
 
-  const renderRoute = (pageId: PortfolioPageId, pushUrl: boolean): void => {
+  const renderPage = (pageId: PortfolioPageId): void => {
     teardownRoute?.();
     teardownRoute = null;
 
     const pageMeta = PORTFOLIO_PAGES.find((p) => p.id === pageId) ?? PORTFOLIO_PAGES[0];
     if (pageMeta && typeof document !== 'undefined') document.title = pageMeta.title;
 
-    if (pushUrl && typeof history !== 'undefined' && typeof history.pushState === 'function') {
-      const nextHref = buildPortfolioHref(pageId, basePath, isFile);
-      if (isFile && typeof location !== 'undefined') {
-        location.hash = nextHref;
-      } else {
-        const search = typeof location !== 'undefined' ? location.search : '';
-        history.pushState({ pageId }, '', `${nextHref}${search}`);
-      }
-    }
-
     ensurePortfolioHeadStyles();
-    rootEl.innerHTML = renderPortfolioHtml(basePath, pageId, isFile, false);
+    rootEl.innerHTML = renderPortfolioHtml(basePath, pageId, isHashRouting, false);
     displayMatrix.refresh();
 
     teardownRoute = bindPortfolioInteractions(
       rootEl,
       loadVersion,
       (nextId) => {
-        renderRoute(nextId, true);
+        const nextPage = PORTFOLIO_PAGES.find((p) => p.id === nextId) ?? PORTFOLIO_PAGES[0];
+        if (!nextPage) return;
+        const search =
+          !isHashRouting && typeof location !== 'undefined' ? location.search : '';
+        router.navigate(`${nextPage.path}${search}`);
         if (typeof window !== 'undefined' && typeof window.scrollTo === 'function') {
           window.scrollTo(0, 0);
         }
@@ -98,22 +94,25 @@ export function mountPortfolio(rootEl: HTMLElement | null): void {
       () => probeAwsJwksEndpoint(),
       displayMatrix,
       basePath,
-      isFile,
+      isHashRouting,
     );
   };
 
-  const syncFromLocation = (): void => {
-    const pathname = typeof location !== 'undefined' ? location.pathname : '/';
-    const hash = typeof location !== 'undefined' ? location.hash : '';
-    renderRoute(resolvePortfolioRoute(pathname, hash, basePath), false);
+  const stopRendering = router.subscribe((state) => {
+    if (active) renderPage(resolvePortfolioPageId(state));
+  });
+  const stopListening = router.start();
+
+  return () => {
+    if (!active) return;
+
+    active = false;
+    stopListening();
+    stopRendering();
+    teardownRoute?.();
+    teardownRoute = null;
+    displayMatrix.dispose();
   };
-
-  if (typeof window !== 'undefined') {
-    window.addEventListener('popstate', syncFromLocation);
-    window.addEventListener('hashchange', syncFromLocation);
-  }
-
-  syncFromLocation();
 }
 
 if (typeof document !== 'undefined') {

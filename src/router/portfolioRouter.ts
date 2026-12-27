@@ -1,3 +1,12 @@
+import {
+  buildRouterHref,
+  createClientRouter,
+  type ClientRouter,
+  type CreateClientRouterOptions,
+  type RouteDefinition,
+  type RouteState,
+} from '@build-once-spa/client-router';
+import { normalizeBasePath } from '@build-once-spa/runtime-base-path';
 import { TOTAL_PUBLISHED_PACKAGES } from '../data/index.ts';
 
 /** Supported top-level routes in Bradley Awodu's platform-agnostic multi-page portfolio. */
@@ -11,6 +20,9 @@ export interface PortfolioPageMeta {
   title: string;
   summary: string;
 }
+
+/** Options forwarded to the shared client router while portfolio owns the route table. */
+export type PortfolioRouterOptions = Omit<CreateClientRouterOptions<PortfolioPageId>, 'routes'>;
 
 /** Ordered multi-page sitemap enabling linear walkthroughs or direct deep linking. */
 export const PORTFOLIO_PAGES: ReadonlyArray<PortfolioPageMeta> = Object.freeze([
@@ -58,38 +70,36 @@ export const PORTFOLIO_PAGES: ReadonlyArray<PortfolioPageMeta> = Object.freeze([
   },
 ]);
 
-/** Resolves the active portfolio page from pathname or hash while stripping any runtime base path. */
-export function resolvePortfolioRoute(
-  pathname: string,
-  hash: string,
-  basePath: string,
-): PortfolioPageId {
-  const hashRoute = hash.startsWith('#/') ? hash.slice(1) : '';
-  const cleanBase = basePath === '/' ? '' : basePath.replace(/\/+$/, '');
-  const strippedPath = cleanBase && pathname.startsWith(cleanBase)
-    ? pathname.slice(cleanBase.length)
-    : pathname;
+/** Declarative portfolio route table consumed by `@build-once-spa/client-router`. */
+export const PORTFOLIO_ROUTES: ReadonlyArray<RouteDefinition<PortfolioPageId>> = Object.freeze(
+  PORTFOLIO_PAGES.map((page) =>
+    Object.freeze({ path: page.path, view: page.id, title: page.title }),
+  ),
+);
 
-  const normalized = (hashRoute || strippedPath || '/').replace(/\/+$/, '') || '/';
-  const matched = PORTFOLIO_PAGES.find((p) => p.path === normalized);
-  return matched ? matched.id : 'home';
+/** Creates the shared client router configured with portfolio's canonical route table. */
+export function createPortfolioRouter(options: PortfolioRouterOptions = {}): ClientRouter<PortfolioPageId> {
+  return createClientRouter<PortfolioPageId>({ ...options, routes: PORTFOLIO_ROUTES });
 }
 
-/** Builds a portable href for a portfolio page under root `/`, any subpath mount, or offline `file://`. */
-export function buildPortfolioHref(
+/** Maps a resolved shared-router state to a portfolio page id, falling back to Overview on unknown paths. */
+export function resolvePortfolioPageId(state: RouteState<PortfolioPageId>): PortfolioPageId {
+  return state.matched?.view ?? 'home';
+}
+
+/** Resolves a portfolio page href through the shared history/hash href resolver for root, subpath, or file://. */
+export function resolvePortfolioHref(
   pageId: PortfolioPageId,
   basePath: string,
   isFileProtocol = false,
 ): string {
   const page = PORTFOLIO_PAGES.find((p) => p.id === pageId) ?? PORTFOLIO_PAGES[0];
-  if (!page) return '/';
-  if (isFileProtocol) {
-    return page.path === '/' ? '#/' : `#${page.path}`;
-  }
-
-  const cleanBase = basePath === '/' ? '' : basePath.replace(/\/+$/, '');
-  if (page.path === '/') return cleanBase ? `${cleanBase}/` : '/';
-  return `${cleanBase}${page.path}`;
+  const path = page?.path ?? '/';
+  return buildRouterHref(path, {
+    basePath: normalizeBasePath(basePath),
+    mode: isFileProtocol ? 'hash' : 'history',
+    packaged: isFileProtocol,
+  });
 }
 
 /** Returns previous/next page metadata for zero-dead-end linear page footers. */
