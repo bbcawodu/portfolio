@@ -224,8 +224,9 @@ describe('Bradley Awodu Platform-Agnostic Multi-Page Portfolio', () => {
     assert.ok(!/texas a&m/i.test(impactHtml), 'Portfolio must not contain unverified biographical entries');
 
     const systemsHtml = renderPortfolioHtml('/', 'systems');
+    const systemsText = systemsHtml.replace(/<[^>]+>/g, '');
     for (const sys of PORTFOLIO_SYSTEMS) {
-      assert.ok(systemsHtml.includes(sys.title.replace(/&/g, '&amp;')), `Expected system title: ${sys.title}`);
+      assert.ok(systemsText.includes(sys.title.replace(/&/g, '&amp;')), `Expected system title: ${sys.title}`);
     }
     assert.ok(systemsHtml.includes('WebGL Bio-Imaging &amp; 2-Bit Genetic Codec Workbench'), 'Systems page must include WebGL Bio-Imaging card');
     assert.ok(systemsHtml.includes('https://build-once-spa-platform.web.app/bio/'), 'WebGL Bio-Imaging card must link to live /bio/ demo');
@@ -388,8 +389,15 @@ describe('Bradley Awodu Platform-Agnostic Multi-Page Portfolio', () => {
         return new Response(
           JSON.stringify({
             objects: [
-              { package: { name: '@build-once-spa/agentic', version: '0.14.1' } },
-              { package: { name: '@build-once-spa/governance', version: '0.17.0' } },
+              { package: { name: '@build-once-spa/agentic', version: '0.14.1', description: 'Agentic CLI' } },
+              { package: { name: '@build-once-spa/governance', version: '0.17.0', description: 'Governance CLI' } },
+              {
+                package: {
+                  name: '@build-once-spa/azure-hosting',
+                  version: '0.1.0',
+                  description: 'Keyless Azure Static Web Apps hosting adapter.',
+                },
+              },
             ],
           }),
           { status: 200 },
@@ -406,35 +414,52 @@ describe('Bradley Awodu Platform-Agnostic Multi-Page Portfolio', () => {
     assert.equal(first.activeRfcCount, 3);
     assert.equal(first.executableRuleCount, 3);
     assert.equal(first.latestManifestVersion, 'v2.30');
-    assert.equal(first.buildOncePackageCount, 2);
+    assert.equal(first.buildOncePackageCount, 3);
     assert.equal(first.openclientPackageCount, 2);
-    assert.equal(first.totalPublishedPackages, 4);
+    assert.equal(first.totalPublishedPackages, 5);
     assert.equal(first.packageVersions?.['@build-once-spa/governance'], '0.17.0');
     assert.equal(first.packageVersions?.['@openwebclient/ui-kit'], '0.1.99');
+    assert.ok(first.discoveredPackages?.some((p) => p.name === '@build-once-spa/azure-hosting' && p.version === '0.1.0'));
     assert.equal(fetchCalls, 3);
 
     const cached = await fetchLiveEcosystemSnapshot({ fetchFn: fakeFetch, storage: fakeStorage, nowMs: () => 2000 });
     assert.deepEqual(cached, first);
     assert.equal(fetchCalls, 3);
 
-    const fallbackSnap = await fetchLiveEcosystemSnapshot({
+    const partialSnap = await fetchLiveEcosystemSnapshot({
       fetchFn: (async (input: string | URL | Request) => {
         if (String(input).includes('rfc-manifest.json')) {
           return new Response(JSON.stringify({ rules: [{ rfc: 'RFC-001' }] }), { status: 200 });
         }
-        return new Response(JSON.stringify({ objects: [] }), { status: 200 });
+        return new Response('npm temporarily unavailable', { status: 503 });
       }) as typeof fetch,
       storage: null,
       nowMs: () => 5000,
     });
-    assert.equal(fallbackSnap?.latestManifestVersion, LATEST_RFC_MANIFEST_VERSION);
+    assert.ok(partialSnap);
+    assert.equal(partialSnap.latestManifestVersion, LATEST_RFC_MANIFEST_VERSION);
+    assert.equal(partialSnap.packageVersions, undefined);
+    assert.equal(partialSnap.totalPublishedPackages, undefined);
   });
 
-  it('should expose reactive single-source ecosystemStore via selectors and propagate updates into rendered views', () => {
+  it('should expose reactive single-source ecosystemStore via selectors and propagate updates with graceful fallbacks', () => {
     const store = createEcosystemStore();
     assert.equal(selectTotalPublishedPackages(store.getState()), TOTAL_PUBLISHED_PACKAGES);
+    assert.equal(selectEcosystemStats(store.getState()).isLiveHydrated, false);
     assert.equal(selectReleaseManifestLoaded(store.getState()), false);
     assert.equal(selectReleaseProvenanceLabel(store.getState()), 'loading version.json...');
+
+    // Partial/truncated upstream payload must never regress build-time package totals or versions
+    store.hydrate({
+      activeRfcCount: 0,
+      executableRuleCount: 0,
+      latestManifestVersion: '',
+      totalPublishedPackages: 4,
+    });
+    assert.equal(selectTotalPublishedPackages(store.getState()), TOTAL_PUBLISHED_PACKAGES);
+    assert.equal(selectEcosystemStats(store.getState()).executableRuleCount, EXECUTABLE_RFC_RULE_COUNT);
+    assert.equal(selectEcosystemStats(store.getState()).latestManifestVersion, LATEST_RFC_MANIFEST_VERSION);
+    assert.equal(selectPackageVersion(store.getState(), '@build-once-spa/governance'), '0.17.0');
 
     let notifications = 0;
     const unsubscribe = store.subscribe(() => {
@@ -452,13 +477,24 @@ describe('Bradley Awodu Platform-Agnostic Multi-Page Portfolio', () => {
         '@build-once-spa/governance': '0.99.0',
         '@openwebclient/ui-kit': '0.9.0',
       },
+      discoveredPackages: [
+        {
+          name: '@build-once-spa/azure-hosting',
+          version: '0.1.0',
+          description: 'Keyless Azure Static Web Apps hosting adapter.',
+          npmUrl: 'https://www.npmjs.com/package/@build-once-spa/azure-hosting',
+          githubUrl: 'https://github.com/build-once-spa/Build-Once-SPA-Platform',
+        },
+      ],
     });
     assert.equal(notifications, 1);
     assert.equal(selectEcosystemStats(store.getState()).isLiveHydrated, true);
     assert.equal(selectPackageVersion(store.getState(), '@build-once-spa/governance'), '0.99.0');
-    assert.equal(
-      selectPublishedPackages(store.getState(), 'build-once').find((p) => p.name === '@build-once-spa/governance')?.version,
-      '0.99.0',
+    assert.ok(
+      selectPublishedPackages(store.getState(), 'build-once').some(
+        (p) => p.name === '@build-once-spa/azure-hosting' && p.version === '0.1.0',
+      ),
+      'Selector must expose newly discovered live npm packages',
     );
     assert.equal(
       selectSelfToolingStack(store.getState()).find((t) => t.pkg === '@openwebclient/ui-kit')?.version,
@@ -482,6 +518,15 @@ describe('Bradley Awodu Platform-Agnostic Multi-Page Portfolio', () => {
         latestManifestVersion: 'v2.50',
         totalPublishedPackages: 25,
         packageVersions: { '@build-once-spa/governance': '0.88.0' },
+        discoveredPackages: [
+          {
+            name: '@build-once-spa/azure-hosting',
+            version: '0.1.0',
+            description: 'Keyless Azure Static Web Apps hosting adapter.',
+            npmUrl: 'https://www.npmjs.com/package/@build-once-spa/azure-hosting',
+            githubUrl: 'https://github.com/build-once-spa/Build-Once-SPA-Platform',
+          },
+        ],
       });
       portfolioEcosystemStore.setReleaseManifest({ commitSha: 'deadbeef00', releaseId: 'sha-deadbeef' });
 
@@ -492,6 +537,7 @@ describe('Bradley Awodu Platform-Agnostic Multi-Page Portfolio', () => {
       assert.ok(packagesHtml.includes('All <span data-live-stat="npm-total">25</span> Published npm Packages.'), 'Packages heading must reflect store package total');
       assert.ok(packagesHtml.includes('<span data-live-stat="npm-total">25</span> Packages'), 'Nav must reflect store package total');
       assert.ok(packagesHtml.includes('data-live-pkg-ver="@build-once-spa/governance">0.88.0</span>'), 'Packages grid must reflect store package version');
+      assert.ok(packagesHtml.includes('data-live-pkg-card="@build-once-spa/azure-hosting"'), 'Packages grid must render dynamically discovered npm packages');
     } finally {
       portfolioEcosystemStore.reset();
     }

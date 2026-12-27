@@ -16,6 +16,7 @@ export {
 } from './ecosystemStore.ts';
 export {
   fetchLiveEcosystemSnapshot,
+  type LiveDiscoveredPackage,
   type LiveEcosystemClientOptions,
   type LiveEcosystemSnapshot,
 } from './liveEcosystemClient.ts';

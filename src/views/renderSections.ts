@@ -3,12 +3,14 @@ import { escapeHtml } from '@openwebclient/ui-kit/dom-utils';
 import {
   BUILD_ONCE_ROI_ROWS,
   PORTFOLIO_SYSTEMS,
+  type PortfolioSystemItem,
   type PublishedNpmPackage,
 } from '../data/index.ts';
 import {
   selectEcosystemStats,
   selectPublishedPackages,
   selectSelfToolingStack,
+  type EcosystemStatsSummary,
 } from '../selectors/index.ts';
 import { portfolioEcosystemStore } from '../services/ecosystemStore.ts';
 import { PORTFOLIO_ICONS } from './icons.ts';
@@ -27,8 +29,40 @@ export function renderLiveAwsJwksBarHtml(): string {
   `;
 }
 
+function renderSystemFieldsHtml(
+  item: PortfolioSystemItem,
+  ecoStats: EcosystemStatsSummary,
+  bosPkgCount: number,
+): { titleHtml: string; impactHtml: string; proofHtml: string } {
+  if (item.id === 'engineering-rfcs') {
+    return {
+      titleHtml: `Engineering RFCs (RFC-001 – RFC-00<span data-live-stat="rfc-count">${ecoStats.activeRfcCount}</span>)`,
+      impactHtml: `<span data-live-stat="rfc-rules">${ecoStats.executableRuleCount}</span> deterministic AST, AI-stub, coverage, PR/ticket-sync &amp; DAG rules`,
+      proofHtml: `Pinned <span data-live-stat="rfc-version">${escapeHtml(ecoStats.latestManifestVersion)}</span> manifest · Deterministic CI hard gates · 0 circular deps`,
+    };
+  }
+
+  if (item.id === 'build-once-spa') {
+    return {
+      titleHtml: escapeHtml(item.title),
+      impactHtml: `<span data-live-stat="bos-pkg-count">${bosPkgCount}</span> @build-once-spa/* npm packages · Cloud-agnostic edge hosting ($0/mo static floor) &amp; 5-State Delivery FSM`,
+      proofHtml: escapeHtml(item.proof),
+    };
+  }
+
+  return {
+    titleHtml: escapeHtml(item.title),
+    impactHtml: escapeHtml(item.impact),
+    proofHtml: escapeHtml(item.proof),
+  };
+}
+
 /** Renders filterable open-source architecture & live demo cards with optional 16:9 previews. */
 export function renderSystemsCardsHtml(basePath = '/'): string {
+  const ecoState = portfolioEcosystemStore.getState();
+  const ecoStats = selectEcosystemStats(ecoState);
+  const bosPkgCount = selectPublishedPackages(ecoState, 'build-once').length;
+
   return PORTFOLIO_SYSTEMS.map((item) => {
     const imgSrc = item.previewImage
       ? resolveStaticAssetUrl(item.previewImage, { basePath })
@@ -38,15 +72,16 @@ export function renderSystemsCardsHtml(basePath = '/'): string {
           <img src="${escapeHtml(imgSrc)}" alt="${escapeHtml(item.previewAlt || item.title)}" decoding="async" loading="eager" width="960" height="540" />
         </a>`
       : '';
+    const fields = renderSystemFieldsHtml(item, ecoStats, bosPkgCount);
 
     return `
       <article class="sys-card reveal" data-categories="${escapeHtml(item.categories.join(','))}">
         ${previewHtml}
         <span class="sys-tag">${escapeHtml(item.tag)}</span>
-        <h3>${escapeHtml(item.title)}</h3>
-        <div class="sys-impact">${escapeHtml(item.impact)}</div>
+        <h3>${fields.titleHtml}</h3>
+        <div class="sys-impact">${fields.impactHtml}</div>
         <p>${escapeHtml(item.summary)}</p>
-        <div class="sys-proof">${escapeHtml(item.proof)}</div>
+        <div class="sys-proof">${fields.proofHtml}</div>
         <div class="chip-row">${item.stack.map((s) => `<span class="chip">${escapeHtml(s)}</span>`).join('')}</div>
         <div class="card-links">
           ${item.liveUrl ? `<a href="${escapeHtml(item.liveUrl)}" target="_blank" rel="noopener">Launch Live Demo ↗</a>` : ''}
@@ -128,25 +163,26 @@ export function renderToolingAndRoiHtml(): string {
   `;
 }
 
+/** Renders a single published npm package card with live version badge and breakable scope name. */
+export function renderPackageCardHtml(pkg: PublishedNpmPackage, reveal = true): string {
+  return `
+    <article class="pkg-link-card${reveal ? ' reveal' : ''}" data-live-pkg-card="${escapeHtml(pkg.name)}">
+      <div class="pkg-link-head">
+        <span class="pkg-name">${formatPackageNameHtml(pkg.name)}</span>
+        <span class="pkg-ver">v<span data-live-pkg-ver="${escapeHtml(pkg.name)}">${escapeHtml(pkg.version)}</span></span>
+      </div>
+      <span class="pkg-value" data-glossary-skip="true">${escapeHtml(pkg.valueLabel)}</span>
+      <span class="pkg-desc">${escapeHtml(pkg.summary)}</span>
+      <div class="pkg-actions">
+        <a href="${escapeHtml(pkg.githubUrl)}" target="_blank" rel="noopener">GitHub Source ↗</a>
+        <a href="${escapeHtml(pkg.npmUrl)}" target="_blank" rel="noopener">npm Registry ↗</a>
+      </div>
+    </article>
+  `;
+}
+
 function renderPackageGrid(packages: ReadonlyArray<PublishedNpmPackage>): string {
-  return packages
-    .map(
-      (pkg) => `
-        <article class="pkg-link-card reveal">
-          <div class="pkg-link-head">
-            <span class="pkg-name">${formatPackageNameHtml(pkg.name)}</span>
-            <span class="pkg-ver">v<span data-live-pkg-ver="${escapeHtml(pkg.name)}">${escapeHtml(pkg.version)}</span></span>
-          </div>
-          <span class="pkg-value" data-glossary-skip="true">${escapeHtml(pkg.valueLabel)}</span>
-          <span class="pkg-desc">${escapeHtml(pkg.summary)}</span>
-          <div class="pkg-actions">
-            <a href="${escapeHtml(pkg.githubUrl)}" target="_blank" rel="noopener">GitHub Source ↗</a>
-            <a href="${escapeHtml(pkg.npmUrl)}" target="_blank" rel="noopener">npm Registry ↗</a>
-          </div>
-        </article>
-      `,
-    )
-    .join('');
+  return packages.map((pkg) => renderPackageCardHtml(pkg, true)).join('');
 }
 
 /** Renders all published npm packages as direct clickable npmjs.com links. */
@@ -156,9 +192,9 @@ export function renderPublishedPackagesHtml(): string {
   const openclientPkgs = selectPublishedPackages(ecoState, 'openclient');
 
   return `
-    <div class="pkg-group-title">@build-once-spa/* — Multi-Cloud Edge Delivery, IaC &amp; Governance (${buildOncePkgs.length} Published Packages)</div>
-    <div class="pkg-grid">${renderPackageGrid(buildOncePkgs)}</div>
-    <div class="pkg-group-title">@openwebclient/* — Zero-Framework Living-Room UI &amp; Streaming (${openclientPkgs.length} Published Packages)</div>
-    <div class="pkg-grid">${renderPackageGrid(openclientPkgs)}</div>
+    <div class="pkg-group-title">@build-once-spa/* — Multi-Cloud Edge Delivery, IaC &amp; Governance (<span data-live-stat="bos-pkg-count">${buildOncePkgs.length}</span> Published Packages)</div>
+    <div class="pkg-grid" data-live-pkg-grid="build-once">${renderPackageGrid(buildOncePkgs)}</div>
+    <div class="pkg-group-title">@openwebclient/* — Zero-Framework Living-Room UI &amp; Streaming (<span data-live-stat="owc-pkg-count">${openclientPkgs.length}</span> Published Packages)</div>
+    <div class="pkg-grid" data-live-pkg-grid="openclient">${renderPackageGrid(openclientPkgs)}</div>
   `;
 }

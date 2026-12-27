@@ -1,18 +1,25 @@
 import { resolveStaticAssetUrl } from '@build-once-spa/runtime-base-path';
 import { escapeHtml } from '@openwebclient/ui-kit/dom-utils';
 import {
+  ACTIVE_RFC_COUNT,
+  EXECUTABLE_RFC_RULE_COUNT,
+  LATEST_RFC_MANIFEST_VERSION,
   npmPackageUrl,
   ORGANIZATIONS_AND_PLATFORMS,
   PERSONA_HERO_LENSES,
   PERSONA_LENS_ORDER,
   PORTFOLIO_FACTS,
   STRUCTURAL_IMPACT_HIGHLIGHTS,
+  TOTAL_PUBLISHED_PACKAGES,
+  type HeroImpactMetricRow,
 } from '../data/index.ts';
 import { buildPortfolioHref, type PortfolioPageId } from '../router.ts';
 import {
+  selectEcosystemStats,
   selectPackageVersion,
   selectReleaseProvenanceLabel,
   selectTotalPublishedPackages,
+  type EcosystemStatsSummary,
 } from '../selectors/index.ts';
 import { portfolioEcosystemStore } from '../services/ecosystemStore.ts';
 import { renderGuidedTourHtml } from './renderGuidedTour.ts';
@@ -49,11 +56,43 @@ export function renderBuildProvenanceDrawer(basePath: string): string {
   `;
 }
 
+/** Renders one hero impact metric card row with live ecosystem store spans where applicable. */
+export function renderHeroImpactMetricRowHtml(
+  item: HeroImpactMetricRow,
+  ecoStats: EcosystemStatsSummary,
+): string {
+  let metricHtml = escapeHtml(item.metric);
+  let detailHtml = escapeHtml(item.detail);
+
+  if (item.label === 'Open-Source Delivery & Governance') {
+    metricHtml = `<span data-live-stat="npm-total">${ecoStats.totalPublishedPackages}</span> Live npm Packages · 0 Cycles`;
+    detailHtml = `Build-Once-SPA + OpenClient suites governed by <span data-live-stat="rfc-rules">${ecoStats.executableRuleCount}</span> executable RFC-001..00<span data-live-stat="rfc-count">${ecoStats.activeRfcCount}</span> AST, stub &amp; DAG rules.`;
+  } else if (item.label === 'Executable Governance') {
+    metricHtml = `<span data-live-stat="rfc-rules">${ecoStats.executableRuleCount}</span> Rules · <span data-live-stat="rfc-version">${escapeHtml(ecoStats.latestManifestVersion)}</span>`;
+    detailHtml = detailHtml
+      .replace(`${EXECUTABLE_RFC_RULE_COUNT}`, `<span data-live-stat="rfc-rules">${ecoStats.executableRuleCount}</span>`)
+      .replace(`${ACTIVE_RFC_COUNT} versioned RFCs`, `<span data-live-stat="rfc-count">${ecoStats.activeRfcCount}</span> versioned RFCs`);
+  } else {
+    metricHtml = metricHtml.replace(`${TOTAL_PUBLISHED_PACKAGES}`, `<span data-live-stat="npm-total">${ecoStats.totalPublishedPackages}</span>`);
+    detailHtml = detailHtml.replace(`(${escapeHtml(LATEST_RFC_MANIFEST_VERSION)})`, `(<span data-live-stat="rfc-version">${escapeHtml(ecoStats.latestManifestVersion)}</span>)`);
+  }
+
+  return `
+    <div class="impact-metric-row">
+      <span class="impact-metric-label">${escapeHtml(item.label)}</span>
+      <span class="impact-metric-val">${metricHtml}</span>
+      <span class="impact-metric-detail">${detailHtml}</span>
+    </div>
+  `;
+}
+
 /** Renders the Overview landing page featuring deep structural impact metrics and 30-second walk-in paths. */
 export function renderHomePage(basePath: string, isFile: boolean): string {
   const href = (id: PortfolioPageId) => escapeHtml(buildPortfolioHref(id, basePath, isFile));
   const briefPdfUrl = escapeHtml(resolveStaticAssetUrl('bradley-awodu-principal-brief.pdf', { basePath }));
-  const totalPackages = selectTotalPublishedPackages(portfolioEcosystemStore.getState());
+  const ecoState = portfolioEcosystemStore.getState();
+  const ecoStats = selectEcosystemStats(ecoState);
+  const totalPackages = selectTotalPublishedPackages(ecoState);
 
   return `
     <section class="hero">
@@ -86,15 +125,7 @@ export function renderHomePage(basePath: string, isFile: boolean): string {
             <span id="hero-panel-right">Verified Record</span>
           </div>
           <div id="hero-impact-metrics">
-            ${STRUCTURAL_IMPACT_HIGHLIGHTS.map(
-              (item) => `
-                <div class="impact-metric-row">
-                  <span class="impact-metric-label">${escapeHtml(item.label)}</span>
-                  <span class="impact-metric-val">${escapeHtml(item.metric)}</span>
-                  <span class="impact-metric-detail">${escapeHtml(item.detail)}</span>
-                </div>
-              `,
-            ).join('')}
+            ${STRUCTURAL_IMPACT_HIGHLIGHTS.map((item) => renderHeroImpactMetricRowHtml(item, ecoStats)).join('')}
           </div>
           <div class="impact-footnote">Audit footnote: corroborated by 4,224 production commits across 35 Sony streaming repos (Funimation &amp; Crunchyroll).</div>
         </aside>

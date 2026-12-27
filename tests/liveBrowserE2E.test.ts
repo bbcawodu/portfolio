@@ -1105,56 +1105,83 @@ describe('Portfolio Live Headless Browser Multi-Page & Subpath E2E (RFC-001 §10
         diagramTop: number;
         svgRuleText: string;
         hydratedRuleText: string;
+        rfcCardRules: string;
+        rfcCardVer: string;
       }>(`(() => {
         const wt = document.querySelector('button[data-walkthrough-step]')?.getBoundingClientRect();
         const diag = document.querySelector('.arch-diagram-card')?.getBoundingClientRect();
         const tspanBefore = document.querySelector('tspan[data-live-stat="rfc-rules"]')?.textContent || '';
         window.__PORTFOLIO_ECOSYSTEM_STORE__.hydrate({
-          activeRfcCount: 7,
+          activeRfcCount: 8,
           executableRuleCount: 91,
           latestManifestVersion: 'v2.99',
           totalPublishedPackages: 26,
           packageVersions: { '@build-once-spa/governance': '0.99.0' },
+          discoveredPackages: [{
+            name: '@build-once-spa/azure-hosting',
+            version: '0.1.0',
+            description: 'Keyless Azure Static Web Apps hosting adapter.',
+            npmUrl: 'https://www.npmjs.com/package/@build-once-spa/azure-hosting',
+            githubUrl: 'https://github.com/build-once-spa/Build-Once-SPA-Platform',
+          }],
         });
         window.__PORTFOLIO_ECOSYSTEM_STORE__.setReleaseManifest({ commitSha: 'cafe123456', releaseId: 'sha-cafe1234' });
         const tspanAfter = document.querySelector('tspan[data-live-stat="rfc-rules"]')?.textContent || '';
+        const rfcCard = Array.from(document.querySelectorAll('.sys-card')).find((el) => /Engineering RFCs/.test(el.textContent || ''));
         return {
           wtTop: Math.round(wt?.top ?? 9999),
           diagramTop: Math.round(diag?.top ?? 0),
           svgRuleText: tspanBefore,
           hydratedRuleText: tspanAfter,
+          rfcCardRules: rfcCard?.querySelector('[data-live-stat="rfc-rules"]')?.textContent || '',
+          rfcCardVer: rfcCard?.querySelector('[data-live-stat="rfc-version"]')?.textContent || '',
         };
       })()`);
 
       assert.ok(sysMetrics.wtTop < 650, `Expected /systems walkthrough above fold at 1440x900, got top=${sysMetrics.wtTop}px`);
       assert.ok(sysMetrics.wtTop < sysMetrics.diagramTop, 'Expected interactive walkthrough to precede static topology diagram on /systems');
       assert.equal(sysMetrics.hydratedRuleText, '91', 'Expected SVG <tspan data-live-stat="rfc-rules"> to live-sync from ecosystemStore');
+      assert.equal(sysMetrics.rfcCardRules, '91', 'Expected Engineering RFCs card rule count to live-sync');
+      assert.equal(sysMetrics.rfcCardVer, 'v2.99', 'Expected Engineering RFCs card manifest tag to live-sync');
 
-      await cdp.navigate(`http://127.0.0.1:${port}/packages`, 300);
+      await cdp.evalJson(`(() => { document.querySelector('a[data-route-id="packages"]')?.click(); return true; })()`);
+      await new Promise((resolve) => setTimeout(resolve, 250));
       const pkgMetrics = await cdp.evalJson<{
         kickerGlossaryCount: number;
         govVer: string;
         navTotal: string;
         shaText: string;
-      }>(`(() => ({
-        kickerGlossaryCount: document.querySelectorAll('.pkg-value sbc-glossary-term').length,
-        govVer: document.querySelector('[data-live-pkg-ver="@build-once-spa/governance"]')?.textContent || '',
-        navTotal: document.querySelector('.header-nav [data-live-stat="npm-total"]')?.textContent || '',
-        shaText: document.querySelector('#rt-sha')?.textContent || '',
-      }))()`);
+        bosCount: string;
+        azureCardOpacity: string;
+      }>(`(() => {
+        const azureCard = document.querySelector('[data-live-pkg-grid="build-once"] [data-live-pkg-card="@build-once-spa/azure-hosting"]');
+        return {
+          kickerGlossaryCount: document.querySelectorAll('.pkg-value sbc-glossary-term').length,
+          govVer: document.querySelector('[data-live-pkg-ver="@build-once-spa/governance"]')?.textContent || '',
+          navTotal: document.querySelector('.header-nav [data-live-stat="npm-total"]')?.textContent || '',
+          shaText: document.querySelector('#rt-sha')?.textContent || '',
+          bosCount: document.querySelector('[data-live-stat="bos-pkg-count"]')?.textContent || '',
+          azureCardOpacity: azureCard ? getComputedStyle(azureCard).opacity : '0',
+        };
+      })()`);
 
       assert.equal(pkgMetrics.kickerGlossaryCount, 0, 'Expected 0 glossary tooltip elements inside .pkg-value kickers');
-      assert.ok(pkgMetrics.govVer.length > 0, 'Expected [data-live-pkg-ver] badge on /packages');
-      assert.ok(Number(pkgMetrics.navTotal) >= 24, 'Expected live package count inside nav');
-      assert.ok(pkgMetrics.shaText.length > 0, 'Expected provenance SHA text in #rt-sha');
+      assert.equal(pkgMetrics.govVer, '0.99.0', 'Expected hydrated [data-live-pkg-ver] badge on /packages');
+      assert.equal(pkgMetrics.navTotal, '26', 'Expected live package count inside nav');
+      assert.equal(pkgMetrics.bosCount, '10', 'Expected live @build-once-spa/* count including newly discovered package');
+      assert.equal(pkgMetrics.azureCardOpacity, '1', 'Expected dynamically discovered package card at opacity 1');
+      assert.ok(pkgMetrics.shaText.includes('cafe1234'), 'Expected provenance SHA text in #rt-sha');
 
       await cdp.setViewport(390, 844, true);
-      await cdp.navigate(`http://127.0.0.1:${port}/`, 300);
+      await cdp.evalJson(`(() => { document.querySelector('a[data-route-id="home"]')?.click(); return true; })()`);
+      await new Promise((resolve) => setTimeout(resolve, 250));
       const mobileMetrics = await cdp.evalJson<{
         summaryHeight: number;
         titleTop: number;
         chipTop: number;
         overflow: number;
+        heroRules: string;
+        heroTotal: string;
       }>(`(() => {
         const sum = document.querySelector('#role-perspectives summary')?.getBoundingClientRect();
         const title = document.querySelector('.perspective-summary-title')?.getBoundingClientRect();
@@ -1164,12 +1191,16 @@ describe('Portfolio Live Headless Browser Multi-Page & Subpath E2E (RFC-001 §10
           titleTop: Math.round(title?.top ?? 0),
           chipTop: Math.round(chip?.top ?? 999),
           overflow: document.documentElement.scrollWidth - window.innerWidth,
+          heroRules: document.querySelector('#hero-impact-metrics [data-live-stat="rfc-rules"]')?.textContent || '',
+          heroTotal: document.querySelector('#hero-impact-metrics [data-live-stat="npm-total"]')?.textContent || '',
         };
       })()`);
 
       assert.ok(mobileMetrics.summaryHeight <= 56, `Expected 1-row compact role summary at 390px, got ${mobileMetrics.summaryHeight}px`);
       assert.ok(Math.abs(mobileMetrics.titleTop - mobileMetrics.chipTop) <= 12, 'Role title and Click to Expand chip must align on 1 row at 390px');
       assert.ok(mobileMetrics.overflow <= 0, `Expected 0 mobile overflow, got ${mobileMetrics.overflow}px`);
+      assert.equal(mobileMetrics.heroRules, '91', 'Expected Overview impact card rule count to live-sync');
+      assert.equal(mobileMetrics.heroTotal, '26', 'Expected Overview impact card npm package total to live-sync');
       assert.deepEqual(cdp.consumeErrors(), [], 'UX ratchet live probe must emit 0 console/page errors');
     } finally {
       await cdp.close();

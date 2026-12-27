@@ -1,4 +1,12 @@
 import { LATEST_RFC_MANIFEST_VERSION } from '../data/ecosystemStats.ts';
+import {
+  collectDiscoveredPackages,
+  collectPackageVersions,
+  type LiveDiscoveredPackage,
+  type NpmSearchResponse,
+} from './npmSearchParser.ts';
+
+export type { LiveDiscoveredPackage };
 
 /** Live upstream RFC manifest and npm scope counts hydrated after initial paint (RFC-003 §2.6). */
 export interface LiveEcosystemSnapshot {
@@ -9,6 +17,7 @@ export interface LiveEcosystemSnapshot {
   readonly openclientPackageCount?: number;
   readonly totalPublishedPackages?: number;
   readonly packageVersions?: Readonly<Record<string, string>>;
+  readonly discoveredPackages?: ReadonlyArray<LiveDiscoveredPackage>;
 }
 
 /** Injectable dependencies for deterministic offline/local testing of live ecosystem hydration. */
@@ -21,19 +30,10 @@ export interface LiveEcosystemClientOptions {
   readonly nowMs?: () => number;
 }
 
-interface NpmSearchResponse {
-  readonly objects?: ReadonlyArray<{
-    readonly package?: {
-      readonly name?: string;
-      readonly version?: string;
-    };
-  }>;
-}
-
 const DEFAULT_MANIFEST_URL =
   'https://raw.githubusercontent.com/bbcawodu/engineering-rfcs/main/rules/rfc-manifest.json';
 const DEFAULT_NPM_SEARCH_BASE = 'https://registry.npmjs.org/-/v1/search';
-const CACHE_KEY = 'ba-portfolio-live-ecosystem-v2';
+const CACHE_KEY = 'ba-portfolio-live-ecosystem-v3';
 const CACHE_TTL_MS = 15 * 60 * 1000;
 
 async function fetchJson<T>(
@@ -77,41 +77,6 @@ function readCached(
   }
 }
 
-function collectPackageVersions(
-  bosSearch: NpmSearchResponse | null,
-  owcSearch: NpmSearchResponse | null,
-): Readonly<Record<string, string>> | undefined {
-  const versions: Record<string, string> = {};
-
-  for (const entry of bosSearch?.objects ?? []) {
-    const name = entry.package?.name;
-    const version = entry.package?.version;
-    if (
-      typeof name === 'string' &&
-      name.startsWith('@build-once-spa/') &&
-      typeof version === 'string' &&
-      version.length > 0
-    ) {
-      versions[name] = version;
-    }
-  }
-
-  for (const entry of owcSearch?.objects ?? []) {
-    const name = entry.package?.name;
-    const version = entry.package?.version;
-    if (
-      typeof name === 'string' &&
-      (name.startsWith('@openwebclient/') || name === 'shared-browser-client-components') &&
-      typeof version === 'string' &&
-      version.length > 0
-    ) {
-      versions[name] = version;
-    }
-  }
-
-  return Object.keys(versions).length > 0 ? Object.freeze(versions) : undefined;
-}
-
 /** Fetches live RFC manifest & npm scope counts from canonical upstream sources with TTL caching. */
 export async function fetchLiveEcosystemSnapshot(
   options: LiveEcosystemClientOptions = {},
@@ -138,6 +103,7 @@ export async function fetchLiveEcosystemSnapshot(
   const activeRfcCount = new Set(
     manifest.rules.map((r) => String(r.rfc ?? '').toUpperCase()).filter(Boolean),
   ).size;
+
   const bosCount = (bosSearch?.objects ?? []).filter((o) =>
     String(o.package?.name ?? '').startsWith('@build-once-spa/'),
   ).length;
@@ -145,7 +111,9 @@ export async function fetchLiveEcosystemSnapshot(
     String(o.package?.name ?? '').startsWith('@openwebclient/'),
   ).length;
   const owcCount = owcScopedCount > 0 ? owcScopedCount + 1 : 0;
+
   const packageVersions = collectPackageVersions(bosSearch, owcSearch);
+  const discoveredPackages = collectDiscoveredPackages(bosSearch, owcSearch);
 
   const snapshot: LiveEcosystemSnapshot = Object.freeze({
     activeRfcCount,
@@ -158,6 +126,7 @@ export async function fetchLiveEcosystemSnapshot(
     ...(owcCount > 0 ? { openclientPackageCount: owcCount } : {}),
     ...(bosCount > 0 && owcCount > 0 ? { totalPublishedPackages: bosCount + owcCount } : {}),
     ...(packageVersions ? { packageVersions } : {}),
+    ...(discoveredPackages ? { discoveredPackages } : {}),
   });
 
   try {
