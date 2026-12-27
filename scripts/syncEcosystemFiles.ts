@@ -12,8 +12,8 @@ import { fetchLatestNpmVersion } from './upstreamHttp.ts';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = path.resolve(__dirname, '..');
-const PACKAGES_FILE = path.join(REPO_ROOT, 'src', 'data', 'packagesData.ts');
-const RFC_STATS_FILE = path.join(REPO_ROOT, 'src', 'data', 'ecosystemStats.ts');
+const PACKAGES_FILE = path.join(REPO_ROOT, 'src', 'shared', 'data', 'packagesData.ts');
+const RFC_STATS_FILE = path.join(REPO_ROOT, 'src', 'shared', 'data', 'ecosystemStats.ts');
 
 const CURATED_VALUE_LABELS: Readonly<Record<string, string>> = Object.freeze({
   '@build-once-spa/agentic': 'Context Sync, Tool Floor & Cost Router',
@@ -70,7 +70,7 @@ function insertDiscoveredPackages(
   return { updated, added };
 }
 
-/** Synchronizes `src/data/packagesData.ts` with published npm package versions. */
+/** Synchronizes `src/shared/data/packagesData.ts` with published npm package versions. */
 export async function syncPackagesFile(checkOnly: boolean): Promise<string[]> {
   let updated = await fs.readFile(PACKAGES_FILE, 'utf8');
   const drifted: string[] = [];
@@ -108,7 +108,7 @@ export async function syncPackagesFile(checkOnly: boolean): Promise<string[]> {
   return drifted;
 }
 
-/** Synchronizes `src/data/ecosystemStats.ts` with upstream RFC and custom-element counts. */
+/** Synchronizes `src/shared/data/ecosystemStats.ts` with upstream RFC and custom-element counts. */
 export async function syncStatsFile(checkOnly: boolean): Promise<string[]> {
   const { rfcDir, openclientDir } = readEcosystemSyncEnv();
   const [rfc, wcCount] = await Promise.all([

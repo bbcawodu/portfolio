@@ -6,7 +6,7 @@ import {
   OPENCLIENT_CUSTOM_ELEMENT_COUNT,
   OPENCLIENT_PACKAGE_COUNT,
   TOTAL_PUBLISHED_PACKAGES,
-} from '../src/data/index.ts';
+} from '../src/shared/data/index.ts';
 
 /** Renders standalone print HTML for the 1-page Principal Brief PDF from single-source portfolio data. */
 export function renderPrincipalBriefHtml(): string {

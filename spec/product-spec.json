@@ -21,7 +21,7 @@
       "contract": "Styles define semantic --z-* elevation tokens, top-edge specular rims, balanced/pretty typography, tabular numerals, reduced-motion and forced-colors rules, and zero raw color emojis in product chrome.",
       "blocking": true,
       "verification": {
-        "testFile": "src/styles/__tests__/styles.test.ts",
+        "testFile": "src/shared/styles/__tests__/styles.test.ts",
         "testTag": "SPEC-VIS-002"
       }
     },

@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { FakeElement, installFakeBrowserGlobals } from '#src/controllers/__tests__/domTestHarness.js';
-import { mountPortfolio } from '#dist/main.js';
-import { portfolioEcosystemStore } from '#dist/state/index.js';
+import { FakeElement, installFakeBrowserGlobals } from '#src/__tests__/domTestHarness.js';
+import { mountPortfolio } from '#dist/app/index.js';
+import { portfolioEcosystemStore } from '#dist/features/ecosystem-stats/index.js';
 
 class MutableIdElement extends FakeElement {
   override get id(): string {

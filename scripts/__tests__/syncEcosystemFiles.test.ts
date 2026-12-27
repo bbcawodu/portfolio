@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { LATEST_RFC_MANIFEST_VERSION } from '#src/data/ecosystemStats.js';
+import { LATEST_RFC_MANIFEST_VERSION } from '#src/shared/data/ecosystemStats.js';
 import { syncPackagesFile, syncStatsFile } from '../syncEcosystemFiles.ts';
 
 describe('syncEcosystemFiles', () => {

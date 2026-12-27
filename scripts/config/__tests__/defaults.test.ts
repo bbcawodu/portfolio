@@ -4,7 +4,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { describe, it } from 'node:test';
 
-import { PORTFOLIO_UPSTREAM_DEFAULTS } from '#src/config/index.js';
+import { PORTFOLIO_UPSTREAM_DEFAULTS } from '#src/shared/config/index.js';
 import {
   readDispatchDeployEnv,
   readEcosystemSyncEnv,

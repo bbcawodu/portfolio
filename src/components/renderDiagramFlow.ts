@@ -1,5 +1,5 @@
 import { escapeHtml } from '@openwebclient/ui-kit/dom-utils';
-import type { ArchitectureDiagramStage } from '../data/index.ts';
+import type { ArchitectureDiagramStage } from '../shared/data/index.ts';
 
 /** Renders responsive stacked HTML flow cards paired with inline SVG architecture diagrams. */
 export function renderStackedFlowHtml(stages: ReadonlyArray<ArchitectureDiagramStage>): string {
