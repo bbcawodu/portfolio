@@ -10,14 +10,14 @@ import type {
   EcosystemState,
   EcosystemStore,
   EcosystemStoreListener,
-} from './ecosystemStoreTypes.ts';
+} from './types.ts';
 import type { LiveEcosystemSnapshot, PortfolioVersionManifest } from '../api/index.ts';
 
 export type {
   EcosystemState,
   EcosystemStore,
   EcosystemStoreListener,
-} from './ecosystemStoreTypes.ts';
+} from './types.ts';
 
 function buildInitialPackageVersions(): Readonly<Record<string, string>> {
   const entries = [...BUILD_ONCE_PACKAGES, ...OPENCLIENT_PACKAGES].map((pkg) => [

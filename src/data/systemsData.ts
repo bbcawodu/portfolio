@@ -5,7 +5,7 @@ import {
   OPENCLIENT_CUSTOM_ELEMENT_COUNT,
 } from './ecosystemStats.ts';
 import { BUILD_ONCE_PACKAGE_COUNT, OPENCLIENT_PACKAGE_COUNT } from './packagesData.ts';
-import type { PortfolioSystemItem, ProjectCategory } from './systemsTypes.ts';
+import type { PortfolioSystemItem, ProjectCategory } from './types.ts';
 
 export type { PortfolioSystemItem, ProjectCategory };
 

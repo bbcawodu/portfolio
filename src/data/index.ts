@@ -10,4 +10,4 @@ export * from './profileData.ts';
 export * from './roiData.ts';
 export * from './skillsData.ts';
 export * from './systemsData.ts';
-export * from './systemsTypes.ts';
+export * from './types.ts';

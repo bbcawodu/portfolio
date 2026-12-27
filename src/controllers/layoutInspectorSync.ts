@@ -1,6 +1,6 @@
 import type { DisplayMatrixController } from './bindDisplayMatrix.ts';
 import { sampleContinuousScaleSteps } from '../state/displayMatrix.ts';
-import type { ResolvedDisplayLayout } from '../state/displayMatrixTypes.ts';
+import type { ResolvedDisplayLayout } from '../state/types.ts';
 import { auditLiveBoxContainment } from '../state/liveBoxAudit.ts';
 
 function setElText(rootEl: HTMLElement, selector: string, value: string): void {

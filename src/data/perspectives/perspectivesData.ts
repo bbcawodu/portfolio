@@ -5,7 +5,7 @@ import {
   OPENCLIENT_CUSTOM_ELEMENT_COUNT,
 } from '../ecosystemStats.ts';
 import { TOTAL_PUBLISHED_PACKAGES } from '../packagesData.ts';
-import type { RolePerspectiveEntry } from './perspectivesTypes.ts';
+import type { RolePerspectiveEntry } from './types.ts';
 
 /** Ordered stakeholder perspectives (Default + 6 roles) displayed via single-panel progressive disclosure. */
 export const ROLE_PERSPECTIVES: ReadonlyArray<RolePerspectiveEntry> = Object.freeze([

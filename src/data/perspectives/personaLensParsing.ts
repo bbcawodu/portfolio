@@ -1,5 +1,5 @@
 import type { PortfolioPageId } from '../../router/index.ts';
-import type { RolePerspectiveId } from './perspectivesTypes.ts';
+import type { RolePerspectiveId } from './types.ts';
 import { STRUCTURAL_IMPACT_HIGHLIGHTS } from '../profileData.ts';
 
 /** Single metric row displayed inside the right-hand hero proof panel. */

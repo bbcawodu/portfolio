@@ -2,22 +2,22 @@
  * Post-deploy live origin regression gate for Portfolio (RFC-001 Section 10.12).
  * Verifies version.json SHA freshness, zero console/page/404 errors, and element-level SVG + HTML box containment.
  */
-import { launchChromeWithRetry, removeProfileDir } from './chromeStartup.ts';
-import { LIVE_BOX_AUDIT_EXPR } from './liveOriginBoxAuditExpr.ts';
-import { LiveOriginNetworkTracker, type ExternalMetadataOutcome } from './liveOriginNetworkTracker.ts';
 import {
+  LIVE_BOX_AUDIT_EXPR,
+  LiveOriginNetworkTracker,
   VERIFY_ORIGIN_CONFIG,
   appendRouteAuditFailures,
   findChromeBinary,
-  resolveExternalMetadataFailures,
-  waitForVersionManifest,
-} from './verifyLiveOriginEnv.ts';
-import {
+  launchChromeWithRetry,
   parseCdpMessage,
   parseRouteAuditResult,
   parseTargetWsUrl,
+  removeProfileDir,
+  resolveExternalMetadataFailures,
+  waitForVersionManifest,
+  type ExternalMetadataOutcome,
   type RouteAuditResult,
-} from './verifyLiveOriginParsers.ts';
+} from './live-origin/index.ts';
 
 interface LiveSmokeSummary {
   ok: boolean;

@@ -7,7 +7,7 @@ import type {
   LayoutQueryFlags,
   ResolvedDisplayLayout,
   ResolveDisplayLayoutOptions,
-} from './displayMatrixTypes.ts';
+} from './types.ts';
 
 /** Minimum container width (px) corresponding to continuous dogfood scale `t = 0.0`. */
 export const DEFAULT_SCALE_MIN_WIDTH = 320;

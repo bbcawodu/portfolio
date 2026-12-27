@@ -11,14 +11,14 @@ import {
   appendRouteAuditFailures,
   argValue,
   numericArg,
-} from '../verifyLiveOriginEnv.ts';
+} from '../live-origin/verifyLiveOriginEnv.ts';
 import {
   isRecord,
   parseCdpMessage,
   parseRouteAuditResult,
   parseTargetWsUrl,
   parseVersionManifest,
-} from '../verifyLiveOriginParsers.ts';
+} from '../live-origin/verifyLiveOriginParsers.ts';
 
 describe('portfolio delivery & verification script helpers', () => {
   it('parses version manifests, CDP WebSocket targets, and CDP event frames safely', () => {
