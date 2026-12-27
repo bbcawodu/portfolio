@@ -55,16 +55,39 @@ export function selectPackageVersion(state: EcosystemState, pkgName: string): st
   return state.packageVersions[pkgName] ?? getPublishedPackageVersion(pkgName);
 }
 
-/** Projects published npm packages for a scope with store-resolved versions. */
+/** Projects published npm packages for a scope with store-resolved versions and live discovered extras. */
 export function selectPublishedPackages(
   state: EcosystemState,
   scope: 'build-once' | 'openclient',
 ): ReadonlyArray<PublishedNpmPackage> {
   const source = scope === 'build-once' ? BUILD_ONCE_PACKAGES : OPENCLIENT_PACKAGES;
-  return source.map((pkg) => ({
+  const curated = source.map((pkg) => ({
     ...pkg,
     version: selectPackageVersion(state, pkg.name),
   }));
+
+  const seen = new Set(curated.map((pkg) => pkg.name));
+  const extras: PublishedNpmPackage[] = [];
+
+  for (const pkg of state.discoveredPackages) {
+    const matchesScope =
+      scope === 'build-once'
+        ? pkg.name.startsWith('@build-once-spa/')
+        : pkg.name.startsWith('@openwebclient/') || pkg.name === 'shared-browser-client-components';
+    if (!matchesScope || seen.has(pkg.name)) continue;
+
+    seen.add(pkg.name);
+    extras.push({
+      name: pkg.name,
+      version: state.packageVersions[pkg.name] ?? pkg.version,
+      valueLabel: 'Live npm Registry Package',
+      npmUrl: pkg.npmUrl,
+      githubUrl: pkg.githubUrl,
+      summary: pkg.description || 'Published package discovered live from npmjs.org.',
+    });
+  }
+
+  return [...curated, ...extras];
 }
 
 /** Projects the self-referential live tooling stack with store-resolved package versions. */

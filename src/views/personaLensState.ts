@@ -6,7 +6,10 @@ import {
 } from '../data/personaHeroData.ts';
 import { ROLE_PERSPECTIVES } from '../data/perspectivesData.ts';
 import { buildPortfolioHref, type PortfolioPageId } from '../router.ts';
+import { selectEcosystemStats } from '../selectors/index.ts';
+import { portfolioEcosystemStore } from '../services/ecosystemStore.ts';
 import { bindRovingTablist } from './keyboardNavigation.ts';
+import { renderHeroImpactMetricRowHtml } from './renderHomePage.ts';
 
 const STORAGE_KEY = 'ba-portfolio-lens';
 
@@ -86,16 +89,9 @@ export function applyPersonaLensToDom(
   if (panelRightEl) panelRightEl.textContent = config.panelRight;
 
   if (metricsHost) {
+    const ecoStats = selectEcosystemStats(portfolioEcosystemStore.getState());
     metricsHost.innerHTML = config.metrics
-      .map(
-        (item) => `
-          <div class="impact-metric-row">
-            <span class="impact-metric-label">${escapeHtml(item.label)}</span>
-            <span class="impact-metric-val">${escapeHtml(item.metric)}</span>
-            <span class="impact-metric-detail">${escapeHtml(item.detail)}</span>
-          </div>
-        `,
-      )
+      .map((item) => renderHeroImpactMetricRowHtml(item, ecoStats))
       .join('');
   }
 
