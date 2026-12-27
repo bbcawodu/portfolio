@@ -2,9 +2,9 @@ import { escapeHtml } from '@openwebclient/ui-kit/dom-utils';
 import {
   parsePersonaLens,
   PERSONA_HERO_LENSES,
+  ROLE_PERSPECTIVES,
   type PersonaLensId,
-} from '../../data/personaHeroData.ts';
-import { ROLE_PERSPECTIVES } from '../../data/perspectivesData.ts';
+} from '../../data/index.ts';
 import { readStorageItem, removeStorageItem, writeStorageItem } from '../../platform/index.ts';
 import { buildPortfolioHref, type PortfolioPageId } from '../../router.ts';
 import { readPortfolioEcosystemStats } from '../../selectors/index.ts';

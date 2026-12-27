@@ -1,6 +1,5 @@
 import { bindGlossaryTooltips } from '@openwebclient/ui-kit/glossary';
-import { PORTFOLIO_GLOSSARY_DICTIONARY, ROLE_PERSPECTIVES } from '../../data/index.ts';
-import { parsePersonaLens } from '../../data/personaHeroData.ts';
+import { parsePersonaLens, PORTFOLIO_GLOSSARY_DICTIONARY, ROLE_PERSPECTIVES } from '../../data/index.ts';
 import type { PortfolioPageId } from '../../router.ts';
 import {
   readPortfolioEcosystemState,
