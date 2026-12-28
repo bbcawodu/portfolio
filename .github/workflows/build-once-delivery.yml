@@ -6,7 +6,7 @@ on:
     branches: [main]
   pull_request:
     branches: [main]
-    types: [opened, synchronize, reopened, closed]
+    types: [opened, synchronize, reopened, ready_for_review, edited, labeled, unlabeled, closed]
   workflow_dispatch:
 
 concurrency:
@@ -40,7 +40,7 @@ jobs:
 
   deploy-firebase:
     needs: build-and-verify
-    if: ${{ (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && (always() && (needs.build-and-verify.result == 'success' || (github.event_name == 'pull_request' && github.event.action == 'closed'))) }}
+    if: ${{ (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && !(github.event_name == 'pull_request' && (github.event.action == 'edited' || github.event.action == 'labeled' || github.event.action == 'unlabeled')) && (always() && (needs.build-and-verify.result == 'success' || (github.event_name == 'pull_request' && github.event.action == 'closed'))) }}
     uses: build-once-spa/Build-Once-SPA-Platform/.github/workflows/reusable-firebase-hosting-deploy.yml@main
     with:
       gcp-project-id: openweb-static-hosting
@@ -50,7 +50,7 @@ jobs:
       channel-id: ${{ github.event_name == 'pull_request' && format('pr-{0}', github.event.pull_request.number) || 'live' }}
       verify-expect-selector: 'main'
       deploy-cli: npx --yes @build-once-spa/deploy-cli@0.6.1
-      gov-cli: npx --yes @build-once-spa/governance@0.24.0
+      gov-cli: npx --yes @build-once-spa/governance@0.29.0
     secrets:
       GCP_WORKLOAD_IDENTITY_PROVIDER: ${{ secrets.GCP_WORKLOAD_IDENTITY_PROVIDER }}
       GCP_SERVICE_ACCOUNT: ${{ secrets.GCP_SERVICE_ACCOUNT }}
@@ -70,7 +70,7 @@ jobs:
       verify-live-url: https://bbcawodu.github.io/portfolio/
       verify-expect-selector: 'main'
       deploy-cli: npx --yes @build-once-spa/deploy-cli@0.6.1
-      gov-cli: npx --yes @build-once-spa/governance@0.24.0
+      gov-cli: npx --yes @build-once-spa/governance@0.29.0
     secrets:
       GOV_APP_ID: ${{ secrets.GOV_APP_ID }}
       GOV_APP_PRIVATE_KEY: ${{ secrets.GOV_APP_PRIVATE_KEY }}
@@ -97,8 +97,7 @@ jobs:
         run: node scripts/verify-live-origin.ts --url https://bbcawodu.github.io/ --expected-sha "$GITHUB_SHA" --retry-attempts 48 --retry-delay-ms 5000
 
   pr-policy-gate:
-    needs: [build-and-verify, deploy-firebase]
-    if: ${{ always() && github.event_name == 'pull_request' && github.event.action != 'closed' && needs.build-and-verify.result == 'success' && (needs.deploy-firebase.result == 'success' || needs.deploy-firebase.result == 'skipped') }}
+    if: ${{ github.event_name == 'pull_request' && github.event.action != 'closed' }}
     uses: build-once-spa/Build-Once-SPA-Platform/.github/workflows/reusable-pr-merge-gate.yml@main
     with:
       config-path: build-once-spa.config.ts
