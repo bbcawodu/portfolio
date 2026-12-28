@@ -54,6 +54,10 @@ function ensurePortfolioHeadStyles(): void {
 export function mountPortfolio(rootEl: HTMLElement | null): () => void {
   if (!rootEl) return () => {};
 
+  if (typeof document !== 'undefined' && document.documentElement) {
+    document.documentElement.classList.add('js');
+  }
+
   registerPortfolioCustomElements();
   ensurePortfolioHeadStyles();
 

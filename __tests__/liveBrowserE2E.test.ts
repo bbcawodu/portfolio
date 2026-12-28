@@ -802,21 +802,21 @@ describe('Portfolio Live Headless Browser Multi-Page & Subpath E2E (RFC-001 §10
       const preJsDark = await cdp.evalJson<{
         bg: string;
         font: string;
-        hasBootMark: boolean;
+        hasBootShell: boolean;
         overflowPx: number;
       }>(`(() => {
         const cs = getComputedStyle(document.body);
         return {
           bg: cs.backgroundColor,
           font: cs.fontFamily,
-          hasBootMark: Boolean(document.querySelector('.portfolio-boot-mark')),
+          hasBootShell: Boolean(document.querySelector('[data-boot-shell]')),
           overflowPx: Math.max(0, document.documentElement.scrollWidth - window.innerWidth),
         };
       })()`);
 
       assert.equal(preJsDark.bg, 'rgb(11, 12, 16)', 'Pre-JS dark canvas must paint #0b0c10 immediately (no white flash)');
       assert.ok(!/times/i.test(preJsDark.font), `Pre-JS font must not fall back to Times New Roman, got: ${preJsDark.font}`);
-      assert.equal(preJsDark.hasBootMark, true, 'Pre-JS boot shell must render styled BA monogram');
+      assert.equal(preJsDark.hasBootShell, true, 'Pre-JS delayed boot shell [data-boot-shell] must be mounted');
       assert.equal(preJsDark.overflowPx, 0, 'Pre-JS boot shell must have 0px horizontal overflow');
 
       // Verify pre-JS light theme respects saved preference with zero dark->light flash

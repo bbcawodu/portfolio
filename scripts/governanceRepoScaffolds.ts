@@ -5,7 +5,7 @@ export const PORTFOLIO_REPO_SCAFFOLDS: RepoScaffoldsConfig = {
   workflows: {
     buildOnceDelivery: {
       enabled: true,
-      name: 'Build-Once SPA Verify & Multi-Target Delivery',
+      name: 'CI & Deploy',
       artifactNamePrefix: 'portfolio-dist',
       distDir: 'dist',
       configPath: 'build-once-spa.config.ts',
@@ -22,16 +22,16 @@ export const PORTFOLIO_REPO_SCAFFOLDS: RepoScaffoldsConfig = {
         firebaseSiteId: 'bbcawodu-portfolio',
         distDir: 'dist',
         verifyExpectSelector: 'main',
-        deployCli: 'npx --yes @build-once-spa/deploy-cli@0.5.14',
-        govCli: 'npx --yes @build-once-spa/governance@0.21.1',
+        deployCli: 'npx --yes @build-once-spa/deploy-cli@0.6.1',
+        govCli: 'npx --yes @build-once-spa/governance@0.24.0',
       },
       pages: {
         basePath: '/portfolio',
         distDir: 'dist',
         verifyLiveUrl: 'https://bbcawodu.github.io/portfolio/',
         verifyExpectSelector: 'main',
-        deployCli: 'npx --yes @build-once-spa/deploy-cli@0.5.14',
-        govCli: 'npx --yes @build-once-spa/governance@0.21.1',
+        deployCli: 'npx --yes @build-once-spa/deploy-cli@0.6.1',
+        govCli: 'npx --yes @build-once-spa/governance@0.24.0',
         postDeployJobName: 'sync-root-domain',
         postDeployCommand: 'node scripts/dispatch-root-deploy.ts',
         postDeployVerifyCommand:
@@ -43,7 +43,7 @@ export const PORTFOLIO_REPO_SCAFFOLDS: RepoScaffoldsConfig = {
       configPath: 'build-once-spa.config.ts',
       rfcRef: 'v2.49',
       allFiles: true,
-      govCli: 'npx --yes @build-once-spa/governance@0.21.1',
+      govCli: 'npx --yes @build-once-spa/governance@0.24.0',
     },
     ticketSync: {
       enabled: true,
