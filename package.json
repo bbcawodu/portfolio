@@ -4,6 +4,7 @@
   "private": true,
   "description": "Bradley Awodu — Staff Software Engineer portfolio built and deployed with @build-once-spa/* and @openwebclient/* tooling.",
   "type": "module",
+  "packageManager": "npm@11.4.2",
   "imports": {
     "#dist/*": "./dist-lib/*",
     "#src/*.js": "./src/*.ts",
@@ -13,11 +14,31 @@
   "engines": {
     "node": ">=22.18.0"
   },
+  "devEngines": {
+    "runtime": {
+      "name": "node",
+      "version": ">=22.18.0",
+      "onFail": "error"
+    },
+    "packageManager": {
+      "name": "npm",
+      "version": ">=10.0.0",
+      "onFail": "warn"
+    }
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/bbcawodu/portfolio.git"
+  },
+  "homepage": "https://github.com/bbcawodu/portfolio#readme",
+  "bugs": {
+    "url": "https://github.com/bbcawodu/portfolio/issues"
+  },
   "scripts": {
     "typecheck": "tsc && tsc -p tsconfig.test.json --noEmit",
     "lint": "npx build-once-gov lint --no-frameworks --root .",
     "quality:check": "npx build-once-gov check-quality --root .",
-    "rfc:score": "npx build-once-gov rfc-score --root . --ref v2.48 --base origin/main --format markdown",
+    "rfc:score": "npx build-once-gov rfc-score --root . --ref v2.55 --base origin/main --format markdown",
     "context:sync": "npx build-once-agentic context sync --root .",
     "context:check": "npx build-once-agentic context check --root .",
     "repo:sync": "npx build-once-gov repo sync --root .",

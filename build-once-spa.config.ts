@@ -53,7 +53,7 @@ export default defineGovernanceConfig({
   },
   rfcScore: {
     rfcRepo: 'bbcawodu/engineering-rfcs',
-    rfcRef: 'v2.49',
+    rfcRef: 'v2.55',
     baseRef: 'origin/main',
     allFiles: true,
     failUnder: 85,
@@ -114,7 +114,7 @@ export default defineGovernanceConfig({
       { kind: 'claude-md', path: 'CLAUDE.md' },
       { kind: 'gemini-md', path: 'GEMINI.md' },
     ],
-    rfc: { ref: 'v2.49' },
+    rfc: { ref: 'v2.55' },
     rules: {
       extends: [resolveAgenticBaseRulesRegistryPath()],
     },
