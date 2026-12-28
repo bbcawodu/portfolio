@@ -72,9 +72,9 @@
     "@openwebclient/ui-tokens": "^0.1.0"
   },
   "devDependencies": {
-    "@build-once-spa/agentic": "^0.15.1",
+    "@build-once-spa/agentic": "^0.19.0",
     "@build-once-spa/deploy-cli": "^0.5.14",
-    "@build-once-spa/governance": "^0.24.0",
+    "@build-once-spa/governance": "^0.29.0",
     "@build-once-spa/vite": "^0.2.0",
     "@types/node": "^22.10.2",
     "typescript": "^5.9.3",

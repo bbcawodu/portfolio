@@ -4,6 +4,7 @@ name: RFC Gate
 on:
   pull_request:
     branches: [main]
+    types: [opened, synchronize, reopened, ready_for_review, edited]
   workflow_dispatch:
 
 permissions:
@@ -23,4 +24,4 @@ jobs:
       config-path: build-once-spa.config.ts
       rfc-ref: v2.55
       all-files: true
-      gov-cli: npx --yes @build-once-spa/governance@0.24.0
+      gov-cli: npx --yes @build-once-spa/governance@0.29.0
