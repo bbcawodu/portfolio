@@ -1,4 +1,5 @@
-import { bindGlossaryTooltips } from '@openwebclient/ui-kit/glossary';
+import { bindGlossaryTooltips } from '@openwebclient/ui-chrome/glossary';
+import { SBC_UI_CONSTANTS } from '@openwebclient/ui-tokens/styles';
 import { PORTFOLIO_GLOSSARY_DICTIONARY } from '../../features/glossary/index.ts';
 import {
   applyEcosystemStateToDom,
@@ -15,6 +16,7 @@ import {
   type DisplayMatrixController,
 } from '../../features/layout-inspector/index.ts';
 import {
+  applyPortfolioTheme,
   bindRevealObserver,
   toggleThemeWithTransition,
 } from '../../features/theme/index.ts';
@@ -57,10 +59,9 @@ export function bindPortfolioInteractions(
   const rawThemeBtn = rootEl.querySelector('#theme-toggle');
   const themeBtn = rawThemeBtn instanceof HTMLButtonElement ? rawThemeBtn : null;
   if (themeBtn) {
-    themeBtn.innerHTML =
-      document.documentElement.getAttribute('data-theme') === 'light'
-        ? PORTFOLIO_ICONS.moon
-        : PORTFOLIO_ICONS.sun;
+    const isLight = document.documentElement.getAttribute('data-theme') === 'light';
+    if (isLight) applyPortfolioTheme('light');
+    themeBtn.innerHTML = isLight ? PORTFOLIO_ICONS.moon : PORTFOLIO_ICONS.sun;
     themeBtn.addEventListener('click', () => toggleThemeWithTransition(themeBtn));
   }
 
@@ -82,8 +83,8 @@ export function bindPortfolioInteractions(
   if (mainEl) {
     bindGlossaryTooltips(mainEl, PORTFOLIO_GLOSSARY_DICTIONARY, {
       autoAnnotate: true,
-      hoverOpenDelayMs: 220,
-      hoverCloseDelayMs: 140,
+      hoverOpenDelayMs: SBC_UI_CONSTANTS.HOVER_INTENT_OPEN_MS,
+      hoverCloseDelayMs: SBC_UI_CONSTANTS.HOVER_INTENT_CLOSE_MS,
     });
   }
 

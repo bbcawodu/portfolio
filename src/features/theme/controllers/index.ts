@@ -1,4 +1,5 @@
 export {
+  applyPortfolioTheme,
   bindRevealObserver,
   revealAllElements,
   toggleThemeWithTransition,

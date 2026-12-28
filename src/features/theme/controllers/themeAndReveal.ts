@@ -1,17 +1,28 @@
-import { prefersReducedMotion, writeStorageItem } from '../../../shared/platform/index.ts';
+import { applyDisplayTheme, type SbcThemeMode } from '@openwebclient/ui-tokens/theme';
+import { prefersReducedMotion, readStorageItem, writeStorageItem } from '../../../shared/platform/index.ts';
 import { PORTFOLIO_ICONS } from '../../../components/icons.ts';
 
 const THEME_KEY = 'ba-portfolio-theme';
 
+/** Applies light/dark theme attribute, `--sbc-*` polarity tokens, and storage persistence via `@openwebclient/ui-tokens/theme`. */
+export function applyPortfolioTheme(mode: SbcThemeMode): SbcThemeMode {
+  return applyDisplayTheme(mode, THEME_KEY, {
+    targetRoot: document.documentElement,
+    storage: {
+      getItem: (key) => readStorageItem('local', key),
+      setItem: (key, value) => writeStorageItem('local', key, value),
+    },
+  });
+}
+
 /** Switches light/dark theme with reduced-motion-safe View Transitions radial reveal. */
 export function toggleThemeWithTransition(btn: HTMLButtonElement): void {
   const root = document.documentElement;
-  const next = root.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+  const next: SbcThemeMode = root.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
 
   const apply = (): void => {
-    root.setAttribute('data-theme', next);
+    applyPortfolioTheme(next);
     btn.innerHTML = next === 'light' ? PORTFOLIO_ICONS.moon : PORTFOLIO_ICONS.sun;
-    writeStorageItem('local', THEME_KEY, next);
   };
 
   const startVt: unknown = Reflect.get(document, 'startViewTransition');

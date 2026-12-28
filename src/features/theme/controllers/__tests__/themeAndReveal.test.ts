@@ -17,6 +17,7 @@ describe('themeAndReveal', () => {
 
       Reflect.apply(toggleThemeWithTransition, undefined, [themeBtn]);
       assert.equal(docEl.getAttribute('data-theme'), 'light');
+      assert.equal(docEl.styleProps.get('--sbc-surface'), '#ffffff');
       assert.ok(themeBtn.innerHTML.includes('<svg '));
 
       Reflect.apply(toggleThemeWithTransition, undefined, [themeBtn]);

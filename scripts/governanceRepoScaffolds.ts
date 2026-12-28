@@ -5,7 +5,7 @@ export const PORTFOLIO_REPO_SCAFFOLDS: RepoScaffoldsConfig = {
   workflows: {
     buildOnceDelivery: {
       enabled: true,
-      name: 'CI & Deploy',
+      name: 'CI',
       artifactNamePrefix: 'portfolio-dist',
       distDir: 'dist',
       configPath: 'build-once-spa.config.ts',

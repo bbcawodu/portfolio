@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { normalizeGlossaryKey } from '@openwebclient/ui-kit/glossary';
+import { normalizeGlossaryKey } from '@openwebclient/ui-chrome/glossary';
 
 import {
   PORTFOLIO_GLOSSARY_DICTIONARY,

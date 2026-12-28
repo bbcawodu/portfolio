@@ -1,5 +1,5 @@
 import { SbcAppVersion } from '@openwebclient/ui-kit';
-import { SbcGlossaryTerm } from '@openwebclient/ui-kit/glossary';
+import { SbcGlossaryTerm } from '@openwebclient/ui-chrome/glossary';
 import {
   createPortfolioRouter,
   PORTFOLIO_PAGES,
