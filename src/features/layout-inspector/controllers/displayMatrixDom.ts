@@ -1,15 +1,18 @@
+import { SBC_UI_CONSTANTS } from '@openwebclient/ui-tokens/styles';
 import type { ContainerDimensions, ResolvedDisplayLayout } from '../types.ts';
+
+const { DATA_ATTRS } = SBC_UI_CONSTANTS;
 
 /** Stamps resolved Display Matrix data attributes and CSS custom properties onto a target element. */
 export function applyDisplayLayoutAttributes(target: HTMLElement, layout: ResolvedDisplayLayout): void {
-  target.setAttribute('data-layout-mode', layout.mode);
-  target.setAttribute('data-nav-chrome', layout.navChrome);
-  target.setAttribute('data-density', layout.density);
-  target.setAttribute('data-hero-density', layout.heroDensity);
+  target.setAttribute(DATA_ATTRS.LAYOUT_MODE, layout.mode);
+  target.setAttribute(DATA_ATTRS.NAV_CHROME, layout.navChrome);
+  target.setAttribute(DATA_ATTRS.DENSITY, layout.density);
+  target.setAttribute(DATA_ATTRS.HERO_DENSITY, layout.heroDensity);
   target.setAttribute('data-diagram-mode', layout.diagramMode);
 
-  target.setAttribute('data-layout-strict', String(layout.strictBinding));
-  target.setAttribute('data-layout-override', String(layout.isOverridden));
+  target.setAttribute(DATA_ATTRS.LAYOUT_STRICT, String(layout.strictBinding));
+  target.setAttribute(DATA_ATTRS.LAYOUT_OVERRIDE, String(layout.isOverridden));
   target.setAttribute('data-layout-override-source', layout.overrideSource);
   target.setAttribute('data-layout-scale', layout.scale01.toFixed(4));
 

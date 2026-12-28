@@ -1,28 +1,24 @@
+import {
+  DEFAULT_SCALE_RANGE, containerWidthToScale as chromeContainerWidthToScale,
+  parseLayoutQueryOverride, parseLayoutScaleQuery,
+  sampleContinuousScaleSteps as chromeSampleContinuousScaleSteps,
+  scaleToContainerWidth as chromeScaleToContainerWidth,
+} from '@openwebclient/ui-chrome/layout';
 import type { DeviceContext } from '../../../shared/platform/index.ts';
 import type {
-  ContainerDimensions,
-  DisplayLayoutMode,
-  DisplayLayoutPreset,
-  LayoutOverrideSource,
-  LayoutQueryFlags,
-  ResolvedDisplayLayout,
-  ResolveDisplayLayoutOptions,
+  ContainerDimensions, DisplayLayoutMode, DisplayLayoutPreset, LayoutOverrideSource,
+  LayoutQueryFlags, ResolvedDisplayLayout, ResolveDisplayLayoutOptions,
 } from '../types.ts';
 
 /** Minimum container width (px) corresponding to continuous dogfood scale `t = 0.0`. */
-export const DEFAULT_SCALE_MIN_WIDTH = 320;
+export const DEFAULT_SCALE_MIN_WIDTH = DEFAULT_SCALE_RANGE.minWidth;
 
 /** Maximum container width (px) corresponding to continuous dogfood scale `t = 1.0`. */
-export const DEFAULT_SCALE_MAX_WIDTH = 1920;
+export const DEFAULT_SCALE_MAX_WIDTH = DEFAULT_SCALE_RANGE.maxWidth;
 
 /** Ordered tuple of valid Display Matrix mode identifiers. */
 export const DISPLAY_LAYOUT_MODES: ReadonlyArray<DisplayLayoutMode> = Object.freeze([
-  'tv-10ft',
-  'tv-compact',
-  'mobile-compact',
-  'tablet-split',
-  'desktop-standard',
-  'desktop-wide',
+  'tv-10ft', 'tv-compact', 'mobile-compact', 'tablet-split', 'desktop-standard', 'desktop-wide',
 ]);
 
 /** Deterministic Display Matrix mapping every mode to chrome, grid, density, diagram, and hit-target budgets. */
@@ -47,39 +43,35 @@ export function clampScale01(value: number): number {
 
 /** Maps a continuous `0..1` dogfooding scale value to a concrete integer container width in pixels. */
 export function scaleToContainerWidth(scale01: number, min = DEFAULT_SCALE_MIN_WIDTH, max = DEFAULT_SCALE_MAX_WIDTH): number {
-  return Math.round(min + clampScale01(scale01) * (max - min));
+  return chromeScaleToContainerWidth(scale01, { minWidth: min, maxWidth: max });
 }
 
 /** Projects a container width in pixels into the normalized continuous `[0, 1]` scale. */
 export function containerWidthToScale(width: number, min = DEFAULT_SCALE_MIN_WIDTH, max = DEFAULT_SCALE_MAX_WIDTH): number {
-  return max <= min ? 0 : Number(clampScale01((width - min) / (max - min)).toFixed(4));
+  return chromeContainerWidthToScale(width, { minWidth: min, maxWidth: max });
 }
 
 /** Generates evenly spaced sample points across the continuous `[0, 1]` range for dogfooding sweeps. */
 export function sampleContinuousScaleSteps(steps = 9): ReadonlyArray<number> {
   if (steps <= 1) return Object.freeze([0]);
 
-  const points = Array.from({ length: steps }, (_, i) => Number((i / (steps - 1)).toFixed(4)));
-  return Object.freeze(points);
+  return Object.freeze(chromeSampleContinuousScaleSteps(steps).map((sample) => sample.scale));
 }
 
 /** Parses `?strictLayout=`, `?layout=`, and `?layoutScale=` URL query flags deterministically. */
 export function parseLayoutQueryFlags(search: string): LayoutQueryFlags {
   if (!search) return { hasAutoReset: false };
 
-  const params = new URLSearchParams(search.startsWith('?') ? search.slice(1) : search);
-  const rawLayout = params.get('layout')?.trim() ?? '';
-  const rawStrict = params.get('strictLayout')?.trim().toLowerCase() ?? '';
-  const rawScale = params.get('layoutScale')?.trim() ?? '';
-
-  if (rawLayout === 'auto') {
+  const layoutOverride = parseLayoutQueryOverride(search);
+  if (layoutOverride === 'auto') {
     return { strictBinding: true, overrideMode: null, overrideScale: null, hasAutoReset: true };
   }
 
+  const params = new URLSearchParams(search.startsWith('?') ? search.slice(1) : search);
+  const rawStrict = params.get('strictLayout')?.trim().toLowerCase() ?? '';
   const parsedStrict = rawStrict === 'false' || rawStrict === '0' ? false : rawStrict === 'true' || rawStrict === '1' ? true : undefined;
-  const overrideMode = isDisplayLayoutMode(rawLayout) ? rawLayout : null;
-  const numericScale = rawScale !== '' ? Number(rawScale) : Number.NaN;
-  const overrideScale = Number.isFinite(numericScale) ? clampScale01(numericScale) : null;
+  const overrideMode = isDisplayLayoutMode(layoutOverride) ? layoutOverride : null;
+  const overrideScale = parseLayoutScaleQuery(search);
 
   if (overrideMode !== null || overrideScale !== null) {
     return { strictBinding: parsedStrict ?? false, overrideMode, overrideScale, hasAutoReset: false };

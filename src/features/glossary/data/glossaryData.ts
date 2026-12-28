@@ -1,4 +1,4 @@
-import { normalizeGlossaryKey, type GlossaryDictionary, type GlossaryEntry } from '@openwebclient/ui-kit/glossary';
+import { normalizeGlossaryKey, type GlossaryDictionary, type GlossaryEntry } from '@openwebclient/ui-chrome/glossary';
 
 /** Formal expansion and plain-English explanation for an engineering or domain term. */
 export interface PortfolioGlossaryEntry {
@@ -107,5 +107,5 @@ export function buildPortfolioGlossaryDictionary(): GlossaryDictionary {
   return Object.freeze(entries);
 }
 
-/** Frozen GlossaryDictionary bound to portfolio prose routes via @openwebclient/ui-kit/glossary. */
+/** Frozen GlossaryDictionary bound to portfolio prose routes via `@openwebclient/ui-chrome/glossary`. */
 export const PORTFOLIO_GLOSSARY_DICTIONARY: GlossaryDictionary = buildPortfolioGlossaryDictionary();

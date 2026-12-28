@@ -46,7 +46,9 @@
   "dependencies": {
     "@build-once-spa/client-router": "^0.1.0",
     "@build-once-spa/runtime-base-path": "^0.2.0",
-    "@openwebclient/ui-kit": "^0.1.18"
+    "@openwebclient/ui-chrome": "^0.1.0",
+    "@openwebclient/ui-kit": "^0.1.18",
+    "@openwebclient/ui-tokens": "^0.1.0"
   },
   "devDependencies": {
     "@build-once-spa/agentic": "^0.15.1",

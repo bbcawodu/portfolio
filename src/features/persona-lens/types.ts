@@ -1,3 +1,5 @@
+import type { PersonaLensMetric } from '@openwebclient/ui-chrome/chrome';
+
 /** Canonical stakeholder persona identifier for the single-panel deep-dive switcher (including Default overview). */
 export type RolePerspectiveId =
   | 'default'
@@ -8,11 +10,8 @@ export type RolePerspectiveId =
   | 'founder'
   | 'researcher';
 
-/** Quantitative metric tile displayed inside a role-perspective panel. */
-export interface RolePerspectiveMetric {
-  readonly value: string;
-  readonly label: string;
-}
+/** Quantitative metric tile displayed inside a role-perspective panel, shared from `@openwebclient/ui-chrome/chrome`. */
+export type RolePerspectiveMetric = PersonaLensMetric;
 
 /** Single-pane stakeholder deep dive surfacing 4 plain-English bullets and hard metrics. */
 export interface RolePerspectiveEntry {
