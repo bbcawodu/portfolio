@@ -22,7 +22,7 @@ export const PORTFOLIO_REPO_SCAFFOLDS: RepoScaffoldsConfig = {
         firebaseSiteId: 'bbcawodu-portfolio',
         distDir: 'dist',
         verifyExpectSelector: 'main',
-        deployCli: 'npx --yes @build-once-spa/deploy-cli@0.5.14',
+        deployCli: 'npx --yes @build-once-spa/deploy-cli@0.6.1',
         govCli: 'npx --yes @build-once-spa/governance@0.24.0',
       },
       pages: {
@@ -30,7 +30,7 @@ export const PORTFOLIO_REPO_SCAFFOLDS: RepoScaffoldsConfig = {
         distDir: 'dist',
         verifyLiveUrl: 'https://bbcawodu.github.io/portfolio/',
         verifyExpectSelector: 'main',
-        deployCli: 'npx --yes @build-once-spa/deploy-cli@0.5.14',
+        deployCli: 'npx --yes @build-once-spa/deploy-cli@0.6.1',
         govCli: 'npx --yes @build-once-spa/governance@0.24.0',
         postDeployJobName: 'sync-root-domain',
         postDeployCommand: 'node scripts/dispatch-root-deploy.ts',

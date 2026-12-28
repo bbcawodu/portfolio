@@ -49,7 +49,7 @@ jobs:
       dist-dir: dist
       channel-id: ${{ github.event_name == 'pull_request' && format('pr-{0}', github.event.pull_request.number) || 'live' }}
       verify-expect-selector: 'main'
-      deploy-cli: npx --yes @build-once-spa/deploy-cli@0.5.14
+      deploy-cli: npx --yes @build-once-spa/deploy-cli@0.6.1
       gov-cli: npx --yes @build-once-spa/governance@0.24.0
     secrets:
       GCP_WORKLOAD_IDENTITY_PROVIDER: ${{ secrets.GCP_WORKLOAD_IDENTITY_PROVIDER }}
@@ -69,7 +69,7 @@ jobs:
       base-path: /portfolio
       verify-live-url: https://bbcawodu.github.io/portfolio/
       verify-expect-selector: 'main'
-      deploy-cli: npx --yes @build-once-spa/deploy-cli@0.5.14
+      deploy-cli: npx --yes @build-once-spa/deploy-cli@0.6.1
       gov-cli: npx --yes @build-once-spa/governance@0.24.0
     secrets:
       GOV_APP_ID: ${{ secrets.GOV_APP_ID }}
