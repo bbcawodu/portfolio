@@ -34,7 +34,7 @@ describe('portfolio data contracts & RFC ecosystem invariants', () => {
   it('maintains valid package attribution, career history, skills, and architecture stages', () => {
     const allPackages = [...BUILD_ONCE_PACKAGES, ...OPENCLIENT_PACKAGES];
     assert.equal(allPackages.length, TOTAL_PUBLISHED_PACKAGES);
-    assert.equal(TOTAL_PUBLISHED_PACKAGES, 24);
+    assert.equal(TOTAL_PUBLISHED_PACKAGES, 23);
     assert.ok(allPackages.some((p) => p.name === '@build-once-spa/agentic'));
     assert.ok(getPublishedPackageVersion('@build-once-spa/governance').startsWith('0.'));
     assert.equal(getPublishedPackageVersion('@missing/nonexistent-pkg'), 'latest');
