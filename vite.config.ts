@@ -9,7 +9,21 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const DIST_DIR = path.join(__dirname, 'dist');
 
 function resolveVitePlugins(): PluginOption[] {
-  const spaPlugin: unknown = buildOnceSpaVitePlugin();
+  const spaPlugin: unknown = buildOnceSpaVitePlugin({
+    appShell: {
+      mode: 'delayed',
+      rootSelector: '#app',
+      label: 'Bradley Awodu',
+      delayMs: 180,
+      accentColor: '#e5a93c',
+      styleId: 'portfolio-critical-css',
+      themeStorageKey: 'ba-portfolio-theme',
+      criticalCss: [
+        "html, body { margin: 0; min-height: 100%; background: #0b0c10; color: #f5f7fa; color-scheme: dark; font: 400 16px/1.65 system-ui, -apple-system, 'Segoe UI', sans-serif; -webkit-font-smoothing: antialiased; }",
+        "html[data-theme='light'], html[data-theme='light'] body { background: #fafafa; color: #0f172a; color-scheme: light; }",
+      ].join('\n'),
+    },
+  });
   const isPlugin = (p: unknown): p is PluginOption => typeof p === 'object' && p !== null;
   return isPlugin(spaPlugin) ? [spaPlugin] : [];
 }

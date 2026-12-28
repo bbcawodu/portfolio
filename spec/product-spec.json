@@ -40,7 +40,7 @@
       "id": "SPEC-VIS-004",
       "category": "visual",
       "title": "Zero Flash of Unstyled Content (FOUC) before JS hydration and across SPA navigation",
-      "contract": "index.html inlines critical dark/light theme CSS (#0b0c10 / #fafafa) in <head> before JS executes (eliminating white/Times-New-Roman flash), and mountPortfolio mounts #portfolio-styles once in document.head prior to rendering #app so route switches never tear down or flash unstyled DOM.",
+      "contract": "@build-once-spa/vite appShell injects critical dark/light theme CSS (#0b0c10 / #fafafa), ba-portfolio-theme pre-paint script, and delayed [data-boot-shell] into dist/index.html <head> before JS executes (eliminating white/Times-New-Roman/loading flashes), and mountPortfolio mounts #portfolio-styles once in document.head prior to rendering #app so route switches never tear down or flash unstyled DOM.",
       "blocking": true,
       "verification": {
         "testFile": "__tests__/liveBrowserE2E.test.ts",

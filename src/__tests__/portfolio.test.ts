@@ -95,6 +95,9 @@ describe('portfolio root router, dist bundle contract & product spec parity', ()
     assert.ok(indexHtml.includes('<style id="portfolio-critical-css">'));
     assert.ok(indexHtml.indexOf('<style id="portfolio-critical-css">') < indexHtml.indexOf('</head>'));
     assert.ok(indexHtml.includes('#0b0c10') && indexHtml.includes('#fafafa'));
+    assert.ok(indexHtml.includes('data-boot-shell'));
+    assert.ok(indexHtml.includes('buildOnceBootReveal'));
+    assert.ok(indexHtml.includes('ba-portfolio-theme'));
     assert.ok(!indexHtml.includes('Loading Bradley Awodu...'));
     await assert.rejects(() => fs.access(path.join(distDir, '.nojekyll')));
 
