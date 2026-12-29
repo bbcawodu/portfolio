@@ -1,12 +1,12 @@
-import { SbcAppVersion } from '@openwebclient/ui-kit';
-import { SbcGlossaryTerm } from '@openwebclient/ui-chrome/glossary';
 import {
   createPortfolioRouter,
   PORTFOLIO_PAGES,
   resolvePortfolioPageId,
 } from './router/index.ts';
-import { renderPortfolioHtml } from './appRender.ts';
-import { bindPortfolioInteractions } from './controllers/index.ts';
+import { renderPortfolioFooterHtml, renderPortfolioHtml } from './appRender.ts';
+import { renderActivePageBody } from './appRoutesRender.ts';
+import { bindPortfolioInteractions, bindShellChrome } from './controllers/index.ts';
+import { registerPortfolioCustomElements } from './controllers/shellChromeHydrate.ts';
 import {
   fetchVersionManifest,
   portfolioEcosystemStore,
@@ -25,17 +25,6 @@ declare global {
   interface Window {
     __PORTFOLIO_DISPLAY_MATRIX__?: DisplayMatrixController;
     __PORTFOLIO_ECOSYSTEM_STORE__?: EcosystemStore;
-  }
-}
-
-function registerPortfolioCustomElements(): void {
-  if (typeof customElements === 'undefined') return;
-
-  if (!customElements.get('sbc-app-version')) {
-    customElements.define('sbc-app-version', SbcAppVersion);
-  }
-  if (!customElements.get('sbc-glossary-term')) {
-    customElements.define('sbc-glossary-term', SbcGlossaryTerm);
   }
 }
 
@@ -72,8 +61,22 @@ export function mountPortfolio(rootEl: HTMLElement | null): () => void {
     window.__PORTFOLIO_ECOSYSTEM_STORE__ = portfolioEcosystemStore;
   }
 
+  let shellMounted = false;
   let teardownRoute: (() => void) | null = null;
   let active = true;
+
+  const navigateToPage = (nextId: PortfolioPageId): void => {
+    const nextPage = PORTFOLIO_PAGES.find((p) => p.id === nextId) ?? PORTFOLIO_PAGES[0];
+    if (!nextPage) return;
+    const search =
+      !isHashRouting && typeof location !== 'undefined' ? location.search : '';
+    router.navigate(`${nextPage.path}${search}`);
+    if (typeof window !== 'undefined' && typeof window.scrollTo === 'function') {
+      window.scrollTo(0, 0);
+    }
+  };
+
+  let shellChrome: ReturnType<typeof bindShellChrome> | null = null;
 
   const renderPage = (pageId: PortfolioPageId): void => {
     teardownRoute?.();
@@ -83,22 +86,28 @@ export function mountPortfolio(rootEl: HTMLElement | null): () => void {
     if (pageMeta && typeof document !== 'undefined') document.title = pageMeta.title;
 
     ensurePortfolioHeadStyles();
-    rootEl.innerHTML = renderPortfolioHtml(basePath, pageId, isHashRouting, false);
+    if (!shellMounted) {
+      rootEl.innerHTML = renderPortfolioHtml(basePath, pageId, isHashRouting, false);
+      shellChrome = bindShellChrome(rootEl, displayMatrix, navigateToPage, basePath, isHashRouting);
+      shellMounted = true;
+    } else {
+      const viewHost = rootEl.querySelector<HTMLElement>('#portfolio-view');
+      const footerHost = rootEl.querySelector<HTMLElement>('#portfolio-footer');
+      if (viewHost && footerHost) {
+        viewHost.innerHTML = renderActivePageBody(pageId, basePath, isHashRouting);
+        footerHost.innerHTML = renderPortfolioFooterHtml(pageId, basePath, isHashRouting);
+      } else {
+        rootEl.innerHTML = renderPortfolioHtml(basePath, pageId, isHashRouting, false);
+      }
+    }
+
+    shellChrome?.syncRoute(pageId);
     displayMatrix.refresh();
 
     teardownRoute = bindPortfolioInteractions(
       rootEl,
       loadVersion,
-      (nextId) => {
-        const nextPage = PORTFOLIO_PAGES.find((p) => p.id === nextId) ?? PORTFOLIO_PAGES[0];
-        if (!nextPage) return;
-        const search =
-          !isHashRouting && typeof location !== 'undefined' ? location.search : '';
-        router.navigate(`${nextPage.path}${search}`);
-        if (typeof window !== 'undefined' && typeof window.scrollTo === 'function') {
-          window.scrollTo(0, 0);
-        }
-      },
+      navigateToPage,
       () => probeAwsJwksEndpoint(),
       displayMatrix,
       basePath,
@@ -118,6 +127,8 @@ export function mountPortfolio(rootEl: HTMLElement | null): () => void {
     stopListening();
     stopRendering();
     teardownRoute?.();
+    shellChrome?.teardown();
+
     teardownRoute = null;
     displayMatrix.dispose();
   };

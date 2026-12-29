@@ -3,13 +3,13 @@ import { describe, it } from 'node:test';
 
 import { bindPortfolioInteractions } from '#dist/app/controllers/bindPortfolioInteractions.js';
 import { portfolioEcosystemStore } from '#dist/features/ecosystem-stats/index.js';
+import { togglePortfolioThemePolarity } from '#dist/features/theme/index.js';
 import { FakeElement, installFakeBrowserGlobals } from '#src/__tests__/domTestHarness.js';
 
 describe('bindPortfolioInteractions', () => {
-  it('wires SPA route navigation, theme toggle, version hydration, and clean disposal', async () => {
+  it('wires SPA route navigation, theme polarity toggle, version hydration, and clean disposal', async () => {
     const { rootEl, docEl, restore } = installFakeBrowserGlobals();
     try {
-      const themeBtn = rootEl.appendChild(new FakeElement('button', 'theme-toggle'));
       docEl.setAttribute('data-theme', 'dark');
       const shaEl = rootEl.appendChild(new FakeElement('span', 'rt-sha'));
       const main = rootEl.appendChild(new FakeElement('main', 'main'));
@@ -25,7 +25,7 @@ describe('bindPortfolioInteractions', () => {
       navLink.click();
       assert.deepEqual(navigated, ['systems']);
 
-      themeBtn.click();
+      await togglePortfolioThemePolarity();
       assert.equal(docEl.getAttribute('data-theme'), 'light');
 
       await new Promise((r) => setTimeout(r, 10));

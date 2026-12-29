@@ -1,6 +1,7 @@
 /** Display Matrix (`[data-layout-mode]`, `[data-diagram-mode]`) and `@container` responsive layout rules. */
 export const PORTFOLIO_DISPLAY_MATRIX_STYLES = `
   [data-layout-override="true"] main#main {
+    width: 100%;
     max-width: min(100%, var(--container-width, 1280px));
     margin-inline: auto;
     border-inline: 1px dashed var(--line);

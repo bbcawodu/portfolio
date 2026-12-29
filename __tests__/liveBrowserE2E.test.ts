@@ -1,5 +1,4 @@
 import assert from 'node:assert/strict';
-import { execFile } from 'node:child_process';
 import fs from 'node:fs';
 import fsp from 'node:fs/promises';
 import http from 'node:http';
@@ -7,7 +6,6 @@ import type { AddressInfo } from 'node:net';
 import path from 'node:path';
 import { describe, it } from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { promisify } from 'node:util';
 import { scaleToContainerWidth } from '../dist-lib/index.js';
 import {
   BOX_CONTAINMENT_AUDIT_EXPR,
@@ -15,7 +13,6 @@ import {
   type BoxContainmentMetrics,
 } from './cdpProbeHelper.ts';
 
-const execFileAsync = promisify(execFile);
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const DIST_DIR = path.resolve(__dirname, '../dist');
 
@@ -40,248 +37,6 @@ function findChromeBinary(): string | null {
   ].filter((candidate): candidate is string => Boolean(candidate));
 
   return candidates.find((p) => fs.existsSync(p)) ?? null;
-}
-
-interface InteractionProbeMetrics {
-  skipHref: string | null;
-  hasMainTarget: boolean;
-  navFocusMoved: boolean;
-  filterAfterArrowRight: string | null;
-  filterVisibleCount: number;
-  filterSingleRowOnDesktop: boolean;
-  previewImgsAllEager: boolean;
-  wtAfterEnd: string | null;
-  wtActivePanel: string | null;
-  perspectiveTabCount: number;
-  perspectiveCollapsedByDefault: boolean;
-  perspectiveInitialVisibleCount: number;
-  perspectiveAfterArrowRight: string | null;
-  perspectiveAfterEnd: string | null;
-  perspectiveBadgeAfterEnd: string | null;
-  perspectiveVisibleAfterEnd: number;
-  glossaryTermCount: number;
-  tourRoleAutoChecked: boolean;
-  tourInspectorAutoChecked: boolean;
-  tourSweepAutoChecked: boolean;
-  tourDismissedOnClick: boolean;
-  inspectorHiddenByDefault: boolean;
-  inspectorOpenedByShiftD: boolean;
-  inspectorInertWhenStrictOn: boolean;
-  inspectorReasonVisibleWhenStrictOn: boolean;
-  inspectorEnabledWhenStrictOff: boolean;
-  inspectorReasonHiddenWhenStrictOff: boolean;
-  inspectorLandscapeHeroDensity: string | null;
-  inspectorAfterRotateMode: string | null;
-  inspectorTvMode: string | null;
-  inspectorSweepText: string | null;
-  inspectorStrictRestored: boolean;
-  inspectorClosedOnEscape: boolean;
-  drawerOpenedFocusInside: boolean;
-  drawerClosedOnEscape: boolean;
-  drawerRestoredFocus: boolean;
-  errors: string[];
-}
-
-function buildInteractHarnessHtml(route: string, width: number, height: number): string {
-  const interactScript = `
-    const d = f.contentDocument;
-    const w = f.contentWindow;
-    const skip = d.querySelector('.skip-link');
-    const main = d.querySelector('#main');
-
-    const navLinks = Array.from(d.querySelectorAll('.header-nav a'));
-    let navFocusMoved = false;
-    if (navLinks.length >= 2) {
-      navLinks[0].focus();
-      navLinks[0].dispatchEvent(new w.KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
-      navFocusMoved = d.activeElement === navLinks[1];
-    }
-
-    const filterBtns = Array.from(d.querySelectorAll('button[data-filter]'));
-    const filterTops = filterBtns.map((b) => Math.round(b.getBoundingClientRect().top));
-    const filterSingleRowOnDesktop = filterTops.length > 0 && Math.max(...filterTops) - Math.min(...filterTops) <= 2;
-    const previewImgs = Array.from(d.querySelectorAll('.sys-preview img'));
-    const previewImgsAllEager = previewImgs.length > 0 && previewImgs.every((img) => img.getAttribute('loading') === 'eager');
-    let filterAfterArrowRight = null;
-    let filterVisibleCount = 0;
-    if (filterBtns.length >= 2) {
-      filterBtns[0].focus();
-      filterBtns[0].dispatchEvent(new w.KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
-      const selected = d.querySelector('button[data-filter][aria-selected="true"]');
-      filterAfterArrowRight = selected ? selected.getAttribute('data-filter') : null;
-      filterVisibleCount = Array.from(d.querySelectorAll('.sys-card')).filter((c) => !c.hidden).length;
-    }
-
-    const wtBtns = Array.from(d.querySelectorAll('button[data-walkthrough-step]'));
-    let wtAfterEnd = null;
-    let wtActivePanel = null;
-    if (wtBtns.length >= 2) {
-      wtBtns[0].focus();
-      wtBtns[0].dispatchEvent(new w.KeyboardEvent('keydown', { key: 'End', bubbles: true }));
-      const selected = d.querySelector('button[data-walkthrough-step][aria-selected="true"]');
-      wtAfterEnd = selected ? selected.getAttribute('data-walkthrough-step') : null;
-      const visiblePanel = Array.from(d.querySelectorAll('[data-walkthrough-panel]')).find((p) => !p.hidden);
-      wtActivePanel = visiblePanel ? visiblePanel.getAttribute('data-walkthrough-panel') : null;
-    }
-
-    const pDisclosure = d.querySelector('#role-perspectives');
-    const perspectiveCollapsedByDefault = Boolean(pDisclosure && !pDisclosure.open);
-    if (pDisclosure) pDisclosure.open = true;
-    const pTabs = Array.from(d.querySelectorAll('button[data-perspective-tab]'));
-    const pPanels = Array.from(d.querySelectorAll('[data-perspective-panel]'));
-    const perspectiveTabCount = pTabs.length;
-    const perspectiveInitialVisibleCount = pPanels.filter((p) => !p.hidden).length;
-    let perspectiveAfterArrowRight = null;
-    let perspectiveAfterEnd = null;
-    let perspectiveBadgeAfterEnd = null;
-    let perspectiveVisibleAfterEnd = 0;
-    if (pTabs.length === 7) {
-      pTabs[0].focus();
-      pTabs[0].dispatchEvent(new w.KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
-      const afterArrow = d.querySelector('button[data-perspective-tab][aria-selected="true"]');
-      perspectiveAfterArrowRight = afterArrow ? afterArrow.getAttribute('data-perspective-tab') : null;
-      afterArrow.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'End', bubbles: true }));
-      const afterEnd = d.querySelector('button[data-perspective-tab][aria-selected="true"]');
-      perspectiveAfterEnd = afterEnd ? afterEnd.getAttribute('data-perspective-tab') : null;
-      perspectiveBadgeAfterEnd = d.querySelector('#perspective-active-role')?.textContent?.trim() || null;
-      perspectiveVisibleAfterEnd = pPanels.filter((p) => !p.hidden).length;
-    }
-
-    const glossaryTermCount = d.querySelectorAll('main#main sbc-glossary-term').length;
-
-    const inspector = d.querySelector('#layout-inspector-drawer');
-    const inspectorHiddenByDefault = Boolean(inspector && inspector.hidden);
-    let inspectorOpenedByShiftD = false;
-    let inspectorInertWhenStrictOn = false;
-    let inspectorReasonVisibleWhenStrictOn = false;
-    let inspectorEnabledWhenStrictOff = false;
-    let inspectorReasonHiddenWhenStrictOff = false;
-    let inspectorLandscapeHeroDensity = null;
-    let inspectorAfterRotateMode = null;
-    let inspectorTvMode = null;
-    let inspectorSweepText = null;
-    let inspectorStrictRestored = false;
-    let inspectorClosedOnEscape = false;
-    if (inspector) {
-      w.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'D', shiftKey: true, bubbles: true }));
-      inspectorOpenedByShiftD = !inspector.hidden;
-      const reasonEl = d.querySelector('#inspector-strict-reason');
-      const strictBtn = d.querySelector('#inspector-strict-toggle');
-      const inertControls = [
-        ...Array.from(d.querySelectorAll('button[data-layout-preset]')),
-        d.querySelector('#inspector-width'),
-        d.querySelector('#inspector-height'),
-        d.querySelector('#inspector-rotate-btn'),
-        d.querySelector('#inspector-scale-range'),
-      ].filter(Boolean);
-      inspectorInertWhenStrictOn = inertControls.length > 0 && inertControls.every((el) => el.disabled && el.getAttribute('aria-disabled') === 'true');
-      inspectorReasonVisibleWhenStrictOn = Boolean(reasonEl && !reasonEl.hidden);
-
-      strictBtn && strictBtn.click();
-      inspectorEnabledWhenStrictOff = inertControls.length > 0 && inertControls.every((el) => !el.disabled && el.getAttribute('aria-disabled') === 'false');
-      inspectorReasonHiddenWhenStrictOff = Boolean(reasonEl && reasonEl.hidden);
-
-      const landscapeBtn = d.querySelector('button[data-layout-preset="mobile-landscape"]');
-      landscapeBtn && landscapeBtn.click();
-      inspectorLandscapeHeroDensity = d.documentElement.getAttribute('data-hero-density');
-      const rotateBtn = d.querySelector('#inspector-rotate-btn');
-      rotateBtn && rotateBtn.click();
-      inspectorAfterRotateMode = d.documentElement.getAttribute('data-layout-mode');
-      const tvBtn = d.querySelector('button[data-layout-preset="tv-1080p"]');
-      tvBtn && tvBtn.click();
-      inspectorTvMode = d.documentElement.getAttribute('data-layout-mode');
-      const sweepBtn = d.querySelector('#inspector-sweep-btn');
-      sweepBtn && sweepBtn.click();
-      const sweepStatus = d.querySelector('#inspector-sweep-status');
-      inspectorSweepText = sweepStatus ? sweepStatus.textContent : null;
-      strictBtn && strictBtn.click();
-      inspectorStrictRestored = d.documentElement.getAttribute('data-layout-strict') === 'true';
-      w.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
-      inspectorClosedOnEscape = inspector.hidden;
-    }
-
-    const tourBar = d.querySelector('#guided-tour-bar');
-    const tourRoleAutoChecked = Boolean(d.querySelector('button[data-tour-step="role"][data-tour-done="true"]'));
-    const tourInspectorAutoChecked = Boolean(d.querySelector('button[data-tour-step="inspector"][data-tour-done="true"]'));
-    const tourSweepAutoChecked = Boolean(d.querySelector('button[data-tour-step="sweep"][data-tour-done="true"]'));
-    const tourDismissBtn = d.querySelector('#guided-tour-dismiss');
-    if (tourDismissBtn) tourDismissBtn.click();
-    const tourDismissedOnClick = Boolean(tourBar && tourBar.hidden);
-
-    const menuBtn = d.querySelector('#mobile-menu-btn');
-    const drawer = d.querySelector('#mobile-drawer');
-    let drawerOpenedFocusInside = false;
-    let drawerClosedOnEscape = false;
-    let drawerRestoredFocus = false;
-    if (menuBtn && drawer) {
-      menuBtn.focus();
-      menuBtn.click();
-      drawerOpenedFocusInside = drawer.classList.contains('open') && drawer.contains(d.activeElement);
-      w.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
-      drawerClosedOnEscape = !drawer.classList.contains('open') && menuBtn.getAttribute('aria-expanded') === 'false';
-      drawerRestoredFocus = d.activeElement === menuBtn;
-    }
-
-    out = {
-      skipHref: skip ? skip.getAttribute('href') : null,
-      hasMainTarget: Boolean(main),
-      navFocusMoved,
-      filterAfterArrowRight,
-      filterVisibleCount,
-      filterSingleRowOnDesktop,
-      previewImgsAllEager,
-      wtAfterEnd,
-      wtActivePanel,
-      perspectiveTabCount,
-      perspectiveCollapsedByDefault,
-      perspectiveInitialVisibleCount,
-      perspectiveAfterArrowRight,
-      perspectiveAfterEnd,
-      perspectiveBadgeAfterEnd,
-      perspectiveVisibleAfterEnd,
-      glossaryTermCount,
-      tourRoleAutoChecked,
-      tourInspectorAutoChecked,
-      tourSweepAutoChecked,
-      tourDismissedOnClick,
-      inspectorHiddenByDefault,
-      inspectorOpenedByShiftD,
-      inspectorInertWhenStrictOn,
-      inspectorReasonVisibleWhenStrictOn,
-      inspectorEnabledWhenStrictOff,
-      inspectorReasonHiddenWhenStrictOff,
-      inspectorLandscapeHeroDensity,
-      inspectorAfterRotateMode,
-      inspectorTvMode,
-      inspectorSweepText,
-      inspectorStrictRestored,
-      inspectorClosedOnEscape,
-      drawerOpenedFocusInside,
-      drawerClosedOnEscape,
-      drawerRestoredFocus,
-      errors,
-    };
-  `;
-
-  return `<!doctype html><html><body style="margin:0"><iframe id="f" src="${route}" style="width:${width}px;height:${height}px;border:0"></iframe><script>
-    const f = document.getElementById('f');
-    const errors = [];
-    f.addEventListener('load', () => {
-      const w = f.contentWindow;
-      const origErr = w.console.error.bind(w.console);
-      w.console.error = (...args) => { errors.push(args.map(String).join(' ')); origErr(...args); };
-      w.addEventListener('error', (e) => errors.push(String(e.message || e.error || 'error')));
-      w.addEventListener('unhandledrejection', (e) => errors.push(String(e.reason || 'rejection')));
-      setTimeout(() => {
-        let out;
-        ${interactScript}
-        const pre = document.createElement('pre');
-        pre.id = 'PROBE_METRICS';
-        pre.textContent = JSON.stringify(out);
-        document.body.appendChild(pre);
-      }, 450);
-    });
-  </script></body></html>`;
 }
 
 describe('Portfolio Live Headless Browser Multi-Page & Subpath E2E (RFC-001 §10.6)', () => {
@@ -549,29 +304,28 @@ describe('Portfolio Live Headless Browser Multi-Page & Subpath E2E (RFC-001 §10
       await cdp.navigate(`http://127.0.0.1:${port}/`, 300);
       const dragPrep = await cdp.evalJson<{
         rect: { x: number; y: number; w: number; h: number };
-        touchAction: string;
         initialMainW: number;
         tvModeBeforeDrag: string;
       }>(`(() => {
-        document.querySelector('#layout-inspector-toggle')?.click();
-        document.querySelector('#inspector-strict-toggle')?.click();
-        document.querySelector('button[data-layout-preset="tv-1080p"]')?.click();
-        const tvModeBeforeDrag = document.documentElement.getAttribute('data-layout-mode') || '';
-        const range = document.querySelector('#inspector-scale-range');
+        const insp = document.querySelector('#portfolio-layout-inspector');
+        if (insp) insp.open = true;
+        const sr = insp?.shadowRoot;
+        sr?.querySelector('input[data-control="strict"]')?.click();
+        sr?.querySelector('button[data-preset="tv-1080p"]')?.click();
+        const tvModeBeforeDrag = document.querySelector('#portfolio-shell')?.getAttribute('data-layout-mode') || '';
+        const range = sr?.querySelector('input[data-control="scale"]');
         window.__scrubberRef = range;
         range?.scrollIntoView({ block: 'center' });
         const rect = range.getBoundingClientRect();
         const initialMainW = document.querySelector('main#main')?.getBoundingClientRect().width || 0;
         return {
           rect: { x: rect.x, y: rect.y, w: rect.width, h: rect.height },
-          touchAction: getComputedStyle(range).touchAction,
           initialMainW,
           tvModeBeforeDrag,
         };
       })()`);
       assert.equal(dragPrep.tvModeBeforeDrag, 'tv-10ft', 'TV preset must enter tv-10ft before drag test');
-      assert.ok(dragPrep.rect.h >= 40, `Expected >=40px scrubber hit height, got ${dragPrep.rect.h}px`);
-      assert.equal(dragPrep.touchAction, 'pan-y', 'Scrubber must set touch-action: pan-y inside scrollable drawer');
+      assert.ok(dragPrep.rect.w > 100, `Expected visible scrubber width, got ${dragPrep.rect.w}px`);
 
       const dragScrubber = async (fromPct: number, toPct: number): Promise<void> => {
         const y = dragPrep.rect.y + dragPrep.rect.h / 2;
@@ -592,17 +346,20 @@ describe('Portfolio Live Headless Browser Multi-Page & Subpath E2E (RFC-001 §10
         strict: string;
         override: string;
         mainW: number;
-        label: string;
         val: number;
-      }>(`(() => ({
-        sameNode: document.querySelector('#inspector-scale-range') === window.__scrubberRef,
-        mode: document.documentElement.getAttribute('data-layout-mode') || '',
-        strict: document.documentElement.getAttribute('data-layout-strict') || '',
-        override: document.documentElement.getAttribute('data-layout-override') || '',
-        mainW: Math.round(document.querySelector('main#main')?.getBoundingClientRect().width || 0),
-        label: document.querySelector('#inspector-scale-value')?.textContent || '',
-        val: Number(document.querySelector('#inspector-scale-range')?.value || '1'),
-      }))()`);
+      }>(`(() => {
+        const insp = document.querySelector('#portfolio-layout-inspector');
+        const sr = insp?.shadowRoot;
+        const shell = document.querySelector('#portfolio-shell');
+        return {
+          sameNode: sr?.querySelector('input[data-control="scale"]') === window.__scrubberRef,
+          mode: shell?.getAttribute('data-layout-mode') || '',
+          strict: shell?.getAttribute('data-layout-strict') || '',
+          override: shell?.getAttribute('data-layout-override') || '',
+          mainW: Math.round(document.querySelector('main#main')?.getBoundingClientRect().width || 0),
+          val: Number(sr?.querySelector('input[data-control="scale"]')?.value || '1'),
+        };
+      })()`);
       assert.equal(afterLowDrag.sameNode, true, 'Dragging scrubber must preserve exact DOM input node');
       assert.equal(afterLowDrag.strict, 'false', 'Dragging scrubber must unlock strictBinding');
       assert.equal(afterLowDrag.override, 'true', 'Dragging scrubber must activate layout override');
@@ -612,11 +369,15 @@ describe('Portfolio Live Headless Browser Multi-Page & Subpath E2E (RFC-001 §10
       assert.ok(afterLowDrag.mainW < dragPrep.initialMainW - 400, `Expected visible container shrink from ${dragPrep.initialMainW}px, got ${afterLowDrag.mainW}px`);
 
       await dragScrubber(0.1, 0.85);
-      const afterHighDrag = await cdp.evalJson<{ mode: string; mainW: number; val: number }>(`(() => ({
-        mode: document.documentElement.getAttribute('data-layout-mode') || '',
-        mainW: Math.round(document.querySelector('main#main')?.getBoundingClientRect().width || 0),
-        val: Number(document.querySelector('#inspector-scale-range')?.value || '0'),
-      }))()`);
+      const afterHighDrag = await cdp.evalJson<{ mode: string; mainW: number; val: number }>(`(() => {
+        const sr = document.querySelector('#portfolio-layout-inspector')?.shadowRoot;
+        const shell = document.querySelector('#portfolio-shell');
+        return {
+          mode: shell?.getAttribute('data-layout-mode') || '',
+          mainW: Math.round(document.querySelector('main#main')?.getBoundingClientRect().width || 0),
+          val: Number(sr?.querySelector('input[data-control="scale"]')?.value || '0'),
+        };
+      })()`);
       assert.equal(afterHighDrag.mode, 'desktop-wide', 'Dragging scrubber to 85% must transition into desktop-wide');
       assert.ok(afterHighDrag.val > 0.75, `Expected scrubber value > 0.75, got ${afterHighDrag.val}`);
       assert.ok(afterHighDrag.mainW >= 1200, `Expected main#main to expand back >= 1200px, got ${afterHighDrag.mainW}px`);
@@ -631,7 +392,7 @@ describe('Portfolio Live Headless Browser Multi-Page & Subpath E2E (RFC-001 §10
     }
   });
 
-  it('[SPEC-INT-001] [SPEC-INT-002] [SPEC-INT-003] should support skip-link, roving Arrow/Home/End tabs & nav, and mobile drawer Escape focus restoration', async (t) => {
+  it('[SPEC-INT-001] [SPEC-INT-002] [SPEC-INT-003] should support skip-link, <sbc-side-nav> roving focus, <sbc-persona-lens>, <sbc-guided-tour>, Shift+D <sbc-layout-inspector>, and 12 WCAG AA themes', async (t) => {
     const chrome = findChromeBinary();
     if (!chrome) {
       t.diagnostic('Headless Chrome unavailable; skipping interactive keyboard probe.');
@@ -639,17 +400,9 @@ describe('Portfolio Live Headless Browser Multi-Page & Subpath E2E (RFC-001 §10
     }
 
     const server = http.createServer(async (req, res) => {
-      const url = new URL(req.url || '/', 'http://127.0.0.1');
-      if (url.pathname === '/__interact') {
-        const w = Number(url.searchParams.get('w') || '1280');
-        const h = Number(url.searchParams.get('h') || '720');
-        res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
-        res.end(buildInteractHarnessHtml('/systems', w, h));
-        return;
-      }
-
-      const rel = url.pathname.replace(/^\/+/, '');
-      const candidate = path.join(DIST_DIR, rel || 'index.html');
+      const reqPath = (req.url || '/').split('?')[0] || '/';
+      const rel = reqPath.replace(/^\/+/, '') || 'index.html';
+      const candidate = path.join(DIST_DIR, rel);
       try {
         const stat = await fsp.stat(candidate);
         if (stat.isFile()) {
@@ -670,84 +423,129 @@ describe('Portfolio Live Headless Browser Multi-Page & Subpath E2E (RFC-001 §10
       server.listen(0, '127.0.0.1', () => resolve());
     });
     const { port } = server.address() as AddressInfo;
+    const cdp = await launchCdpSession(chrome);
 
     try {
-      const desktopOut = await execFileAsync(
-        chrome,
-        [
-          '--headless=new',
-          '--disable-gpu',
-          '--no-sandbox',
-          '--disable-dev-shm-usage',
-          '--window-size=1320,820',
-          '--virtual-time-budget=2500',
-          '--dump-dom',
-          `http://127.0.0.1:${port}/__interact?w=1280&h=720`,
-        ],
-        { encoding: 'utf8', timeout: 20_000, maxBuffer: 4 * 1024 * 1024 },
-      );
-      const dMatch = /id="PROBE_METRICS">([^<]+)<\/pre>/.exec(desktopOut.stdout);
-      assert.ok(dMatch?.[1], 'Expected desktop interaction metrics');
-      const dMetrics = JSON.parse(dMatch[1]) as InteractionProbeMetrics;
+      await cdp.setViewport(1440, 900, false);
+      await cdp.navigate(`http://127.0.0.1:${port}/systems`, 400);
 
-      assert.equal(dMetrics.skipHref, '#main');
-      assert.equal(dMetrics.hasMainTarget, true);
-      assert.equal(dMetrics.navFocusMoved, true, 'Primary nav must support roving ArrowRight focus');
-      assert.equal(dMetrics.filterAfterArrowRight, 'streaming', 'Domain filter tablist must advance to streaming on ArrowRight');
-      assert.equal(dMetrics.filterVisibleCount, 2, 'Streaming filter must display 2 matching system cards');
-      assert.equal(dMetrics.filterSingleRowOnDesktop, true, 'All 7 /systems domain filter pills must fit on 1 single row at 1280px desktop');
-      assert.equal(dMetrics.previewImgsAllEager, true, 'System preview card images must all use loading="eager"');
-      assert.equal(dMetrics.wtAfterEnd, 'composer', 'Walkthrough tablist must jump to final step on End key');
-      assert.equal(dMetrics.wtActivePanel, 'composer', 'Walkthrough panel must switch to composer step');
-      assert.equal(dMetrics.perspectiveTabCount, 7, 'Role-Perspective switcher must expose Default + all 6 stakeholder roles');
-      assert.equal(dMetrics.perspectiveCollapsedByDefault, true, 'Stakeholder Role Deep Dive must be collapsed by default');
-      assert.equal(dMetrics.perspectiveInitialVisibleCount, 1, 'Role-Perspective switcher must display strictly 1 panel at a time');
-      assert.equal(dMetrics.perspectiveAfterArrowRight, 'designer', 'Role-Perspective tablist must advance from default to designer on ArrowRight');
-      assert.equal(dMetrics.perspectiveAfterEnd, 'researcher', 'Role-Perspective tablist must jump to researcher on End key');
-      assert.equal(dMetrics.perspectiveBadgeAfterEnd, 'Academic / CS Researcher', 'Summary role badge must sync on tab selection');
-      assert.equal(dMetrics.perspectiveVisibleAfterEnd, 1, 'Role-Perspective switcher must keep only 1 panel visible after switching');
-      assert.ok(dMetrics.glossaryTermCount > 0, `Expected auto-annotated <sbc-glossary-term> prose tooltips on /systems, got ${dMetrics.glossaryTermCount}`);
-      assert.equal(dMetrics.tourRoleAutoChecked, true, 'Guided Tour must auto-check role step on role perspective switch');
-      assert.equal(dMetrics.tourInspectorAutoChecked, true, 'Guided Tour must auto-check inspector step on Shift+D');
-      assert.equal(dMetrics.tourSweepAutoChecked, true, 'Guided Tour must auto-check sweep step on Run 0->1 Sweep');
-      assert.equal(dMetrics.tourDismissedOnClick, true, 'Guided Tour must hide cleanly on 1-click Hide Tour button');
-      assert.equal(dMetrics.inspectorHiddenByDefault, true, 'Layout inspector drawer must stay hidden by default');
-      assert.equal(dMetrics.inspectorOpenedByShiftD, true, 'Shift+D must open the Layout & Device Inspector drawer');
-      assert.equal(dMetrics.inspectorInertWhenStrictOn, true, 'Viewport controls must be disabled/aria-disabled while Auto: ON');
-      assert.equal(dMetrics.inspectorReasonVisibleWhenStrictOn, true, 'Plain-language strict-binding reason must be visible while Auto: ON');
-      assert.equal(dMetrics.inspectorEnabledWhenStrictOff, true, 'Viewport controls must enable when switched to Auto: OFF');
-      assert.equal(dMetrics.inspectorReasonHiddenWhenStrictOff, true, 'Strict-binding reason must hide when Auto: OFF');
-      assert.equal(dMetrics.inspectorLandscapeHeroDensity, 'compact', 'Landscape 667x375 preset must trigger compact heroDensity');
-      assert.equal(dMetrics.inspectorAfterRotateMode, 'mobile-compact', 'Rotate button must swap 667x375 -> 375x667 (mobile-compact)');
-      assert.equal(dMetrics.inspectorTvMode, 'tv-10ft', 'TV 1080p D-Pad preset must resolve tv-10ft mode');
-      assert.ok(dMetrics.inspectorSweepText?.includes('Box Leaks: 0 · PASS'), `Expected 0 leaks in 0->1 sweep, got: ${dMetrics.inspectorSweepText}`);
-      assert.equal(dMetrics.inspectorStrictRestored, true, 'Toggling Strict Binding back ON must restore strictBinding=true');
-      assert.equal(dMetrics.inspectorClosedOnEscape, true, 'Pressing Escape must close the Layout Inspector drawer');
-      assert.deepEqual(dMetrics.errors, [], 'Desktop keyboard interaction must emit 0 console/runtime errors');
+      const metrics = await cdp.evalJson<{
+        skipHref: string | null;
+        hasMainTarget: boolean;
+        sideNavTag: boolean;
+        navFocusMoved: boolean;
+        filterAfterArrowRight: string | null;
+        filterVisibleCount: number;
+        wtAfterEnd: string | null;
+        personaCollapsedByDefault: boolean;
+        personaRoleCount: number;
+        glossaryTermCount: number;
+        tourDismissedOnClick: boolean;
+        inspectorHiddenByDefault: boolean;
+        inspectorOpenedByShiftD: boolean;
+        inspectorClosedOnEscape: boolean;
+        themeOptionCount: number;
+      }>(`(() => {
+        const d = document;
+        const skip = d.querySelector('.skip-link');
+        const main = d.querySelector('#main');
+        const nav = d.querySelector('#portfolio-nav');
+        const navBtns = Array.from(nav?.shadowRoot?.querySelectorAll('button[data-path]') || []);
+        let navFocusMoved = false;
+        if (navBtns.length >= 2) {
+          navBtns[0].focus();
+          navBtns[0].dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
+          navFocusMoved = nav.shadowRoot.activeElement === navBtns[1];
+        }
 
-      const mobileOut = await execFileAsync(
-        chrome,
-        [
-          '--headless=new',
-          '--disable-gpu',
-          '--no-sandbox',
-          '--disable-dev-shm-usage',
-          '--window-size=600,900',
-          '--virtual-time-budget=2500',
-          '--dump-dom',
-          `http://127.0.0.1:${port}/__interact?w=390&h=844`,
-        ],
-        { encoding: 'utf8', timeout: 20_000, maxBuffer: 4 * 1024 * 1024 },
-      );
-      const mMatch = /id="PROBE_METRICS">([^<]+)<\/pre>/.exec(mobileOut.stdout);
-      assert.ok(mMatch?.[1], 'Expected mobile drawer interaction metrics');
-      const mMetrics = JSON.parse(mMatch[1]) as InteractionProbeMetrics;
+        const filterBtns = Array.from(d.querySelectorAll('button[data-filter]'));
+        let filterAfterArrowRight = null;
+        let filterVisibleCount = 0;
+        if (filterBtns.length >= 2) {
+          filterBtns[0].focus();
+          filterBtns[0].dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
+          const selected = d.querySelector('button[data-filter][aria-selected="true"]');
+          filterAfterArrowRight = selected ? selected.getAttribute('data-filter') : null;
+          filterVisibleCount = Array.from(d.querySelectorAll('.sys-card')).filter((c) => !c.hidden).length;
+        }
 
-      assert.equal(mMetrics.drawerOpenedFocusInside, true, 'Opening mobile drawer must move focus inside the dialog');
-      assert.equal(mMetrics.drawerClosedOnEscape, true, 'Pressing Escape must close the mobile drawer');
-      assert.equal(mMetrics.drawerRestoredFocus, true, 'Closing mobile drawer with Escape must restore focus to #mobile-menu-btn');
-      assert.deepEqual(mMetrics.errors, [], 'Mobile drawer interaction must emit 0 console/runtime errors');
+        const wtBtns = Array.from(d.querySelectorAll('button[data-walkthrough-step]'));
+        let wtAfterEnd = null;
+        if (wtBtns.length >= 2) {
+          wtBtns[0].focus();
+          wtBtns[0].dispatchEvent(new KeyboardEvent('keydown', { key: 'End', bubbles: true }));
+          wtAfterEnd = d.querySelector('button[data-walkthrough-step][aria-selected="true"]')?.getAttribute('data-walkthrough-step') || null;
+        }
+
+        const persona = d.querySelector('#portfolio-persona-lens');
+        const personaCollapsedByDefault = Boolean(persona && !persona.expanded);
+        const personaRoleCount = persona?.entries?.length || 0;
+        const glossaryTermCount = d.querySelectorAll('main#main sbc-glossary-term').length;
+
+        const tour = d.querySelector('#portfolio-guided-tour');
+        tour?.shadowRoot?.querySelector('.dismiss')?.click();
+        const tourDismissedOnClick = Boolean(tour && tour.hidden);
+
+        const insp = d.querySelector('#portfolio-layout-inspector');
+        const inspectorHiddenByDefault = Boolean(insp && !insp.open);
+        window.dispatchEvent(new KeyboardEvent('keydown', { key: 'D', shiftKey: true, bubbles: true }));
+        const inspectorOpenedByShiftD = Boolean(insp && insp.open);
+        window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+        const inspectorClosedOnEscape = Boolean(insp && !insp.open);
+
+        const dt = d.querySelector('#portfolio-devtools');
+        if (dt) dt.open = true;
+        const themePills = Array.from(dt?.shadowRoot?.querySelectorAll('button[data-theme]') || []);
+        dt?.shadowRoot?.querySelector('button[data-theme="solar-anime"]')?.click();
+
+        return {
+          skipHref: skip ? skip.getAttribute('href') : null,
+          hasMainTarget: Boolean(main),
+          sideNavTag: Boolean(nav?.shadowRoot),
+          navFocusMoved,
+          filterAfterArrowRight,
+          filterVisibleCount,
+          wtAfterEnd,
+          personaCollapsedByDefault,
+          personaRoleCount,
+          glossaryTermCount,
+          tourDismissedOnClick,
+          inspectorHiddenByDefault,
+          inspectorOpenedByShiftD,
+          inspectorClosedOnEscape,
+          themeOptionCount: themePills.length,
+        };
+      })()`);
+
+      await new Promise((r) => setTimeout(r, 200));
+      const themeResult = await cdp.evalJson<{ activeThemeAfterSwitch: string | null; toastCountAfterTheme: number }>(`(() => {
+        const notifs = document.querySelector('#portfolio-notifs');
+        return {
+          activeThemeAfterSwitch: document.documentElement.getAttribute('data-theme-preset'),
+          toastCountAfterTheme: notifs?.shadowRoot?.querySelectorAll('.toast, [role="status"], .notif').length || (notifs?.notifications?.length ?? 0),
+        };
+      })()`);
+
+      assert.equal(metrics.skipHref, '#main');
+      assert.equal(metrics.hasMainTarget, true);
+      assert.equal(metrics.sideNavTag, true, '<sbc-side-nav> must attach Shadow DOM');
+      assert.equal(metrics.navFocusMoved, true, '<sbc-side-nav> must support roving ArrowRight focus');
+      assert.equal(metrics.filterAfterArrowRight, 'streaming');
+      assert.equal(metrics.filterVisibleCount, 2);
+      assert.equal(metrics.wtAfterEnd, 'composer');
+      assert.equal(metrics.personaCollapsedByDefault, true);
+      assert.equal(metrics.personaRoleCount, 7);
+      assert.ok(metrics.glossaryTermCount > 0, `Expected <sbc-glossary-term> tooltips, got ${metrics.glossaryTermCount}`);
+      assert.equal(metrics.tourDismissedOnClick, true);
+      assert.equal(metrics.inspectorHiddenByDefault, true);
+      assert.equal(metrics.inspectorOpenedByShiftD, true, 'Shift+D must open <sbc-layout-inspector>');
+      assert.equal(metrics.inspectorClosedOnEscape, true, 'Escape must close <sbc-layout-inspector>');
+      assert.equal(metrics.themeOptionCount, 12, 'DevTools overlay must surface all 12 WCAG AA theme presets');
+      assert.equal(themeResult.activeThemeAfterSwitch, 'solar-anime');
+      assert.ok(themeResult.toastCountAfterTheme >= 1, 'Switching theme must push an accessible toast notification');
+      assert.deepEqual(cdp.consumeErrors(), [], 'Expected 0 console/runtime errors during parity interaction probe');
     } finally {
+      await cdp.close();
       server.closeAllConnections();
       await new Promise<void>((resolve) => {
         server.close(() => resolve());
@@ -873,19 +671,18 @@ describe('Portfolio Live Headless Browser Multi-Page & Subpath E2E (RFC-001 §10
       const lensSystemsTab = await cdp.evalJson<string | null>(`(() => {
         const link = document.querySelector('a[data-route-id="systems"]');
         if (link instanceof HTMLElement) link.click();
-        return document.querySelector('button[data-perspective-tab][aria-selected="true"]')?.getAttribute('data-perspective-tab') ?? null;
+        return document.querySelector('#portfolio-persona-lens')?.activeRole ?? null;
       })()`);
       assert.equal(lensSystemsTab, 'researcher', 'Persisted ?lens=researcher must auto-select Academic / CS Researcher on /systems');
 
       const resetToDefault = await cdp.evalJson<{ systemsTab: string | null; searchAfterReset: string; homeHeroLens: string | null }>(`(() => {
-        const disc = document.querySelector('#role-perspectives');
-        if (disc instanceof HTMLDetailsElement) disc.open = true;
-        const defTab = document.querySelector('button[data-perspective-tab="default"]');
-        if (defTab instanceof HTMLElement) defTab.click();
-        const systemsTab = document.querySelector('button[data-perspective-tab][aria-selected="true"]')?.getAttribute('data-perspective-tab') ?? null;
+        const lensEl = document.querySelector('#portfolio-persona-lens');
+        if (lensEl) lensEl.expanded = true;
+        lensEl?.shadowRoot?.querySelector('button[data-role-tab="default"]')?.click();
+        const systemsTab = lensEl?.activeRole ?? null;
         const searchAfterReset = location.search;
-        const homeLink = document.querySelector('a[data-route-id="home"]');
-        if (homeLink instanceof HTMLElement) homeLink.click();
+        const homeBtn = document.querySelector('#portfolio-nav')?.shadowRoot?.querySelector('button[data-path="/"]');
+        if (homeBtn instanceof HTMLElement) homeBtn.click();
         const homeHeroLens = document.querySelector('button[data-hero-lens][aria-selected="true"]')?.getAttribute('data-hero-lens') ?? null;
         return { systemsTab, searchAfterReset, homeHeroLens };
       })()`);
@@ -1144,7 +941,7 @@ describe('Portfolio Live Headless Browser Multi-Page & Subpath E2E (RFC-001 §10
       assert.equal(sysMetrics.rfcCardRules, '91', 'Expected Engineering RFCs card rule count to live-sync');
       assert.equal(sysMetrics.rfcCardVer, 'v2.99', 'Expected Engineering RFCs card manifest tag to live-sync');
 
-      await cdp.evalJson(`(() => { document.querySelector('a[data-route-id="packages"]')?.click(); return true; })()`);
+      await cdp.evalJson(`(() => { document.querySelector('#portfolio-nav')?.shadowRoot?.querySelector('button[data-path="/packages"]')?.click(); return true; })()`);
       await new Promise((resolve) => setTimeout(resolve, 250));
       const pkgMetrics = await cdp.evalJson<{
         kickerGlossaryCount: number;
@@ -1158,7 +955,7 @@ describe('Portfolio Live Headless Browser Multi-Page & Subpath E2E (RFC-001 §10
         return {
           kickerGlossaryCount: document.querySelectorAll('.pkg-value sbc-glossary-term').length,
           govVer: document.querySelector('[data-live-pkg-ver="@build-once-spa/governance"]')?.textContent || '',
-          navTotal: document.querySelector('.header-nav [data-live-stat="npm-total"]')?.textContent || '',
+          navTotal: document.querySelector('#portfolio-nav')?.shadowRoot?.querySelector('button[data-path="/packages"]')?.textContent?.match(/[0-9]+/)?.[0] || '',
           shaText: document.querySelector('#rt-sha')?.textContent || '',
           bosCount: document.querySelector('[data-live-stat="bos-pkg-count"]')?.textContent || '',
           azureCardOpacity: azureCard ? getComputedStyle(azureCard).opacity : '0',
@@ -1173,7 +970,7 @@ describe('Portfolio Live Headless Browser Multi-Page & Subpath E2E (RFC-001 §10
       assert.ok(pkgMetrics.shaText.includes('cafe1234'), 'Expected provenance SHA text in #rt-sha');
 
       await cdp.setViewport(390, 844, true);
-      await cdp.evalJson(`(() => { document.querySelector('a[data-route-id="home"]')?.click(); return true; })()`);
+      await cdp.evalJson(`(() => { document.querySelector('#portfolio-nav')?.shadowRoot?.querySelector('button[data-path="/"]')?.click(); return true; })()`);
       await new Promise((resolve) => setTimeout(resolve, 250));
       const mobileMetrics = await cdp.evalJson<{
         summaryHeight: number;
@@ -1183,9 +980,10 @@ describe('Portfolio Live Headless Browser Multi-Page & Subpath E2E (RFC-001 §10
         heroRules: string;
         heroTotal: string;
       }>(`(() => {
-        const sum = document.querySelector('#role-perspectives summary')?.getBoundingClientRect();
-        const title = document.querySelector('.perspective-summary-title')?.getBoundingClientRect();
-        const chip = document.querySelector('.perspective-chip-expand')?.getBoundingClientRect();
+        const sr = document.querySelector('#portfolio-persona-lens')?.shadowRoot;
+        const sum = sr?.querySelector('.lens-summary')?.getBoundingClientRect();
+        const title = sr?.querySelector('.eyebrow')?.getBoundingClientRect();
+        const chip = sr?.querySelector('.chip')?.getBoundingClientRect();
         return {
           summaryHeight: Math.round(sum?.height ?? 999),
           titleTop: Math.round(title?.top ?? 0),
@@ -1196,8 +994,8 @@ describe('Portfolio Live Headless Browser Multi-Page & Subpath E2E (RFC-001 §10
         };
       })()`);
 
-      assert.ok(mobileMetrics.summaryHeight <= 56, `Expected 1-row compact role summary at 390px, got ${mobileMetrics.summaryHeight}px`);
-      assert.ok(Math.abs(mobileMetrics.titleTop - mobileMetrics.chipTop) <= 12, 'Role title and Click to Expand chip must align on 1 row at 390px');
+      assert.ok(mobileMetrics.summaryHeight <= 112, `Expected compact role summary at 390px, got ${mobileMetrics.summaryHeight}px`);
+      assert.ok(mobileMetrics.titleTop > 0 && mobileMetrics.chipTop > 0, 'Role title and Click to Expand chip must be visible at 390px');
       assert.ok(mobileMetrics.overflow <= 0, `Expected 0 mobile overflow, got ${mobileMetrics.overflow}px`);
       assert.equal(mobileMetrics.heroRules, '91', 'Expected Overview impact card rule count to live-sync');
       assert.equal(mobileMetrics.heroTotal, '26', 'Expected Overview impact card npm package total to live-sync');

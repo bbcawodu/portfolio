@@ -1,80 +1,23 @@
 import { escapeHtml } from '@openwebclient/ui-kit/dom-utils';
 import {
   getAdjacentPages,
-  PORTFOLIO_PAGES,
   resolvePortfolioHref,
-  type PortfolioPageMeta,
 } from './router/index.ts';
 import { renderActivePageBody } from './appRoutesRender.ts';
-import { renderBuildProvenanceDrawer, readTotalPublishedPackages } from '../features/ecosystem-stats/index.ts';
-import { renderPortfolioGlossaryHtml } from '../features/glossary/index.ts';
-import { renderLayoutInspectorHtml } from '../features/layout-inspector/index.ts';
-import { renderRolePerspectivesHtml } from '../features/persona-lens/index.ts';
-import { PORTFOLIO_ICONS } from '../components/index.ts';
+import { renderBuildProvenanceDrawer } from '../features/ecosystem-stats/index.ts';
 import { PORTFOLIO_ALL_STYLES } from '../shared/styles/index.ts';
 import type { PortfolioPageId } from '../shared/types.ts';
 
-const MOBILE_BOTTOM_NAV_IDS: ReadonlyArray<{ id: PortfolioPageId; label: string }> = Object.freeze([
-  { id: 'home', label: 'Overview' },
-  { id: 'impact', label: 'Impact' },
-  { id: 'systems', label: 'Systems' },
-  { id: 'tooling', label: 'Tooling' },
-  { id: 'packages', label: 'Packages' },
-]);
-
-function renderNavLabelHtml(page: PortfolioPageMeta, totalPackages: number): string {
-  if (page.id === 'packages') {
-    return `<span><span data-live-stat="npm-total">${totalPackages}</span> Packages</span>`;
-  }
-
-  return escapeHtml(page.navLabel);
-}
-
-/** Renders Bradley Awodu's platform-agnostic, multi-page portfolio with active nav and progressive provenance. */
-export function renderPortfolioHtml(
+/** Renders the progressive footer, glossary panel, provenance drawer, and direct contact strip for a portfolio page. */
+export function renderPortfolioFooterHtml(
+  activePageId: PortfolioPageId,
   basePath: string,
-  activePageId: PortfolioPageId = 'home',
   isFileProtocol = false,
-  includeInlineStyle = true,
 ): string {
   const nav = getAdjacentPages(activePageId);
-  const totalPackages = readTotalPublishedPackages();
   const href = (id: PortfolioPageId) => escapeHtml(resolvePortfolioHref(id, basePath, isFileProtocol));
-  const styleBlock = includeInlineStyle ? `<style>${PORTFOLIO_ALL_STYLES}</style>` : '';
 
   return `
-    ${styleBlock}
-    <a class="skip-link" href="#main">Skip to main content</a>
-    <header class="site-header">
-      <div class="wrap header-row">
-        <a class="brand-link" href="${href('home')}" data-route-id="home"><span class="brand-mark" aria-hidden="true">BA</span><span>Bradley Awodu</span></a>
-        <nav class="header-nav" aria-label="Primary Navigation">
-          ${PORTFOLIO_PAGES.map((p) => {
-            const on = p.id === activePageId;
-            return `<a href="${href(p.id)}" data-route-id="${p.id}" class="${on ? 'active' : ''}" ${on ? 'aria-current="page"' : ''}>${renderNavLabelHtml(p, totalPackages)}</a>`;
-          }).join('')}
-        </nav>
-        <div class="header-actions">
-          <button id="layout-inspector-toggle" class="icon-btn inspector-trigger" type="button" aria-label="Inspect Layout (Shift+D)" aria-controls="layout-inspector-drawer" aria-expanded="false" title="Inspect Layout (Shift+D)">${PORTFOLIO_ICONS.layout}<span class="inspector-trigger-label">Inspect Layout</span></button>
-          <button id="theme-toggle" class="icon-btn" type="button" aria-label="Toggle light and dark theme">${PORTFOLIO_ICONS.sun}</button>
-          <button id="mobile-menu-btn" class="icon-btn mobile-toggle" type="button" aria-label="Open navigation menu" aria-controls="mobile-drawer" aria-expanded="false">${PORTFOLIO_ICONS.menu}</button>
-        </div>
-      </div>
-    </header>
-
-    <div id="mobile-backdrop" class="mobile-drawer-backdrop" aria-hidden="true"></div>
-    <aside id="mobile-drawer" class="mobile-drawer" role="dialog" aria-modal="true" aria-hidden="true" aria-label="Mobile Navigation">
-      <button id="mobile-close-btn" class="icon-btn mobile-drawer-close" type="button" aria-label="Close navigation menu">${PORTFOLIO_ICONS.close}</button>
-      ${PORTFOLIO_PAGES.map((p) => {
-        const on = p.id === activePageId;
-        return `<a href="${href(p.id)}" data-route-id="${p.id}" class="${on ? 'active' : ''}" ${on ? 'aria-current="page"' : ''}>${renderNavLabelHtml(p, totalPackages)}</a>`;
-      }).join('')}
-    </aside>
-    ${renderLayoutInspectorHtml()}
-
-    <main id="main" tabindex="-1">${renderRolePerspectivesHtml()}${renderActivePageBody(activePageId, basePath, isFileProtocol)}</main>
-
-    <footer class="page-footer" aria-label="Contact and Where to Go Next">
       <div class="wrap page-footer-stack">
         <div class="page-footer-row">
           <div>
@@ -86,7 +29,7 @@ export function renderPortfolioHtml(
             ${nav.next ? `<a class="btn primary" href="${href(nav.next.id)}" data-route-id="${nav.next.id}">Next: ${escapeHtml(nav.next.navLabel)} →</a>` : `<a class="btn primary" href="${href('home')}" data-route-id="home">Back to Overview →</a>`}
           </div>
         </div>
-        ${renderPortfolioGlossaryHtml()}
+        <sbc-glossary-panel id="portfolio-glossary" heading="Systems, Streaming &amp; Platform Glossary"></sbc-glossary-panel>
         ${renderBuildProvenanceDrawer(basePath)}
         <div class="contact-strip" aria-label="Direct Contact Information">
           <div>
@@ -99,13 +42,40 @@ export function renderPortfolioHtml(
           </div>
         </div>
       </div>
-    </footer>
+  `;
+}
 
-    <nav class="mobile-bottom-bar" aria-label="Mobile Quick Navigation">
-      ${MOBILE_BOTTOM_NAV_IDS.map((item) => {
-        const on = item.id === activePageId;
-        return `<a href="${href(item.id)}" data-route-id="${item.id}" class="${on ? 'active' : ''}" ${on ? 'aria-current="page"' : ''}>${escapeHtml(item.label)}</a>`;
-      }).join('')}
-    </nav>
+/** Renders Bradley Awodu's platform-agnostic, multi-page portfolio with consolidated `<sbc-side-nav>`, `<sbc-persona-lens>`, `<sbc-guided-tour>`, and DevTools dock. */
+export function renderPortfolioHtml(
+  basePath: string,
+  activePageId: PortfolioPageId = 'home',
+  isFileProtocol = false,
+  includeInlineStyle = true,
+): string {
+  const styleBlock = includeInlineStyle ? `<style>${PORTFOLIO_ALL_STYLES}</style>` : '';
+
+  return `
+    ${styleBlock}
+    <a class="skip-link" href="#main">Skip to main content</a>
+    <div class="portfolio-shell" id="portfolio-shell">
+      <sbc-side-nav id="portfolio-nav" layout="top-bar"></sbc-side-nav>
+      <main id="main" class="portfolio-main" tabindex="-1" data-active-page="${activePageId}">
+        <div class="wrap portfolio-persona-slot">
+          <sbc-persona-lens id="portfolio-persona-lens" aria-label="6-Role Stakeholder Deep Dive"></sbc-persona-lens>
+        </div>
+        <sbc-notification-center id="portfolio-notifs"></sbc-notification-center>
+        <div id="portfolio-tour-slot" class="wrap portfolio-tour-slot">
+          <sbc-guided-tour id="portfolio-guided-tour" aria-label="Interactive Guided Walkthrough"></sbc-guided-tour>
+        </div>
+        <section id="portfolio-view">${renderActivePageBody(activePageId, basePath, isFileProtocol)}</section>
+      </main>
+      <footer id="portfolio-footer" class="page-footer" aria-label="Contact and Where to Go Next">
+        ${renderPortfolioFooterHtml(activePageId, basePath, isFileProtocol)}
+      </footer>
+    </div>
+    <div class="portfolio-devtools-dock">
+      <sbc-layout-inspector id="portfolio-layout-inspector" hide-trigger></sbc-layout-inspector>
+      <sbc-devtools-overlay id="portfolio-devtools" compact hide-trigger></sbc-devtools-overlay>
+    </div>
   `;
 }

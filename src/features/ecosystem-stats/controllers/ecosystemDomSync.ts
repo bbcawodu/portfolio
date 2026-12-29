@@ -33,6 +33,8 @@ function syncDynamicPackageGrids(rootEl: HTMLElement, state: EcosystemState): vo
       existingNames.add(pkg.name);
       grid.insertAdjacentHTML('beforeend', renderPackageCardHtml(pkg, false));
     }
+
+    grid.querySelectorAll('.reveal:not(.in)').forEach((el) => el.classList.add('in'));
   }
 }
 
