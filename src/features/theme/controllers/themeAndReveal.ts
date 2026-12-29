@@ -1,8 +1,68 @@
-import { applyDisplayTheme, type SbcThemeMode } from '@openwebclient/ui-tokens/theme';
+import {
+  applyDisplayTheme,
+  applyTheme,
+  getActiveTheme,
+  getThemeCatalogEntry,
+  loadThemePreset,
+  type SbcThemeMode,
+  type ThemeDefinition,
+} from '@openwebclient/ui-tokens/theme';
 import { prefersReducedMotion, readStorageItem, writeStorageItem } from '../../../shared/platform/index.ts';
 import { PORTFOLIO_ICONS } from '../../../components/icons.ts';
 
 const THEME_KEY = 'ba-portfolio-theme';
+export const THEME_PRESET_KEY = 'ba-portfolio-theme-preset-v1';
+
+/** Resolves the initial theme preset ID from localStorage or `data-theme` attribute. */
+export function resolveInitialThemePresetId(): string {
+  const saved = readStorageItem('local', THEME_PRESET_KEY);
+  if (saved && getThemeCatalogEntry(saved)) return saved;
+
+  const attr = typeof document !== 'undefined' ? document.documentElement?.getAttribute('data-theme') : null;
+  if (attr === 'light') return 'daylight-cinema';
+  return 'midnight-cinema';
+}
+
+/** Lazily loads and applies any of the 12 WCAG AA theme presets from `@openwebclient/ui-tokens`. */
+export async function applyPortfolioThemePreset(
+  presetId: string,
+  persist = true,
+): Promise<ThemeDefinition> {
+  const preset = await loadThemePreset(presetId);
+  const resolvedId = preset.id ?? presetId;
+  const polarity = preset.polarity ?? 'dark';
+  const docEl = typeof document !== 'undefined' ? document.documentElement : null;
+
+  applyTheme(preset, undefined, docEl);
+
+  if (docEl) {
+    docEl.setAttribute('data-theme', polarity);
+    docEl.setAttribute('data-theme-preset', resolvedId);
+    if (docEl.style) docEl.style.colorScheme = polarity;
+  }
+
+  if (persist) {
+    writeStorageItem('local', THEME_PRESET_KEY, resolvedId);
+    writeStorageItem('local', THEME_KEY, polarity);
+  }
+
+  return preset;
+}
+
+/** Toggles between the active preset's paired dark/light WCAG AA preset. */
+export async function togglePortfolioThemePolarity(): Promise<ThemeDefinition> {
+  const active = getActiveTheme();
+  const entry = getThemeCatalogEntry(active.id);
+  const currentPolarity = typeof document !== 'undefined'
+    ? document.documentElement?.getAttribute('data-theme')
+    : active.polarity;
+  const targetId = entry && entry.polarity === currentPolarity
+    ? entry.pairedId
+    : currentPolarity === 'light'
+      ? 'midnight-cinema'
+      : 'daylight-cinema';
+  return applyPortfolioThemePreset(targetId, true);
+}
 
 /** Applies light/dark theme attribute, `--sbc-*` polarity tokens, and storage persistence via `@openwebclient/ui-tokens/theme`. */
 export function applyPortfolioTheme(mode: SbcThemeMode): SbcThemeMode {

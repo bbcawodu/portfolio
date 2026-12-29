@@ -85,7 +85,7 @@ describe('main mountPortfolio bootstrap', () => {
 
       assert.ok(rootEl.innerHTML.includes('Systems'));
       assert.match(String(Reflect.get(globalThis.document, 'title')), /Open-Source Systems/);
-      assert.ok(rootEl.innerHTML.includes('href="#/packages"'));
+      assert.ok(rootEl.innerHTML.includes('sbc-side-nav'));
 
       window.location.hash = '#/skills';
       window.dispatchEvent(new Event('hashchange'));

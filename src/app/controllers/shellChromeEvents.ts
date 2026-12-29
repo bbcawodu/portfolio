@@ -1,0 +1,144 @@
+import {
+  handleShellNavUtilityAction,
+  type SbcDevToolsOverlay,
+  type SbcGuidedTour,
+  type SbcLayoutInspector,
+  type SbcPersonaLens,
+} from '@openwebclient/ui-chrome';
+import type { SbcSideNav } from '@openwebclient/ui-kit';
+import { parsePersonaLens, persistPersonaLens } from '../../features/persona-lens/index.ts';
+import { applyPortfolioThemePreset, togglePortfolioThemePolarity } from '../../features/theme/index.ts';
+import type { PortfolioPageId } from '../../shared/types.ts';
+import { PORTFOLIO_PAGES } from '../router/index.ts';
+import { applyPersonaLensToDom } from './bindPersonaLens.ts';
+import { parseShellLayoutMode, readEventDetailField } from './shellMatrixAdapter.ts';
+import type { ContainerDisplayMatrixController } from '@openwebclient/ui-chrome';
+
+/** Dependencies injected into `attachShellChromeEvents`. */
+export interface ShellChromeEventDeps {
+  readonly rootEl: HTMLElement;
+  readonly navEl: SbcSideNav | null;
+  readonly personaEl: SbcPersonaLens | null;
+  readonly tourEl: SbcGuidedTour | null;
+  readonly inspectorEl: SbcLayoutInspector | null;
+  readonly devToolsEl: SbcDevToolsOverlay | null;
+  readonly sbcMatrix: ContainerDisplayMatrixController;
+  readonly onNavigate: (pageId: PortfolioPageId) => void;
+  readonly syncLayout: () => void;
+  readonly syncUtilityState: () => void;
+  readonly syncDevTools: () => void;
+  readonly pushToast: (message: string) => void;
+  readonly basePath: string;
+  readonly isFile: boolean;
+}
+
+/** Attaches all navigation, persona, DevTools, and keyboard (`Shift+D` / `Escape`) listeners for the shell chrome. */
+export function attachShellChromeEvents(deps: ShellChromeEventDeps): () => void {
+  const {
+    rootEl, navEl, personaEl, tourEl, inspectorEl, devToolsEl,
+    sbcMatrix, onNavigate, syncLayout, syncUtilityState, syncDevTools, pushToast, basePath, isFile,
+  } = deps;
+
+  const onNavSelect = (ev: Event): void => {
+    const path = readEventDetailField<string>(ev, 'path');
+    const matched = PORTFOLIO_PAGES.find((p) => p.path === path);
+    if (matched) onNavigate(matched.id);
+  };
+
+  const onNavUtility = (ev: Event): void => {
+    handleShellNavUtilityAction(readEventDetailField<string>(ev, 'action'), {
+      toggleTheme: () => {
+        void togglePortfolioThemePolarity().then((preset) => {
+          syncUtilityState();
+          syncDevTools();
+          pushToast(`Theme: ${preset.label ?? preset.id ?? 'Updated'}`);
+        });
+      },
+      layoutInspectorEl: inspectorEl,
+      devTools: {
+        isOpen: () => Boolean(devToolsEl?.open),
+        close: () => { if (devToolsEl) devToolsEl.open = false; },
+        toggle: () => { if (devToolsEl) devToolsEl.open = !devToolsEl.open; syncDevTools(); },
+      },
+      onInspectorOpen: () => tourEl?.completeStep?.('inspector'),
+      renderView: () => { syncUtilityState(); syncDevTools(); },
+    });
+  };
+
+  const onPersonaChange = (ev: Event): void => {
+    const roleId = parsePersonaLens(readEventDetailField<string>(ev, 'roleId') ?? '');
+    if (!roleId) return;
+    persistPersonaLens(roleId);
+    applyPersonaLensToDom(rootEl, roleId, basePath, isFile);
+    tourEl?.completeStep?.('role');
+  };
+
+  const onDevToolsTheme = (ev: Event): void => {
+    const themeId = readEventDetailField<string>(ev, 'themeId');
+    if (!themeId) return;
+    void applyPortfolioThemePreset(themeId, true).then((preset) => {
+      syncUtilityState();
+      syncDevTools();
+      pushToast(`Theme: ${preset.label ?? themeId}`);
+    });
+  };
+
+  const onDevToolsLayoutStrict = (ev: Event): void => {
+    const enabled = readEventDetailField<boolean>(ev, 'strictBinding');
+    if (typeof enabled !== 'boolean') return;
+    sbcMatrix.setStrictBinding(enabled);
+    syncLayout(); syncDevTools();
+  };
+
+  const onDevToolsLayoutMode = (ev: Event): void => {
+    const rawMode = readEventDetailField<string>(ev, 'mode');
+    if (!rawMode) return;
+    if (rawMode === 'auto') sbcMatrix.setStrictBinding(true);
+    else { const parsed = parseShellLayoutMode(rawMode); if (parsed) sbcMatrix.setOverrideMode(parsed); }
+    syncLayout(); syncDevTools();
+  };
+
+  const onDevToolsLayoutScale = (ev: Event): void => {
+    const scale01 = readEventDetailField<number>(ev, 'scale01');
+    if (typeof scale01 !== 'number') return;
+    sbcMatrix.setOverrideScale(scale01);
+    syncLayout(); syncDevTools();
+  };
+
+  const onDevToolsToggle = (): void => { syncUtilityState(); syncDevTools(); };
+
+  const onKeyDown = (ev: KeyboardEvent): void => {
+    const tag = ev.target instanceof Element ? ev.target.tagName : '';
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+
+    if (ev.shiftKey && (ev.key === 'D' || ev.key === 'd') && inspectorEl) {
+      ev.preventDefault();
+      if (devToolsEl?.open) devToolsEl.open = false;
+      inspectorEl.open = !inspectorEl.open;
+      if (inspectorEl.open) tourEl?.completeStep?.('inspector');
+      syncUtilityState();
+    } else if (ev.key === 'Escape') {
+      if (inspectorEl?.open) { inspectorEl.open = false; syncUtilityState(); }
+      if (devToolsEl?.open) { devToolsEl.open = false; syncUtilityState(); }
+    }
+  };
+
+  const listeners: ReadonlyArray<readonly [EventTarget | null, string, EventListener]> = [
+    [navEl, 'sbc-navigate', onNavSelect],
+    [navEl, 'sbc-nav-utility', onNavUtility],
+    [personaEl, 'sbc-persona-change', onPersonaChange],
+    [rootEl, 'sbc-devtools-theme-change', onDevToolsTheme],
+    [rootEl, 'sbc-devtools-layout-strict', onDevToolsLayoutStrict],
+    [rootEl, 'sbc-devtools-layout-mode', onDevToolsLayoutMode],
+    [rootEl, 'sbc-devtools-layout-scale', onDevToolsLayoutScale],
+    [rootEl, 'sbc-devtools-toggle', onDevToolsToggle],
+  ];
+
+  for (const [el, name, fn] of listeners) el?.addEventListener(name, fn);
+  if (typeof window !== 'undefined') window.addEventListener('keydown', onKeyDown);
+
+  return () => {
+    for (const [el, name, fn] of listeners) el?.removeEventListener(name, fn);
+    if (typeof window !== 'undefined') window.removeEventListener('keydown', onKeyDown);
+  };
+}

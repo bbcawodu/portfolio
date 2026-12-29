@@ -1,0 +1,129 @@
+import {
+  syncShellDisplayLayout,
+  type SbcDevToolsOverlay,
+  type SbcGuidedTour,
+  type SbcLayoutInspector,
+  type SbcPersonaLens,
+} from '@openwebclient/ui-chrome';
+import type { NotificationItem, SbcNotificationCenter, SbcSideNav } from '@openwebclient/ui-kit';
+import { portfolioEcosystemStore, readTotalPublishedPackages } from '../../features/ecosystem-stats/index.ts';
+import type { DisplayMatrixController } from '../../features/layout-inspector/index.ts';
+import { applyPortfolioThemePreset, resolveInitialThemePresetId } from '../../features/theme/index.ts';
+import type { PortfolioPageId } from '../../shared/types.ts';
+import { PORTFOLIO_PAGES } from '../router/index.ts';
+import { attachShellChromeEvents } from './shellChromeEvents.ts';
+import { hydrateShellElements, syncShellGlossary } from './shellChromeHydrate.ts';
+import { buildPortfolioDevToolsSnapshot, createShellMatrixAdapter } from './shellMatrixAdapter.ts';
+
+/** Controller handle returned by `bindShellChrome` for route sync, toasts, and teardown. */
+export interface ShellChromeHandle {
+  syncRoute(pageId: PortfolioPageId): void;
+  pushToast(message: string): void;
+  teardown(): void;
+}
+
+const readThemePolarity = (): 'dark' | 'light' =>
+  typeof document !== 'undefined' && document.documentElement?.getAttribute('data-theme') === 'light'
+    ? 'light'
+    : 'dark';
+
+/** Hydrates `<sbc-side-nav>`, `<sbc-persona-lens>`, `<sbc-guided-tour>`, `<sbc-glossary-panel>`, `<sbc-layout-inspector>`, and `<sbc-devtools-overlay>`. */
+export function bindShellChrome(
+  rootEl: HTMLElement,
+  displayMatrix: DisplayMatrixController,
+  onNavigate: (pageId: PortfolioPageId) => void,
+  basePath = '/',
+  isFile = false,
+): ShellChromeHandle {
+  const shellEl = rootEl.querySelector<HTMLElement>('#portfolio-shell') ?? rootEl;
+  const navEl = rootEl.querySelector<SbcSideNav>('#portfolio-nav');
+  const mainEl = rootEl.querySelector<HTMLElement>('main#main');
+  const notifsEl = rootEl.querySelector<SbcNotificationCenter>('#portfolio-notifs');
+
+  const personaEl = rootEl.querySelector<SbcPersonaLens>('#portfolio-persona-lens');
+  const tourSlot = rootEl.querySelector<HTMLElement>('#portfolio-tour-slot');
+  const tourEl = rootEl.querySelector<SbcGuidedTour>('#portfolio-guided-tour');
+  const inspectorEl = rootEl.querySelector<SbcLayoutInspector>('#portfolio-layout-inspector');
+  const devToolsEl = rootEl.querySelector<SbcDevToolsOverlay>('#portfolio-devtools');
+
+  let activePageId: PortfolioPageId = 'home';
+  let toastSeq = 0;
+  let toasts: NotificationItem[] = [];
+
+  const pushToast = (message: string): void => {
+    if (!notifsEl) return;
+    toastSeq += 1;
+    toasts = [...toasts.slice(-3), { id: `portfolio-toast-${toastSeq}`, message }];
+    notifsEl.notifications = toasts;
+  };
+
+  const sbcMatrix = createShellMatrixAdapter(displayMatrix, shellEl);
+  inspectorEl?.attachController?.(sbcMatrix, shellEl);
+
+  const safeShellEl = typeof shellEl.style?.removeProperty === 'function'
+    ? shellEl
+    : { style: { maxWidth: '', marginInline: '', removeProperty() {} }, setAttribute() {}, removeAttribute() {} };
+  const syncLayout = (): void => syncShellDisplayLayout(safeShellEl, navEl, sbcMatrix.getLayout());
+  const syncDevTools = (): void => {
+    if (devToolsEl) devToolsEl.snapshot = buildPortfolioDevToolsSnapshot(sbcMatrix, activePageId, basePath);
+  };
+
+  const syncUtilityState = (): void => {
+    if (!navEl) return;
+    navEl.utilityState = {
+      enabled: true,
+      themeMode: readThemePolarity(),
+      inspectorOpen: Boolean(inspectorEl?.open),
+      devToolsOpen: Boolean(devToolsEl?.open),
+    };
+  };
+
+  hydrateShellElements(navEl, personaEl, tourEl, inspectorEl, devToolsEl, onNavigate, syncUtilityState);
+  void applyPortfolioThemePreset(resolveInitialThemePresetId(), false).then(() => {
+    syncUtilityState();
+    syncDevTools();
+  });
+
+  const detachEvents = attachShellChromeEvents({
+    rootEl, navEl, personaEl, tourEl, inspectorEl, devToolsEl, sbcMatrix,
+    onNavigate, syncLayout, syncUtilityState, syncDevTools, pushToast, basePath, isFile,
+  });
+
+  const unsubMatrix = displayMatrix.subscribe(() => { syncLayout(); syncDevTools(); });
+
+  const unsubEco = portfolioEcosystemStore.subscribe(() => {
+    if (!navEl) return;
+    const total = readTotalPublishedPackages();
+    navEl.items = PORTFOLIO_PAGES.map((p) => ({
+      path: p.path,
+      label: p.id === 'packages' ? `${total} Packages` : p.navLabel,
+    }));
+  });
+
+  syncLayout();
+  syncShellGlossary(rootEl, mainEl);
+  syncUtilityState();
+  syncDevTools();
+
+  return {
+    syncRoute(pageId: PortfolioPageId): void {
+      activePageId = pageId;
+      const pageMeta = PORTFOLIO_PAGES.find((p) => p.id === pageId) ?? PORTFOLIO_PAGES[0];
+      if (navEl && pageMeta) navEl.activePath = pageMeta.path;
+      if (mainEl) mainEl.setAttribute('data-active-page', pageId);
+      if (tourSlot) tourSlot.hidden = pageId !== 'home';
+
+      syncLayout();
+      syncShellGlossary(rootEl, mainEl);
+      syncUtilityState();
+      syncDevTools();
+    },
+    pushToast,
+    teardown(): void {
+      unsubMatrix();
+      unsubEco();
+      sbcMatrix.disconnect();
+      detachEvents();
+    },
+  };
+}
