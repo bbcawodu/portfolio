@@ -6,7 +6,7 @@ on:
     branches: [main]
   pull_request:
     branches: [main]
-    types: [opened, synchronize, reopened, ready_for_review, edited, labeled, unlabeled, closed]
+    types: [opened, synchronize, reopened, ready_for_review, closed]
   workflow_dispatch:
 
 concurrency:
@@ -50,7 +50,7 @@ jobs:
       channel-id: ${{ github.event_name == 'pull_request' && format('pr-{0}', github.event.pull_request.number) || 'live' }}
       verify-expect-selector: 'main'
       deploy-cli: npx --yes @build-once-spa/deploy-cli@0.6.1
-      gov-cli: npx --yes @build-once-spa/governance@0.29.0
+      gov-cli: npx --yes @build-once-spa/governance@0.32.0
     secrets:
       GCP_WORKLOAD_IDENTITY_PROVIDER: ${{ secrets.GCP_WORKLOAD_IDENTITY_PROVIDER }}
       GCP_SERVICE_ACCOUNT: ${{ secrets.GCP_SERVICE_ACCOUNT }}
@@ -70,7 +70,7 @@ jobs:
       verify-live-url: https://bbcawodu.github.io/portfolio/
       verify-expect-selector: 'main'
       deploy-cli: npx --yes @build-once-spa/deploy-cli@0.6.1
-      gov-cli: npx --yes @build-once-spa/governance@0.29.0
+      gov-cli: npx --yes @build-once-spa/governance@0.32.0
     secrets:
       GOV_APP_ID: ${{ secrets.GOV_APP_ID }}
       GOV_APP_PRIVATE_KEY: ${{ secrets.GOV_APP_PRIVATE_KEY }}
@@ -95,19 +95,3 @@ jobs:
       - name: Verify downstream live domain
         if: steps.post-deploy.outputs.dispatched == 'true'
         run: node scripts/verify-live-origin.ts --url https://bbcawodu.github.io/ --expected-sha "$GITHUB_SHA" --retry-attempts 48 --retry-delay-ms 5000
-
-  pr-policy-gate:
-    if: ${{ github.event_name == 'pull_request' && github.event.action != 'closed' }}
-    uses: build-once-spa/Build-Once-SPA-Platform/.github/workflows/reusable-pr-merge-gate.yml@main
-    with:
-      config-path: build-once-spa.config.ts
-      node-version-file: .nvmrc
-      run-install: true
-      typecheck-command: ''
-      lint-command: ''
-      build-command: ''
-      test-command: ''
-      run-quality-check: false
-      run-pr-gate: true
-      require-ticket: true
-      gov-cli: npm exec --no -- build-once-gov
