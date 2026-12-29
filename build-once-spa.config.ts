@@ -2,7 +2,7 @@ import {
   resolveAgenticBaseContextDir,
   resolveAgenticBaseRulesRegistryPath,
 } from '@build-once-spa/agentic';
-import { defineGovernanceConfig } from '@build-once-spa/governance';
+import { defineGovernanceConfig } from '@build-once-spa/governance/config';
 import { PORTFOLIO_REPO_SCAFFOLDS } from './scripts/governanceRepoScaffolds.ts';
 
 export default defineGovernanceConfig({
@@ -16,6 +16,12 @@ export default defineGovernanceConfig({
       mode: 'enforce',
       sourceRoots: ['src', 'scripts'],
       spaSrcTopology: { mode: 'enforce', roots: ['src'] },
+      granularImports: {
+        mode: 'error',
+        scope: 'all',
+        checkNoWildcardReexport: true,
+        checkNoLocalWildcardReexport: true,
+      },
     },
   },
   coverage: {

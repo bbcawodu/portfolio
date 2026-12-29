@@ -1,5 +1,13 @@
 export { mountPortfolio } from './app.ts';
 export { renderPortfolioHtml } from './appRender.ts';
 export { renderActivePageBody } from './appRoutesRender.ts';
-export * from './controllers/index.ts';
-export * from './router/index.ts';
+export {
+  bindPageTablists, applyPersonaLensToDom, bindHeroPersonaLens, bindPortfolioInteractions,
+  bindDrawerDialog, bindMediaFallbackGuards,
+} from './controllers/index.ts';
+export type { DrawerDialogOptions } from './controllers/index.ts';
+export {
+  createPortfolioRouter, getAdjacentPages, PORTFOLIO_PAGES, PORTFOLIO_ROUTES,
+  resolvePortfolioHref, resolvePortfolioPageId,
+} from './router/index.ts';
+export type { PortfolioPageMeta, PortfolioRouterOptions } from './router/index.ts';

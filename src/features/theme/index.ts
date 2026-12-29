@@ -1,1 +1,3 @@
-export * from './controllers/index.ts';
+export {
+  applyPortfolioTheme, bindRevealObserver, revealAllElements, toggleThemeWithTransition,
+} from './controllers/index.ts';
