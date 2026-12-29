@@ -1,6 +1,6 @@
 import type { PortfolioPageId } from '../../../shared/types.ts';
 import type { RolePerspectiveId } from '../types.ts';
-import { STRUCTURAL_IMPACT_HIGHLIGHTS } from '../../../shared/data/profileData.ts';
+import type { STRUCTURAL_IMPACT_HIGHLIGHTS } from '../../../shared/data/profileData.ts';
 
 /** Single metric row displayed inside the right-hand hero proof panel. */
 export type HeroImpactMetricRow = (typeof STRUCTURAL_IMPACT_HIGHLIGHTS)[number];
