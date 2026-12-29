@@ -1,8 +1,13 @@
 import assert from 'node:assert/strict';
+import { execFile } from 'node:child_process';
 import fs from 'node:fs/promises';
+import os from 'node:os';
 import path from 'node:path';
 import { describe, it } from 'node:test';
 import { fileURLToPath } from 'node:url';
+import { promisify } from 'node:util';
+
+const execFileAsync = promisify(execFile);
 
 import {
   PORTFOLIO_PAGES,
@@ -79,32 +84,50 @@ describe('portfolio root router, dist bundle contract & product spec parity', ()
   });
 
   it('[SPEC-BIZ-001] emits a host-neutral dist/ bundle (no .nojekyll) with runtime bootstrap and version.json', async () => {
-    const distDir = path.join(REPO_ROOT, 'dist');
-    const indexHtml = await fs.readFile(path.join(distDir, 'index.html'), 'utf8');
-    const hashed = /assets\/portfolio\.([A-Za-z0-9_-]{8})\.js/.exec(indexHtml);
+    const repoDistDir = path.join(REPO_ROOT, 'dist');
+    let distDir = repoDistDir;
+    let tempDir: string | null = null;
 
-    assert.ok(hashed?.[0], 'Expected content-hashed assets/portfolio.<hash>.js in dist/index.html');
-    assert.ok(indexHtml.includes('__BUILD_ONCE_RESOLVE_ASSET__'), 'Expected build-once runtime bootstrap');
-    await fs.access(path.join(distDir, hashed[0]));
-    await fs.access(path.join(distDir, 'bradley-awodu-principal-brief.pdf'));
-    await fs.access(path.join(distDir, 'og-preview.jpg'));
+    try {
+      await fs.access(path.join(repoDistDir, 'index.html'));
+    } catch {
+      tempDir = await fs.mkdtemp(path.join(os.tmpdir(), 'portfolio-dist-test-'));
+      distDir = tempDir;
+      await execFileAsync('npx', ['vite', 'build', '--outDir', tempDir], { cwd: REPO_ROOT });
+    }
 
-    assert.ok(indexHtml.includes('property="og:image" content="https://bradleyawodu.com/og-preview.jpg"'));
-    assert.ok(indexHtml.includes('property="og:image:width" content="1200"'));
-    assert.ok(indexHtml.includes('property="og:image:height" content="630"'));
-    assert.ok(indexHtml.includes('<style id="portfolio-critical-css">'));
-    assert.ok(indexHtml.indexOf('<style id="portfolio-critical-css">') < indexHtml.indexOf('</head>'));
-    assert.ok(indexHtml.includes('#0b0c10') && indexHtml.includes('#fafafa'));
-    assert.ok(indexHtml.includes('data-boot-shell'));
-    assert.ok(indexHtml.includes('buildOnceBootReveal'));
-    assert.ok(indexHtml.includes('ba-portfolio-theme'));
-    assert.ok(!indexHtml.includes('Loading Bradley Awodu...'));
-    await assert.rejects(() => fs.access(path.join(distDir, '.nojekyll')));
+    try {
+      const indexHtml = await fs.readFile(path.join(distDir, 'index.html'), 'utf8');
+      const hashed = /assets\/portfolio\.([A-Za-z0-9_-]{8})\.js/.exec(indexHtml);
 
-    const version = JSON.parse(await fs.readFile(path.join(distDir, 'version.json'), 'utf8')) as {
-      appName?: string;
-    };
-    assert.equal(version.appName, 'bradley-awodu-portfolio');
+      assert.ok(hashed?.[0], 'Expected content-hashed assets/portfolio.<hash>.js in dist/index.html');
+      assert.ok(indexHtml.includes('__BUILD_ONCE_RESOLVE_ASSET__'), 'Expected build-once runtime bootstrap');
+      await fs.access(path.join(distDir, hashed[0]));
+      await fs.access(path.join(distDir, 'bradley-awodu-principal-brief.pdf'));
+      await fs.access(path.join(distDir, 'og-preview.jpg'));
+
+      assert.ok(indexHtml.includes('property="og:image" content="https://bradleyawodu.com/og-preview.jpg"'));
+      assert.ok(indexHtml.includes('property="og:image:width" content="1200"'));
+      assert.ok(indexHtml.includes('property="og:image:height" content="630"'));
+      assert.ok(indexHtml.includes('<style id="portfolio-critical-css">'));
+      assert.ok(indexHtml.indexOf('<style id="portfolio-critical-css">') < indexHtml.indexOf('</head>'));
+      assert.ok(indexHtml.includes('#0b0c10') && indexHtml.includes('#fafafa'));
+      assert.ok(indexHtml.includes('data-boot-shell'));
+      assert.ok(indexHtml.includes('buildOnceBootReveal'));
+      assert.ok(indexHtml.includes('ba-portfolio-theme'));
+      assert.ok(!indexHtml.includes('Loading Bradley Awodu...'));
+      await assert.rejects(() => fs.access(path.join(distDir, '.nojekyll')));
+
+      const versionPath = tempDir
+        ? path.join(repoDistDir, 'version.json')
+        : path.join(distDir, 'version.json');
+      const version = JSON.parse(await fs.readFile(versionPath, 'utf8')) as {
+        appName?: string;
+      };
+      assert.equal(version.appName, 'bradley-awodu-portfolio');
+    } finally {
+      if (tempDir) await fs.rm(tempDir, { recursive: true, force: true });
+    }
   });
 
   it('binds every blocking RFC-005 spec/product-spec.json invariant 1:1 to an active test assertion', async () => {
