@@ -23,7 +23,7 @@ export const PORTFOLIO_REPO_SCAFFOLDS: RepoScaffoldsConfig = {
         distDir: 'dist',
         verifyExpectSelector: 'main',
         deployCli: 'npx --yes @build-once-spa/deploy-cli@0.6.1',
-        govCli: 'npx --yes @build-once-spa/governance@0.33.0',
+        govCli: 'npx --yes @build-once-spa/governance@0.34.0',
       },
       pages: {
         basePath: '/portfolio',
@@ -31,7 +31,7 @@ export const PORTFOLIO_REPO_SCAFFOLDS: RepoScaffoldsConfig = {
         verifyLiveUrl: 'https://bbcawodu.github.io/portfolio/',
         verifyExpectSelector: 'main',
         deployCli: 'npx --yes @build-once-spa/deploy-cli@0.6.1',
-        govCli: 'npx --yes @build-once-spa/governance@0.33.0',
+        govCli: 'npx --yes @build-once-spa/governance@0.34.0',
         postDeployJobName: 'sync-root-domain',
         postDeployCommand: 'node scripts/dispatch-root-deploy.ts',
         postDeployVerifyCommand:
