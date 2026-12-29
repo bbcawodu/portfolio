@@ -45,6 +45,7 @@
     "repo:check": "npx build-once-gov repo check --root .",
     "doc:budget": "npx build-once-gov check-doc-budget --root .",
     "test:coverage:gate": "npx build-once-gov coverage-gate --root .",
+    "test:unit:ci": "tsc && npm run test:coverage:gate",
     "test:e2e": "node --test --test-reporter=spec __tests__/liveBrowserE2E.test.ts",
     "test:ci": "build-once-gov run-parallel test:coverage:gate test:e2e --compact",
     "check:parallel": "build-once-gov run-parallel context:check repo:check doc:budget typecheck lint quality:check --compact",
