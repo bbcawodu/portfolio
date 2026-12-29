@@ -30,8 +30,9 @@ jobs:
       run-install: true
       typecheck-command: 'npm run check:parallel'
       lint-command: ''
-      build-command: 'npm run build:ci'
-      test-command: 'npm run test:ci'
+      build-command: 'npm run build'
+      test-command: 'npm run test:unit:ci'
+      extra-command: 'npm run test:e2e'
       run-quality-check: false
       upload-artifact-name: portfolio-dist-${{ github.sha }}
       upload-artifact-path: dist

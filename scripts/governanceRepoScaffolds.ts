@@ -13,8 +13,9 @@ export const PORTFOLIO_REPO_SCAFFOLDS: RepoScaffoldsConfig = {
       runInstall: true,
       typecheckCommand: 'npm run check:parallel',
       lintCommand: '',
-      buildCommand: 'npm run build:ci',
-      testCommand: 'npm run test:ci',
+      buildCommand: 'npm run build',
+      testCommand: 'npm run test:unit:ci',
+      extraCommand: 'npm run test:e2e',
       runQualityCheck: false,
       requireTicket: true,
       firebase: {
