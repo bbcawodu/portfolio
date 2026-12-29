@@ -47,9 +47,7 @@ export default defineGovernanceConfig({
     ],
     excludes: ['**/__tests__/**'],
     tests: [
-      'src/__tests__/*.test.ts',
       'src/**/__tests__/*.test.ts',
-      'scripts/__tests__/*.test.ts',
       'scripts/**/__tests__/*.test.ts',
     ],
   },
