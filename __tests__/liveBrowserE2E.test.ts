@@ -1239,4 +1239,115 @@ describe('Portfolio Live Headless Browser Multi-Page & Subpath E2E (RFC-001 §10
       });
     }
   });
+
+  it('[SPEC-INT-004] should execute Guided Tour sweep, jwks probe, all-done toast, and persist dismiss across reload', async (t) => {
+    const chrome = findChromeBinary();
+    if (!chrome) {
+      t.skip('No local headless Chrome binary found on PATH or standard macOS/Linux locations');
+      return;
+    }
+
+    const server = http.createServer(async (req, res) => {
+      const reqUrl = new URL(req.url || '/', 'http://127.0.0.1');
+      const rel = reqUrl.pathname === '/' ? 'index.html' : reqUrl.pathname.replace(/^\/+/, '');
+      const candidate = path.join(DIST_DIR, rel);
+      try {
+        const stat = await fsp.stat(candidate);
+        if (stat.isFile()) {
+          res.writeHead(200, { 'Content-Type': MIME_TYPES[path.extname(candidate)] || 'application/octet-stream' });
+          res.end(await fsp.readFile(candidate));
+          return;
+        }
+      } catch {
+        /* SPA fallback */
+      }
+      res.writeHead(200, { 'Content-Type': MIME_TYPES['.html'] });
+      res.end(await fsp.readFile(path.join(DIST_DIR, 'index.html')));
+    });
+
+    await new Promise<void>((resolve) => { server.listen(0, '127.0.0.1', () => resolve()); });
+    const { port } = server.address() as AddressInfo;
+    const cdp = await launchCdpSession(chrome);
+
+    try {
+      await cdp.setViewport(1280, 720, false);
+      await cdp.navigate(`http://127.0.0.1:${port}/`, 320);
+
+      const sweepStep = await cdp.evalJson<{
+        pathnameAfterSweep: string;
+        inspectorOpen: boolean;
+        sweepDone: boolean;
+        hasSweepToast: boolean;
+      }>(`(() => {
+        const tour = document.querySelector('#portfolio-guided-tour');
+        const sweepBtn = tour?.shadowRoot?.querySelector('button[data-tour-action="sweep"]');
+        if (sweepBtn instanceof HTMLElement) sweepBtn.click();
+        const insp = document.querySelector('#portfolio-layout-inspector');
+        const notifsText = document.querySelector('#portfolio-notifs')?.shadowRoot?.textContent || '';
+        return {
+          pathnameAfterSweep: location.pathname,
+          inspectorOpen: Boolean(insp?.open),
+          sweepDone: Boolean(tour?.getState?.().completedSteps?.includes('sweep')),
+          hasSweepToast: notifsText.includes('0→1 Sweep'),
+        };
+      })()`);
+
+      assert.equal(sweepStep.pathnameAfterSweep, '/', 'Sweep step must stay on / without routing to /systems');
+      assert.equal(sweepStep.inspectorOpen, true, 'Sweep step must open <sbc-layout-inspector>');
+      assert.equal(sweepStep.sweepDone, true, 'Sweep step must complete via sbc-layout-inspector-sweep');
+      assert.equal(sweepStep.hasSweepToast, true, 'Sweep step must push a concise summary toast');
+
+      await cdp.evalJson<void>(`(() => {
+        const tour = document.querySelector('#portfolio-guided-tour');
+        const roleBtn = tour?.shadowRoot?.querySelector('button[data-tour-action="role"]');
+        const inspBtn = tour?.shadowRoot?.querySelector('button[data-tour-action="inspector"]');
+        const jwksBtn = tour?.shadowRoot?.querySelector('button[data-tour-action="jwks"]');
+        if (roleBtn instanceof HTMLElement) roleBtn.click();
+        if (inspBtn instanceof HTMLElement) inspBtn.click();
+        if (jwksBtn instanceof HTMLElement) jwksBtn.click();
+      })()`);
+
+      const deadline = Date.now() + 6000;
+      while (Date.now() < deadline) {
+        const done = await cdp.evalJson<boolean>(`Boolean(document.querySelector('#portfolio-guided-tour')?.getState?.().allDone)`);
+        if (done) break;
+        await new Promise((r) => setTimeout(r, 150));
+      }
+
+      const afterJwks = await cdp.evalJson<{
+        pathname: string;
+        allDone: boolean;
+        hasAllDoneToast: boolean;
+        dismissedPersisted: boolean;
+      }>(`(() => {
+        const tour = document.querySelector('#portfolio-guided-tour');
+        const notifsText = document.querySelector('#portfolio-notifs')?.shadowRoot?.textContent || '';
+        const dismissBtn = tour?.shadowRoot?.querySelector('.dismiss');
+        if (dismissBtn instanceof HTMLElement) dismissBtn.click();
+        return {
+          pathname: location.pathname,
+          allDone: Boolean(tour?.getState?.().allDone),
+          hasAllDoneToast: notifsText.includes('All 4 live proofs verified!'),
+          dismissedPersisted: window.sessionStorage.getItem('ba-portfolio-tour-v1') === '1',
+        };
+      })()`);
+
+      assert.equal(afterJwks.pathname, '/systems', 'JWKS step must navigate to /systems');
+      assert.equal(afterJwks.allDone, true, 'Completing JWKS probe must mark all 4 tour steps complete');
+      assert.equal(afterJwks.hasAllDoneToast, true, 'Completing all 4 steps must push "All 4 live proofs verified!" toast');
+      assert.equal(afterJwks.dismissedPersisted, true, 'Dismissing tour must persist to sessionStorage');
+
+      await cdp.navigate(`http://127.0.0.1:${port}/`, 320);
+      const afterReload = await cdp.evalJson<{ tourHidden: boolean }>(`(() => {
+        const tour = document.querySelector('#portfolio-guided-tour');
+        return { tourHidden: Boolean(tour?.hidden) };
+      })()`);
+      assert.equal(afterReload.tourHidden, true, 'Dismissed tour must remain hidden across reload');
+      assert.deepEqual(cdp.consumeErrors(), [], 'Guided Tour E2E must emit 0 console/page errors');
+    } finally {
+      await cdp.close();
+      server.closeAllConnections();
+      await new Promise<void>((resolve) => { server.close(() => resolve()); });
+    }
+  });
 });

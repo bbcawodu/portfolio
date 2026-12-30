@@ -1,7 +1,8 @@
 import {
   handleShellNavUtilityAction,
+  type ContainerDisplayMatrixController,
+  type LayoutSweepAuditReport,
   type SbcDevToolsOverlay,
-  type SbcGuidedTour,
   type SbcLayoutInspector,
   type SbcPersonaLens,
 } from '@openwebclient/ui-chrome';
@@ -12,14 +13,12 @@ import type { PortfolioPageId } from '../../shared/types.ts';
 import { PORTFOLIO_PAGES } from '../router/index.ts';
 import { applyPersonaLensToDom } from './bindPersonaLens.ts';
 import { parseShellLayoutMode, readEventDetailField } from './shellMatrixAdapter.ts';
-import type { ContainerDisplayMatrixController } from '@openwebclient/ui-chrome';
 
 /** Dependencies injected into `attachShellChromeEvents`. */
 export interface ShellChromeEventDeps {
   readonly rootEl: HTMLElement;
   readonly navEl: SbcSideNav | null;
   readonly personaEl: SbcPersonaLens | null;
-  readonly tourEl: SbcGuidedTour | null;
   readonly inspectorEl: SbcLayoutInspector | null;
   readonly devToolsEl: SbcDevToolsOverlay | null;
   readonly sbcMatrix: ContainerDisplayMatrixController;
@@ -28,6 +27,7 @@ export interface ShellChromeEventDeps {
   readonly syncUtilityState: () => void;
   readonly syncDevTools: () => void;
   readonly pushToast: (message: string) => void;
+  readonly completeTourStep: (stepId: string) => void;
   readonly basePath: string;
   readonly isFile: boolean;
 }
@@ -35,9 +35,10 @@ export interface ShellChromeEventDeps {
 /** Attaches all navigation, persona, DevTools, and keyboard (`Shift+D` / `Escape`) listeners for the shell chrome. */
 export function attachShellChromeEvents(deps: ShellChromeEventDeps): () => void {
   const {
-    rootEl, navEl, personaEl, tourEl, inspectorEl, devToolsEl,
-    sbcMatrix, onNavigate, syncLayout, syncUtilityState, syncDevTools, pushToast, basePath, isFile,
+    rootEl, navEl, personaEl, inspectorEl, devToolsEl, sbcMatrix,
+    onNavigate, syncLayout, syncUtilityState, syncDevTools, pushToast, completeTourStep, basePath, isFile,
   } = deps;
+  const syncMatrix = (): void => { syncLayout(); syncDevTools(); };
 
   const onNavSelect = (ev: Event): void => {
     const path = readEventDetailField<string>(ev, 'path');
@@ -60,7 +61,7 @@ export function attachShellChromeEvents(deps: ShellChromeEventDeps): () => void 
         close: () => { if (devToolsEl) devToolsEl.open = false; },
         toggle: () => { if (devToolsEl) devToolsEl.open = !devToolsEl.open; syncDevTools(); },
       },
-      onInspectorOpen: () => tourEl?.completeStep?.('inspector'),
+      onInspectorOpen: () => completeTourStep('inspector'),
       renderView: () => { syncUtilityState(); syncDevTools(); },
     });
   };
@@ -70,7 +71,13 @@ export function attachShellChromeEvents(deps: ShellChromeEventDeps): () => void 
     if (!roleId) return;
     persistPersonaLens(roleId);
     applyPersonaLensToDom(rootEl, roleId, basePath, isFile);
-    tourEl?.completeStep?.('role');
+    completeTourStep('role');
+  };
+
+  const onInspectorSweep = (ev: Event): void => {
+    const report = readEventDetailField<LayoutSweepAuditReport>(ev, 'report');
+    if (report) pushToast(`0→1 Sweep: ${report.totalLeaks} leak(s) across ${report.totalSteps} sizes`);
+    completeTourStep('sweep');
   };
 
   const onDevToolsTheme = (ev: Event): void => {
@@ -87,7 +94,7 @@ export function attachShellChromeEvents(deps: ShellChromeEventDeps): () => void 
     const enabled = readEventDetailField<boolean>(ev, 'strictBinding');
     if (typeof enabled !== 'boolean') return;
     sbcMatrix.setStrictBinding(enabled);
-    syncLayout(); syncDevTools();
+    syncMatrix();
   };
 
   const onDevToolsLayoutMode = (ev: Event): void => {
@@ -95,14 +102,14 @@ export function attachShellChromeEvents(deps: ShellChromeEventDeps): () => void 
     if (!rawMode) return;
     if (rawMode === 'auto') sbcMatrix.setStrictBinding(true);
     else { const parsed = parseShellLayoutMode(rawMode); if (parsed) sbcMatrix.setOverrideMode(parsed); }
-    syncLayout(); syncDevTools();
+    syncMatrix();
   };
 
   const onDevToolsLayoutScale = (ev: Event): void => {
     const scale01 = readEventDetailField<number>(ev, 'scale01');
     if (typeof scale01 !== 'number') return;
     sbcMatrix.setOverrideScale(scale01);
-    syncLayout(); syncDevTools();
+    syncMatrix();
   };
 
   const onDevToolsToggle = (): void => { syncUtilityState(); syncDevTools(); };
@@ -115,7 +122,7 @@ export function attachShellChromeEvents(deps: ShellChromeEventDeps): () => void 
       ev.preventDefault();
       if (devToolsEl?.open) devToolsEl.open = false;
       inspectorEl.open = !inspectorEl.open;
-      if (inspectorEl.open) tourEl?.completeStep?.('inspector');
+      if (inspectorEl.open) completeTourStep('inspector');
       syncUtilityState();
     } else if (ev.key === 'Escape') {
       if (inspectorEl?.open) { inspectorEl.open = false; syncUtilityState(); }
@@ -124,13 +131,10 @@ export function attachShellChromeEvents(deps: ShellChromeEventDeps): () => void 
   };
 
   const listeners: ReadonlyArray<readonly [EventTarget | null, string, EventListener]> = [
-    [navEl, 'sbc-navigate', onNavSelect],
-    [navEl, 'sbc-nav-utility', onNavUtility],
-    [personaEl, 'sbc-persona-change', onPersonaChange],
-    [rootEl, 'sbc-devtools-theme-change', onDevToolsTheme],
-    [rootEl, 'sbc-devtools-layout-strict', onDevToolsLayoutStrict],
-    [rootEl, 'sbc-devtools-layout-mode', onDevToolsLayoutMode],
-    [rootEl, 'sbc-devtools-layout-scale', onDevToolsLayoutScale],
+    [navEl, 'sbc-navigate', onNavSelect], [navEl, 'sbc-nav-utility', onNavUtility],
+    [personaEl, 'sbc-persona-change', onPersonaChange], [inspectorEl, 'sbc-layout-inspector-sweep', onInspectorSweep],
+    [rootEl, 'sbc-devtools-theme-change', onDevToolsTheme], [rootEl, 'sbc-devtools-layout-strict', onDevToolsLayoutStrict],
+    [rootEl, 'sbc-devtools-layout-mode', onDevToolsLayoutMode], [rootEl, 'sbc-devtools-layout-scale', onDevToolsLayoutScale],
     [rootEl, 'sbc-devtools-toggle', onDevToolsToggle],
   ];
 

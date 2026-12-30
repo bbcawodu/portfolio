@@ -19,6 +19,7 @@ import { buildPortfolioDevToolsSnapshot, createShellMatrixAdapter } from './shel
 export interface ShellChromeHandle {
   syncRoute(pageId: PortfolioPageId): void;
   pushToast(message: string): void;
+  completeTourStep(stepId: string): void;
   teardown(): void;
 }
 
@@ -78,15 +79,23 @@ export function bindShellChrome(
     };
   };
 
-  hydrateShellElements(navEl, personaEl, tourEl, inspectorEl, devToolsEl, onNavigate, syncUtilityState);
+  const completeTourStep = (stepId: string): void => {
+    if (!tourEl?.completeStep?.(stepId)) return;
+    if (tourEl.getState?.().allDone) pushToast('All 4 live proofs verified!');
+  };
+
+  hydrateShellElements(
+    navEl, personaEl, tourEl, inspectorEl, devToolsEl,
+    onNavigate, syncUtilityState, rootEl, completeTourStep,
+  );
   void applyPortfolioThemePreset(resolveInitialThemePresetId(), false).then(() => {
     syncUtilityState();
     syncDevTools();
   });
 
   const detachEvents = attachShellChromeEvents({
-    rootEl, navEl, personaEl, tourEl, inspectorEl, devToolsEl, sbcMatrix,
-    onNavigate, syncLayout, syncUtilityState, syncDevTools, pushToast, basePath, isFile,
+    rootEl, navEl, personaEl, inspectorEl, devToolsEl, sbcMatrix,
+    onNavigate, syncLayout, syncUtilityState, syncDevTools, pushToast, completeTourStep, basePath, isFile,
   });
 
   const unsubMatrix = displayMatrix.subscribe(() => { syncLayout(); syncDevTools(); });
@@ -119,6 +128,7 @@ export function bindShellChrome(
       syncDevTools();
     },
     pushToast,
+    completeTourStep,
     teardown(): void {
       unsubMatrix();
       unsubEco();
