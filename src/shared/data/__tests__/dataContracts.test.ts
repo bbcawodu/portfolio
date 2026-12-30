@@ -39,7 +39,7 @@ describe('portfolio data contracts & RFC ecosystem invariants', () => {
   it('maintains valid package attribution, career history, skills, and architecture stages', () => {
     const allPackages = [...BUILD_ONCE_PACKAGES, ...OPENCLIENT_PACKAGES];
     assert.equal(allPackages.length, TOTAL_PUBLISHED_PACKAGES);
-    assert.equal(TOTAL_PUBLISHED_PACKAGES, 23);
+    assert.ok(TOTAL_PUBLISHED_PACKAGES >= 57);
     assert.ok(allPackages.some((p) => p.name === '@build-once-spa/agentic'));
     assert.ok(getPublishedPackageVersion('@build-once-spa/governance').startsWith('0.'));
     assert.equal(getPublishedPackageVersion('@missing/nonexistent-pkg'), 'latest');
@@ -47,7 +47,7 @@ describe('portfolio data contracts & RFC ecosystem invariants', () => {
     assert.equal(ACTIVE_RFC_COUNT, ECOSYSTEM_RFC_STATS.activeRfcCount);
     assert.equal(ACTIVE_RFC_COUNT, 7);
     assert.ok(EXECUTABLE_RFC_RULE_COUNT >= 98);
-    assert.equal(LATEST_RFC_MANIFEST_VERSION, 'v2.49');
+    assert.equal(LATEST_RFC_MANIFEST_VERSION, 'v2.62');
     assert.ok(OPENCLIENT_CUSTOM_ELEMENT_COUNT >= 66);
     assert.ok(POST_MORTEM_COUNT >= 5);
 

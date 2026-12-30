@@ -2,6 +2,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { readEcosystemSyncEnv } from './config/defaults.ts';
+import { discoverLiveNpmPackages } from './npmScopeDiscovery.ts';
 import {
   discoverWorkspacePackages,
   pullOpenClientCustomElementCount,
@@ -13,9 +14,10 @@ import { fetchLatestNpmVersion } from './upstreamHttp.ts';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = path.resolve(__dirname, '..');
 const PACKAGES_FILE = path.join(REPO_ROOT, 'src', 'shared', 'data', 'packagesData.ts');
+const OPENCLIENT_PACKAGES_FILE = path.join(REPO_ROOT, 'src', 'shared', 'data', 'openclientPackagesData.ts');
 const RFC_STATS_FILE = path.join(REPO_ROOT, 'src', 'shared', 'data', 'ecosystemStats.ts');
 
-const CURATED_VALUE_LABELS: Readonly<Record<string, string>> = Object.freeze({
+const CURATED_LABELS: Readonly<Record<string, string>> = Object.freeze({
   '@build-once-spa/agentic': 'Context Sync, Tool Floor & Cost Router',
   '@build-once-spa/governance': '5-State Delivery FSM & AI Gates',
   '@build-once-spa/runtime-base-path': 'Zero Per-Env Rebuilds',
@@ -27,9 +29,7 @@ const CURATED_VALUE_LABELS: Readonly<Record<string, string>> = Object.freeze({
   '@build-once-spa/npm-publisher': 'Topological Multi-Package Publish',
 });
 
-function escapeSingle(val: string): string {
-  return val.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
-}
+const escapeSingle = (val: string): string => val.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
 
 function insertDiscoveredPackages(
   raw: string,
@@ -38,73 +38,75 @@ function insertDiscoveredPackages(
   discovered: ReadonlyArray<DiscoveredPackageRecord>,
 ): { updated: string; added: string[] } {
   const added: string[] = [];
-  let updated = raw;
-  const marker = `export const ${constName}: ReadonlyArray<PublishedNpmPackage> = Object.freeze([`;
-  const startIdx = updated.indexOf(marker);
-  if (startIdx < 0) return { updated, added };
+  const startIdx = raw.indexOf(`export const ${constName}: ReadonlyArray<PublishedNpmPackage> = Object.freeze([`);
+  const endIdx = startIdx >= 0 ? raw.indexOf('\n]);', startIdx) : -1;
+  if (startIdx < 0 || endIdx < 0) return { updated: raw, added };
 
-  const endIdx = updated.indexOf('\n]);', startIdx);
-  if (endIdx < 0) return { updated, added };
-
-  const existingNames = new Set([...updated.matchAll(/makePkg\('([^']+)'/g)].map((m) => m[1]));
+  const existing = new Set([...raw.matchAll(/makePkg\('([^']+)'/g)].map((m) => m[1]));
   const insertions: string[] = [];
-
   for (const rec of discovered) {
-    if (existingNames.has(rec.name)) continue;
+    if (existing.has(rec.name)) continue;
 
-    const label = CURATED_VALUE_LABELS[rec.name] ?? 'Published Platform Package';
+    const label = CURATED_LABELS[rec.name] ?? 'Published Platform Package';
     const summary = rec.description || 'Published workspace package synchronized automatically from upstream.';
-    const ghExpr = rec.directory ? `\`\${${repoConst}}/tree/main/${rec.directory}\`` : repoConst;
-    insertions.push(
-      `  makePkg('${escapeSingle(rec.name)}', '${escapeSingle(rec.version)}',\n` +
-        `    '${escapeSingle(summary)}',\n` +
-        `    '${escapeSingle(label)}', ${ghExpr}),`,
-    );
+    const gh = rec.directory ? `\`\${${repoConst}}/tree/main/${rec.directory}\`` : repoConst;
+
+    insertions.push(`  makePkg('${escapeSingle(rec.name)}', '${escapeSingle(rec.version)}', '${escapeSingle(summary)}',\n    '${escapeSingle(label)}', ${gh}),`);
     added.push(`${rec.name}@${rec.version} (discovered from upstream)`);
   }
 
-  if (insertions.length > 0) {
-    updated = `${updated.slice(0, endIdx)}\n${insertions.join('\n')}${updated.slice(endIdx)}`;
-  }
-
+  const updated = insertions.length > 0 ? `${raw.slice(0, endIdx)}\n${insertions.join('\n')}${raw.slice(endIdx)}` : raw;
   return { updated, added };
 }
 
-/** Synchronizes `src/shared/data/packagesData.ts` with published npm package versions. */
-export async function syncPackagesFile(checkOnly: boolean): Promise<string[]> {
-  let updated = await fs.readFile(PACKAGES_FILE, 'utf8');
+async function syncVersionsInText(
+  raw: string,
+  versionMap: ReadonlyMap<string, string>,
+): Promise<{ updated: string; drifted: string[] }> {
+  let updated = raw;
   const drifted: string[] = [];
-
-  const { platformDir, openclientDir } = readEcosystemSyncEnv();
-  const [bosDiscovered, owcDiscovered] = await Promise.all([
-    discoverWorkspacePackages(platformDir, false),
-    discoverWorkspacePackages(openclientDir, true),
-  ]);
-
-  const bosRes = insertDiscoveredPackages(updated, 'BUILD_ONCE_PACKAGES', 'BUILD_ONCE_REPO', bosDiscovered);
-  updated = bosRes.updated;
-  drifted.push(...bosRes.added);
-
-  const owcRes = insertDiscoveredPackages(updated, 'OPENCLIENT_PACKAGES', 'OPENCLIENT_REPO', owcDiscovered);
-  updated = owcRes.updated;
-  drifted.push(...owcRes.added);
-
-  const versionMap = new Map([...bosDiscovered, ...owcDiscovered].map((r) => [r.name, r.version]));
-  const entries = [...updated.matchAll(/makePkg\('([^']+)',\s*'([^']+)'/g)];
-
-  for (const match of entries) {
-    const name = match[1];
-    const current = match[2];
+  for (const match of [...raw.matchAll(/makePkg\('([^']+)',\s*'([^']+)'/g)]) {
+    const [, name, current] = match;
     if (!name || !current) continue;
-
     const latest = versionMap.get(name) ?? (await fetchLatestNpmVersion(name));
     if (!latest || latest === current) continue;
-
     drifted.push(`${name}: ${current} -> ${latest}`);
     updated = updated.replace(`makePkg('${name}', '${current}'`, `makePkg('${name}', '${latest}'`);
   }
+  return { updated, drifted };
+}
 
-  if (drifted.length > 0 && !checkOnly) await fs.writeFile(PACKAGES_FILE, updated, 'utf8');
+/** Synchronizes `packagesData.ts` and `openclientPackagesData.ts` with published npm package versions. */
+export async function syncPackagesFile(checkOnly: boolean): Promise<string[]> {
+  let bosRaw = await fs.readFile(PACKAGES_FILE, 'utf8');
+  let owcRaw = await fs.readFile(OPENCLIENT_PACKAGES_FILE, 'utf8');
+
+  const { platformDir, openclientDir } = readEcosystemSyncEnv();
+  const [bosWs, owcWs, bosNpm, owcNpm] = await Promise.all([
+    discoverWorkspacePackages(platformDir, false),
+    discoverWorkspacePackages(openclientDir, true),
+    discoverLiveNpmPackages('@build-once-spa'),
+    discoverLiveNpmPackages('@openwebclient'),
+  ]);
+  const bosList = bosWs.length > 0 ? bosWs : bosNpm;
+  const owcList = owcWs.length > 0 ? owcWs : owcNpm;
+
+  const bosIns = insertDiscoveredPackages(bosRaw, 'BUILD_ONCE_PACKAGES', 'BUILD_ONCE_REPO', bosList);
+  const owcIns = insertDiscoveredPackages(owcRaw, 'OPENCLIENT_PACKAGES', 'OPENCLIENT_REPO', owcList);
+  bosRaw = bosIns.updated;
+  owcRaw = owcIns.updated;
+
+  const versionMap = new Map([...bosList, ...owcList].map((r) => [r.name, r.version]));
+  const [bosVer, owcVer] = await Promise.all([
+    syncVersionsInText(bosRaw, versionMap),
+    syncVersionsInText(owcRaw, versionMap),
+  ]);
+
+  const drifted = [...bosIns.added, ...owcIns.added, ...bosVer.drifted, ...owcVer.drifted];
+  if (!checkOnly) {
+    if (bosIns.added.length > 0 || bosVer.drifted.length > 0) await fs.writeFile(PACKAGES_FILE, bosVer.updated, 'utf8');
+    if (owcIns.added.length > 0 || owcVer.drifted.length > 0) await fs.writeFile(OPENCLIENT_PACKAGES_FILE, owcVer.updated, 'utf8');
+  }
   return drifted;
 }
 
@@ -141,7 +143,6 @@ export async function syncStatsFile(checkOnly: boolean): Promise<string[]> {
 
   if (currentRaw.trim() === nextRaw.trim()) return [];
   if (!checkOnly) await fs.writeFile(RFC_STATS_FILE, nextRaw, 'utf8');
-
   return [
     `engineering-rfcs manifest: ${rfc.activeRfcCount} RFCs / ${rfc.executableRuleCount} rules (${rfc.latestManifestVersion}), ${rfc.postMortemCount} PMs, ${customElementCount} Web Components`,
   ];

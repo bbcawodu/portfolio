@@ -941,7 +941,7 @@ describe('Portfolio Live Headless Browser Multi-Page & Subpath E2E (RFC-001 §10
           activeRfcCount: 8,
           executableRuleCount: 91,
           latestManifestVersion: 'v2.99',
-          totalPublishedPackages: 26,
+          totalPublishedPackages: 61,
           packageVersions: { '@build-once-spa/governance': '0.99.0' },
           discoveredPackages: [{
             name: '@build-once-spa/azure-hosting',
@@ -993,8 +993,8 @@ describe('Portfolio Live Headless Browser Multi-Page & Subpath E2E (RFC-001 §10
 
       assert.equal(pkgMetrics.kickerGlossaryCount, 0, 'Expected 0 glossary tooltip elements inside .pkg-value kickers');
       assert.equal(pkgMetrics.govVer, '0.99.0', 'Expected hydrated [data-live-pkg-ver] badge on /packages');
-      assert.equal(pkgMetrics.navTotal, '26', 'Expected live package count inside nav');
-      assert.equal(pkgMetrics.bosCount, '10', 'Expected live @build-once-spa/* count including newly discovered package');
+      assert.equal(pkgMetrics.navTotal, '61', 'Expected live package count inside nav');
+      assert.equal(pkgMetrics.bosCount, '11', 'Expected live @build-once-spa/* count including newly discovered package');
       assert.equal(pkgMetrics.azureCardOpacity, '1', 'Expected dynamically discovered package card at opacity 1');
       assert.ok(pkgMetrics.shaText.includes('cafe1234'), 'Expected provenance SHA text in #rt-sha');
 
@@ -1027,7 +1027,7 @@ describe('Portfolio Live Headless Browser Multi-Page & Subpath E2E (RFC-001 §10
       assert.ok(mobileMetrics.titleTop > 0 && mobileMetrics.chipTop > 0, 'Role title and Click to Expand chip must be visible at 390px');
       assert.ok(mobileMetrics.overflow <= 0, `Expected 0 mobile overflow, got ${mobileMetrics.overflow}px`);
       assert.equal(mobileMetrics.heroRules, '91', 'Expected Overview impact card rule count to live-sync');
-      assert.equal(mobileMetrics.heroTotal, '26', 'Expected Overview impact card npm package total to live-sync');
+      assert.equal(mobileMetrics.heroTotal, '61', 'Expected Overview impact card npm package total to live-sync');
       assert.deepEqual(cdp.consumeErrors(), [], 'UX ratchet live probe must emit 0 console/page errors');
     } finally {
       await cdp.close();
