@@ -81,12 +81,15 @@ export function toggleThemeWithTransition(btn: HTMLButtonElement): void {
     btn.innerHTML = next === 'light' ? PORTFOLIO_ICONS.moon : PORTFOLIO_ICONS.sun;
   };
 
-  const vtDoc: { startViewTransition?: (cb: () => void) => { ready?: Promise<void> } } = document;
+  const vtDoc: {
+    startViewTransition?: (cb: () => void) => { ready?: Promise<void>; finished?: Promise<void> };
+  } = document;
   if (typeof vtDoc.startViewTransition !== 'function' || prefersReducedMotion()) {
     apply();
     return;
   }
 
+  root.classList.add('vt-theme-radial');
   const rect = btn.getBoundingClientRect();
   const x = rect.left + rect.width / 2;
   const y = rect.top + rect.height / 2;
@@ -96,6 +99,17 @@ export function toggleThemeWithTransition(btn: HTMLButtonElement): void {
   );
 
   const vt = vtDoc.startViewTransition(apply);
+
+  if (vt?.finished instanceof Promise) {
+    void vt.finished
+      .catch(() => {
+        // rfc-allow RFC-001-NO-EMPTY-CATCH: ignore aborted rapid View Transitions
+      })
+      .finally(() => {
+        root.classList.remove('vt-theme-radial');
+      });
+  }
+
   const ready = vt?.ready;
   if (!(ready instanceof Promise)) return;
 

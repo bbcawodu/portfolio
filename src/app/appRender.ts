@@ -4,7 +4,10 @@ import {
   resolvePortfolioHref,
 } from './router/index.ts';
 import { renderActivePageBody } from './appRoutesRender.ts';
-import { renderBuildProvenanceDrawer } from '../features/ecosystem-stats/index.ts';
+import {
+  readPortfolioEcosystemState,
+  renderBuildProvenanceDrawer,
+} from '../features/ecosystem-stats/index.ts';
 import { PORTFOLIO_ALL_STYLES } from '../shared/styles/index.ts';
 import type { PortfolioPageId } from '../shared/types.ts';
 
@@ -14,7 +17,7 @@ export function renderPortfolioFooterHtml(
   basePath: string,
   isFileProtocol = false,
 ): string {
-  const nav = getAdjacentPages(activePageId);
+  const nav = getAdjacentPages(activePageId, readPortfolioEcosystemState());
   const href = (id: PortfolioPageId) => escapeHtml(resolvePortfolioHref(id, basePath, isFileProtocol));
 
   return `

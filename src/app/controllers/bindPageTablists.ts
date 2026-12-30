@@ -3,7 +3,7 @@ import {
   persistPersonaLens,
   ROLE_PERSPECTIVES,
 } from '../../features/persona-lens/index.ts';
-import { bindRovingTablist } from '../../shared/utils/index.ts';
+import { bindRovingTablist, runViewTransition } from '../../shared/utils/index.ts';
 import { bindFilterGroup } from './bindFilterGroup.ts';
 import { applyPersonaLensToDom } from './bindPersonaLens.ts';
 
@@ -59,13 +59,15 @@ export function bindPageTablists(
   teardowns.push(
     bindRovingTablist(wtButtons, (btn) => {
       const target = btn.dataset['walkthroughStep'] || '';
-      wtButtons.forEach((b) => {
-        const active = b === btn;
-        b.classList.toggle('active', active);
-        b.setAttribute('aria-selected', active ? 'true' : 'false');
-      });
-      wtPanels.forEach((p) => {
-        p.hidden = p.dataset['walkthroughPanel'] !== target;
+      runViewTransition(() => {
+        wtButtons.forEach((b) => {
+          const active = b === btn;
+          b.classList.toggle('active', active);
+          b.setAttribute('aria-selected', active ? 'true' : 'false');
+        });
+        wtPanels.forEach((p) => {
+          p.hidden = p.dataset['walkthroughPanel'] !== target;
+        });
       });
     }),
   );
@@ -75,28 +77,30 @@ export function bindPageTablists(
   teardowns.push(
     bindRovingTablist(perspectiveTabs, (btn) => {
       const target = btn.dataset['perspectiveTab'] || '';
-      perspectiveTabs.forEach((b) => {
-        const active = b === btn;
-        b.classList.toggle('active', active);
-        b.setAttribute('aria-selected', active ? 'true' : 'false');
-      });
-      perspectivePanels.forEach((p) => {
-        p.hidden = p.dataset['perspectivePanel'] !== target;
-      });
+      runViewTransition(() => {
+        perspectiveTabs.forEach((b) => {
+          const active = b === btn;
+          b.classList.toggle('active', active);
+          b.setAttribute('aria-selected', active ? 'true' : 'false');
+        });
+        perspectivePanels.forEach((p) => {
+          p.hidden = p.dataset['perspectivePanel'] !== target;
+        });
 
-      const entry = ROLE_PERSPECTIVES.find((item) => item.id === target);
-      if (entry) {
-        const roleBadge = rootEl.querySelector<HTMLElement>('#perspective-active-role');
-        const summaryHeadline = rootEl.querySelector<HTMLElement>('#perspective-summary-headline');
-        if (roleBadge) roleBadge.textContent = entry.tabLabel;
-        if (summaryHeadline) summaryHeadline.textContent = entry.headline;
-      }
+        const entry = ROLE_PERSPECTIVES.find((item) => item.id === target);
+        if (entry) {
+          const roleBadge = rootEl.querySelector<HTMLElement>('#perspective-active-role');
+          const summaryHeadline = rootEl.querySelector<HTMLElement>('#perspective-summary-headline');
+          if (roleBadge) roleBadge.textContent = entry.tabLabel;
+          if (summaryHeadline) summaryHeadline.textContent = entry.headline;
+        }
 
-      const parsedLens = parsePersonaLens(target);
-      if (parsedLens) {
-        applyPersonaLensToDom(rootEl, parsedLens, basePath, isFile);
-        persistPersonaLens(parsedLens);
-      }
+        const parsedLens = parsePersonaLens(target);
+        if (parsedLens) {
+          applyPersonaLensToDom(rootEl, parsedLens, basePath, isFile);
+          persistPersonaLens(parsedLens);
+        }
+      });
     }),
   );
 

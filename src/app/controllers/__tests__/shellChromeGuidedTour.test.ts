@@ -142,12 +142,21 @@ describe('shellChrome guided tour wiring', () => {
     }
   });
 
-  it('exposes completeTourStep on bindShellChrome handle', () => {
+  it('keeps #portfolio-tour-slot visible on home and systems, and hides it on other routes', () => {
     const { rootEl, restore } = installFakeBrowserGlobals();
     try {
+      const tourSlot = rootEl.appendChild(new FakeElement('div', 'portfolio-tour-slot'));
       const matrix = bindContainerDisplayMatrix(rootEl, detectDeviceContext());
       const handle = bindShellChrome(rootEl, matrix, () => {});
       assert.equal(typeof handle.completeTourStep, 'function');
+
+      handle.syncRoute('home');
+      assert.equal(tourSlot.hidden, false);
+      handle.syncRoute('systems');
+      assert.equal(tourSlot.hidden, false);
+      handle.syncRoute('impact');
+      assert.equal(tourSlot.hidden, true);
+
       handle.completeTourStep('jwks');
       handle.teardown();
       matrix.dispose();

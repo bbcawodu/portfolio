@@ -1,6 +1,5 @@
 export {
   createPortfolioRouter,
-  getAdjacentPages,
   PORTFOLIO_PAGES,
   PORTFOLIO_ROUTES,
   resolvePortfolioHref,
@@ -8,3 +7,8 @@ export {
   type PortfolioPageMeta,
   type PortfolioRouterOptions,
 } from './portfolioRouter.ts';
+export {
+  getAdjacentPages,
+  selectNavPages,
+  selectPageMeta,
+} from './routeSelectors.ts';

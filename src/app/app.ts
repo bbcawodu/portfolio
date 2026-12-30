@@ -2,8 +2,8 @@ import { createSpaBootPipeline } from '@build-once-spa/app-boot';
 import { ensureHeadStylesheet } from '@build-once-spa/app-boot/styles';
 import {
   createPortfolioRouter,
-  PORTFOLIO_PAGES,
   resolvePortfolioPageId,
+  selectPageMeta,
 } from './router/index.ts';
 import { renderPortfolioFooterHtml, renderPortfolioHtml } from './appRender.ts';
 import { renderActivePageBody } from './appRoutesRender.ts';
@@ -12,6 +12,7 @@ import { registerPortfolioCustomElements } from './controllers/shellChromeHydrat
 import {
   fetchVersionManifest,
   portfolioEcosystemStore,
+  readPortfolioEcosystemState,
   type EcosystemStore,
 } from '../features/ecosystem-stats/index.ts';
 import { probeAwsJwksEndpoint } from '../features/jwks-probe/index.ts';
@@ -22,6 +23,7 @@ import {
 import { applyPortfolioThemePreset, resolveInitialThemePresetId } from '../features/theme/index.ts';
 import { PORTFOLIO_ALL_STYLES } from '../shared/styles/index.ts';
 import { detectDeviceContext } from '../shared/platform/index.ts';
+import { runViewTransition } from '../shared/utils/index.ts';
 import type { PortfolioPageId } from '../shared/types.ts';
 
 declare global {
@@ -62,13 +64,10 @@ export async function mountPortfolio(rootEl: HTMLElement | null): Promise<() => 
       }
 
       const navigateToPage = (nextId: PortfolioPageId): void => {
-        const nextPage = PORTFOLIO_PAGES.find((p) => p.id === nextId) ?? PORTFOLIO_PAGES[0];
-        if (!nextPage) return;
+        const nextPage = selectPageMeta(nextId, readPortfolioEcosystemState());
         const search = !isHashRouting && typeof location !== 'undefined' ? location.search : '';
         router.navigate(`${nextPage.path}${search}`);
-        if (typeof window !== 'undefined' && typeof window.scrollTo === 'function') {
-          window.scrollTo(0, 0);
-        }
+        if (typeof window !== 'undefined' && typeof window.scrollTo === 'function') window.scrollTo(0, 0);
       };
 
       return { router, basePath, isHashRouting, loadVersion, displayMatrix, navigateToPage };
@@ -105,38 +104,39 @@ export async function mountPortfolio(rootEl: HTMLElement | null): Promise<() => 
         activeRouteCleanup = null;
       });
 
+      let hasRenderedInitial = false;
       const renderPage = (pageId: PortfolioPageId): void => {
         activeRouteCleanup?.();
         activeRouteCleanup = null;
-
-        const pageMeta = PORTFOLIO_PAGES.find((p) => p.id === pageId) ?? PORTFOLIO_PAGES[0];
-        if (pageMeta && typeof document !== 'undefined') document.title = pageMeta.title;
-
+        if (typeof document !== 'undefined') document.title = selectPageMeta(pageId, readPortfolioEcosystemState()).title;
         ensureHeadStylesheet('portfolio-styles', PORTFOLIO_ALL_STYLES);
-        const viewHost = rootEl.querySelector<HTMLElement>('#portfolio-view');
-        const footerHost = rootEl.querySelector<HTMLElement>('#portfolio-footer');
-        if (viewHost && footerHost) {
-          viewHost.innerHTML = renderActivePageBody(pageId, basePath, isHashRouting);
-          footerHost.innerHTML = renderPortfolioFooterHtml(pageId, basePath, isHashRouting);
-        } else {
-          rootEl.innerHTML = renderPortfolioHtml(basePath, pageId, isHashRouting, false);
-        }
 
-        shellChrome.syncRoute(pageId);
-        displayMatrix.refresh();
+        const swapView = (): void => {
+          const viewHost = rootEl.querySelector<HTMLElement>('#portfolio-view');
+          const footerHost = rootEl.querySelector<HTMLElement>('#portfolio-footer');
+          if (viewHost && footerHost) {
+            viewHost.innerHTML = renderActivePageBody(pageId, basePath, isHashRouting);
+            footerHost.innerHTML = renderPortfolioFooterHtml(pageId, basePath, isHashRouting);
+          } else {
+            rootEl.innerHTML = renderPortfolioHtml(basePath, pageId, isHashRouting, false);
+          }
 
-        activeRouteCleanup = bindPortfolioInteractions(
-          rootEl,
-          loadVersion,
-          navigateToPage,
-          () => probeAwsJwksEndpoint(),
-          displayMatrix,
-          basePath,
-          isHashRouting,
-          () => shellChrome.completeTourStep('jwks'),
-        );
+          shellChrome.syncRoute(pageId);
+          displayMatrix.refresh();
+          activeRouteCleanup = bindPortfolioInteractions(rootEl, loadVersion, navigateToPage, () => probeAwsJwksEndpoint(), displayMatrix, basePath, isHashRouting, () => shellChrome.completeTourStep('jwks'));
+        };
+
+        if (hasRenderedInitial) runViewTransition(swapView);
+        else swapView();
+        hasRenderedInitial = true;
       };
 
+      onDispose(portfolioEcosystemStore.subscribe((state) => {
+        const activeId = resolvePortfolioPageId(router.getCurrent());
+        if (typeof document !== 'undefined') document.title = selectPageMeta(activeId, state).title;
+        const footerHost = rootEl.querySelector<HTMLElement>('#portfolio-footer');
+        if (footerHost) footerHost.innerHTML = renderPortfolioFooterHtml(activeId, basePath, isHashRouting);
+      }));
       onDispose(router.subscribe((state) => renderPage(resolvePortfolioPageId(state))));
       onDispose(router.start());
     },

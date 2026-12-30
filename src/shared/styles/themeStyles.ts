@@ -84,7 +84,15 @@ export const PORTFOLIO_THEME_STYLES = `
   a:hover { color: var(--text); }
 
   ::view-transition-old(root),
-  ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+  ::view-transition-new(root) {
+    animation-duration: 180ms;
+    animation-timing-function: var(--ease-spring);
+    mix-blend-mode: normal;
+  }
+  :root.vt-theme-radial::view-transition-old(root),
+  :root.vt-theme-radial::view-transition-new(root) {
+    animation: none;
+  }
 
   .reveal,
   .js .reveal,

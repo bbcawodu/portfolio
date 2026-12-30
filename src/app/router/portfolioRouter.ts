@@ -94,25 +94,3 @@ export function resolvePortfolioHref(
   const path = page?.path ?? '/';
   return resolveRoutePathHref(path, basePath, isFileProtocol);
 }
-
-/** Returns previous/next page metadata for zero-dead-end linear page footers. */
-export function getAdjacentPages(pageId: PortfolioPageId): {
-  current: PortfolioPageMeta;
-  prev: PortfolioPageMeta | null;
-  next: PortfolioPageMeta | null;
-  index: number;
-  total: number;
-} {
-  const matched = PORTFOLIO_PAGES.findIndex((p) => p.id === pageId);
-  const index = matched >= 0 ? matched : 0;
-  const current = PORTFOLIO_PAGES[index] ?? PORTFOLIO_PAGES[0];
-  if (!current) throw new Error('PORTFOLIO_PAGES must contain at least one route');
-
-  return {
-    current,
-    prev: index > 0 ? (PORTFOLIO_PAGES[index - 1] ?? null) : null,
-    next: index < PORTFOLIO_PAGES.length - 1 ? (PORTFOLIO_PAGES[index + 1] ?? null) : null,
-    index,
-    total: PORTFOLIO_PAGES.length,
-  };
-}

@@ -1,5 +1,5 @@
 import { revealAllElements } from '../../features/theme/index.ts';
-import { bindRovingTablist } from '../../shared/utils/index.ts';
+import { bindRovingTablist, runViewTransition } from '../../shared/utils/index.ts';
 
 /** Configuration for binding a roving filter tablist to cards, live status, and empty state. */
 export interface FilterGroupOptions {
@@ -31,25 +31,27 @@ export function bindFilterGroup(rootEl: HTMLElement, options: FilterGroupOptions
 
   return bindRovingTablist(buttons, (btn) => {
     const target = btn.dataset[options.targetKey] || 'all';
-    buttons.forEach((b) => {
-      const active = b === btn;
-      b.classList.toggle('active', active);
-      b.setAttribute('aria-selected', active ? 'true' : 'false');
-    });
+    runViewTransition(() => {
+      buttons.forEach((b) => {
+        const active = b === btn;
+        b.classList.toggle('active', active);
+        b.setAttribute('aria-selected', active ? 'true' : 'false');
+      });
 
-    let visibleCount = 0;
-    cards.forEach((card) => {
-      const hidden = target !== 'all' && !options.matches(card, target);
-      card.hidden = hidden;
-      if (!hidden) visibleCount += 1;
-    });
+      let visibleCount = 0;
+      cards.forEach((card) => {
+        const hidden = target !== 'all' && !options.matches(card, target);
+        card.hidden = hidden;
+        if (!hidden) visibleCount += 1;
+      });
 
-    if (panelEl && btn.id) panelEl.setAttribute('aria-labelledby', btn.id);
-    if (statusEl) {
-      const nextStatus = `Showing ${visibleCount} of ${cards.length} ${options.noun} · ${formatFilterLabel(btn, target)}`;
-      if (statusEl.textContent !== nextStatus) statusEl.textContent = nextStatus;
-    }
-    if (emptyEl) emptyEl.hidden = visibleCount > 0;
-    revealAllElements(rootEl);
+      if (panelEl && btn.id) panelEl.setAttribute('aria-labelledby', btn.id);
+      if (statusEl) {
+        const nextStatus = `Showing ${visibleCount} of ${cards.length} ${options.noun} · ${formatFilterLabel(btn, target)}`;
+        if (statusEl.textContent !== nextStatus) statusEl.textContent = nextStatus;
+      }
+      if (emptyEl) emptyEl.hidden = visibleCount > 0;
+      revealAllElements(rootEl);
+    });
   });
 }

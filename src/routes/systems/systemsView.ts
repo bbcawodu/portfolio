@@ -12,7 +12,6 @@ import {
   selectPublishedPackages,
   type EcosystemStatsSummary,
 } from '../../features/ecosystem-stats/index.ts';
-import { renderGuidedTourHtml } from '../../features/guided-tour/index.ts';
 import { renderLiveAwsJwksBarHtml } from '../../features/jwks-probe/index.ts';
 import { renderExecutiveWalkthroughHtml } from '../../components/index.ts';
 
@@ -94,7 +93,6 @@ export function renderSystemsPage(basePath: string): string {
         <h1>Architecture you can run right now.</h1>
         <p class="section-intro">Every system below is MIT open source, governed by executable RFCs, and verified with unit, wire-protocol, IaC policy, and headless Chromium suites. Authored in maximum-strict TypeScript; configurably governs repositories across a continuous [0, 1] typing topology from dynamic/legacy to maximum-strict across Web, Python, C#/ASP.NET, and C++.</p>
         ${renderExecutiveWalkthroughHtml(basePath)}
-        ${renderGuidedTourHtml('systems')}
         ${renderEcosystemTopologyDiagramHtml()}
         <div class="filter-bar systems-filter-bar" role="tablist" aria-label="Filter systems by domain">
           <button type="button" role="tab" id="systems-filter-tab-all" aria-controls="systems-filter-panel" tabindex="0" aria-selected="true" class="filter-btn active" data-filter="all">All (${countSystemsInCategory('all')})</button>

@@ -1,12 +1,18 @@
+import type { SbcPersonaLens } from '@openwebclient/ui-chrome';
 import { escapeHtml } from '@openwebclient/ui-kit/dom-utils';
-import { readPortfolioEcosystemStats } from '../../features/ecosystem-stats/index.ts';
 import {
+  readPortfolioEcosystemState,
+  readPortfolioEcosystemStats,
+  selectEcosystemStats,
+  type EcosystemState,
+} from '../../features/ecosystem-stats/index.ts';
+import {
+  buildPersonaHeroLenses,
+  buildRolePerspectives,
   parsePersonaLens,
   persistPersonaLens,
-  PERSONA_HERO_LENSES,
   renderHeroImpactMetricRowHtml,
   resolveInitialPersonaLens,
-  ROLE_PERSPECTIVES,
   type PersonaLensId,
 } from '../../features/persona-lens/index.ts';
 import { bindRovingTablist } from '../../shared/utils/index.ts';
@@ -19,7 +25,8 @@ export function applyPersonaLensToDom(
   basePath: string,
   isFile: boolean,
 ): void {
-  const config = PERSONA_HERO_LENSES[lens];
+  const ecoStats = readPortfolioEcosystemStats();
+  const config = buildPersonaHeroLenses(ecoStats)[lens];
   const kickerEl = rootEl.querySelector<HTMLElement>('#hero-lens-kicker');
   const titleEl = rootEl.querySelector<HTMLElement>('#hero-lens-headline');
   const leadEl = rootEl.querySelector<HTMLElement>('#hero-lens-lead');
@@ -44,7 +51,6 @@ export function applyPersonaLensToDom(
   if (panelRightEl) panelRightEl.textContent = config.panelRight;
 
   if (metricsHost) {
-    const ecoStats = readPortfolioEcosystemStats();
     metricsHost.innerHTML = config.metrics
       .map((item) => renderHeroImpactMetricRowHtml(item, ecoStats))
       .join('');
@@ -70,13 +76,30 @@ export function applyPersonaLensToDom(
     });
   }
 
-  const entry = ROLE_PERSPECTIVES.find((item) => item.id === lens);
+  const entry = buildRolePerspectives(ecoStats).find((item) => item.id === lens);
   if (entry) {
     const roleBadge = rootEl.querySelector<HTMLElement>('#perspective-active-role');
     const summaryHeadline = rootEl.querySelector<HTMLElement>('#perspective-summary-headline');
     if (roleBadge) roleBadge.textContent = entry.tabLabel;
     if (summaryHeadline) summaryHeadline.textContent = entry.headline;
   }
+}
+
+/** Syncs `<sbc-persona-lens>` entries from `EcosystemState` so package & RFC counts stay reactive. */
+export function syncPersonaLensEntries(
+  personaEl: SbcPersonaLens | null,
+  state: EcosystemState = readPortfolioEcosystemState(),
+): void {
+  if (!personaEl) return;
+
+  personaEl.entries = buildRolePerspectives(selectEcosystemStats(state)).map((entry) => ({
+    id: entry.id,
+    label: entry.tabLabel,
+    headline: entry.headline,
+    summary: entry.assumptionNote || entry.roleTitle,
+    metrics: entry.metrics,
+    highlights: entry.bullets,
+  }));
 }
 
 /** Wires the above-the-fold hero persona lens strip with roving keyboard access, localStorage, and `?lens=` URL sync. */

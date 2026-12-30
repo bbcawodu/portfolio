@@ -11,7 +11,6 @@ import {
   readPortfolioEcosystemStats,
   selectTotalPublishedPackages,
 } from '../../features/ecosystem-stats/index.ts';
-import { renderGuidedTourHtml } from '../../features/guided-tour/index.ts';
 import {
   PERSONA_HERO_LENSES,
   PERSONA_LENS_ORDER,
@@ -73,7 +72,6 @@ export function renderHomePage(basePath: string, isFile: boolean): string {
 
     <section class="section">
       <div class="wrap">
-        ${renderGuidedTourHtml('home')}
         <div class="section-kicker">30-Second Guided Walk-In · Pick Your Path</div>
         <h2>Explore by what matters most to you.</h2>
         <div class="guide-grid">
