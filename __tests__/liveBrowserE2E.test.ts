@@ -1434,4 +1434,125 @@ describe('Portfolio Live Headless Browser Multi-Page & Subpath E2E (RFC-001 §10
       await new Promise<void>((resolve) => { server.close(() => resolve()); });
     }
   });
+
+  it('[UX-ABOVE-FOLD-001] owns above-the-fold on desktop & mobile and styles hero persona-lens pills', async (t) => {
+    const chrome = findChromeBinary();
+    if (!chrome) {
+      t.skip('No local headless Chrome binary found on PATH or standard macOS/Linux locations');
+      return;
+    }
+
+    const server = http.createServer(async (req, res) => {
+      const reqUrl = new URL(req.url || '/', 'http://127.0.0.1');
+      const rel = reqUrl.pathname === '/' ? 'index.html' : reqUrl.pathname.replace(/^\/+/, '');
+      const candidate = path.join(DIST_DIR, rel);
+      try {
+        const stat = await fsp.stat(candidate);
+        if (stat.isFile()) {
+          res.writeHead(200, { 'Content-Type': MIME_TYPES[path.extname(candidate)] || 'application/octet-stream' });
+          res.end(await fsp.readFile(candidate));
+          return;
+        }
+      } catch {
+        /* SPA fallback */
+      }
+      res.writeHead(200, { 'Content-Type': MIME_TYPES['.html'] });
+      res.end(await fsp.readFile(path.join(DIST_DIR, 'index.html')));
+    });
+
+    await new Promise<void>((resolve) => { server.listen(0, '127.0.0.1', () => resolve()); });
+    const { port } = server.address() as AddressInfo;
+    const cdp = await launchCdpSession(chrome);
+
+    try {
+      await cdp.setViewport(1440, 900, false);
+      await cdp.navigate(`http://127.0.0.1:${port}/`, 320);
+
+      const desktop = await cdp.evalJson<{
+        headlineTop: number;
+        heroBottom: number;
+        tourSlotTop: number;
+        tourSlotHidden: boolean;
+        lensBorderStyle: string;
+        lensBorderRadius: string;
+        lensBg: string;
+        overflow: number;
+      }>(`(() => {
+        const headline = document.querySelector('#hero-lens-headline')?.getBoundingClientRect();
+        const hero = document.querySelector('.hero')?.getBoundingClientRect();
+        const tourSlot = document.querySelector('#portfolio-tour-slot');
+        const tourRect = tourSlot?.getBoundingClientRect();
+        const pill = document.querySelector('button[data-hero-lens]');
+        const cs = pill ? getComputedStyle(pill) : null;
+        return {
+          headlineTop: Math.round(headline?.top ?? 9999),
+          heroBottom: Math.round(hero?.bottom ?? 0),
+          tourSlotTop: Math.round(tourRect?.top ?? 0),
+          tourSlotHidden: Boolean(tourSlot?.hidden),
+          lensBorderStyle: cs?.borderTopStyle ?? 'outset',
+          lensBorderRadius: cs?.borderTopLeftRadius ?? '0px',
+          lensBg: cs?.backgroundColor ?? 'rgba(0, 0, 0, 0)',
+          overflow: document.documentElement.scrollWidth - window.innerWidth,
+        };
+      })()`);
+
+      assert.ok(desktop.headlineTop < 260, `Desktop Hero headline must be above the fold (top=${desktop.headlineTop}px)`);
+      assert.notEqual(desktop.lensBorderStyle, 'outset', 'Hero lens pill must not use browser default outset border');
+      assert.notEqual(desktop.lensBorderRadius, '0px', 'Hero lens pill must have pill border-radius');
+      assert.notEqual(desktop.lensBg, 'rgba(0, 0, 0, 0)', 'Hero lens pill must have styled background');
+      assert.equal(desktop.tourSlotHidden, false, '#portfolio-tour-slot must be visible on /');
+      assert.ok(desktop.tourSlotTop > desktop.heroBottom, '#portfolio-tour-slot must render below .hero on /');
+      assert.ok(desktop.overflow <= 0, `Expected 0 desktop horizontal overflow, got ${desktop.overflow}px`);
+
+      await cdp.setViewport(390, 844, true);
+      await new Promise((r) => setTimeout(r, 150));
+
+      const mobile = await cdp.evalJson<{
+        headlineTop: number;
+        heroBottom: number;
+        tourSlotTop: number;
+        tourSlotHidden: boolean;
+        lensBorderStyle: string;
+        overflow: number;
+      }>(`(() => {
+        const headline = document.querySelector('#hero-lens-headline')?.getBoundingClientRect();
+        const hero = document.querySelector('.hero')?.getBoundingClientRect();
+        const tourSlot = document.querySelector('#portfolio-tour-slot');
+        const tourRect = tourSlot?.getBoundingClientRect();
+        const pill = document.querySelector('button[data-hero-lens]');
+        const cs = pill ? getComputedStyle(pill) : null;
+        return {
+          headlineTop: Math.round(headline?.top ?? 9999),
+          heroBottom: Math.round(hero?.bottom ?? 0),
+          tourSlotTop: Math.round(tourRect?.top ?? 0),
+          tourSlotHidden: Boolean(tourSlot?.hidden),
+          lensBorderStyle: cs?.borderTopStyle ?? 'outset',
+          overflow: document.documentElement.scrollWidth - window.innerWidth,
+        };
+      })()`);
+
+      assert.ok(mobile.headlineTop < 260, `Mobile Hero headline must be < 260px (got ${mobile.headlineTop}px)`);
+      assert.notEqual(mobile.lensBorderStyle, 'outset', 'Mobile hero lens pill must not use default outset border');
+      assert.equal(mobile.tourSlotHidden, false, '#portfolio-tour-slot must be visible on / at mobile width');
+      assert.ok(mobile.tourSlotTop > mobile.heroBottom, '#portfolio-tour-slot must render below .hero on mobile /');
+      assert.ok(mobile.overflow <= 0, `Expected 0 mobile horizontal overflow, got ${mobile.overflow}px`);
+
+      await cdp.evalJson(`(() => { document.querySelector('#portfolio-nav')?.shadowRoot?.querySelector('button[data-path="/systems"]')?.click(); return true; })()`);
+      await new Promise((r) => setTimeout(r, 120));
+      const systems = await cdp.evalJson<{ pathname: string; tourSlotHidden: boolean; overflow: number }>(`(() => ({
+        pathname: location.pathname,
+        tourSlotHidden: Boolean(document.querySelector('#portfolio-tour-slot')?.hidden),
+        overflow: document.documentElement.scrollWidth - window.innerWidth,
+      }))()`);
+
+      assert.equal(systems.pathname, '/systems');
+      assert.equal(systems.tourSlotHidden, false, '#portfolio-tour-slot must remain visible on /systems');
+      assert.ok(systems.overflow <= 0, `Expected 0 horizontal overflow on /systems, got ${systems.overflow}px`);
+      assert.deepEqual(cdp.consumeErrors(), [], 'Above-the-fold & role-strip E2E must emit 0 console/page errors');
+    } finally {
+      await cdp.close();
+      server.closeAllConnections();
+      await new Promise<void>((resolve) => { server.close(() => resolve()); });
+    }
+  });
 });

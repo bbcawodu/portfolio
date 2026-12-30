@@ -14,6 +14,7 @@ import { PORTFOLIO_DIAGRAM_THEME_TOKENS } from './diagramThemeTokens.ts';
 import { PORTFOLIO_DISPLAY_MATRIX_STYLES } from './displayMatrixStyles.ts';
 import { PORTFOLIO_INSPECTOR_STYLES } from './inspectorStyles.ts';
 import { PORTFOLIO_LAYOUT_STYLES } from './layoutStyles.ts';
+import { PORTFOLIO_PERSONA_LENS_STYLES } from './personaLensStyles.ts';
 import { PORTFOLIO_PERSPECTIVE_STYLES } from './perspectiveStyles.ts';
 import { PORTFOLIO_SECTION_CARD_STYLES } from './sectionCardStyles.ts';
 import { PORTFOLIO_SECTION_STYLES } from './sectionStyles.ts';
@@ -38,6 +39,7 @@ export const PORTFOLIO_ALL_STYLES = [
   PORTFOLIO_SECTION_STYLES,
   PORTFOLIO_BRIEF_AND_DIAGRAM_STYLES,
   PORTFOLIO_DISPLAY_MATRIX_STYLES,
+  PORTFOLIO_PERSONA_LENS_STYLES,
   PORTFOLIO_PERSPECTIVE_STYLES,
   PORTFOLIO_INSPECTOR_STYLES,
   PORTFOLIO_CRAFT_STYLES,
