@@ -1,5 +1,6 @@
 import {
   SbcDevToolsOverlay,
+  SbcErrorScreen,
   SbcGuidedTour,
   SbcLayoutInspector,
   SbcPersonaLens,
@@ -36,6 +37,7 @@ export function registerPortfolioCustomElements(): void {
     ['sbc-guided-tour', SbcGuidedTour],
     ['sbc-layout-inspector', SbcLayoutInspector],
     ['sbc-devtools-overlay', SbcDevToolsOverlay],
+    ['sbc-error-screen', SbcErrorScreen],
   ];
 
   for (const [tag, ctor] of defs) {
