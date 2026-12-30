@@ -6,10 +6,14 @@ import {
   type SbcPersonaLens,
 } from '@openwebclient/ui-chrome';
 import type { NotificationItem, SbcNotificationCenter, SbcSideNav } from '@openwebclient/ui-kit';
-import { portfolioEcosystemStore, readTotalPublishedPackages } from '../../features/ecosystem-stats/index.ts';
+import {
+  portfolioEcosystemStore,
+  readPortfolioEcosystemState,
+} from '../../features/ecosystem-stats/index.ts';
 import type { DisplayMatrixController } from '../../features/layout-inspector/index.ts';
 import type { PortfolioPageId } from '../../shared/types.ts';
-import { PORTFOLIO_PAGES } from '../router/index.ts';
+import { selectNavPages, selectPageMeta } from '../router/index.ts';
+import { syncPersonaLensEntries } from './bindPersonaLens.ts';
 import { attachShellChromeEvents } from './shellChromeEvents.ts';
 import { hydrateShellElements, syncShellGlossary } from './shellChromeHydrate.ts';
 import { buildPortfolioDevToolsSnapshot, createShellMatrixAdapter } from './shellMatrixAdapter.ts';
@@ -95,13 +99,9 @@ export function bindShellChrome(
 
   const unsubMatrix = displayMatrix.subscribe(() => { syncLayout(); syncDevTools(); });
 
-  const unsubEco = portfolioEcosystemStore.subscribe(() => {
-    if (!navEl) return;
-    const total = readTotalPublishedPackages();
-    navEl.items = PORTFOLIO_PAGES.map((p) => ({
-      path: p.path,
-      label: p.id === 'packages' ? `${total} Packages` : p.navLabel,
-    }));
+  const unsubEco = portfolioEcosystemStore.subscribe((state) => {
+    if (navEl) navEl.items = selectNavPages(state).map(({ path, label }) => ({ path, label }));
+    syncPersonaLensEntries(personaEl, state);
   });
 
   syncLayout();
@@ -112,10 +112,10 @@ export function bindShellChrome(
   return {
     syncRoute(pageId: PortfolioPageId): void {
       activePageId = pageId;
-      const pageMeta = PORTFOLIO_PAGES.find((p) => p.id === pageId) ?? PORTFOLIO_PAGES[0];
-      if (navEl && pageMeta) navEl.activePath = pageMeta.path;
+      const pageMeta = selectPageMeta(pageId, readPortfolioEcosystemState());
+      if (navEl) navEl.activePath = pageMeta.path;
       if (mainEl) mainEl.setAttribute('data-active-page', pageId);
-      if (tourSlot) tourSlot.hidden = pageId !== 'home';
+      if (tourSlot) tourSlot.hidden = pageId !== 'home' && pageId !== 'systems';
 
       syncLayout();
       syncShellGlossary(rootEl, mainEl);

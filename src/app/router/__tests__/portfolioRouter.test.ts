@@ -7,6 +7,8 @@ import {
   getAdjacentPages,
   resolvePortfolioHref,
   resolvePortfolioPageId,
+  selectNavPages,
+  selectPageMeta,
 } from '#dist/app/router/index.js';
 
 describe('portfolio SPA router adapter over @build-once-spa/client-router', () => {
@@ -84,6 +86,11 @@ describe('portfolio SPA router adapter over @build-once-spa/client-router', () =
     assert.equal(middle.prev?.id, 'impact');
     assert.equal(middle.next?.id, 'tooling');
     assert.equal(middle.total, 6);
+
+    assert.equal(selectPageMeta('packages', 57).navLabel, '57 Packages');
+    assert.equal(selectPageMeta('packages', 57).title, '57 Published npm Packages — Bradley Awodu');
+    assert.equal(selectNavPages(57).find((p) => p.id === 'packages')?.label, '57 Packages');
+    assert.equal(getAdjacentPages('tooling', 57).next?.navLabel, '57 Packages');
   });
 
   it('navigates shared history, handles popstate, and tears down listeners idempotently', () => {

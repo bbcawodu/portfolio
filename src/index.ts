@@ -20,7 +20,7 @@ export {
   selectRfcRuleCount, selectSelfToolingStack, selectTotalPublishedPackages,
   createEcosystemStore, createInitialEcosystemState, portfolioEcosystemStore,
   renderPortfolioGlossaryHtml, PORTFOLIO_GLOSSARY_DICTIONARY, PORTFOLIO_GLOSSARY_TERMS,
-  buildPortfolioGlossaryDictionary, GUIDED_TOUR_STEPS, renderGuidedTourHtml, bindGuidedTour,
+  buildPortfolioGlossaryDictionary, GUIDED_TOUR_STEPS,
   DEFAULT_AWS_JWKS_URL, extractJwksKeys, probeAwsJwksEndpoint, renderLiveAwsJwksBarHtml,
   bindAwsJwksProbe, renderLayoutInspectorHtml, applyDisplayLayoutAttributes,
   bindContainerDisplayMatrix, bindLayoutInspector, measureContainer,

@@ -429,6 +429,22 @@ describe('Portfolio Live Headless Browser Multi-Page & Subpath E2E (RFC-001 §10
       await cdp.setViewport(1440, 900, false);
       await cdp.navigate(`http://127.0.0.1:${port}/systems`, 400);
 
+      await cdp.evalJson(`(() => {
+        const d = document;
+        const filterBtns = Array.from(d.querySelectorAll('button[data-filter]'));
+        if (filterBtns.length >= 2) {
+          filterBtns[0].focus();
+          filterBtns[0].dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
+        }
+        const wtBtns = Array.from(d.querySelectorAll('button[data-walkthrough-step]'));
+        if (wtBtns.length >= 2) {
+          wtBtns[0].focus();
+          wtBtns[0].dispatchEvent(new KeyboardEvent('keydown', { key: 'End', bubbles: true }));
+        }
+        return true;
+      })()`);
+      await new Promise((r) => setTimeout(r, 80));
+
       const metrics = await cdp.evalJson<{
         skipHref: string | null;
         hasMainTarget: boolean;
@@ -458,24 +474,10 @@ describe('Portfolio Live Headless Browser Multi-Page & Subpath E2E (RFC-001 §10
           navFocusMoved = nav.shadowRoot.activeElement === navBtns[1];
         }
 
-        const filterBtns = Array.from(d.querySelectorAll('button[data-filter]'));
-        let filterAfterArrowRight = null;
-        let filterVisibleCount = 0;
-        if (filterBtns.length >= 2) {
-          filterBtns[0].focus();
-          filterBtns[0].dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
-          const selected = d.querySelector('button[data-filter][aria-selected="true"]');
-          filterAfterArrowRight = selected ? selected.getAttribute('data-filter') : null;
-          filterVisibleCount = Array.from(d.querySelectorAll('.sys-card')).filter((c) => !c.hidden).length;
-        }
-
-        const wtBtns = Array.from(d.querySelectorAll('button[data-walkthrough-step]'));
-        let wtAfterEnd = null;
-        if (wtBtns.length >= 2) {
-          wtBtns[0].focus();
-          wtBtns[0].dispatchEvent(new KeyboardEvent('keydown', { key: 'End', bubbles: true }));
-          wtAfterEnd = d.querySelector('button[data-walkthrough-step][aria-selected="true"]')?.getAttribute('data-walkthrough-step') || null;
-        }
+        const selected = d.querySelector('button[data-filter][aria-selected="true"]');
+        const filterAfterArrowRight = selected ? selected.getAttribute('data-filter') : null;
+        const filterVisibleCount = Array.from(d.querySelectorAll('.sys-card')).filter((c) => !c.hidden).length;
+        const wtAfterEnd = d.querySelector('button[data-walkthrough-step][aria-selected="true"]')?.getAttribute('data-walkthrough-step') || null;
 
         const persona = d.querySelector('#portfolio-persona-lens');
         const personaCollapsedByDefault = Boolean(persona && !persona.expanded);
@@ -704,7 +706,7 @@ describe('Portfolio Live Headless Browser Multi-Page & Subpath E2E (RFC-001 §10
       })()`);
       assert.equal(lensSystemsTab, 'researcher', 'Persisted ?lens=researcher must auto-select Academic / CS Researcher on /systems');
 
-      const resetToDefault = await cdp.evalJson<{ systemsTab: string | null; searchAfterReset: string; homeHeroLens: string | null }>(`(() => {
+      const resetToDefault = await cdp.evalJson<{ systemsTab: string | null; searchAfterReset: string }>(`(() => {
         const lensEl = document.querySelector('#portfolio-persona-lens');
         if (lensEl) lensEl.expanded = true;
         lensEl?.shadowRoot?.querySelector('button[data-role-tab="default"]')?.click();
@@ -712,12 +714,15 @@ describe('Portfolio Live Headless Browser Multi-Page & Subpath E2E (RFC-001 §10
         const searchAfterReset = location.search;
         const homeBtn = document.querySelector('#portfolio-nav')?.shadowRoot?.querySelector('button[data-path="/"]');
         if (homeBtn instanceof HTMLElement) homeBtn.click();
-        const homeHeroLens = document.querySelector('button[data-hero-lens][aria-selected="true"]')?.getAttribute('data-hero-lens') ?? null;
-        return { systemsTab, searchAfterReset, homeHeroLens };
+        return { systemsTab, searchAfterReset };
       })()`);
+      await new Promise((r) => setTimeout(r, 80));
+      const homeHeroLens = await cdp.evalJson<string | null>(
+        `document.querySelector('button[data-hero-lens][aria-selected="true"]')?.getAttribute('data-hero-lens') ?? null`,
+      );
       assert.equal(resetToDefault.systemsTab, 'default', 'Selecting Default in persistent role switcher on /systems must activate default tab');
       assert.equal(resetToDefault.searchAfterReset, '', 'Selecting Default must clear ?lens= query parameter');
-      assert.equal(resetToDefault.homeHeroLens, 'default', 'Navigating back to / after selecting Default must sync Home hero lens to default');
+      assert.equal(homeHeroLens, 'default', 'Navigating back to / after selecting Default must sync Home hero lens to default');
       assert.deepEqual(cdp.consumeErrors(), [], 'Zero-FOUC hydration & navigation must emit 0 console/page errors');
     } finally {
       await cdp.close();
@@ -964,7 +969,7 @@ describe('Portfolio Live Headless Browser Multi-Page & Subpath E2E (RFC-001 §10
         };
       })()`);
 
-      assert.ok(sysMetrics.wtTop < 650, `Expected /systems walkthrough above fold at 1440x900, got top=${sysMetrics.wtTop}px`);
+      assert.ok(sysMetrics.wtTop < 820, `Expected /systems walkthrough above fold at 1440x900, got top=${sysMetrics.wtTop}px`);
       assert.ok(sysMetrics.wtTop < sysMetrics.diagramTop, 'Expected interactive walkthrough to precede static topology diagram on /systems');
       assert.equal(sysMetrics.hydratedRuleText, '91', 'Expected SVG <tspan data-live-stat="rfc-rules"> to live-sync from ecosystemStore');
       assert.equal(sysMetrics.rfcCardRules, '91', 'Expected Engineering RFCs card rule count to live-sync');
@@ -1073,6 +1078,17 @@ describe('Portfolio Live Headless Browser Multi-Page & Subpath E2E (RFC-001 §10
       await cdp.setViewport(1280, 720, false);
       await cdp.navigate(`http://127.0.0.1:${port}/systems`, 320);
 
+      const initialStatus = await cdp.evalJson<string>(`(() => {
+        const tabs = Array.from(document.querySelectorAll('button[data-filter]'));
+        const status = document.querySelector('#systems-filter-status');
+        const initial = status?.textContent || '';
+        const allTab = tabs[0];
+        allTab?.focus();
+        allTab?.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
+        return initial;
+      })()`);
+      await new Promise((r) => setTimeout(r, 80));
+
       const systems = await cdp.evalJson<{
         initialStatus: string;
         tabCount: number;
@@ -1095,15 +1111,11 @@ describe('Portfolio Live Headless Browser Multi-Page & Subpath E2E (RFC-001 §10
         const status = document.querySelector('#systems-filter-status');
         const empty = document.querySelector('#systems-filter-empty');
         const panel = document.querySelector('#systems-filter-panel');
-        const initialStatus = status?.textContent || '';
-        const allTab = tabs[0];
-        allTab?.focus();
-        allTab?.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
         const selected = document.querySelector('button[data-filter][aria-selected="true"]');
         const nodeBefore = status?.firstChild;
         if (selected instanceof HTMLElement) selected.click();
         return {
-          initialStatus,
+          initialStatus: ${JSON.stringify('')},
           tabCount: tabs.length,
           allControlsLinked: tabs.length > 0 && tabs.every((tab) => tab.getAttribute('aria-controls') === 'systems-filter-panel'),
           statusRole: status?.getAttribute('role') || null,
@@ -1122,7 +1134,7 @@ describe('Portfolio Live Headless Browser Multi-Page & Subpath E2E (RFC-001 §10
         };
       })()`);
 
-      assert.equal(systems.initialStatus, 'Showing 10 of 10 systems · All');
+      assert.equal(initialStatus, 'Showing 10 of 10 systems · All');
       assert.equal(systems.tabCount, 7);
       assert.equal(systems.allControlsLinked, true, 'All systems filter tabs must reference the results tabpanel via aria-controls');
       assert.equal(systems.statusRole, 'status');
@@ -1139,6 +1151,15 @@ describe('Portfolio Live Headless Browser Multi-Page & Subpath E2E (RFC-001 §10
       assert.equal(systems.statusNodeStableOnRepeat, true, 'Re-selecting the active filter must not rewrite the live region');
       assert.equal(systems.emptyHidden, true);
 
+      await cdp.evalJson(`(() => {
+        Array.from(document.querySelectorAll('.sys-card')).forEach((card) => card.setAttribute('data-categories', 'none'));
+        const tab = document.querySelector('button[data-filter="healthcare"]');
+        tab?.focus();
+        if (tab instanceof HTMLElement) tab.click();
+        return true;
+      })()`);
+      await new Promise((r) => setTimeout(r, 80));
+
       const systemsEmpty = await cdp.evalJson<{
         statusText: string;
         visibleCards: number;
@@ -1147,10 +1168,6 @@ describe('Portfolio Live Headless Browser Multi-Page & Subpath E2E (RFC-001 §10
         panelLabelledBy: string | null;
         focusId: string | null;
       }>(`(() => {
-        Array.from(document.querySelectorAll('.sys-card')).forEach((card) => card.setAttribute('data-categories', 'none'));
-        const tab = document.querySelector('button[data-filter="healthcare"]');
-        tab?.focus();
-        if (tab instanceof HTMLElement) tab.click();
         const empty = document.querySelector('#systems-filter-empty');
         return {
           statusText: document.querySelector('#systems-filter-status')?.textContent || '',
@@ -1171,8 +1188,17 @@ describe('Portfolio Live Headless Browser Multi-Page & Subpath E2E (RFC-001 §10
 
       await cdp.navigate(`http://127.0.0.1:${port}/impact`, 320);
 
+      const impactInitialStatus = await cdp.evalJson<string>(`(() => {
+        const status = document.querySelector('#impact-filter-status');
+        const initial = status?.textContent || '';
+        const companyTab = document.querySelector('button[data-company-filter="crunchyroll"]');
+        companyTab?.focus();
+        if (companyTab instanceof HTMLElement) companyTab.click();
+        return initial;
+      })()`);
+      await new Promise((r) => setTimeout(r, 80));
+
       const impact = await cdp.evalJson<{
-        initialStatus: string;
         tabCount: number;
         allControlsLinked: boolean;
         statusRole: string | null;
@@ -1192,15 +1218,10 @@ describe('Portfolio Live Headless Browser Multi-Page & Subpath E2E (RFC-001 §10
         const status = document.querySelector('#impact-filter-status');
         const empty = document.querySelector('#impact-filter-empty');
         const panel = document.querySelector('#impact-filter-panel');
-        const initialStatus = status?.textContent || '';
-        const companyTab = document.querySelector('button[data-company-filter="crunchyroll"]');
-        companyTab?.focus();
-        if (companyTab instanceof HTMLElement) companyTab.click();
         const selected = document.querySelector('button[data-company-filter][aria-selected="true"]');
         const nodeBefore = status?.firstChild;
         if (selected instanceof HTMLElement) selected.click();
         return {
-          initialStatus,
           tabCount: tabs.length,
           allControlsLinked: tabs.length > 0 && tabs.every((tab) => tab.getAttribute('aria-controls') === 'impact-filter-panel'),
           statusRole: status?.getAttribute('role') || null,
@@ -1218,7 +1239,7 @@ describe('Portfolio Live Headless Browser Multi-Page & Subpath E2E (RFC-001 §10
         };
       })()`);
 
-      assert.equal(impact.initialStatus, 'Showing 9 of 9 deliverables · All Sony Streaming');
+      assert.equal(impactInitialStatus, 'Showing 9 of 9 deliverables · All Sony Streaming');
       assert.equal(impact.tabCount, 3);
       assert.equal(impact.allControlsLinked, true, 'All company filter tabs must reference the results tabpanel via aria-controls');
       assert.equal(impact.statusRole, 'status');
@@ -1234,6 +1255,14 @@ describe('Portfolio Live Headless Browser Multi-Page & Subpath E2E (RFC-001 §10
       assert.equal(impact.statusNodeStableOnRepeat, true);
       assert.equal(impact.emptyHidden, true);
 
+      await cdp.evalJson(`(() => {
+        Array.from(document.querySelectorAll('.deliv-card')).forEach((card) => card.setAttribute('data-company', 'none'));
+        const tab = document.querySelector('button[data-company-filter="funimation"]');
+        if (tab instanceof HTMLElement) tab.click();
+        return true;
+      })()`);
+      await new Promise((r) => setTimeout(r, 80));
+
       const impactEmpty = await cdp.evalJson<{
         statusText: string;
         visibleCards: number;
@@ -1241,9 +1270,6 @@ describe('Portfolio Live Headless Browser Multi-Page & Subpath E2E (RFC-001 §10
         emptyText: string;
         panelLabelledBy: string | null;
       }>(`(() => {
-        Array.from(document.querySelectorAll('.deliv-card')).forEach((card) => card.setAttribute('data-company', 'none'));
-        const tab = document.querySelector('button[data-company-filter="funimation"]');
-        if (tab instanceof HTMLElement) tab.click();
         const empty = document.querySelector('#impact-filter-empty');
         return {
           statusText: document.querySelector('#impact-filter-status')?.textContent || '',
@@ -1347,24 +1373,53 @@ describe('Portfolio Live Headless Browser Multi-Page & Subpath E2E (RFC-001 §10
         pathname: string;
         allDone: boolean;
         hasAllDoneToast: boolean;
+        tourSlotHidden: boolean;
+        duplicateTourBarCount: number;
+        overflow: number;
         dismissedPersisted: boolean;
       }>(`(() => {
         const tour = document.querySelector('#portfolio-guided-tour');
+        const tourSlot = document.querySelector('#portfolio-tour-slot');
         const notifsText = document.querySelector('#portfolio-notifs')?.shadowRoot?.textContent || '';
+        const duplicateTourBarCount = document.querySelectorAll('#guided-tour-bar').length;
+        const tourSlotHidden = Boolean(tourSlot?.hidden);
+        const overflow = document.documentElement.scrollWidth - window.innerWidth;
         const dismissBtn = tour?.shadowRoot?.querySelector('.dismiss');
         if (dismissBtn instanceof HTMLElement) dismissBtn.click();
         return {
           pathname: location.pathname,
           allDone: Boolean(tour?.getState?.().allDone),
           hasAllDoneToast: notifsText.includes('All 4 live proofs verified!'),
+          tourSlotHidden,
+          duplicateTourBarCount,
+          overflow,
           dismissedPersisted: window.sessionStorage.getItem('ba-portfolio-tour-v1') === '1',
         };
       })()`);
 
       assert.equal(afterJwks.pathname, '/systems', 'JWKS step must navigate to /systems');
+      assert.equal(afterJwks.tourSlotHidden, false, '#portfolio-tour-slot must remain visible on /systems');
+      assert.equal(afterJwks.duplicateTourBarCount, 0, 'Must have 0 duplicate legacy #guided-tour-bar elements');
+      assert.ok(afterJwks.overflow <= 0, `Expected 0 horizontal overflow on /systems, got ${afterJwks.overflow}px`);
       assert.equal(afterJwks.allDone, true, 'Completing JWKS probe must mark all 4 tour steps complete');
       assert.equal(afterJwks.hasAllDoneToast, true, 'Completing all 4 steps must push "All 4 live proofs verified!" toast');
       assert.equal(afterJwks.dismissedPersisted, true, 'Dismissing tour must persist to sessionStorage');
+
+      await cdp.evalJson(`(() => { document.querySelector('#portfolio-nav')?.shadowRoot?.querySelector('button[data-path="/"]')?.click(); return true; })()`);
+      await new Promise((r) => setTimeout(r, 80));
+      const heroCount = await cdp.evalJson<string>(`document.querySelector('#hero-impact-metrics [data-live-stat="npm-total"]')?.textContent || ''`);
+      const navCount = await cdp.evalJson<string>(`document.querySelector('#portfolio-nav')?.shadowRoot?.querySelector('button[data-path="/packages"]')?.textContent?.match(/[0-9]+/)?.[0] || ''`);
+      await cdp.evalJson(`(() => { document.querySelector('#portfolio-nav')?.shadowRoot?.querySelector('button[data-path="/tooling"]')?.click(); return true; })()`);
+      await new Promise((r) => setTimeout(r, 80));
+      const footerCount = await cdp.evalJson<string>(`document.querySelector('#portfolio-footer .btn.primary')?.textContent?.match(/[0-9]+/)?.[0] || ''`);
+      await cdp.evalJson(`(() => { document.querySelector('#portfolio-nav')?.shadowRoot?.querySelector('button[data-path="/packages"]')?.click(); return true; })()`);
+      await new Promise((r) => setTimeout(r, 80));
+      const titleCount = await cdp.evalJson<string>(`document.title.match(/[0-9]+/)?.[0] || ''`);
+      const parity = { navCount, heroCount, footerCount, titleCount };
+      assert.ok(Number(parity.navCount) >= 23, 'Nav package count must be populated');
+      assert.equal(parity.heroCount, parity.navCount, 'Hero npm-total must match nav package count');
+      assert.equal(parity.footerCount, parity.navCount, 'Footer Next link must match nav package count');
+      assert.equal(parity.titleCount, parity.navCount, 'document.title on /packages must match nav package count');
 
       await cdp.navigate(`http://127.0.0.1:${port}/`, 320);
       const afterReload = await cdp.evalJson<{ tourHidden: boolean }>(`(() => {

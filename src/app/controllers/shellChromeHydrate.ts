@@ -12,11 +12,15 @@ import {
 } from '@openwebclient/ui-chrome/glossary';
 import { SbcAppVersion, SbcNotificationCenter, SbcSideNav } from '@openwebclient/ui-kit';
 import { SBC_UI_CONSTANTS } from '@openwebclient/ui-tokens/styles';
+import {
+  readPortfolioEcosystemState,
+} from '../../features/ecosystem-stats/index.ts';
 import { PORTFOLIO_GLOSSARY_DICTIONARY } from '../../features/glossary/index.ts';
 import { GUIDED_TOUR_STEPS } from '../../features/guided-tour/index.ts';
-import { ROLE_PERSPECTIVES, resolveInitialPersonaLens } from '../../features/persona-lens/index.ts';
+import { resolveInitialPersonaLens } from '../../features/persona-lens/index.ts';
 import type { PortfolioPageId } from '../../shared/types.ts';
-import { PORTFOLIO_PAGES } from '../router/index.ts';
+import { selectNavPages } from '../router/index.ts';
+import { syncPersonaLensEntries } from './bindPersonaLens.ts';
 
 /** Registers all `@openwebclient/*` Custom Elements used by the portfolio shell. */
 export function registerPortfolioCustomElements(): void {
@@ -45,22 +49,22 @@ function isClickableControl(
   return typeof el === 'object' && el !== null && 'click' in el && typeof el.click === 'function';
 }
 
-function triggerJwksVerifyButton(rootEl: HTMLElement | null): void {
-  const tryTrigger = (): boolean => {
-    const scope = rootEl ?? (typeof document !== 'undefined' ? document : null);
-    const rawBtn = scope?.querySelector('#btn-verify-aws-jwks');
-    if (!isClickableControl(rawBtn)) return false;
-
+function triggerJwksVerifyButton(rootEl: HTMLElement | null, attemptsLeft = 10): void {
+  const scope = rootEl ?? (typeof document !== 'undefined' ? document : null);
+  const rawBtn = scope?.querySelector('#btn-verify-aws-jwks');
+  if (isClickableControl(rawBtn)) {
     rawBtn.scrollIntoView?.({ behavior: 'smooth', block: 'center' });
     rawBtn.focus?.();
     rawBtn.click();
-    return true;
-  };
+    return;
+  }
 
-  if (!tryTrigger() && typeof queueMicrotask === 'function') {
-    queueMicrotask(() => {
-      tryTrigger();
-    });
+  if (attemptsLeft <= 0) return;
+
+  if (typeof requestAnimationFrame === 'function') {
+    requestAnimationFrame(() => triggerJwksVerifyButton(rootEl, attemptsLeft - 1));
+  } else if (typeof queueMicrotask === 'function') {
+    queueMicrotask(() => triggerJwksVerifyButton(rootEl, 0));
   }
 }
 
@@ -76,22 +80,16 @@ export function hydrateShellElements(
   rootEl: HTMLElement | null = null,
   completeTourStep?: (stepId: string) => void,
 ): void {
+  const ecoState = readPortfolioEcosystemState();
   if (navEl) {
-    navEl.items = PORTFOLIO_PAGES.map((p) => ({ path: p.path, label: p.navLabel }));
+    navEl.items = selectNavPages(ecoState).map(({ path, label }) => ({ path, label }));
     navEl.profile = { label: 'Bradley Awodu', initials: 'BA', path: '/' };
   }
 
   if (personaEl) {
     personaEl.eyebrow = '6-Role Stakeholder Deep Dive';
     personaEl.heading = 'Evaluate Bradley Awodu By Role';
-    personaEl.entries = ROLE_PERSPECTIVES.map((entry) => ({
-      id: entry.id,
-      label: entry.tabLabel,
-      headline: entry.headline,
-      summary: entry.assumptionNote || entry.roleTitle,
-      metrics: entry.metrics,
-      highlights: entry.bullets,
-    }));
+    syncPersonaLensEntries(personaEl, ecoState);
     personaEl.activeRole = resolveInitialPersonaLens();
   }
 

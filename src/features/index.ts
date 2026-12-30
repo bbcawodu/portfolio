@@ -19,7 +19,7 @@ export {
 } from './glossary/index.ts';
 export type { PortfolioGlossaryEntry } from './glossary/index.ts';
 export {
-  GUIDED_TOUR_STEPS, renderGuidedTourHtml, bindGuidedTour,
+  GUIDED_TOUR_STEPS,
 } from './guided-tour/index.ts';
 export type { GuidedTourStep, GuidedTourStepId } from './guided-tour/index.ts';
 export {

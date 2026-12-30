@@ -1,14 +1,14 @@
 import {
-  ACTIVE_RFC_COUNT,
-  EXECUTABLE_RFC_RULE_COUNT,
-  LATEST_RFC_MANIFEST_VERSION,
-  OPENCLIENT_CUSTOM_ELEMENT_COUNT,
-} from '../../../shared/data/ecosystemStats.ts';
-import { TOTAL_PUBLISHED_PACKAGES } from '../../../shared/data/packagesData.ts';
+  readPortfolioEcosystemStats,
+  type EcosystemStatsSummary,
+} from '../../ecosystem-stats/index.ts';
 import type { RolePerspectiveEntry } from '../types.ts';
 
-/** Ordered stakeholder perspectives (Default + 6 roles) displayed via single-panel progressive disclosure. */
-export const ROLE_PERSPECTIVES: ReadonlyArray<RolePerspectiveEntry> = Object.freeze([
+/** Builds ordered stakeholder perspectives from live or static `EcosystemStatsSummary`. */
+export function buildRolePerspectives(
+  stats: EcosystemStatsSummary = readPortfolioEcosystemStats(),
+): ReadonlyArray<RolePerspectiveEntry> {
+  return Object.freeze([
   {
     id: 'default',
     tabLabel: 'Default',
@@ -18,12 +18,12 @@ export const ROLE_PERSPECTIVES: ReadonlyArray<RolePerspectiveEntry> = Object.fre
       'Led Crunchyroll’s Samsung Tizen & LG webOS Smart TV apps 0-to-1 into production (>99% crash-free, >=95% console-error-free sessions), then unified 14+ living-room targets serving 20M+ viewers.',
       'One byte-identical SHA-256 web bundle promotes unchanged across root domains, subpaths, sovereign enclaves, and offline file:// with zero rebuilds.',
       'Provider-agnostic capability ports (SpaHostingPort, StoragePort, CryptographicKmsPort, ChangesetPort, TaskTrackerPort) eliminate single-vendor lock-in.',
-      `${TOTAL_PUBLISHED_PACKAGES} published acyclic npm packages and ${EXECUTABLE_RFC_RULE_COUNT} executable RFC rules (${LATEST_RFC_MANIFEST_VERSION}) enforced deterministically in CI.`,
+      `${stats.totalPublishedPackages} published acyclic npm packages and ${stats.executableRuleCount} executable RFC rules (${stats.latestManifestVersion}) enforced deterministically in CI.`,
     ]),
     metrics: Object.freeze([
       { value: '20M+ Viewers', label: '14+ Smart TV & Console Targets' },
-      { value: `${TOTAL_PUBLISHED_PACKAGES} Packages`, label: 'Published Acyclic npm DAG' },
-      { value: `${EXECUTABLE_RFC_RULE_COUNT} Rules`, label: `${ACTIVE_RFC_COUNT} Executable RFCs (${LATEST_RFC_MANIFEST_VERSION})` },
+      { value: `${stats.totalPublishedPackages} Packages`, label: 'Published Acyclic npm DAG' },
+      { value: `${stats.executableRuleCount} Rules`, label: `${stats.activeRfcCount} Executable RFCs (${stats.latestManifestVersion})` },
       { value: '~$140K-$306K/yr', label: '10-12 Eng Org Velocity & Cloud ROI' },
     ]),
     assumptionNote: 'Select any stakeholder role tab above to tailor the portfolio view, or return to Default at any time.',
@@ -55,13 +55,13 @@ export const ROLE_PERSPECTIVES: ReadonlyArray<RolePerspectiveEntry> = Object.fre
     bullets: Object.freeze([
       'Pure (DeviceContext, ContainerDimensions) Display Matrix with toggleable strictBinding and 0 -> 1 scale overrides.',
       'Authored in maximum-strict TypeScript; configurably governs repos across a continuous [0, 1] typing topology across Web, Python, C#/ASP.NET, and C++.',
-      `${OPENCLIENT_CUSTOM_ELEMENT_COUNT} zero-framework Web Components (<=35 KB core shell, <=240 KB TV cap) plus Shaka ABR playback and 14+ target adapters.`,
-      `${EXECUTABLE_RFC_RULE_COUNT} executable AST, AI-stub, coverage, PR/ticket-sync & DAG rules across ${ACTIVE_RFC_COUNT} versioned RFCs (${LATEST_RFC_MANIFEST_VERSION}).`,
+      `${stats.openclientCustomElementCount} zero-framework Web Components (<=35 KB core shell, <=240 KB TV cap) plus Shaka ABR playback and 14+ target adapters.`,
+      `${stats.executableRuleCount} executable AST, AI-stub, coverage, PR/ticket-sync & DAG rules across ${stats.activeRfcCount} versioned RFCs (${stats.latestManifestVersion}).`,
     ]),
     metrics: Object.freeze([
       { value: '[0, 1] Scale', label: 'Configurable Typing Topology' },
-      { value: `${OPENCLIENT_CUSTOM_ELEMENT_COUNT} WCs`, label: '<=240 KB Smart TV Cap' },
-      { value: `${EXECUTABLE_RFC_RULE_COUNT} Rules`, label: `${ACTIVE_RFC_COUNT} Executable RFCs (${LATEST_RFC_MANIFEST_VERSION})` },
+      { value: `${stats.openclientCustomElementCount} WCs`, label: '<=240 KB Smart TV Cap' },
+      { value: `${stats.executableRuleCount} Rules`, label: `${stats.activeRfcCount} Executable RFCs (${stats.latestManifestVersion})` },
       { value: '0 Cycles', label: 'Acyclic Dependency DAG' },
     ]),
     assumptionNote: 'Enforced on every PR via @build-once-spa/governance without flaky LLM judges.',
@@ -142,4 +142,8 @@ export const ROLE_PERSPECTIVES: ReadonlyArray<RolePerspectiveEntry> = Object.fre
     ]),
     assumptionNote: 'All interactive bio-imaging, genetic codec, and financial labs run 100% client-side with zero external egress.',
   },
-]);
+  ]);
+}
+
+/** Ordered stakeholder perspectives (Default + 6 roles) displayed via single-panel progressive disclosure. */
+export const ROLE_PERSPECTIVES: ReadonlyArray<RolePerspectiveEntry> = buildRolePerspectives();
