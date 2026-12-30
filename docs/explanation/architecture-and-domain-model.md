@@ -29,6 +29,16 @@ Rather than building a throwaway static brochure, `portfolio` **dogfoods** (runs
 
 ---
 
+## CS, Algorithmic & Systems-Design Foundations
+
+`portfolio` turns its own live delivery pipeline into a verifiable systems-engineering artifact:
+
+- **Role-Lens Finite State Machine (`src/app/controllers/bindPersonaLens.ts`):** Models persona/role-lens switching as a deterministic state transition (`URL` / storage -> active lens -> DOM filter projection), keeping all 6 `pushState` routes synchronized with zero full-page reloads.
+- **Live Ecosystem Verification Architecture (`version.json` + Headless E2E):** Treats production deployment as a continuous invariant check—comparing deployed `version.json` commit SHAs and running headless Chromium assertions across all 6 routes on both Firebase Hosting and the GitHub Pages mirror.
+- **Public Non-NDA CS & Systems Framing:** Connects interactive case studies and architecture diagrams to first-principles CS concepts (DAGs, sliding windows, monotonic predicates, state machines, and TTL leases) using strictly public, vendor-neutral open-source implementations.
+
+---
+
 ## Where to Go Next
 
 - **Status:** You understand the portfolio's dogfooding and multi-origin architecture.
