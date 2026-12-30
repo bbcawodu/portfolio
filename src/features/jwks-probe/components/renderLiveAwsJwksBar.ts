@@ -11,5 +11,6 @@ export function renderLiveAwsJwksBarHtml(): string {
       </div>
       <button id="btn-verify-aws-jwks" class="btn primary" type="button">${PORTFOLIO_ICONS.shield} Verify Live ES256 JWKS Key</button>
     </div>
+    <div id="aws-jwks-error-host" class="jwks-error-host"></div>
   `;
 }
