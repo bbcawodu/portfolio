@@ -1,7 +1,12 @@
 import { resolveStaticAssetUrl } from '@build-once-spa/runtime-base-path';
 import { escapeHtml } from '@openwebclient/ui-kit/dom-utils';
-import { SKILL_GROUPS } from '../../shared/data/index.ts';
+import {
+  ENGAGEMENT_CONTACT_EMAIL,
+  SKILL_GROUPS,
+  buildEngagementMailtoHref,
+} from '../../shared/data/index.ts';
 import { renderSkillIconSvg } from '../../components/icons.ts';
+import { renderEngagementsSectionHtml } from './engagementsSection.ts';
 
 /** Renders the core-highlighted inline skill matrix with monochrome SVG icons. */
 export function renderSkillGroupsHtml(): string {
@@ -15,8 +20,10 @@ export function renderSkillGroupsHtml(): string {
   ).join('');
 }
 
-/** Renders the `/skills` technical depth matrix and contact screen. */
+/** Renders the `/skills` technical depth matrix, independent engagements showcase, and contact screen. */
 export function renderSkillsPage(basePath: string): string {
+  const contactMailtoHref = buildEngagementMailtoHref('Staff / Principal Role or Independent Engagement Inquiry');
+
   return `<section id="skills" class="section">
       <div class="wrap">
         <div class="section-kicker">Technical Depth</div>
@@ -25,13 +32,15 @@ export function renderSkillsPage(basePath: string): string {
         <div class="skills-grid">${renderSkillGroupsHtml()}</div>
       </div>
     </section>
+    ${renderEngagementsSectionHtml()}
     <section id="contact" class="section contact-section">
       <div class="wrap">
         <div class="section-kicker">Let&rsquo;s Build Something Durable</div>
-        <h2>Open to Staff / Principal Client Platform, Streaming &amp; Systems roles.</h2>
-        <p class="section-intro contact-intro">If your team ships living-room TV apps, adaptive video players, regulated web platforms, or developer delivery tooling, I&rsquo;d love to talk architecture.</p>
+        <h2>Open to Staff / Principal roles &amp; independent consulting engagements.</h2>
+        <p class="section-intro contact-intro">Whether your team is hiring for Staff / Principal Client Platform, Streaming &amp; Systems leadership or scoping a fixed-outcome SOW, fractional retainer, or architecture audit, let&rsquo;s talk.</p>
         <div class="cta-row">
-          <a class="btn primary" href="https://www.linkedin.com/in/bradley-awodu/" target="_blank" rel="noopener">Connect on LinkedIn ↗</a>
+          <a class="btn primary" href="${escapeHtml(contactMailtoHref)}">Email Bradley (${ENGAGEMENT_CONTACT_EMAIL}) ↗</a>
+          <a class="btn" href="https://www.linkedin.com/in/bradley-awodu/" target="_blank" rel="noopener">Connect on LinkedIn ↗</a>
           <a class="btn" href="${escapeHtml(resolveStaticAssetUrl('bradley-awodu-principal-brief.pdf', { basePath }))}" target="_blank" rel="noopener">1-Page Principal Brief (PDF) ↗</a>
           <a class="btn" href="https://github.com/bbcawodu" target="_blank" rel="noopener">GitHub (@bbcawodu) ↗</a>
           <a class="btn" href="https://openwebclient-workbench.web.app/" target="_blank" rel="noopener">OpenClient Workbench ↗</a>

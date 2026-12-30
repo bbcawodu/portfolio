@@ -10,6 +10,10 @@ import {
   BUILD_ONCE_ROI_ROWS,
   ECOSYSTEM_RFC_STATS,
   ECOSYSTEM_TOPOLOGY_STAGES,
+  ENGAGEMENT_CONTACT_EMAIL,
+  ENGAGEMENT_FILTERS,
+  ENGAGEMENT_GOVERNANCE_PILLARS,
+  ENGAGEMENT_OFFERINGS,
   EXECUTABLE_RFC_RULE_COUNT,
   LATEST_RFC_MANIFEST_VERSION,
   OPENCLIENT_CUSTOM_ELEMENT_COUNT,
@@ -24,6 +28,7 @@ import {
   STREAMING_CAREER_DELIVERABLES,
   STREAMING_UNIFICATION_STAGES,
   TOTAL_PUBLISHED_PACKAGES,
+  buildEngagementMailtoHref,
   buildPortfolioGlossaryDictionary,
   getPublishedPackageVersion,
 } from '#dist/index.js';
@@ -61,6 +66,25 @@ describe('portfolio data contracts & RFC ecosystem invariants', () => {
     const rebuiltGlossary = buildPortfolioGlossaryDictionary();
     assert.equal(Object.keys(rebuiltGlossary).length, PORTFOLIO_GLOSSARY_TERMS.length);
     assert.equal(Object.keys(PORTFOLIO_GLOSSARY_DICTIONARY).length, PORTFOLIO_GLOSSARY_TERMS.length);
+
+    assert.equal(ENGAGEMENT_FILTERS.length, 5);
+    assert.equal(ENGAGEMENT_OFFERINGS.length, 8);
+    assert.equal(ENGAGEMENT_GOVERNANCE_PILLARS.length, 4);
+    assert.equal(ENGAGEMENT_CONTACT_EMAIL, 'awodubradley@gmail.com');
+    assert.equal(
+      buildEngagementMailtoHref('Scope & Retainer Inquiry'),
+      'mailto:awodubradley@gmail.com?subject=Scope%20%26%20Retainer%20Inquiry',
+    );
+    const serializedEngagements = JSON.stringify({
+      ENGAGEMENT_FILTERS,
+      ENGAGEMENT_OFFERINGS,
+      ENGAGEMENT_GOVERNANCE_PILLARS,
+    });
+    assert.ok(!serializedEngagements.includes('$'), 'Engagements data must not include dollar pricing');
+    const lowerEngagements = serializedEngagements.toLowerCase();
+    for (const forbidden of ['moonlighting', 'overemployment', 's-corp', '1099 math', 'w-2 vs 1099']) {
+      assert.ok(!lowerEngagements.includes(forbidden), `Forbidden private playbook term: ${forbidden}`);
+    }
   });
 
   it('guards against stale RFC version pins and verifies generated Principal Brief PDF', async () => {

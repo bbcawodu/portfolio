@@ -37,6 +37,7 @@ export function renderPortfolioFooterHtml(
           </div>
           <div class="cta-row">
             <a class="btn primary" href="https://www.linkedin.com/in/bradley-awodu/" target="_blank" rel="noopener">LinkedIn ↗</a>
+            <a class="btn" href="mailto:awodubradley@gmail.com">awodubradley@gmail.com ↗</a>
             <a class="btn" href="https://github.com/bbcawodu" target="_blank" rel="noopener">GitHub (@bbcawodu) ↗</a>
             <a class="btn" href="https://www.npmjs.com/~bbcawodu" target="_blank" rel="noopener">npm Packages ↗</a>
           </div>

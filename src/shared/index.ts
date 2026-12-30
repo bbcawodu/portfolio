@@ -7,12 +7,14 @@ export {
   OPENCLIENT_PACKAGES, BUILD_ONCE_PACKAGE_COUNT, OPENCLIENT_PACKAGE_COUNT,
   TOTAL_PUBLISHED_PACKAGES, PRIOR_CAREER_ROLES, PORTFOLIO_FACTS, STRUCTURAL_IMPACT_HIGHLIGHTS,
   ORGANIZATIONS_AND_PLATFORMS, SELF_TOOLING_STACK, BUILD_ONCE_ROI_ROWS, SKILL_GROUPS,
-  PORTFOLIO_SYSTEMS,
+  PORTFOLIO_SYSTEMS, ENGAGEMENT_CONTACT_EMAIL, buildEngagementMailtoHref, ENGAGEMENT_FILTERS,
+  ENGAGEMENT_OFFERINGS, ENGAGEMENT_GOVERNANCE_PILLARS,
 } from './data/index.ts';
 export type {
   ArchitectureDiagramStage, CareerDeliverable, PublishedNpmPackage, PriorRoleEntry,
   StructuralImpactHighlight, SelfToolingItem, ToolingPackageRef, ToolingRoiRow, SkillIconKey,
-  SkillGroup, PortfolioSystemItem, ProjectCategory,
+  SkillGroup, PortfolioSystemItem, ProjectCategory, EngagementCategoryId, EngagementFilterOption,
+  EngagementOffering, EngagementGovernancePillar,
 } from './data/index.ts';
 export {
   detectDeviceContext, prefersReducedMotion, readStorageItem, removeStorageItem,

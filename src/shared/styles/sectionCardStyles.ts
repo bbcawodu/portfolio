@@ -60,6 +60,11 @@ export const PORTFOLIO_SECTION_CARD_STYLES = `
   .contact-section .contact-intro { margin-inline: auto; }
   .contact-section .cta-row { justify-content: center; margin-top: 1.2rem; }
 
+  .engagement-trust-strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr)); gap: 0.75rem; margin-top: 1.5rem; }
+  .engagement-trust-pill { background: var(--surface); border: 1px solid var(--line-subtle); border-radius: 10px; box-shadow: var(--surface-rim); padding: 0.8rem 0.95rem; display: flex; flex-direction: column; gap: 0.2rem; }
+  .engagement-trust-pill strong { font: 600 0.8rem var(--font-mono); color: var(--text); }
+  .engagement-trust-pill span { font-size: 0.8rem; color: var(--muted); line-height: 1.4; }
+
   @media (max-width: 860px) {
     .hero-grid { grid-template-columns: 1fr; }
     .roi-row { grid-template-columns: 1fr; }

@@ -25,3 +25,32 @@ export interface PortfolioSystemItem {
   secondaryLabel?: string;
   repoUrl: string;
 }
+
+/** Category filter key for independent consulting and advisory engagement models. */
+export type EngagementCategoryId = 'delivery' | 'advisory' | 'audits' | 'oss';
+
+/** Filter tab metadata for the `/skills` independent engagements showcase. */
+export interface EngagementFilterOption {
+  readonly id: 'all' | EngagementCategoryId;
+  readonly label: string;
+}
+
+/** Structured independent engineering engagement model (scope/cadence only). */
+export interface EngagementOffering {
+  readonly id: string;
+  readonly category: EngagementCategoryId;
+  readonly categoryLabel: string;
+  readonly title: string;
+  readonly cadence: string;
+  readonly summary: string;
+  readonly proof: string;
+  readonly deliverables: ReadonlyArray<string>;
+  readonly mailtoSubject: string;
+}
+
+/** Contractual and operational governance pillar for independent engagements. */
+export interface EngagementGovernancePillar {
+  readonly id: string;
+  readonly label: string;
+  readonly detail: string;
+}

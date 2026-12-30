@@ -3,62 +3,11 @@ import {
   persistPersonaLens,
   ROLE_PERSPECTIVES,
 } from '../../features/persona-lens/index.ts';
-import { revealAllElements } from '../../features/theme/index.ts';
 import { bindRovingTablist } from '../../shared/utils/index.ts';
+import { bindFilterGroup } from './bindFilterGroup.ts';
 import { applyPersonaLensToDom } from './bindPersonaLens.ts';
 
-interface FilterGroupOptions {
-  readonly tabSelector: string;
-  readonly cardSelector: string;
-  readonly statusSelector: string;
-  readonly emptySelector: string;
-  readonly panelSelector: string;
-  readonly noun: string;
-  readonly targetKey: string;
-  readonly matches: (card: HTMLElement, target: string) => boolean;
-}
-
-function formatFilterLabel(btn: HTMLButtonElement, fallback: string): string {
-  const raw = (btn.textContent || '').replace(/\s*\(\d+\)\s*$/, '').trim();
-  return raw || fallback;
-}
-
-/** Binds filter tabs to a polite live result count, explicit empty state, and linked tabpanel. */
-function bindFilterGroup(rootEl: HTMLElement, options: FilterGroupOptions): () => void {
-  const buttons = Array.from(rootEl.querySelectorAll<HTMLButtonElement>(options.tabSelector));
-  if (buttons.length === 0) return () => {};
-
-  const cards = Array.from(rootEl.querySelectorAll<HTMLElement>(options.cardSelector));
-  const statusEl = rootEl.querySelector<HTMLElement>(options.statusSelector);
-  const emptyEl = rootEl.querySelector<HTMLElement>(options.emptySelector);
-  const panelEl = rootEl.querySelector<HTMLElement>(options.panelSelector);
-
-  return bindRovingTablist(buttons, (btn) => {
-    const target = btn.dataset[options.targetKey] || 'all';
-    buttons.forEach((b) => {
-      const active = b === btn;
-      b.classList.toggle('active', active);
-      b.setAttribute('aria-selected', active ? 'true' : 'false');
-    });
-
-    let visibleCount = 0;
-    cards.forEach((card) => {
-      const hidden = target !== 'all' && !options.matches(card, target);
-      card.hidden = hidden;
-      if (!hidden) visibleCount += 1;
-    });
-
-    if (panelEl && btn.id) panelEl.setAttribute('aria-labelledby', btn.id);
-    if (statusEl) {
-      const nextStatus = `Showing ${visibleCount} of ${cards.length} ${options.noun} · ${formatFilterLabel(btn, target)}`;
-      if (statusEl.textContent !== nextStatus) statusEl.textContent = nextStatus;
-    }
-    if (emptyEl) emptyEl.hidden = visibleCount > 0;
-    revealAllElements(rootEl);
-  });
-}
-
-/** Binds roving keyboard navigation and click filters for systems, deliverables, walkthrough steps, and role tabs. */
+/** Binds roving keyboard navigation and click filters for systems, deliverables, engagements, walkthrough steps, and role tabs. */
 export function bindPageTablists(
   rootEl: HTMLElement,
   basePath: string,
@@ -89,6 +38,19 @@ export function bindPageTablists(
       noun: 'deliverables',
       targetKey: 'companyFilter',
       matches: (card, target) => (card.dataset['company'] || '') === target,
+    }),
+  );
+
+  teardowns.push(
+    bindFilterGroup(rootEl, {
+      tabSelector: 'button[data-engagement-filter]',
+      cardSelector: '.sys-card[data-engagement-category]',
+      statusSelector: '#engagements-filter-status',
+      emptySelector: '#engagements-filter-empty',
+      panelSelector: '#engagements-filter-panel',
+      noun: 'engagements',
+      targetKey: 'engagementFilter',
+      matches: (card, target) => (card.dataset['engagementCategory'] || '') === target,
     }),
   );
 
