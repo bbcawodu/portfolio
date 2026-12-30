@@ -52,7 +52,7 @@ export function bindPortfolioInteractions(
 
   if (!readReleaseManifestLoaded()) {
     void loadVersion().then((data) => {
-      if (disposed) return;
+      if (disposed || readReleaseManifestLoaded()) return;
 
       portfolioEcosystemStore.setReleaseManifest(data);
     });
