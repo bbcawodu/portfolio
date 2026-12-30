@@ -8,7 +8,6 @@ import {
 import type { NotificationItem, SbcNotificationCenter, SbcSideNav } from '@openwebclient/ui-kit';
 import { portfolioEcosystemStore, readTotalPublishedPackages } from '../../features/ecosystem-stats/index.ts';
 import type { DisplayMatrixController } from '../../features/layout-inspector/index.ts';
-import { applyPortfolioThemePreset, resolveInitialThemePresetId } from '../../features/theme/index.ts';
 import type { PortfolioPageId } from '../../shared/types.ts';
 import { PORTFOLIO_PAGES } from '../router/index.ts';
 import { attachShellChromeEvents } from './shellChromeEvents.ts';
@@ -88,10 +87,6 @@ export function bindShellChrome(
     navEl, personaEl, tourEl, inspectorEl, devToolsEl,
     onNavigate, syncUtilityState, rootEl, completeTourStep,
   );
-  void applyPortfolioThemePreset(resolveInitialThemePresetId(), false).then(() => {
-    syncUtilityState();
-    syncDevTools();
-  });
 
   const detachEvents = attachShellChromeEvents({
     rootEl, navEl, personaEl, inspectorEl, devToolsEl, sbcMatrix,

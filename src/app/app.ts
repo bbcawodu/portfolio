@@ -19,6 +19,7 @@ import {
   bindContainerDisplayMatrix,
   type DisplayMatrixController,
 } from '../features/layout-inspector/index.ts';
+import { applyPortfolioThemePreset, resolveInitialThemePresetId } from '../features/theme/index.ts';
 import { PORTFOLIO_ALL_STYLES } from '../shared/styles/index.ts';
 import { detectDeviceContext } from '../shared/platform/index.ts';
 import type { PortfolioPageId } from '../shared/types.ts';
@@ -41,9 +42,11 @@ export async function mountPortfolio(rootEl: HTMLElement | null): Promise<() => 
       }
       return { rootEl };
     },
-    prepare: () => {
+    prepare: async () => {
       registerPortfolioCustomElements();
       ensureHeadStylesheet('portfolio-styles', PORTFOLIO_ALL_STYLES);
+      const savedPresetId = resolveInitialThemePresetId();
+      if (savedPresetId) await applyPortfolioThemePreset(savedPresetId, false);
     },
     services: ({ onDispose }) => {
       const router = createPortfolioRouter();

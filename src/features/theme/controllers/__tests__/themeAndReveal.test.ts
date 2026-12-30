@@ -2,7 +2,10 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
 import {
+  THEME_PRESET_KEY,
+  applyPortfolioThemePreset,
   bindRevealObserver,
+  resolveInitialThemePresetId,
   revealAllElements,
   toggleThemeWithTransition,
 } from '#dist/features/theme/controllers/themeAndReveal.js';
@@ -31,6 +34,30 @@ describe('themeAndReveal', () => {
       const disposeReveal = Reflect.apply(bindRevealObserver, undefined, [rootEl]) as () => void;
       assert.equal(card2.classList.contains('in'), true);
       disposeReveal();
+    } finally {
+      restore();
+    }
+  });
+
+  it('returns null on first visit to preserve editorial gold default, and resolves valid saved presets', async () => {
+    const { docEl, restore } = installFakeBrowserGlobals();
+    try {
+      assert.equal(resolveInitialThemePresetId(), null);
+
+      docEl.setAttribute('data-theme', 'light');
+      assert.equal(resolveInitialThemePresetId(), null);
+
+      window.localStorage.setItem(THEME_PRESET_KEY, 'unknown-preset-id');
+      assert.equal(resolveInitialThemePresetId(), null);
+
+      window.localStorage.setItem(THEME_PRESET_KEY, 'midnight-cinema');
+      assert.equal(resolveInitialThemePresetId(), 'midnight-cinema');
+
+      const preset = await applyPortfolioThemePreset('midnight-cinema', false);
+      assert.equal(preset.id, 'midnight-cinema');
+      assert.equal(docEl.getAttribute('data-theme'), 'dark');
+      assert.equal(docEl.getAttribute('data-theme-preset'), 'midnight-cinema');
+      assert.ok(docEl.styleProps.get('--sbc-primary'));
     } finally {
       restore();
     }

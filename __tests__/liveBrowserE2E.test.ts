@@ -644,6 +644,35 @@ describe('Portfolio Live Headless Browser Multi-Page & Subpath E2E (RFC-001 §10
       assert.equal(hydrated.appStyleCount, 0, 'Main stylesheet must not be duplicated or torn down inside #app');
       assert.equal(hydrated.bg, 'rgb(11, 12, 16)', 'Hydrated dark canvas must match pre-JS critical background exactly');
 
+      // Verify first-visit default stays editorial gold (#e5a93c) with zero yellow-to-red flip
+      await new Promise((r) => setTimeout(r, 250));
+      const firstVisitTheme = await cdp.evalJson<{ accent: string; accentStrong: string; presetAttr: string | null }>(`(() => {
+        const cs = getComputedStyle(document.documentElement);
+        return {
+          accent: cs.getPropertyValue('--accent').trim().toLowerCase(),
+          accentStrong: cs.getPropertyValue('--accent-strong').trim().toLowerCase(),
+          presetAttr: document.documentElement.getAttribute('data-theme-preset'),
+        };
+      })()`);
+      assert.equal(firstVisitTheme.accent, '#e5a93c', 'First-visit --accent must stay editorial gold (#e5a93c)');
+      assert.equal(firstVisitTheme.accentStrong, '#f2be5c', 'First-visit --accent-strong must stay editorial gold (#f2be5c)');
+      assert.equal(firstVisitTheme.presetAttr, null, 'First-visit must not force midnight-cinema preset');
+
+      // Verify explicitly saved custom preset applies inside boot prepare before first paint
+      await cdp.evalJson("localStorage.setItem('ba-portfolio-theme-preset-v1', 'midnight-cinema')");
+      await cdp.navigate(`http://127.0.0.1:${port}/`);
+      const savedPresetTheme = await cdp.evalJson<{ presetAttr: string | null; sbcPrimary: string; accent: string }>(`(() => {
+        const cs = getComputedStyle(document.documentElement);
+        return {
+          presetAttr: document.documentElement.getAttribute('data-theme-preset'),
+          sbcPrimary: cs.getPropertyValue('--sbc-primary').trim().toLowerCase(),
+          accent: cs.getPropertyValue('--accent').trim().toLowerCase(),
+        };
+      })()`);
+      assert.equal(savedPresetTheme.presetAttr, 'midnight-cinema', 'Saved preset must apply before first paint');
+      assert.ok(savedPresetTheme.sbcPrimary.length > 0 && savedPresetTheme.accent !== '#e5a93c', 'Saved preset must override default gold');
+      await cdp.evalJson("localStorage.removeItem('ba-portfolio-theme-preset-v1')");
+
       // Click across SPA routes and verify #portfolio-styles stays stably mounted in head
       const afterNav = await cdp.evalJson<{ headStyleCount: number; appStyleCount: number; pathname: string }>(`(() => {
         const link = document.querySelector('a[data-route-id="systems"]');
