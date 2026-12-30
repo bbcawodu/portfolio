@@ -50,7 +50,7 @@ export { renderCareerDeliverablesHtml, renderImpactPage } from './routes/impact/
 export { renderSystemsCardsHtml, renderSystemsPage } from './routes/systems/index.ts';
 export { renderToolingAndRoiHtml, renderToolingPage } from './routes/tooling/index.ts';
 export { renderPackagesPage, renderPublishedPackagesHtml } from './routes/packages/index.ts';
-export { renderSkillGroupsHtml, renderSkillsPage } from './routes/skills/index.ts';
+export { renderSkillGroupsHtml, renderEngagementsSectionHtml, renderSkillsPage } from './routes/skills/index.ts';
 export {
   PORTFOLIO_UPSTREAM_DEFAULTS, STREAMING_UNIFICATION_STAGES, ECOSYSTEM_TOPOLOGY_STAGES,
   STREAMING_CAREER_DELIVERABLES, ECOSYSTEM_RFC_STATS, ACTIVE_RFC_COUNT,
@@ -59,13 +59,15 @@ export {
   BUILD_ONCE_PACKAGES, OPENCLIENT_PACKAGES, BUILD_ONCE_PACKAGE_COUNT, OPENCLIENT_PACKAGE_COUNT,
   TOTAL_PUBLISHED_PACKAGES, PRIOR_CAREER_ROLES, PORTFOLIO_FACTS, STRUCTURAL_IMPACT_HIGHLIGHTS,
   ORGANIZATIONS_AND_PLATFORMS, SELF_TOOLING_STACK, BUILD_ONCE_ROI_ROWS, SKILL_GROUPS,
-  PORTFOLIO_SYSTEMS, detectDeviceContext, prefersReducedMotion, readStorageItem,
-  removeStorageItem, writeStorageItem, PORTFOLIO_ALL_STYLES, bindRovingNav, bindRovingTablist,
-  isEditableEventTarget, resolveEventOrigin, resolveRoutePathHref,
+  PORTFOLIO_SYSTEMS, ENGAGEMENT_CONTACT_EMAIL, buildEngagementMailtoHref, ENGAGEMENT_FILTERS,
+  ENGAGEMENT_OFFERINGS, ENGAGEMENT_GOVERNANCE_PILLARS, detectDeviceContext, prefersReducedMotion,
+  readStorageItem, removeStorageItem, writeStorageItem, PORTFOLIO_ALL_STYLES, bindRovingNav,
+  bindRovingTablist, isEditableEventTarget, resolveEventOrigin, resolveRoutePathHref,
 } from './shared/index.ts';
 export type {
   PortfolioPageId, ArchitectureDiagramStage, CareerDeliverable, PublishedNpmPackage,
   PriorRoleEntry, StructuralImpactHighlight, SelfToolingItem, ToolingPackageRef, ToolingRoiRow,
-  SkillIconKey, SkillGroup, PortfolioSystemItem, ProjectCategory, ClientClass, DeviceContext,
-  InputMode, StorageKind,
+  SkillIconKey, SkillGroup, PortfolioSystemItem, ProjectCategory, EngagementCategoryId,
+  EngagementFilterOption, EngagementOffering, EngagementGovernancePillar, ClientClass,
+  DeviceContext, InputMode, StorageKind,
 } from './shared/index.ts';

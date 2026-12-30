@@ -25,5 +25,12 @@ export { BUILD_ONCE_ROI_ROWS } from './roiData.ts';
 export type { ToolingPackageRef, ToolingRoiRow } from './roiData.ts';
 export { SKILL_GROUPS } from './skillsData.ts';
 export type { SkillIconKey, SkillGroup } from './skillsData.ts';
+export {
+  ENGAGEMENT_CONTACT_EMAIL, buildEngagementMailtoHref, ENGAGEMENT_FILTERS,
+  ENGAGEMENT_OFFERINGS, ENGAGEMENT_GOVERNANCE_PILLARS,
+} from './engagementsData.ts';
 export { PORTFOLIO_SYSTEMS } from './systemsData.ts';
-export type { ProjectCategory, PortfolioSystemItem } from './types.ts';
+export type {
+  ProjectCategory, PortfolioSystemItem, EngagementCategoryId, EngagementFilterOption,
+  EngagementOffering, EngagementGovernancePillar,
+} from './types.ts';

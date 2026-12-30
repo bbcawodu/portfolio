@@ -79,6 +79,35 @@ describe('bindPageTablists', () => {
         new FakeElement('article', 'dc2', { class: 'deliv-card', 'data-company': 'funimation' }),
       );
 
+      const engPanel = rootEl.appendChild(
+        new FakeElement('div', 'engagements-filter-panel', {
+          role: 'tabpanel',
+          'aria-labelledby': 'engagements-filter-tab-all',
+        }),
+      );
+      const engStatus = rootEl.appendChild(new FakeElement('p', 'engagements-filter-status', {
+        role: 'status',
+        'aria-live': 'polite',
+      }));
+      engStatus.textContent = 'Showing 2 of 2 engagements · All Models';
+      const engEmpty = rootEl.appendChild(new FakeElement('p', 'engagements-filter-empty'));
+      engEmpty.hidden = true;
+
+      const engBtnAll = rootEl.appendChild(
+        new FakeElement('button', 'engagements-filter-tab-all', { 'data-engagement-filter': 'all' }),
+      );
+      engBtnAll.textContent = 'All Models (2)';
+      const engBtnDelivery = rootEl.appendChild(
+        new FakeElement('button', 'engagements-filter-tab-delivery', { 'data-engagement-filter': 'delivery' }),
+      );
+      engBtnDelivery.textContent = 'Delivery & SOW (1)';
+      const engCardDelivery = rootEl.appendChild(
+        new FakeElement('article', 'ec1', { class: 'sys-card', 'data-engagement-category': 'delivery' }),
+      );
+      const engCardAudit = rootEl.appendChild(
+        new FakeElement('article', 'ec2', { class: 'sys-card', 'data-engagement-category': 'audits' }),
+      );
+
       const wtBtn = rootEl.appendChild(new FakeElement('button', 'wt1', { 'data-walkthrough-step': 'step2' }));
       const wtPanel = rootEl.appendChild(new FakeElement('div', 'wp1', { 'data-walkthrough-panel': 'step1' }));
 
@@ -141,6 +170,19 @@ describe('bindPageTablists', () => {
       assert.equal(impactStatus.textContent, 'Showing 2 of 2 deliverables · All Sony Streaming');
       assert.equal(impactPanel.getAttribute('aria-labelledby'), 'impact-filter-tab-all');
 
+      engBtnDelivery.click();
+      assert.equal(engCardDelivery.hidden, false);
+      assert.equal(engCardAudit.hidden, true);
+      assert.equal(engStatus.textContent, 'Showing 1 of 2 engagements · Delivery & SOW');
+      assert.equal(engPanel.getAttribute('aria-labelledby'), 'engagements-filter-tab-delivery');
+      assert.equal(engEmpty.hidden, true);
+
+      engBtnAll.click();
+      assert.equal(engCardDelivery.hidden, false);
+      assert.equal(engCardAudit.hidden, false);
+      assert.equal(engStatus.textContent, 'Showing 2 of 2 engagements · All Models');
+      assert.equal(engPanel.getAttribute('aria-labelledby'), 'engagements-filter-tab-all');
+
       wtBtn.click();
       assert.equal(wtPanel.hidden, true);
 
@@ -177,7 +219,7 @@ describe('bindPageTablists', () => {
     const { rootEl, restore } = installFakeBrowserGlobals();
     try {
       const disposeTabs = Reflect.apply(bindPageTablists, undefined, [rootEl, '/', false]) as Array<() => void>;
-      assert.equal(disposeTabs.length, 4);
+      assert.equal(disposeTabs.length, 5);
       disposeTabs.forEach((fn) => fn());
     } finally {
       restore();
