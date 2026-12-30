@@ -13,14 +13,10 @@ import { PORTFOLIO_ICONS } from '../../../components/icons.ts';
 const THEME_KEY = 'ba-portfolio-theme';
 export const THEME_PRESET_KEY = 'ba-portfolio-theme-preset-v1';
 
-/** Resolves the initial theme preset ID from localStorage or `data-theme` attribute. */
-export function resolveInitialThemePresetId(): string {
+/** Resolves the explicitly saved theme preset ID from localStorage, or `null` to keep the editorial gold default. */
+export function resolveInitialThemePresetId(): string | null {
   const saved = readStorageItem('local', THEME_PRESET_KEY);
-  if (saved && getThemeCatalogEntry(saved)) return saved;
-
-  const attr = typeof document !== 'undefined' ? document.documentElement?.getAttribute('data-theme') : null;
-  if (attr === 'light') return 'daylight-cinema';
-  return 'midnight-cinema';
+  return saved && getThemeCatalogEntry(saved) ? saved : null;
 }
 
 /** Lazily loads and applies any of the 12 WCAG AA theme presets from `@openwebclient/ui-tokens`. */
@@ -85,8 +81,8 @@ export function toggleThemeWithTransition(btn: HTMLButtonElement): void {
     btn.innerHTML = next === 'light' ? PORTFOLIO_ICONS.moon : PORTFOLIO_ICONS.sun;
   };
 
-  const startVt: unknown = Reflect.get(document, 'startViewTransition');
-  if (typeof startVt !== 'function' || prefersReducedMotion()) {
+  const vtDoc: { startViewTransition?: (cb: () => void) => { ready?: Promise<void> } } = document;
+  if (typeof vtDoc.startViewTransition !== 'function' || prefersReducedMotion()) {
     apply();
     return;
   }
@@ -99,8 +95,8 @@ export function toggleThemeWithTransition(btn: HTMLButtonElement): void {
     Math.max(y, window.innerHeight - y),
   );
 
-  const vt: unknown = Reflect.apply(startVt, document, [apply]);
-  const ready: unknown = typeof vt === 'object' && vt !== null ? Reflect.get(vt, 'ready') : null;
+  const vt = vtDoc.startViewTransition(apply);
+  const ready = vt?.ready;
   if (!(ready instanceof Promise)) return;
 
   void ready
