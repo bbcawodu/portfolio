@@ -1,3 +1,4 @@
+import { TOTAL_PUBLISHED_PACKAGES } from './packagesData.ts';
 import type {
   EngagementFilterOption,
   EngagementGovernancePillar,
@@ -67,7 +68,7 @@ export const ENGAGEMENT_OFFERINGS: ReadonlyArray<EngagementOffering> = [
     cadence: 'Enterprise SLA / Custom Adapter',
     summary:
       'Priority support SLAs and bespoke device/runtime adapters built on @openwebclient/* and @build-once-spa/*—including Tizen/webOS certification kits and OIDC plugins.',
-    proof: '23 published npm packages sharing one acyclic, framework-agnostic TypeScript core.',
+    proof: `${TOTAL_PUBLISHED_PACKAGES} published npm packages sharing one acyclic, framework-agnostic TypeScript core.`,
     deliverables: ['Custom OEM / Framework Adapter', 'Priority Support SLA', 'Certification Test Suite'],
     mailtoSubject: 'Inquiry: Commercial OSS Support / Custom OEM Adapter',
   },
