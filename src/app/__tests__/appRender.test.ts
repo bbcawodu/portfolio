@@ -21,8 +21,17 @@ describe('renderPortfolio', () => {
       assert.ok(html.includes('sbc-glossary-panel id="portfolio-glossary"'));
       assert.ok(html.includes('sbc-persona-lens id="portfolio-persona-lens"'));
       assert.ok(html.includes('sbc-guided-tour id="portfolio-guided-tour"'));
+      assert.ok(
+        html.indexOf('id="portfolio-view"') < html.indexOf('id="portfolio-persona-lens"'),
+        `Hero/page view must precede #portfolio-persona-lens on ${page.id}`,
+      );
+      assert.ok(
+        html.indexOf('id="portfolio-view"') < html.indexOf('id="portfolio-tour-slot"'),
+        `Hero/page view must precede #portfolio-tour-slot on ${page.id}`,
+      );
       assert.ok(!/<sbc-persona-lens[^>]*\bexpanded\b/.test(html));
       assert.ok(!/\sstyle="/.test(html), `Inline style attribute leaked in rendered ${page.id} HTML`);
     }
+    assert.ok(homeHtml.includes('.persona-lens-pill'), 'Inline styles must include .persona-lens-pill styling');
   });
 });

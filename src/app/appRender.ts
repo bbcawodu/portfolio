@@ -64,14 +64,14 @@ export function renderPortfolioHtml(
     <div class="portfolio-shell" id="portfolio-shell">
       <sbc-side-nav id="portfolio-nav" layout="top-bar"></sbc-side-nav>
       <main id="main" class="portfolio-main" tabindex="-1" data-active-page="${activePageId}">
+        <sbc-notification-center id="portfolio-notifs"></sbc-notification-center>
+        <section id="portfolio-view">${renderActivePageBody(activePageId, basePath, isFileProtocol)}</section>
         <div class="wrap portfolio-persona-slot">
           <sbc-persona-lens id="portfolio-persona-lens" aria-label="6-Role Stakeholder Deep Dive"></sbc-persona-lens>
         </div>
-        <sbc-notification-center id="portfolio-notifs"></sbc-notification-center>
         <div id="portfolio-tour-slot" class="wrap portfolio-tour-slot">
           <sbc-guided-tour id="portfolio-guided-tour" aria-label="Interactive Guided Walkthrough"></sbc-guided-tour>
         </div>
-        <section id="portfolio-view">${renderActivePageBody(activePageId, basePath, isFileProtocol)}</section>
       </main>
       <footer id="portfolio-footer" class="page-footer" aria-label="Contact and Where to Go Next">
         ${renderPortfolioFooterHtml(activePageId, basePath, isFileProtocol)}
