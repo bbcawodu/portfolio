@@ -5,7 +5,14 @@ import { renderPortfolioFooterHtml, renderPortfolioHtml } from './appRender.ts';
 import { createRoutePageRenderer } from './routePageRenderer.ts';
 import { bindShellChrome } from './controllers/index.ts';
 import { registerPortfolioCustomElements } from './controllers/shellChromeHydrate.ts';
-import { fetchVersionManifest, portfolioEcosystemStore, readPortfolioEcosystemState, type EcosystemStore } from '../features/ecosystem-stats/index.ts';
+import {
+  fetchVersionManifest,
+  portfolioEcosystemStore,
+  readPortfolioEcosystemState,
+  readReleaseManifestLoaded,
+  type EcosystemStore,
+  type PortfolioVersionManifest,
+} from '../features/ecosystem-stats/index.ts';
 import { bindContainerDisplayMatrix, type DisplayMatrixController } from '../features/layout-inspector/index.ts';
 import { applyPortfolioThemePreset, resolveInitialThemePresetId } from '../features/theme/index.ts';
 import { PORTFOLIO_ALL_STYLES } from '../shared/styles/index.ts';
@@ -40,7 +47,15 @@ export async function mountPortfolio(rootEl: HTMLElement | null): Promise<() => 
       const router = createPortfolioRouter();
       const basePath = router.basePath;
       const isHashRouting = router.historyMode === 'hash';
-      const loadVersion = () => fetchVersionManifest(router.resolveAsset('version.json'));
+
+      let cachedVersionPromise: Promise<PortfolioVersionManifest | null> | null = null;
+      const loadVersion = (): Promise<PortfolioVersionManifest | null> => {
+        if (!cachedVersionPromise) {
+          cachedVersionPromise = fetchVersionManifest(router.resolveAsset('version.json'));
+        }
+        return cachedVersionPromise;
+      };
+
       const displayMatrix = bindContainerDisplayMatrix(rootEl, detectDeviceContext());
       onDispose(() => displayMatrix.dispose());
 
@@ -105,6 +120,18 @@ export async function mountPortfolio(rootEl: HTMLElement | null): Promise<() => 
       }));
       onDispose(router.subscribe((state) => renderer.renderPage(resolvePortfolioPageId(state))));
       onDispose(router.start());
+
+      if (!readReleaseManifestLoaded()) {
+        let startDisposed = false;
+        onDispose(() => {
+          startDisposed = true;
+        });
+        void loadVersion().then((data) => {
+          if (startDisposed || readReleaseManifestLoaded()) return;
+
+          portfolioEcosystemStore.setReleaseManifest(data);
+        });
+      }
     },
   });
 

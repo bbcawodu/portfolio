@@ -37,4 +37,29 @@ describe('bindPortfolioInteractions', () => {
       restore();
     }
   });
+
+  it('does not overwrite an already-loaded release manifest when an in-flight loadVersion resolves late', async () => {
+    const { rootEl, restore } = installFakeBrowserGlobals();
+    try {
+      const shaEl = rootEl.appendChild(new FakeElement('span', 'rt-sha'));
+      let resolveSlowVersion: (value: null) => void = () => {};
+      const slowLoadVersion = () =>
+        new Promise<null>((resolve) => {
+          resolveSlowVersion = resolve;
+        });
+
+      const disposeAll = bindPortfolioInteractions(rootEl, slowLoadVersion);
+      portfolioEcosystemStore.setReleaseManifest({ commitSha: 'cafe123456', releaseId: 'sha-cafe1234' });
+      assert.match(shaEl.textContent, /cafe1234/);
+
+      resolveSlowVersion(null);
+      await new Promise((r) => setTimeout(r, 10));
+      assert.match(shaEl.textContent, /cafe1234/);
+
+      disposeAll();
+    } finally {
+      portfolioEcosystemStore.reset();
+      restore();
+    }
+  });
 });
