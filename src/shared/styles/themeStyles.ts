@@ -72,14 +72,11 @@ export const PORTFOLIO_THEME_STYLES = `
     --shimmer-highlight: rgba(255, 255, 255, 0.55);
   }
 
-  *, *::before, *::after { box-sizing: border-box; }
   html { scroll-behavior: smooth; }
   body {
-    margin: 0;
     background: var(--bg);
     color: var(--text);
     font: 400 16px/1.65 var(--font-sans);
-    -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
   }
