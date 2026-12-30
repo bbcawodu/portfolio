@@ -3,7 +3,10 @@ import {
   getAdjacentPages,
   resolvePortfolioHref,
 } from './router/index.ts';
-import { renderActivePageBody } from './appRoutesRender.ts';
+import {
+  renderActivePageBody,
+  renderActivePageBodySync,
+} from './appRoutesRender.ts';
 import {
   readPortfolioEcosystemState,
   renderBuildProvenanceDrawer,
@@ -49,12 +52,12 @@ export function renderPortfolioFooterHtml(
   `;
 }
 
-/** Renders Bradley Awodu's platform-agnostic, multi-page portfolio with consolidated `<sbc-side-nav>`, `<sbc-persona-lens>`, `<sbc-guided-tour>`, and DevTools dock. */
-export function renderPortfolioHtml(
+function assemblePortfolioHtml(
+  bodyHtml: string,
   basePath: string,
-  activePageId: PortfolioPageId = 'home',
-  isFileProtocol = false,
-  includeInlineStyle = true,
+  activePageId: PortfolioPageId,
+  isFileProtocol: boolean,
+  includeInlineStyle: boolean,
 ): string {
   const styleBlock = includeInlineStyle ? `<style>${PORTFOLIO_ALL_STYLES}</style>` : '';
 
@@ -65,7 +68,7 @@ export function renderPortfolioHtml(
       <sbc-side-nav id="portfolio-nav" layout="top-bar"></sbc-side-nav>
       <main id="main" class="portfolio-main" tabindex="-1" data-active-page="${activePageId}">
         <sbc-notification-center id="portfolio-notifs"></sbc-notification-center>
-        <section id="portfolio-view">${renderActivePageBody(activePageId, basePath, isFileProtocol)}</section>
+        <section id="portfolio-view">${bodyHtml}</section>
         <div class="wrap portfolio-persona-slot">
           <sbc-persona-lens id="portfolio-persona-lens" aria-label="6-Role Stakeholder Deep Dive"></sbc-persona-lens>
         </div>
@@ -82,4 +85,31 @@ export function renderPortfolioHtml(
       <sbc-devtools-overlay id="portfolio-devtools" compact hide-trigger></sbc-devtools-overlay>
     </div>
   `;
+}
+
+/** Renders Bradley Awodu's platform-agnostic, multi-page portfolio synchronously when eager (`home`) or cached. */
+export function renderPortfolioHtml(
+  basePath: string,
+  activePageId: PortfolioPageId = 'home',
+  isFileProtocol = false,
+  includeInlineStyle = true,
+): string {
+  return assemblePortfolioHtml(
+    renderActivePageBodySync(activePageId, basePath, isFileProtocol),
+    basePath,
+    activePageId,
+    isFileProtocol,
+    includeInlineStyle,
+  );
+}
+
+/** Renders Bradley Awodu's multi-page portfolio asynchronously, lazy-loading non-home routes when needed. */
+export async function renderPortfolioHtmlAsync(
+  basePath: string,
+  activePageId: PortfolioPageId = 'home',
+  isFileProtocol = false,
+  includeInlineStyle = true,
+): Promise<string> {
+  const bodyHtml = await renderActivePageBody(activePageId, basePath, isFileProtocol);
+  return assemblePortfolioHtml(bodyHtml, basePath, activePageId, isFileProtocol, includeInlineStyle);
 }

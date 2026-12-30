@@ -2,17 +2,14 @@ import { createSpaBootPipeline } from '@build-once-spa/app-boot';
 import { ensureHeadStylesheet } from '@build-once-spa/app-boot/styles';
 import { createPortfolioRouter, resolvePortfolioPageId, selectPageMeta } from './router/index.ts';
 import { renderPortfolioFooterHtml, renderPortfolioHtml } from './appRender.ts';
-import { renderActivePageBody } from './appRoutesRender.ts';
-import { runWithRouteBoundary } from './routeErrorBoundary.ts';
-import { bindPortfolioInteractions, bindShellChrome } from './controllers/index.ts';
+import { createRoutePageRenderer } from './routePageRenderer.ts';
+import { bindShellChrome } from './controllers/index.ts';
 import { registerPortfolioCustomElements } from './controllers/shellChromeHydrate.ts';
 import { fetchVersionManifest, portfolioEcosystemStore, readPortfolioEcosystemState, type EcosystemStore } from '../features/ecosystem-stats/index.ts';
-import { probeAwsJwksEndpoint } from '../features/jwks-probe/index.ts';
 import { bindContainerDisplayMatrix, type DisplayMatrixController } from '../features/layout-inspector/index.ts';
 import { applyPortfolioThemePreset, resolveInitialThemePresetId } from '../features/theme/index.ts';
 import { PORTFOLIO_ALL_STYLES } from '../shared/styles/index.ts';
 import { detectDeviceContext } from '../shared/platform/index.ts';
-import { runViewTransition } from '../shared/utils/index.ts';
 import type { PortfolioPageId } from '../shared/types.ts';
 
 declare global {
@@ -87,43 +84,18 @@ export async function mountPortfolio(rootEl: HTMLElement | null): Promise<() => 
       const { router, basePath, isHashRouting, loadVersion, displayMatrix, navigateToPage } =
         services;
       const { shellChrome } = mounted;
-      let activeRouteCleanup: (() => void) | null = null;
-      onDispose(() => {
-        activeRouteCleanup?.();
-        activeRouteCleanup = null;
+
+      const renderer = createRoutePageRenderer({
+        rootEl,
+        router,
+        basePath,
+        isHashRouting,
+        loadVersion,
+        displayMatrix,
+        navigateToPage,
+        shellChrome,
       });
-
-      let hasRenderedInitial = false;
-      const renderPage = (pageId: PortfolioPageId): void => {
-        activeRouteCleanup?.();
-        activeRouteCleanup = null;
-        if (typeof document !== 'undefined') document.title = selectPageMeta(pageId, readPortfolioEcosystemState()).title;
-        ensureHeadStylesheet('portfolio-styles', PORTFOLIO_ALL_STYLES);
-
-        const swapView = (): void => {
-          const viewHost = rootEl.querySelector<HTMLElement>('#portfolio-view');
-          const footerHost = rootEl.querySelector<HTMLElement>('#portfolio-footer');
-          const renderTarget = () => {
-            if (viewHost && footerHost) {
-              viewHost.innerHTML = renderActivePageBody(pageId, basePath, isHashRouting);
-              footerHost.innerHTML = renderPortfolioFooterHtml(pageId, basePath, isHashRouting);
-            } else rootEl.innerHTML = renderPortfolioHtml(basePath, pageId, isHashRouting, false);
-          };
-
-          if (!runWithRouteBoundary(router.getCurrent(), viewHost, renderTarget, { onRetry: () => renderPage(pageId), onGoHome: () => navigateToPage('home') })) {
-            if (footerHost) footerHost.innerHTML = renderPortfolioFooterHtml('home', basePath, isHashRouting);
-            return;
-          }
-
-          shellChrome.syncRoute(pageId);
-          displayMatrix.refresh();
-          activeRouteCleanup = bindPortfolioInteractions(rootEl, loadVersion, navigateToPage, () => probeAwsJwksEndpoint(), displayMatrix, basePath, isHashRouting, () => shellChrome.completeTourStep('jwks'));
-        };
-
-        if (hasRenderedInitial) runViewTransition(swapView);
-        else swapView();
-        hasRenderedInitial = true;
-      };
+      onDispose(() => renderer.dispose());
 
       onDispose(portfolioEcosystemStore.subscribe((state) => {
         const activeId = resolvePortfolioPageId(router.getCurrent());
@@ -131,7 +103,7 @@ export async function mountPortfolio(rootEl: HTMLElement | null): Promise<() => 
         const footerHost = rootEl.querySelector<HTMLElement>('#portfolio-footer');
         if (footerHost) footerHost.innerHTML = renderPortfolioFooterHtml(activeId, basePath, isHashRouting);
       }));
-      onDispose(router.subscribe((state) => renderPage(resolvePortfolioPageId(state))));
+      onDispose(router.subscribe((state) => renderer.renderPage(resolvePortfolioPageId(state))));
       onDispose(router.start());
     },
   });

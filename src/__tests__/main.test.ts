@@ -15,6 +15,14 @@ class MutableIdElement extends FakeElement {
   }
 }
 
+async function waitForCondition(predicate: () => boolean, timeoutMs = 1000): Promise<void> {
+  const deadline = Date.now() + timeoutMs;
+  while (!predicate()) {
+    if (Date.now() > deadline) throw new Error('Timed out waiting for lazy route render');
+    await new Promise((resolve) => setTimeout(resolve, 10));
+  }
+}
+
 describe('main mountPortfolio bootstrap', () => {
   it('returns safely when rootEl is null', async () => {
     await assert.doesNotReject(() => mountPortfolio(null));
@@ -57,6 +65,7 @@ describe('main mountPortfolio bootstrap', () => {
 
       window.location.pathname = '/systems';
       window.dispatchEvent(new Event('popstate'));
+      await waitForCondition(() => rootEl.innerHTML.includes('id="systems-filter-panel"'));
       assert.equal(headEl.querySelectorAll('#portfolio-styles').length, 1);
       assert.ok(rootEl.innerHTML.includes('Systems'));
       assert.match(String(Reflect.get(globalThis.document, 'title')), /Open-Source Systems/);
@@ -65,7 +74,8 @@ describe('main mountPortfolio bootstrap', () => {
       await cleanup();
       window.location.pathname = '/impact';
       window.dispatchEvent(new Event('popstate'));
-      assert.ok(rootEl.innerHTML.includes('Systems'));
+      await new Promise((resolve) => setTimeout(resolve, 30));
+      assert.ok(rootEl.innerHTML.includes('id="systems-filter-panel"'));
     } finally {
       await cleanup?.();
       portfolioEcosystemStore.reset();
@@ -83,12 +93,14 @@ describe('main mountPortfolio bootstrap', () => {
     try {
       const cleanup = await mountPortfolio(rootEl);
 
+      await waitForCondition(() => rootEl.innerHTML.includes('id="systems-filter-panel"'));
       assert.ok(rootEl.innerHTML.includes('Systems'));
       assert.match(String(Reflect.get(globalThis.document, 'title')), /Open-Source Systems/);
       assert.ok(rootEl.innerHTML.includes('sbc-side-nav'));
 
       window.location.hash = '#/skills';
       window.dispatchEvent(new Event('hashchange'));
+      await waitForCondition(() => rootEl.innerHTML.includes('Skills &amp; Contact'));
       assert.ok(rootEl.innerHTML.includes('Skills &amp; Contact'));
       assert.match(String(Reflect.get(globalThis.document, 'title')), /Skills & Contact/);
 

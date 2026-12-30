@@ -20,10 +20,10 @@ import {
   createEcosystemStore,
   portfolioEcosystemStore,
 } from '#dist/features/ecosystem-stats/state/ecosystemStore.js';
-import { renderPortfolioHtml } from '#dist/app/index.js';
+import { renderPortfolioHtmlAsync } from '#dist/app/index.js';
 
 describe('ecosystemStore reactive state', () => {
-  it('propagates reactive ecosystemStore updates and renders live provenance HTML', () => {
+  it('propagates reactive ecosystemStore updates and renders live provenance HTML', async () => {
     const store = createEcosystemStore();
     assert.equal(selectTotalPublishedPackages(store.getState()), TOTAL_PUBLISHED_PACKAGES);
     assert.equal(selectReleaseManifestLoaded(store.getState()), false);
@@ -77,8 +77,8 @@ describe('ecosystemStore reactive state', () => {
         packageVersions: { '@build-once-spa/governance': '0.88.0' },
       });
       portfolioEcosystemStore.setReleaseManifest({ commitSha: 'deadbeef00', releaseId: 'sha-deadbeef' });
-      assert.ok(renderPortfolioHtml('/', 'tooling').includes('deadbeef · sha-deadbeef'));
-      assert.ok(renderPortfolioHtml('/', 'packages').includes('data-live-pkg-ver="@build-once-spa/governance">0.88.0</span>'));
+      assert.ok((await renderPortfolioHtmlAsync('/', 'tooling')).includes('deadbeef · sha-deadbeef'));
+      assert.ok((await renderPortfolioHtmlAsync('/', 'packages')).includes('data-live-pkg-ver="@build-once-spa/governance">0.88.0</span>'));
     } finally {
       portfolioEcosystemStore.reset();
     }

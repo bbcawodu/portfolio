@@ -1,5 +1,7 @@
 export {
-  mountPortfolio, renderPortfolioHtml, renderActivePageBody, bindPageTablists,
+  mountPortfolio, renderPortfolioHtml, renderPortfolioHtmlAsync,
+  renderActivePageBody, renderActivePageBodySync, isRouteCached, clearRouteRendererCache,
+  bindPageTablists,
   applyPersonaLensToDom, bindHeroPersonaLens, bindPortfolioInteractions, bindDrawerDialog,
   bindMediaFallbackGuards, createPortfolioRouter, getAdjacentPages, PORTFOLIO_PAGES,
   PORTFOLIO_ROUTES, resolvePortfolioHref, resolvePortfolioPageId,
