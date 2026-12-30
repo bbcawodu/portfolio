@@ -112,6 +112,7 @@ export function mountPortfolio(rootEl: HTMLElement | null): () => void {
       displayMatrix,
       basePath,
       isHashRouting,
+      () => shellChrome?.completeTourStep('jwks'),
     );
   };
 

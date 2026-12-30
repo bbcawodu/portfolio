@@ -4,6 +4,7 @@ import type { AwsJwksProbeResult } from '../api/index.ts';
 export function bindAwsJwksProbe(
   rootEl: HTMLElement,
   verifyAwsJwks?: () => Promise<AwsJwksProbeResult>,
+  onProbeComplete?: (result: AwsJwksProbeResult) => void,
 ): void {
   const rawBtn = rootEl.querySelector('#btn-verify-aws-jwks');
   const btn = rawBtn instanceof HTMLButtonElement ? rawBtn : null;
@@ -23,11 +24,12 @@ export function bindAwsJwksProbe(
       if (res.ok) {
         statusEl.className = 'jwks-status ok';
         statusEl.textContent = `✓ Live JWKS HTTP 200 · ${res.latencyMs}ms · ${res.keyCount} active key(s) · kid=${res.kid ?? 'n/a'} · ${res.kty ?? 'EC'} ${res.crv ?? 'P-256'} (${res.alg ?? 'ES256'})`;
-        return;
+      } else {
+        statusEl.className = 'jwks-status fail';
+        statusEl.textContent = `Offline / fallback (${res.latencyMs}ms): ${res.errorMessage ?? 'endpoint unreachable'}`;
       }
 
-      statusEl.className = 'jwks-status fail';
-      statusEl.textContent = `Offline / fallback (${res.latencyMs}ms): ${res.errorMessage ?? 'endpoint unreachable'}`;
+      onProbeComplete?.(res);
     });
   });
 }

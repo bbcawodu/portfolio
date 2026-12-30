@@ -24,6 +24,7 @@ export function bindPortfolioInteractions(
   _displayMatrix?: DisplayMatrixController,
   basePath = '/',
   isFile = false,
+  onJwksProbeComplete?: (result: AwsJwksProbeResult) => void,
 ): () => void {
   let disposed = false;
   const teardowns: Array<() => void> = [];
@@ -47,7 +48,7 @@ export function bindPortfolioInteractions(
   teardowns.push(bindHeroPersonaLens(rootEl, basePath, isFile));
   teardowns.push(bindRevealObserver(rootEl));
   teardowns.push(bindMediaFallbackGuards(rootEl));
-  bindAwsJwksProbe(rootEl, verifyAwsJwks);
+  bindAwsJwksProbe(rootEl, verifyAwsJwks, onJwksProbeComplete);
 
   if (!readReleaseManifestLoaded()) {
     void loadVersion().then((data) => {

@@ -39,6 +39,31 @@ export function registerPortfolioCustomElements(): void {
   }
 }
 
+function isClickableControl(
+  el: unknown,
+): el is { focus?: () => void; click: () => void; scrollIntoView?: (opts?: ScrollIntoViewOptions) => void } {
+  return typeof el === 'object' && el !== null && 'click' in el && typeof el.click === 'function';
+}
+
+function triggerJwksVerifyButton(rootEl: HTMLElement | null): void {
+  const tryTrigger = (): boolean => {
+    const scope = rootEl ?? (typeof document !== 'undefined' ? document : null);
+    const rawBtn = scope?.querySelector('#btn-verify-aws-jwks');
+    if (!isClickableControl(rawBtn)) return false;
+
+    rawBtn.scrollIntoView?.({ behavior: 'smooth', block: 'center' });
+    rawBtn.focus?.();
+    rawBtn.click();
+    return true;
+  };
+
+  if (!tryTrigger() && typeof queueMicrotask === 'function') {
+    queueMicrotask(() => {
+      tryTrigger();
+    });
+  }
+}
+
 /** Hydrates `<sbc-side-nav>`, `<sbc-persona-lens>`, and `<sbc-guided-tour>` with portfolio data. */
 export function hydrateShellElements(
   navEl: SbcSideNav | null,
@@ -48,6 +73,8 @@ export function hydrateShellElements(
   devToolsEl: SbcDevToolsOverlay | null,
   onNavigate: (pageId: PortfolioPageId) => void,
   syncUtilityState: () => void,
+  rootEl: HTMLElement | null = null,
+  completeTourStep?: (stepId: string) => void,
 ): void {
   if (navEl) {
     navEl.items = PORTFOLIO_PAGES.map((p) => ({ path: p.path, label: p.navLabel }));
@@ -70,6 +97,7 @@ export function hydrateShellElements(
 
   if (!tourEl) return;
 
+  tourEl.storage = typeof window !== 'undefined' ? window.sessionStorage : null;
   tourEl.storageKey = 'ba-portfolio-tour-v1';
   tourEl.eyebrow = 'Interactive Guided Walkthrough';
   tourEl.heading = 'Try 4 Live Engineering Proofs';
@@ -81,19 +109,27 @@ export function hydrateShellElements(
     ctaLabel: 'Try Step',
   }));
 
+  const markComplete = completeTourStep ?? ((stepId: string) => { tourEl.completeStep(stepId); });
+
   tourEl.onStepAction = (id: string) => {
     if (id === 'role' && personaEl) {
       personaEl.expanded = true;
       personaEl.scrollIntoView?.({ behavior: 'smooth', block: 'center' });
+      markComplete('role');
     } else if (id === 'inspector' && inspectorEl) {
       if (devToolsEl) devToolsEl.open = false;
       inspectorEl.open = true;
       syncUtilityState();
-    } else if (id === 'jwks' || id === 'sweep') {
+      markComplete('inspector');
+    } else if (id === 'sweep' && inspectorEl) {
+      if (devToolsEl) devToolsEl.open = false;
+      inspectorEl.open = true;
+      syncUtilityState();
+      inspectorEl.runSweep?.();
+    } else if (id === 'jwks') {
       onNavigate('systems');
+      triggerJwksVerifyButton(rootEl);
     }
-
-    tourEl.completeStep(id);
   };
 }
 

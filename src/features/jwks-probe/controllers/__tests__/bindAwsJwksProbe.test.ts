@@ -11,6 +11,7 @@ describe('bindAwsJwksProbe', () => {
       const btn = rootEl.appendChild(new FakeElement('button', 'btn-verify-aws-jwks'));
       const status = rootEl.appendChild(new FakeElement('p', 'aws-jwks-status'));
 
+      const completed: boolean[] = [];
       Reflect.apply(bindAwsJwksProbe, undefined, [
         rootEl,
         async () => ({
@@ -23,12 +24,15 @@ describe('bindAwsJwksProbe', () => {
           alg: 'ES256',
           sourceUrl: 'https://x',
         }),
+        (res: { ok: boolean }) => completed.push(res.ok),
       ]);
 
+      assert.deepEqual(completed, []);
       btn.click();
       await new Promise((r) => setTimeout(r, 10));
       assert.match(status.textContent, /Live JWKS HTTP 200/);
       assert.equal(btn.disabled, false);
+      assert.deepEqual(completed, [true]);
 
       const failBtn = rootEl.appendChild(new FakeElement('button', 'btn-verify-aws-jwks'));
       const failRoot = new FakeElement('div');
