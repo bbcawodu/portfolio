@@ -9,6 +9,7 @@ import {
 } from '@openwebclient/ui-tokens/theme';
 import { prefersReducedMotion, readStorageItem, writeStorageItem } from '../../../shared/platform/index.ts';
 import { PORTFOLIO_ICONS } from '../../../components/icons.ts';
+import { syncPresetFavicon, syncThemeFavicon } from '../utils/index.ts';
 
 const THEME_KEY = 'ba-portfolio-theme';
 export const THEME_PRESET_KEY = 'ba-portfolio-theme-preset-v1';
@@ -37,6 +38,8 @@ export async function applyPortfolioThemePreset(
     if (docEl.style) docEl.style.colorScheme = polarity;
   }
 
+  syncPresetFavicon(resolvedId, preset.palette);
+
   if (persist) {
     writeStorageItem('local', THEME_PRESET_KEY, resolvedId);
     writeStorageItem('local', THEME_KEY, polarity);
@@ -62,13 +65,19 @@ export async function togglePortfolioThemePolarity(): Promise<ThemeDefinition> {
 
 /** Applies light/dark theme attribute, `--sbc-*` polarity tokens, and storage persistence via `@openwebclient/ui-tokens/theme`. */
 export function applyPortfolioTheme(mode: SbcThemeMode): SbcThemeMode {
-  return applyDisplayTheme(mode, THEME_KEY, {
+  const applied = applyDisplayTheme(mode, THEME_KEY, {
     targetRoot: document.documentElement,
     storage: {
       getItem: (key) => readStorageItem('local', key),
       setItem: (key, value) => writeStorageItem('local', key, value),
     },
   });
+  syncThemeFavicon(
+    applied === 'light'
+      ? { id: 'editorial-gold-light', accent: '#b45309', accentStrong: '#92400e' }
+      : { id: 'editorial-gold-dark', accent: '#e5a93c', accentStrong: '#f2be5c' },
+  );
+  return applied;
 }
 
 /** Switches light/dark theme with reduced-motion-safe View Transitions radial reveal. */
@@ -102,12 +111,8 @@ export function toggleThemeWithTransition(btn: HTMLButtonElement): void {
 
   if (vt?.finished instanceof Promise) {
     void vt.finished
-      .catch(() => {
-        // rfc-allow RFC-001-NO-EMPTY-CATCH: ignore aborted rapid View Transitions
-      })
-      .finally(() => {
-        root.classList.remove('vt-theme-radial');
-      });
+      .catch(() => { /* ignore aborted rapid View Transitions */ })
+      .finally(() => { root.classList.remove('vt-theme-radial'); });
   }
 
   const ready = vt?.ready;
@@ -117,16 +122,10 @@ export function toggleThemeWithTransition(btn: HTMLButtonElement): void {
     .then(() => {
       document.documentElement.animate(
         { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${radius}px at ${x}px ${y}px)`] },
-        {
-          duration: 480,
-          easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
-          pseudoElement: '::view-transition-new(root)',
-        },
+        { duration: 480, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', pseudoElement: '::view-transition-new(root)' },
       );
     })
-    .catch(() => {
-      // rfc-allow RFC-001-NO-EMPTY-CATCH: ignore aborted rapid View Transitions
-    });
+    .catch(() => { /* ignore aborted rapid View Transitions */ });
 }
 
 /** Marks every `.reveal` element visible immediately so below-the-fold or filtered cards never stall at opacity 0. */
