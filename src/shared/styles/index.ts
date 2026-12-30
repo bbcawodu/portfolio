@@ -1,3 +1,4 @@
+import { BASE_RESET_CSS } from '@build-once-spa/app-boot/styles';
 import {
   SBC_CINEMA_SHELL_CSS,
   SBC_DESIGN_TOKENS,
@@ -22,6 +23,7 @@ import { PORTFOLIO_THEME_STYLES } from './themeStyles.ts';
 
 /** Combined stylesheet injected into the platform-agnostic portfolio document. */
 export const PORTFOLIO_ALL_STYLES = [
+  BASE_RESET_CSS,
   SBC_DESIGN_TOKENS,
   SBC_INTERACTIVE_CSS,
   SBC_SURFACES_CSS,

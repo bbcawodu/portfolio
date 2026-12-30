@@ -16,11 +16,11 @@ class MutableIdElement extends FakeElement {
 }
 
 describe('main mountPortfolio bootstrap', () => {
-  it('returns safely when rootEl is null', () => {
-    assert.doesNotThrow(() => mountPortfolio(null));
+  it('returns safely when rootEl is null', async () => {
+    await assert.doesNotReject(() => mountPortfolio(null));
   });
 
-  it('registers custom elements, injects #portfolio-styles once, wires store/matrix globals, and responds to popstate', () => {
+  it('registers custom elements, injects #portfolio-styles once, wires store/matrix globals, and responds to popstate', async () => {
     const { rootEl, docEl, restore } = installFakeBrowserGlobals('https://bradleyawodu.com/');
     const headEl = new MutableIdElement('head');
     docEl.appendChild(headEl);
@@ -43,9 +43,9 @@ describe('main mountPortfolio bootstrap', () => {
     Reflect.set(globalThis.document, 'getElementById', (id: string) => docEl.querySelector(`#${id}`));
     Reflect.set(globalThis.document, 'createElement', (tag: string) => new MutableIdElement(tag));
 
-    let cleanup: (() => void) | null = null;
+    let cleanup: (() => Promise<void>) | null = null;
     try {
-      cleanup = Reflect.apply(mountPortfolio, undefined, [rootEl]) as () => void;
+      cleanup = await mountPortfolio(rootEl);
 
       assert.equal(defined.has('sbc-app-version'), true);
       assert.equal(defined.has('sbc-glossary-term'), true);
@@ -61,13 +61,13 @@ describe('main mountPortfolio bootstrap', () => {
       assert.ok(rootEl.innerHTML.includes('Systems'));
       assert.match(String(Reflect.get(globalThis.document, 'title')), /Open-Source Systems/);
 
-      cleanup();
-      cleanup();
+      await cleanup();
+      await cleanup();
       window.location.pathname = '/impact';
       window.dispatchEvent(new Event('popstate'));
       assert.ok(rootEl.innerHTML.includes('Systems'));
     } finally {
-      cleanup?.();
+      await cleanup?.();
       portfolioEcosystemStore.reset();
       if (prevCustomElements) {
         Object.defineProperty(globalThis, 'customElements', prevCustomElements);
@@ -78,10 +78,10 @@ describe('main mountPortfolio bootstrap', () => {
     }
   });
 
-  it('mounts packaged file:// apps with hash routing, document.title updates, and hashchange teardown', () => {
+  it('mounts packaged file:// apps with hash routing, document.title updates, and hashchange teardown', async () => {
     const { rootEl, restore } = installFakeBrowserGlobals('file:///opt/app/index.html#/systems');
     try {
-      const cleanup = mountPortfolio(rootEl);
+      const cleanup = await mountPortfolio(rootEl);
 
       assert.ok(rootEl.innerHTML.includes('Systems'));
       assert.match(String(Reflect.get(globalThis.document, 'title')), /Open-Source Systems/);
@@ -92,7 +92,7 @@ describe('main mountPortfolio bootstrap', () => {
       assert.ok(rootEl.innerHTML.includes('Skills &amp; Contact'));
       assert.match(String(Reflect.get(globalThis.document, 'title')), /Skills & Contact/);
 
-      cleanup();
+      await cleanup();
       window.location.hash = '#/impact';
       window.dispatchEvent(new Event('hashchange'));
       assert.ok(rootEl.innerHTML.includes('Skills &amp; Contact'));

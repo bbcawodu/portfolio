@@ -1,7 +1,6 @@
 /** Deep cinema craft invariants: focus halos, skip-link, typographic rhythm, hit targets, shimmer & a11y. */
 export const PORTFOLIO_CRAFT_STYLES = `
-  h1, h2, h3, h4 { text-wrap: balance; }
-  p, .hero-lead, .section-intro, .deliv-desc, .glossary-plain, .impact-metric-detail, .wt-copy p {
+  .hero-lead, .section-intro, .deliv-desc, .glossary-plain, .impact-metric-detail, .wt-copy p {
     text-wrap: pretty;
   }
 
@@ -24,7 +23,6 @@ export const PORTFOLIO_CRAFT_STYLES = `
 
   a, button, summary, [role="tab"] { touch-action: manipulation; }
 
-  :focus:not(:focus-visible) { outline: none; }
   :focus-visible {
     outline: 2px solid var(--focus-ring-outer);
     outline-offset: 2px;
@@ -111,12 +109,8 @@ export const PORTFOLIO_CRAFT_STYLES = `
   .glossary-panel[open] .glossary-grid { overscroll-behavior: contain; }
 
   @media (prefers-reduced-motion: reduce) {
-    html { scroll-behavior: auto; }
-    .js .reveal, .js .reveal.in { opacity: 1; transform: none; transition: none; animation: none; }
-    .skip-link, .btn, .guide-card, .sys-card, .pkg-link-card, .sys-preview img, .icon-btn, .header-nav a {
-      transition: none;
-    }
-    .sys-preview::before, .wt-media::before { animation: none; opacity: 0; }
+    .js .reveal, .js .reveal.in { opacity: 1; transform: none; }
+    .sys-preview::before, .wt-media::before { opacity: 0; }
     @media (hover: hover) {
       .guide-card:hover, .sys-card:hover, .pkg-link-card:hover, .btn:hover, .sys-preview:hover img {
         transform: none;
@@ -139,7 +133,6 @@ export const PORTFOLIO_CRAFT_STYLES = `
       border-color: Highlight;
     }
     :focus-visible {
-      outline: 2px solid Highlight;
       outline-offset: 2px;
       box-shadow: none;
     }
