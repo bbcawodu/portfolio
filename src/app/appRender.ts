@@ -2,6 +2,7 @@ import { escapeHtml } from '@openwebclient/ui-kit/dom-utils';
 import {
   getAdjacentPages,
   resolvePortfolioHref,
+  selectPageMeta,
 } from './router/index.ts';
 import {
   renderActivePageBody,
@@ -60,10 +61,12 @@ function assemblePortfolioHtml(
   includeInlineStyle: boolean,
 ): string {
   const styleBlock = includeInlineStyle ? `<style>${PORTFOLIO_ALL_STYLES}</style>` : '';
+  const pageMeta = selectPageMeta(activePageId, readPortfolioEcosystemState());
 
   return `
     ${styleBlock}
     <a class="skip-link" href="#main">Skip to main content</a>
+    <div id="portfolio-route-status" role="status" aria-live="polite" class="portfolio-sr-only">Viewing ${escapeHtml(pageMeta.navLabel)} — ${escapeHtml(pageMeta.title)}</div>
     <div class="portfolio-shell" id="portfolio-shell">
       <sbc-side-nav id="portfolio-nav" layout="top-bar"></sbc-side-nav>
       <main id="main" class="portfolio-main" tabindex="-1" data-active-page="${activePageId}">

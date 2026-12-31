@@ -29,7 +29,8 @@ export const PORTFOLIO_SECTION_CARD_STYLES = `
   .sys-proof { font-size: 0.8rem; color: var(--text); padding-top: 0.45rem; border-top: 1px solid var(--line-subtle); }
   .chip-row { display: flex; flex-wrap: wrap; gap: 0.38rem; margin-top: auto; padding-top: 0.35rem; }
   .chip { font: 500 0.72rem var(--font-mono); padding: 0.22rem 0.52rem; border-radius: 6px; background: var(--bg-alt); border: 1px solid var(--line-subtle); color: var(--muted); }
-  .card-links { display: flex; flex-wrap: wrap; gap: 0.85rem; margin-top: 0.35rem; font: 600 0.84rem var(--font-sans); }
+  .card-links { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 0.35rem; font: 600 0.84rem var(--font-sans); }
+  .card-links a { display: inline-flex; align-items: center; min-height: var(--min-hit-target, 28px); min-width: var(--min-hit-target, 28px); padding: 0.2rem 0.45rem; border-radius: 6px; }
 
   .tooling-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr)); gap: 1rem; margin-bottom: 1.75rem; }
   .tool-card { background: var(--surface); border: 1px solid var(--line-subtle); border-radius: 14px; box-shadow: var(--surface-rim); padding: 1.15rem; display: flex; flex-direction: column; gap: 0.5rem; }
@@ -48,6 +49,7 @@ export const PORTFOLIO_SECTION_CARD_STYLES = `
   .exp-item { padding-inline-start: 1.35rem; border-inline-start: 2px solid var(--accent); }
   .exp-meta { font: 600 0.76rem var(--font-mono); color: var(--accent-strong); text-transform: uppercase; letter-spacing: 0.08em; }
   .exp-item h3 { margin: 0.25rem 0; font-size: 1.18rem; }
+  .exp-item p { max-inline-size: 54ch; }
 
   .skills-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 1.4rem; }
   .skill-group h3 { display: flex; align-items: center; gap: 0.5rem; font: 700 0.78rem var(--font-mono); text-transform: uppercase; letter-spacing: 0.1em; color: var(--accent-strong); margin: 0 0 0.6rem; }

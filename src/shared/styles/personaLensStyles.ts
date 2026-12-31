@@ -28,7 +28,8 @@ export const PORTFOLIO_PERSONA_LENS_STYLES = `
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    min-height: 32px;
+    min-height: var(--min-hit-target, 36px);
+    min-width: var(--min-hit-target, 36px);
     padding: 0.32rem 0.72rem;
     border-radius: 999px;
     border: 1px solid var(--line-subtle);

@@ -14,7 +14,7 @@ export const PORTFOLIO_SECTION_STYLES = `
   }
   .deliv-scope { font: 500 0.76rem var(--font-mono); color: var(--accent-cyan); }
   .deliv-card h3 { margin: 0; font-size: 1.16rem; line-height: 1.3; }
-  .deliv-desc { margin: 0; font-size: 0.93rem; color: var(--text); opacity: 0.92; }
+  .deliv-desc { margin: 0; font-size: 0.93rem; color: var(--text); opacity: 0.92; max-inline-size: 54ch; }
   .ba-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.75rem; }
   .ba-box {
     background: var(--bg-alt); border: 1px solid var(--line-subtle);
@@ -34,7 +34,7 @@ export const PORTFOLIO_SECTION_STYLES = `
     border-radius: 14px; box-shadow: var(--surface-rim); padding: 1.1rem 1.2rem; display: flex; flex-direction: column; gap: 0.38rem;
   }
   .prior-card h4 { margin: 0; font-size: 1rem; }
-  .prior-card p { margin: 0; font-size: 0.86rem; color: var(--muted); }
+  .prior-card p { margin: 0; font-size: 0.81rem; color: var(--muted); }
 
   .pkg-group-title {
     font: 700 0.78rem var(--font-mono); letter-spacing: 0.12em; text-transform: uppercase;
@@ -53,13 +53,14 @@ export const PORTFOLIO_SECTION_STYLES = `
   .pkg-ver { font: 600 0.7rem var(--font-mono); color: var(--accent-cyan); flex-shrink: 0; }
   .pkg-value { font: 600 0.69rem var(--font-mono); letter-spacing: 0.05em; text-transform: uppercase; color: var(--accent-strong); }
   .pkg-desc { font-size: 0.8rem; color: var(--muted); line-height: 1.45; }
-  .pkg-actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: auto; padding-top: 0.35rem; font: 600 0.76rem var(--font-mono); }
+  .pkg-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: auto; padding-top: 0.35rem; font: 600 0.76rem var(--font-mono); }
+  .pkg-actions a { display: inline-flex; align-items: center; min-height: var(--min-hit-target, 28px); min-width: var(--min-hit-target, 28px); padding: 0.2rem 0.4rem; border-radius: 6px; }
   .roi-pkg-list { display: flex; flex-wrap: wrap; gap: 0.35rem; margin-top: 0.45rem; }
   .roi-pkg-pill {
-    display: inline-flex; align-items: center; gap: 0.35rem; padding: 0.2rem 0.48rem; border-radius: 6px;
+    display: inline-flex; align-items: center; gap: 0.2rem; padding: 0.1rem 0.35rem; border-radius: 6px;
     background: var(--bg-alt); border: 1px solid var(--line-subtle); font: 600 0.71rem var(--font-mono);
   }
-  .roi-pkg-pill a { text-decoration: none; color: var(--accent-strong); }
+  .roi-pkg-pill a { display: inline-flex; align-items: center; min-height: var(--min-hit-target, 28px); min-width: var(--min-hit-target, 28px); padding: 0.15rem 0.35rem; text-decoration: none; color: var(--accent-strong); }
   .roi-pkg-pill a:hover { color: var(--text); text-decoration: underline; }
   .roi-pkg-sub { color: var(--accent-cyan) !important; padding-inline-start: 0.35rem; border-inline-start: 1px solid var(--line-subtle); }
 
@@ -110,5 +111,6 @@ export const PORTFOLIO_SECTION_STYLES = `
 
   @media (max-width: 860px) {
     .ba-grid { grid-template-columns: 1fr; }
+    .roi-pkg-pill a, .pkg-actions a, .card-links a, .runtime-kv a, .persona-lens-pill { min-height: 45px; min-width: 45px; }
   }
 `;

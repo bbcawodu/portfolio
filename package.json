@@ -63,6 +63,7 @@
     "sync:ecosystem:check": "node scripts/sync-ecosystem-manifest.ts --check",
     "build:brief": "node scripts/generate-principal-brief.ts",
     "preview": "vite preview",
+    "qualify": "node scripts/qualify-portfolio.ts",
     "verify:ci": "npm run check:parallel && npm run build:ci && npm run test:ci"
   },
   "dependencies": {
