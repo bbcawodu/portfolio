@@ -716,10 +716,15 @@ describe('Portfolio Live Headless Browser Multi-Page & Subpath E2E (RFC-001 §10
         if (homeBtn instanceof HTMLElement) homeBtn.click();
         return { systemsTab, searchAfterReset };
       })()`);
-      await new Promise((r) => setTimeout(r, 80));
-      const homeHeroLens = await cdp.evalJson<string | null>(
-        `document.querySelector('button[data-hero-lens][aria-selected="true"]')?.getAttribute('data-hero-lens') ?? null`,
-      );
+      let homeHeroLens: string | null = null;
+      const deadline = Date.now() + 3000;
+      while (Date.now() < deadline) {
+        homeHeroLens = await cdp.evalJson<string | null>(
+          `document.querySelector('button[data-hero-lens][aria-selected="true"]')?.getAttribute('data-hero-lens') ?? null`,
+        );
+        if (homeHeroLens !== null) break;
+        await new Promise((r) => setTimeout(r, 40));
+      }
       assert.equal(resetToDefault.systemsTab, 'default', 'Selecting Default in persistent role switcher on /systems must activate default tab');
       assert.equal(resetToDefault.searchAfterReset, '', 'Selecting Default must clear ?lens= query parameter');
       assert.equal(homeHeroLens, 'default', 'Navigating back to / after selecting Default must sync Home hero lens to default');
@@ -1405,16 +1410,23 @@ describe('Portfolio Live Headless Browser Multi-Page & Subpath E2E (RFC-001 §10
       assert.equal(afterJwks.hasAllDoneToast, true, 'Completing all 4 steps must push "All 4 live proofs verified!" toast');
       assert.equal(afterJwks.dismissedPersisted, true, 'Dismissing tour must persist to sessionStorage');
 
+      const pollString = async (expr: string, timeoutMs = 3000): Promise<string> => {
+        const end = Date.now() + timeoutMs;
+        while (Date.now() < end) {
+          const val = await cdp.evalJson<string>(expr);
+          if (val) return val;
+          await new Promise((r) => setTimeout(r, 40));
+        }
+        return await cdp.evalJson<string>(expr);
+      };
+
       await cdp.evalJson(`(() => { document.querySelector('#portfolio-nav')?.shadowRoot?.querySelector('button[data-path="/"]')?.click(); return true; })()`);
-      await new Promise((r) => setTimeout(r, 80));
-      const heroCount = await cdp.evalJson<string>(`document.querySelector('#hero-impact-metrics [data-live-stat="npm-total"]')?.textContent || ''`);
+      const heroCount = await pollString(`document.querySelector('#hero-impact-metrics [data-live-stat="npm-total"]')?.textContent || ''`);
       const navCount = await cdp.evalJson<string>(`document.querySelector('#portfolio-nav')?.shadowRoot?.querySelector('button[data-path="/packages"]')?.textContent?.match(/[0-9]+/)?.[0] || ''`);
       await cdp.evalJson(`(() => { document.querySelector('#portfolio-nav')?.shadowRoot?.querySelector('button[data-path="/tooling"]')?.click(); return true; })()`);
-      await new Promise((r) => setTimeout(r, 80));
-      const footerCount = await cdp.evalJson<string>(`document.querySelector('#portfolio-footer .btn.primary')?.textContent?.match(/[0-9]+/)?.[0] || ''`);
+      const footerCount = await pollString(`document.querySelector('#portfolio-footer a[data-route-id="packages"]')?.textContent?.match(/[0-9]+/)?.[0] || ''`);
       await cdp.evalJson(`(() => { document.querySelector('#portfolio-nav')?.shadowRoot?.querySelector('button[data-path="/packages"]')?.click(); return true; })()`);
-      await new Promise((r) => setTimeout(r, 80));
-      const titleCount = await cdp.evalJson<string>(`document.title.match(/[0-9]+/)?.[0] || ''`);
+      const titleCount = await pollString(`document.title.match(/[0-9]+/)?.[0] || ''`);
       const parity = { navCount, heroCount, footerCount, titleCount };
       assert.ok(Number(parity.navCount) >= 23, 'Nav package count must be populated');
       assert.equal(parity.heroCount, parity.navCount, 'Hero npm-total must match nav package count');
