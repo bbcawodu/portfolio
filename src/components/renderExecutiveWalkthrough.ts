@@ -89,7 +89,7 @@ export function renderExecutiveWalkthroughHtml(basePath = '/'): string {
         const imgUrl = resolveStaticAssetUrl(s.image, { basePath });
         return `
           <div class="wt-panel" id="wt-panel-${escapeHtml(s.id)}" role="tabpanel" aria-labelledby="wt-tab-${escapeHtml(s.id)}" data-walkthrough-panel="${escapeHtml(s.id)}" ${i === 0 ? '' : 'hidden'}>
-            <a class="wt-media" href="${escapeHtml(s.liveUrl)}" target="_blank" rel="noopener">
+            <a class="wt-media" href="${escapeHtml(s.liveUrl)}" aria-label="${escapeHtml(s.ctaLabel)}: ${escapeHtml(s.title)}" target="_blank" rel="noopener">
               <img src="${escapeHtml(imgUrl)}" alt="${escapeHtml(s.title)}" width="960" height="540" decoding="async" loading="eager" />
             </a>
             <div class="wt-copy">

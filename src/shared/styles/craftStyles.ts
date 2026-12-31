@@ -36,7 +36,8 @@ export const PORTFOLIO_CRAFT_STYLES = `
     left: 12px;
     z-index: var(--z-toast);
     padding: 0.65rem 1.05rem;
-    min-height: 40px;
+    min-height: var(--min-hit-target, 40px);
+    min-width: var(--min-hit-target, 40px);
     display: inline-flex;
     align-items: center;
     border-radius: 9px;
@@ -46,6 +47,9 @@ export const PORTFOLIO_CRAFT_STYLES = `
     text-decoration: none;
     transform: translateY(-160%);
     transition: transform 180ms var(--ease-spring);
+  }
+  @media (max-width: 860px) {
+    :root { --min-hit-target: 44px; }
   }
   .skip-link:focus-visible { transform: translateY(0); color: var(--cta-text); }
 

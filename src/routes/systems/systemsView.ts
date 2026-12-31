@@ -60,7 +60,7 @@ export function renderSystemsCardsHtml(basePath = '/'): string {
       ? resolveStaticAssetUrl(item.previewImage, { basePath })
       : undefined;
     const previewHtml = imgSrc
-      ? `<a class="sys-preview" href="${escapeHtml(item.liveUrl || item.repoUrl)}" target="_blank" rel="noopener">
+      ? `<a class="sys-preview" href="${escapeHtml(item.liveUrl || item.repoUrl)}" aria-label="${escapeHtml(item.previewAlt || item.title)}" target="_blank" rel="noopener">
           <img src="${escapeHtml(imgSrc)}" alt="${escapeHtml(item.previewAlt || item.title)}" decoding="async" loading="eager" width="960" height="540" />
         </a>`
       : '';

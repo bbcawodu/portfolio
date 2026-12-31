@@ -1,16 +1,16 @@
 /** Page shell, hero grid, impact panel, provenance drawer, marquee, and section header styles. */
 export const PORTFOLIO_LAYOUT_STYLES = `
   main#main { container-type: inline-size; container-name: portfolio-main; }
-  .guide-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr)); gap: 1.05rem; margin-top: 1.25rem; }
+  .guide-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr)); gap: 0.9rem; margin-top: 1.25rem; }
   .guide-card {
     display: grid; gap: 0.45rem; text-decoration: none; color: var(--text);
-    background: var(--surface); border: 1px solid var(--line-subtle); border-radius: 14px; padding: 1.25rem;
+    background: var(--surface); border: 1px solid var(--line-subtle); border-radius: 14px; padding: 1.15rem;
     box-shadow: var(--surface-rim);
     transition: border-color 150ms var(--ease-spring), box-shadow 150ms var(--ease-spring);
   }
   @media (hover: hover) { .guide-card:hover { border-color: var(--line); box-shadow: 0 10px 24px rgba(0, 0, 0, 0.18), var(--surface-rim); } }
   .guide-card h3 { margin: 0; font-size: 1.05rem; font-weight: 650; }
-  .guide-card p { margin: 0; font-size: 0.88rem; color: var(--muted); }
+  .guide-card p { margin: 0; font-size: 0.81rem; color: var(--muted); }
 
   .hero {
     position: relative;
@@ -31,7 +31,7 @@ export const PORTFOLIO_LAYOUT_STYLES = `
     margin: 0 0 1.05rem; font-family: var(--font-display);
     font-size: clamp(2.65rem, 5.4vw, 4.45rem); font-weight: 600; line-height: 1.03; letter-spacing: -0.02em;
   }
-  .hero-lead { margin: 0 0 1.25rem; font-size: clamp(1rem, 1.4vw, 1.12rem); color: var(--muted); max-width: 590px; }
+  .hero-lead { margin: 0 0 1.25rem; font-size: clamp(1rem, 1.4vw, 1.12rem); color: var(--muted); max-inline-size: 54ch; }
   .facts { display: flex; flex-wrap: wrap; gap: 0.4rem 0.95rem; padding: 0; margin: 0 0 1.65rem; list-style: none; font-size: 0.86rem; color: var(--muted); }
   .facts li::before { content: '· '; color: var(--accent); font-weight: 700; }
   .cta-row { display: flex; flex-wrap: wrap; gap: 0.65rem; }
@@ -74,9 +74,10 @@ export const PORTFOLIO_LAYOUT_STYLES = `
   .provenance-summary::-webkit-details-marker { display: none; }
   .provenance-summary strong { color: var(--text); }
   .runtime-kv { display: grid; gap: 0.45rem; margin-top: 0.75rem; padding-top: 0.65rem; border-top: 1px solid var(--line-subtle); font: 500 0.78rem/1.45 var(--font-mono); }
-  .runtime-kv div { display: flex; justify-content: space-between; gap: 0.75rem; }
-  .runtime-kv dt { color: var(--muted); }
-  .runtime-kv dd { margin: 0; color: var(--text); text-align: end; }
+  .runtime-kv div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.45rem 0.75rem; min-width: 0; max-width: 100%; }
+  .runtime-kv dt { color: var(--muted); min-width: 0; }
+  .runtime-kv dd { margin: 0; color: var(--text); text-align: end; min-width: 0; max-width: 100%; overflow-wrap: anywhere; }
+  .runtime-kv a { display: inline-flex; align-items: center; min-height: var(--min-hit-target, 28px); min-width: var(--min-hit-target, 28px); max-width: 100%; padding-inline: 0.25rem; overflow-wrap: anywhere; }
 
   .marquee-band { padding: 1.35rem 0; background: var(--bg-alt); border-bottom: 1px solid var(--line-subtle); }
   .marquee-label { font: 600 0.7rem var(--font-mono); letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); margin-bottom: 0.65rem; }
@@ -93,5 +94,5 @@ export const PORTFOLIO_LAYOUT_STYLES = `
   .section.alt { background: var(--bg-alt); }
   .section-kicker { font: 600 0.72rem var(--font-mono); letter-spacing: 0.14em; text-transform: uppercase; color: var(--accent-strong); margin-bottom: 0.45rem; }
   .section h2 { font-family: var(--font-display); font-size: clamp(2rem, 3.5vw, 2.8rem); font-weight: 600; margin: 0 0 0.65rem; line-height: 1.1; }
-  .section-intro { margin: 0 0 1.75rem; color: var(--muted); max-width: 720px; }
+  .section-intro { margin: 0 0 1.75rem; color: var(--muted); max-inline-size: 54ch; }
 `;

@@ -46,10 +46,13 @@ export function createRoutePageRenderer(deps: RoutePageRendererDeps): {
   const commitRenderedPage = (pageId: PortfolioPageId, renderBody: () => string): void => {
     activeRouteCleanup?.();
     activeRouteCleanup = null;
-    if (typeof document !== 'undefined') document.title = selectPageMeta(pageId, readPortfolioEcosystemState()).title;
+    const pageMeta = selectPageMeta(pageId, readPortfolioEcosystemState());
+    if (typeof document !== 'undefined') document.title = pageMeta.title;
     ensureHeadStylesheet('portfolio-styles', PORTFOLIO_ALL_STYLES);
 
     const swapView = (): void => {
+      const routeStatus = rootEl.querySelector<HTMLElement>('#portfolio-route-status');
+      if (routeStatus) routeStatus.textContent = `Viewing ${pageMeta.navLabel} — ${pageMeta.title}`;
       const viewHost = rootEl.querySelector<HTMLElement>('#portfolio-view');
       const footerHost = rootEl.querySelector<HTMLElement>('#portfolio-footer');
       const renderTarget = () => {
