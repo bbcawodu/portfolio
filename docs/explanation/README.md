@@ -13,6 +13,7 @@
 Static portfolio sites often drift from real engineering practice because they skip multi-origin routing, continuous layout checks, and live release verification. This folder explains how `portfolio` avoids that trap through **dogfooding** (using our own published libraries in production) and **build-once delivery** (compiling one host-neutral bundle that stamps onto any CDN without rebuilding).
 
 - [Architecture & Dogfooding Domain Model](./architecture-and-domain-model.md) — How one compiled `dist/` bundle deploys across Firebase Hosting Spark (`bradleyawodu.com`), ephemeral PR previews, and the GitHub Pages mirror while consuming `@build-once-spa/*` and `@openwebclient/ui-kit` (published from the `openwebclient/` workspace repo).
+- [Why Lazy Routes Still Flash and Jump](./why-lazy-routes-still-flash-and-jump.md) — Root-cause case study, `RFC-005 §4.7` atomic route-commit & zero-flash hydration invariants, 3-tier mechanical enforcement, and conference CFP outline.
 
 ---
 
