@@ -14,6 +14,7 @@ Multi-tool workflows and redundant CI builds quickly create duplicate TypeScript
 
 - [AI-Assisted Development Playbook](./ai-assisted-development.md) — Single-entrypoint (`agy`) operating model, clean daemon teardown, cloud-agnostic copy rules, `RFC-005` visual evidence, and five anti-atrophy codebase comprehension habits.
 - [Testing & CI Guide](./testing-and-ci.md) — Single-emit build-once **CI** (Continuous Integration) pipeline (`check:parallel`, `build:ci`, `test:ci`), `coverage-gate`, post-deploy live-origin retries, and rollback path.
+- [Composable Tooling Adoption Guide](./composable-tooling-adoption.md) — Independent (à la carte), incremental (brownfield ladder), and cumulative (full-stack) adoption paths across `@build-once-spa/*` and `@openwebclient/*`.
 - [Agent Setup (`agent-setup.md`)](../agent-setup.md) — One-block **MCP** (Model Context Protocol) tool wiring and `public-oss` safety invariants.
 
 ---

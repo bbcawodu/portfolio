@@ -35,9 +35,9 @@ This documentation is organized using **Diataxis** (a 4-quadrant documentation f
 | Quadrant | Landing Index | Guides |
 | :--- | :--- | :--- |
 | **Tutorials** | [**Tutorials README →**](./tutorials/README.md) | [**01 — Local Multi-Page & Role Lens E2E Lab**](./tutorials/01-local-multi-page-and-role-lens-lab.md) |
-| **How-To Guides** | [**How-To README →**](./how-to/README.md) | [**AI Operator Playbook**](./how-to/ai-assisted-development.md) · [**Testing & CI Guide**](./how-to/testing-and-ci.md) · [**Agent Setup (`agent-setup.md`)**](./agent-setup.md) |
-| **Reference** | [**Reference README →**](./reference/README.md) | [**Routes, Role Lens & Upstream Sync Contract**](./reference/routes-role-lens-and-upstream-sync-contract.md) · [**Visual Manifest (`visual-manifest.json`)**](../public/previews/visual-manifest.json) · [**Machine Index (`llms.txt`)**](../llms.txt) |
-| **Explanation** | [**Explanation README →**](./explanation/README.md) | [**Architecture & Dogfooding Domain Model**](./explanation/architecture-and-domain-model.md) · [**Why Lazy Routes Still Flash and Jump**](./explanation/why-lazy-routes-still-flash-and-jump.md) |
+| **How-To Guides** | [**How-To README →**](./how-to/README.md) | [**AI Operator Playbook**](./how-to/ai-assisted-development.md) · [**Testing & CI Guide**](./how-to/testing-and-ci.md) · [**Composable Tooling Adoption**](./how-to/composable-tooling-adoption.md) · [**Agent Setup (`agent-setup.md`)**](./agent-setup.md) |
+| **Reference** | [**Reference README →**](./reference/README.md) | [**Routes, Role Lens & Upstream Sync Contract**](./reference/routes-role-lens-and-upstream-sync-contract.md) · [**Streaming Client Benchmarks**](./reference/streaming-client-benchmarks.md) · [**Visual Manifest (`visual-manifest.json`)**](../public/previews/visual-manifest.json) · [**Machine Index (`llms.txt`)**](../llms.txt) |
+| **Explanation** | [**Explanation README →**](./explanation/README.md) | [**Architecture & Dogfooding Domain Model**](./explanation/architecture-and-domain-model.md) · [**Why Lazy Routes Still Flash and Jump**](./explanation/why-lazy-routes-still-flash-and-jump.md) · [**Wave C/D Optimization Post-Mortem**](./explanation/wave-cd-optimization-post-mortem.md) |
 
 ---
 
