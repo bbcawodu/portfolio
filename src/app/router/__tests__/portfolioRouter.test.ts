@@ -3,6 +3,7 @@ import { describe, it } from 'node:test';
 
 import {
   PORTFOLIO_PAGES,
+  PORTFOLIO_ROUTES,
   createPortfolioRouter,
   getAdjacentPages,
   resolvePortfolioHref,
@@ -10,6 +11,11 @@ import {
   selectNavPages,
   selectPageMeta,
 } from '#dist/app/router/index.js';
+import {
+  PORTFOLIO_ROUTE_SPECS,
+  PORTFOLIO_VIEW_ID,
+} from '#dist/shared/config/index.js';
+import type { PortfolioViewId } from '#dist/shared/types.js';
 
 describe('portfolio SPA router adapter over @build-once-spa/client-router', () => {
   it('resolves canonical root routes, trailing slashes, subpaths, and file:// hashes deterministically', () => {
@@ -173,5 +179,19 @@ describe('portfolio SPA router adapter over @build-once-spa/client-router', () =
     assert.equal(seen.at(-1), 'systems');
     assert.equal(listeners.get('popstate')?.size ?? 0, 0);
     unsubscribe();
+  });
+
+  it('derives PORTFOLIO_VIEW_ID exhaustively and throws on unknown registered view IDs', () => {
+    assert.equal(PORTFOLIO_ROUTE_SPECS.length, PORTFOLIO_PAGES.length);
+    assert.equal(PORTFOLIO_ROUTES.length, PORTFOLIO_PAGES.length);
+    assert.deepEqual(
+      Object.keys(PORTFOLIO_VIEW_ID).sort(),
+      PORTFOLIO_ROUTE_SPECS.map((spec) => spec.id).sort(),
+    );
+
+    const unknownViewId = JSON.parse('"nonexistent-view"') as PortfolioViewId;
+    assert.throws(() => resolvePortfolioHref(unknownViewId, '/'), /Unknown portfolio view ID: "nonexistent-view"/);
+    assert.throws(() => selectPageMeta(unknownViewId), /Unknown portfolio view ID: "nonexistent-view"/);
+    assert.throws(() => getAdjacentPages(unknownViewId), /Unknown portfolio view ID: "nonexistent-view"/);
   });
 });

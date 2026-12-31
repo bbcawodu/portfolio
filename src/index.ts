@@ -54,7 +54,8 @@ export { renderToolingAndRoiHtml, renderToolingPage } from './routes/tooling/ind
 export { renderPackagesPage, renderPublishedPackagesHtml } from './routes/packages/index.ts';
 export { renderSkillGroupsHtml, renderEngagementsSectionHtml, renderSkillsPage } from './routes/skills/index.ts';
 export {
-  PORTFOLIO_UPSTREAM_DEFAULTS, STREAMING_UNIFICATION_STAGES, ECOSYSTEM_TOPOLOGY_STAGES,
+  PORTFOLIO_ROUTE_SPECS, PORTFOLIO_UPSTREAM_DEFAULTS, PORTFOLIO_VIEW_ID,
+  STREAMING_UNIFICATION_STAGES, ECOSYSTEM_TOPOLOGY_STAGES,
   STREAMING_CAREER_DELIVERABLES, ECOSYSTEM_RFC_STATS, ACTIVE_RFC_COUNT,
   EXECUTABLE_RFC_RULE_COUNT, LATEST_RFC_MANIFEST_VERSION, OPENCLIENT_CUSTOM_ELEMENT_COUNT,
   POST_MORTEM_COUNT, npmPackageUrl, getPublishedPackage, getPublishedPackageVersion,
@@ -67,7 +68,7 @@ export {
   bindRovingTablist, isEditableEventTarget, resolveEventOrigin, resolveRoutePathHref,
 } from './shared/index.ts';
 export type {
-  PortfolioPageId, ArchitectureDiagramStage, CareerDeliverable, PublishedNpmPackage,
+  PortfolioPageId, PortfolioViewId, ArchitectureDiagramStage, CareerDeliverable, PublishedNpmPackage,
   PriorRoleEntry, StructuralImpactHighlight, SelfToolingItem, ToolingPackageRef, ToolingRoiRow,
   SkillIconKey, SkillGroup, PortfolioSystemItem, ProjectCategory, EngagementCategoryId,
   EngagementFilterOption, EngagementOffering, EngagementGovernancePillar, ClientClass,

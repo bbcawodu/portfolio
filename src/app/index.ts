@@ -1,11 +1,14 @@
 export { mountPortfolio } from './app.ts';
 export { renderPortfolioHtml, renderPortfolioHtmlAsync } from './appRender.ts';
 export {
+  assertAllRoutesHaveLoaders,
   clearRouteRendererCache,
   isRouteCached,
   renderActivePageBody,
   renderActivePageBodySync,
+  ROUTE_LOADERS,
 } from './appRoutesRender.ts';
+export type { LazyPageLoader, PageBodyRenderer } from './appRoutesRender.ts';
 export {
   bindPageTablists, applyPersonaLensToDom, bindHeroPersonaLens, bindPortfolioInteractions,
   bindDrawerDialog, bindMediaFallbackGuards,

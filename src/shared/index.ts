@@ -1,4 +1,8 @@
-export { PORTFOLIO_UPSTREAM_DEFAULTS } from './config/index.ts';
+export {
+  PORTFOLIO_ROUTE_SPECS,
+  PORTFOLIO_UPSTREAM_DEFAULTS,
+  PORTFOLIO_VIEW_ID,
+} from './config/index.ts';
 export {
   STREAMING_UNIFICATION_STAGES, ECOSYSTEM_TOPOLOGY_STAGES, STREAMING_CAREER_DELIVERABLES,
   ECOSYSTEM_RFC_STATS, ACTIVE_RFC_COUNT, EXECUTABLE_RFC_RULE_COUNT,
@@ -26,4 +30,4 @@ export {
   bindRovingNav, bindRovingTablist, isEditableEventTarget, resolveEventOrigin,
   resolveRoutePathHref,
 } from './utils/index.ts';
-export type { PortfolioPageId } from './types.ts';
+export type { PortfolioPageId, PortfolioViewId } from './types.ts';
