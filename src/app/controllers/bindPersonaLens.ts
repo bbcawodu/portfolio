@@ -16,7 +16,7 @@ import {
   type PersonaLensId,
 } from '../../features/persona-lens/index.ts';
 import { bindRovingTablist } from '../../shared/utils/index.ts';
-import { PORTFOLIO_PAGES, resolvePortfolioHref } from '../router/index.ts';
+import { resolvePortfolioHref, selectPageMeta } from '../router/index.ts';
 
 /** Applies the selected persona lens framing in-place to the hero and syncs any role perspective tabs on the page. */
 export function applyPersonaLensToDom(
@@ -37,7 +37,7 @@ export function applyPersonaLensToDom(
   if (leadEl) leadEl.textContent = config.lead;
 
   if (ctaEl) {
-    const targetPage = PORTFOLIO_PAGES.find((p) => p.id === config.primaryCta.pageId)?.id ?? 'home';
+    const targetPage = selectPageMeta(config.primaryCta.pageId).id;
     ctaEl.textContent = config.primaryCta.label;
     ctaEl.setAttribute('data-route-id', targetPage);
     ctaEl.setAttribute('href', resolvePortfolioHref(targetPage, basePath, isFile));

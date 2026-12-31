@@ -78,7 +78,8 @@ export function buildPortfolioDevToolsSnapshot(
   basePath: string,
 ): DevToolsSnapshot {
   const layout = sbcMatrix.getLayout();
-  const pageMeta = PORTFOLIO_PAGES.find((p) => p.id === activePageId) ?? PORTFOLIO_PAGES[0];
+  const pageMeta = PORTFOLIO_PAGES.find((p) => p.id === activePageId);
+  if (!pageMeta) throw new Error(`Unknown portfolio view ID: "${String(activePageId)}"`);
   const themeId = getActiveTheme().id ?? 'midnight-cinema';
 
   return {
@@ -87,7 +88,7 @@ export function buildPortfolioDevToolsSnapshot(
     themeId,
     themeOptions: THEME_CATALOG.map(({ id, label }) => ({ id, label })),
     capabilitySummary: 'Build-Once Multi-Cloud · 12 WCAG AA Themes',
-    route: pageMeta?.path ?? '/',
+    route: pageMeta.path,
     basePath,
     flags: { 'displayMatrix.strictBinding': layout.strictBinding },
     layoutControl: {

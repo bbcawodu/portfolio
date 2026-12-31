@@ -1,6 +1,12 @@
 import { createSpaBootPipeline } from '@build-once-spa/app-boot';
 import { ensureHeadStylesheet } from '@build-once-spa/app-boot/styles';
-import { createPortfolioRouter, resolvePortfolioPageId, selectPageMeta } from './router/index.ts';
+import {
+  createPortfolioRouter,
+  PORTFOLIO_ROUTES,
+  resolvePortfolioPageId,
+  selectPageMeta,
+} from './router/index.ts';
+import { assertAllRoutesHaveLoaders, ROUTE_LOADERS } from './appRoutesRender.ts';
 import { renderPortfolioFooterHtml, renderPortfolioHtml } from './appRender.ts';
 import { createRoutePageRenderer } from './routePageRenderer.ts';
 import { bindShellChrome } from './controllers/index.ts';
@@ -38,6 +44,7 @@ export async function mountPortfolio(rootEl: HTMLElement | null): Promise<() => 
       return { rootEl };
     },
     prepare: async () => {
+      assertAllRoutesHaveLoaders(PORTFOLIO_ROUTES, ROUTE_LOADERS);
       registerPortfolioCustomElements();
       ensureHeadStylesheet('portfolio-styles', PORTFOLIO_ALL_STYLES);
       const savedPresetId = resolveInitialThemePresetId();

@@ -22,8 +22,8 @@ export function selectPageMeta(
   stateOrTotal: EcosystemState | number = TOTAL_PUBLISHED_PACKAGES,
 ): PortfolioPageMeta {
   const total = typeof stateOrTotal === 'number' ? stateOrTotal : stateOrTotal.totalPublishedPackages;
-  const base = PORTFOLIO_PAGES.find((p) => p.id === pageId) ?? PORTFOLIO_PAGES[0];
-  if (!base) throw new Error('PORTFOLIO_PAGES must contain at least one route');
+  const base = PORTFOLIO_PAGES.find((p) => p.id === pageId);
+  if (!base) throw new Error(`Unknown portfolio view ID: "${String(pageId)}"`);
 
   return withPackageCount(base, total);
 }
@@ -52,10 +52,9 @@ export function getAdjacentPages(
   total: number;
 } {
   const total = typeof stateOrTotal === 'number' ? stateOrTotal : stateOrTotal.totalPublishedPackages;
-  const matched = PORTFOLIO_PAGES.findIndex((p) => p.id === pageId);
-  const index = matched >= 0 ? matched : 0;
-  const currentBase = PORTFOLIO_PAGES[index] ?? PORTFOLIO_PAGES[0];
-  if (!currentBase) throw new Error('PORTFOLIO_PAGES must contain at least one route');
+  const index = PORTFOLIO_PAGES.findIndex((p) => p.id === pageId);
+  const currentBase = index >= 0 ? PORTFOLIO_PAGES[index] : undefined;
+  if (!currentBase) throw new Error(`Unknown portfolio view ID: "${String(pageId)}"`);
 
   const prevBase = index > 0 ? (PORTFOLIO_PAGES[index - 1] ?? null) : null;
   const nextBase = index < PORTFOLIO_PAGES.length - 1 ? (PORTFOLIO_PAGES[index + 1] ?? null) : null;
