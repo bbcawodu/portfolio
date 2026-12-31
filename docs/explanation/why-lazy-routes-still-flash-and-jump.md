@@ -7,7 +7,7 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-ffd447.svg)](../../LICENSE)
 [![RFC-005 v2.70](https://img.shields.io/badge/RFC--005-v2.70%20Atomic%20Hydration-22c55e.svg)](https://github.com/bbcawodu/engineering-rfcs/blob/main/rfcs/rfc-005/04-interactive-state-glossary-and-propagation.md)
 
-**Jump to:** &nbsp; [**← Explanation Index**](./README.md) &nbsp;·&nbsp; [**The Failure Class →**](#the-failure-class-why-async-chunks-break-layout-stability) &nbsp;·&nbsp; [**Normative Spec →**](#the-four-invariants-of-rfc-005-47) &nbsp;·&nbsp; [**3-Tier Enforcement →**](#three-tier-mechanical-enforcement) &nbsp;·&nbsp; [**Conference CFP →**](#conference-cfp-abstract--2530-min-talk-outline)
+**Jump to:** &nbsp; [**← Explanation Index**](./README.md) &nbsp;·&nbsp; [**The Failure Class →**](#the-failure-class-why-async-chunks-break-layout-stability) &nbsp;·&nbsp; [**Normative Spec →**](#the-four-invariants-of-rfc-005-47) &nbsp;·&nbsp; [**3-Tier Enforcement →**](#three-tier-mechanical-enforcement) &nbsp;·&nbsp; [**Conference CFP →**](#conference-cfp-abstract-and-25-30-min-talk-outline)
 
 </div>
 
@@ -26,16 +26,16 @@ Three correlated defects appear together across client-rendered SPAs:
 ```mermaid
 sequenceDiagram
     participant User
-    participant Router as "Router (T0 Split-Frame)"
-    participant ViewHost as "View Host (#portfolio-view)"
-    participant Footer as "Sibling Footer"
+    participant Router as Router - T0 Split-Frame
+    participant ViewHost as View Host
+    participant Footer as Sibling Footer
 
     User->>Router: Click /systems
-    Router->>ViewHost: Clear old view + flip data-active-view (BEFORE await)
-    Note over ViewHost,Footer: ViewHost collapses to 0px -> Footer teleports upward (CLS spike)
-    Router->>Router: await import("./systemsView.js")
+    Router->>ViewHost: Clear old view and flip data-active-view before await
+    Note over ViewHost,Footer: ViewHost collapses to 0px and footer teleports upward
+    Router->>Router: Await lazy systemsView chunk
     Router->>ViewHost: Mount Systems DOM
-    Note over ViewHost,Footer: Footer slams back downward (second CLS spike)
+    Note over ViewHost,Footer: Footer slams back downward causing second CLS spike
 ```
 
 ---
@@ -46,16 +46,16 @@ To eliminate this failure class structurally rather than patching individual rou
 
 | Failure Mode | Structural Contract | Mechanical Guard |
 | :--- | :--- | :--- |
-| Empty overlay/banner boot flash | `hidden` default + `HydrationReadinessGate` (`'unhydrated' \| 'hydrating' \| 'ready' \| 'dismissed'`) | AST check flags unguarded overlay `connectedCallback` render; `:not(:defined)` CSS rule check |
+| Empty overlay/banner boot flash | `hidden` default + `HydrationReadinessGate` (`unhydrated`, `hydrating`, `ready`, `dismissed`) | AST check flags unguarded overlay `connectedCallback` render; `:not(:defined)` CSS rule check |
 | Premature layout/view attribute flip | `RouteTransitionPhase` commits `data-active-view` / `data-layout-variant` + teardown inside `applyView()` | AST check flags `data-active-view` / `data-layout-variant` mutation before `await` |
 | Upward footer teleport during swap | View-host `min-block-size >= 50dvh` or `flex: 1` floor + `>= 120ms` delayed loading state | CSS lint flags missing view-host vertical floor; headless probe asserts zero upward footer jump |
 | Cold-boot / route-swap layout shift | Atomic commit + non-collapsing geometry + hover/focus intent prefetch (`SHOULD`) | Headless Chrome behavioral probe asserts `CLS <= 0.05` across boot + tab transitions |
 
 ```mermaid
 flowchart LR
-    U["unhydrated (hidden + :not(:defined))"] -->|"config/store arrives"| H["hydrating"]
-    H -->|"DOM ready"| R["ready (remove hidden)"]
-    R -->|"user dismisses"| D["dismissed (restore hidden)"]
+    U["unhydrated - hidden until defined"] -->|config arrives| H["hydrating"]
+    H -->|DOM ready| R["ready - remove hidden"]
+    R -->|user dismisses| D["dismissed - restore hidden"]
 ```
 
 ### Atomic Route-Commit Lifecycle
@@ -65,16 +65,16 @@ Immediate navigation-intent feedback (such as updating `aria-current="page"` on 
 ```mermaid
 sequenceDiagram
     participant User
-    participant Renderer as "createRoutePageRenderer (T1 Atomic)"
-    participant ViewHost as "View Host (min-block-size >= 50dvh)"
-    participant Footer as "Sibling Footer"
+    participant Renderer as createRoutePageRenderer - T1 Atomic
+    participant ViewHost as View Host with 50dvh floor
+    participant Footer as Sibling Footer
 
-    User->>Renderer: Click /systems (seq = N)
-    Renderer->>Renderer: await renderActivePageBody("systems")
-    Note over ViewHost,Footer: Outgoing view remains visible; ViewHost never collapses
-    Renderer->>Renderer: Check seq === activeNavigationSeq (stale-race guard)
-    Renderer->>ViewHost: commitRenderedPage() -> teardown + innerHTML + syncRoute() in 1 frame
-    Note over ViewHost,Footer: Zero empty frames, zero upward footer teleport (CLS <= 0.05)
+    User->>Renderer: Click /systems with sequence N
+    Renderer->>Renderer: Await renderActivePageBody for systems
+    Note over ViewHost,Footer: Outgoing view stays visible and ViewHost never collapses
+    Renderer->>Renderer: Verify sequence matches activeNavigationSeq
+    Renderer->>ViewHost: commitRenderedPage tears down, swaps DOM, and syncs route in 1 frame
+    Note over ViewHost,Footer: Zero empty frames and zero footer jump with CLS under 0.05
 ```
 
 ---
@@ -117,7 +117,7 @@ Combined with the `UX-ABOVE-FOLD-001` and `SPEC-VIS-004` headless Chrome E2E che
 
 ---
 
-## Conference CFP Abstract & 25–30 Min Talk Outline
+## Conference CFP Abstract and 25-30 Min Talk Outline
 
 > **Target Venues:** Perf.now(), QCon, Demuxed, ACM Queue  
 > **Title:** *Why Lazy Routes Still Flash and Jump: Atomic Route Commits & Zero-Flash Hydration in Production SPAs*
