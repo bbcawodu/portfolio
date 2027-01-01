@@ -14,42 +14,50 @@ import {
 } from '../features/ecosystem-stats/index.ts';
 import { PORTFOLIO_ALL_STYLES } from '../shared/styles/index.ts';
 import type { PortfolioPageId } from '../shared/types.ts';
+import {
+  SHELL_LABEL_KEY,
+  resolveShellLabel,
+  type ShellLabelTranslator,
+} from './shellCopy.ts';
 
 /** Renders the progressive footer, glossary panel, provenance drawer, and direct contact strip for a portfolio page. */
 export function renderPortfolioFooterHtml(
   activePageId: PortfolioPageId,
   basePath: string,
   isFileProtocol = false,
+  t?: ShellLabelTranslator,
 ): string {
   const nav = getAdjacentPages(activePageId, readPortfolioEcosystemState());
   const href = (id: PortfolioPageId) => escapeHtml(resolvePortfolioHref(id, basePath, isFileProtocol));
+  const label = (key: (typeof SHELL_LABEL_KEY)[keyof typeof SHELL_LABEL_KEY]) =>
+    escapeHtml(resolveShellLabel(key, t));
 
   return `
       <div class="wrap page-footer-stack">
         <div class="page-footer-row">
           <div>
             <div class="section-kicker page-footer-kicker">Page ${nav.index + 1} of ${nav.total} · ${escapeHtml(nav.current.navLabel)}</div>
-            <div class="footer-note page-footer-summary">${nav.next ? `Next up: ${escapeHtml(nav.next.summary)}` : 'You have reached the end of the portfolio — connect directly below or return to Overview.'}</div>
+            <div class="footer-note page-footer-summary">${nav.next ? `Next up: ${escapeHtml(nav.next.summary)}` : label(SHELL_LABEL_KEY.footerEndNote)}</div>
           </div>
           <div class="cta-row">
             ${nav.prev ? `<a class="btn" href="${href(nav.prev.id)}" data-route-id="${nav.prev.id}">← ${escapeHtml(nav.prev.navLabel)}</a>` : ''}
-            ${nav.next ? `<a class="btn primary" href="${href(nav.next.id)}" data-route-id="${nav.next.id}">Next: ${escapeHtml(nav.next.navLabel)} →</a>` : `<a class="btn primary" href="${href('home')}" data-route-id="home">Back to Overview →</a>`}
+            ${nav.next ? `<a class="btn primary" href="${href(nav.next.id)}" data-route-id="${nav.next.id}">Next: ${escapeHtml(nav.next.navLabel)} →</a>` : `<a class="btn primary" href="${href('home')}" data-route-id="home">${label(SHELL_LABEL_KEY.backToOverview)}</a>`}
           </div>
         </div>
-        <sbc-glossary-panel id="portfolio-glossary" heading="Systems, Streaming &amp; Platform Glossary"></sbc-glossary-panel>
+        <sbc-glossary-panel id="portfolio-glossary" heading="${label(SHELL_LABEL_KEY.glossaryHeading)}"></sbc-glossary-panel>
         ${renderBuildProvenanceDrawer(basePath)}
-        <div class="contact-strip" aria-label="Direct Contact Information">
+        <div class="contact-strip" aria-label="${label(SHELL_LABEL_KEY.contactAria)}">
           <div>
             <strong>Bradley Awodu</strong> · Staff / Principal Client Platform, Streaming &amp; Systems Engineer · <span>Remote US / Chicago / Global</span>
           </div>
           <div class="cta-row">
-            <a class="btn primary" href="https://www.linkedin.com/in/bradley-awodu/" target="_blank" rel="noopener">LinkedIn ↗</a>
-            <a class="btn" href="mailto:awodubradley@gmail.com">awodubradley@gmail.com ↗</a>
-            <a class="btn" href="https://github.com/bbcawodu" target="_blank" rel="noopener">GitHub (@bbcawodu) ↗</a>
-            <a class="btn" href="https://www.npmjs.com/~bbcawodu" target="_blank" rel="noopener">npm Packages ↗</a>
+            <a class="btn primary" href="https://www.linkedin.com/in/bradley-awodu/" target="_blank" rel="noopener">${label(SHELL_LABEL_KEY.contactLinkedIn)}</a>
+            <a class="btn" href="mailto:awodubradley@gmail.com">${label(SHELL_LABEL_KEY.contactEmail)}</a>
+            <a class="btn" href="https://github.com/bbcawodu" target="_blank" rel="noopener">${label(SHELL_LABEL_KEY.contactGitHub)}</a>
+            <a class="btn" href="https://www.npmjs.com/~bbcawodu" target="_blank" rel="noopener">${label(SHELL_LABEL_KEY.contactNpm)}</a>
           </div>
         </div>
-        <p class="footer-note clean-room-notice"><strong>Clean-Room Independence Notice:</strong> All open-source systems and npm packages showcased on this site are independent personal clean-room works authored on personal time and equipment using public specifications, unaffiliated with any current or former employer. <a href="https://github.com/bbcawodu/portfolio/blob/main/PROVENANCE.md" target="_blank" rel="noopener">PROVENANCE.md ↗</a></p>
+        <p class="footer-note clean-room-notice"><strong>${label(SHELL_LABEL_KEY.cleanRoomLabel)}</strong> All open-source systems and npm packages showcased on this site are independent personal clean-room works authored on personal time and equipment using public specifications, unaffiliated with any current or former employer. <a href="https://github.com/bbcawodu/portfolio/blob/main/PROVENANCE.md" target="_blank" rel="noopener">PROVENANCE.md ↗</a></p>
       </div>
   `;
 }
@@ -60,13 +68,16 @@ function assemblePortfolioHtml(
   activePageId: PortfolioPageId,
   isFileProtocol: boolean,
   includeInlineStyle: boolean,
+  t?: ShellLabelTranslator,
 ): string {
   const styleBlock = includeInlineStyle ? `<style>${PORTFOLIO_ALL_STYLES}</style>` : '';
   const pageMeta = selectPageMeta(activePageId, readPortfolioEcosystemState());
+  const label = (key: (typeof SHELL_LABEL_KEY)[keyof typeof SHELL_LABEL_KEY]) =>
+    escapeHtml(resolveShellLabel(key, t));
 
   return `
     ${styleBlock}
-    <a class="skip-link" href="#main">Skip to main content</a>
+    <a class="skip-link" href="#main">${label(SHELL_LABEL_KEY.skipToMain)}</a>
     <div id="portfolio-route-status" role="status" aria-live="polite" class="portfolio-sr-only">Viewing ${escapeHtml(pageMeta.navLabel)} — ${escapeHtml(pageMeta.title)}</div>
     <div class="portfolio-shell" id="portfolio-shell">
       <sbc-side-nav id="portfolio-nav" layout="top-bar"></sbc-side-nav>
@@ -74,14 +85,14 @@ function assemblePortfolioHtml(
         <sbc-notification-center id="portfolio-notifs"></sbc-notification-center>
         <section id="portfolio-view">${bodyHtml}</section>
         <div class="wrap portfolio-persona-slot">
-          <sbc-persona-lens id="portfolio-persona-lens" aria-label="6-Role Stakeholder Deep Dive"></sbc-persona-lens>
+          <sbc-persona-lens id="portfolio-persona-lens" aria-label="${label(SHELL_LABEL_KEY.personaAria)}"></sbc-persona-lens>
         </div>
         <div id="portfolio-tour-slot" class="wrap portfolio-tour-slot">
-          <sbc-guided-tour id="portfolio-guided-tour" aria-label="Interactive Guided Walkthrough"></sbc-guided-tour>
+          <sbc-guided-tour id="portfolio-guided-tour" aria-label="${label(SHELL_LABEL_KEY.tourAria)}"></sbc-guided-tour>
         </div>
       </main>
-      <footer id="portfolio-footer" class="page-footer" aria-label="Contact and Where to Go Next">
-        ${renderPortfolioFooterHtml(activePageId, basePath, isFileProtocol)}
+      <footer id="portfolio-footer" class="page-footer" aria-label="${label(SHELL_LABEL_KEY.footerAria)}">
+        ${renderPortfolioFooterHtml(activePageId, basePath, isFileProtocol, t)}
       </footer>
     </div>
     <div class="portfolio-devtools-dock">

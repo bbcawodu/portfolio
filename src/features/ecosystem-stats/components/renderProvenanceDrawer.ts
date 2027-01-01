@@ -1,4 +1,5 @@
 import { escapeHtml } from '@openwebclient/ui-kit/dom-utils';
+import { DEFAULT_ROUTE_PATH } from '../../../shared/config/index.ts';
 import { npmPackageUrl } from '../../../shared/data/index.ts';
 import {
   readPortfolioEcosystemState,
@@ -29,7 +30,7 @@ export function renderBuildProvenanceDrawer(basePath: string): string {
         <sbc-app-version id="portfolio-version"></sbc-app-version>
       </summary>
       <dl class="runtime-kv">
-        <div><dt>Runtime Base Path</dt><dd id="rt-base-path">${escapeHtml(basePath || '/')} (${npmLink('@build-once-spa/runtime-base-path', 'npm ↗')})</dd></div>
+        <div><dt>Runtime Base Path</dt><dd id="rt-base-path">${escapeHtml(basePath || DEFAULT_ROUTE_PATH)} (${npmLink('@build-once-spa/runtime-base-path', 'npm ↗')})</dd></div>
         <div><dt>Release SHA</dt><dd id="rt-sha">${escapeHtml(releaseLabel)}</dd></div>
         <div><dt>UI Engine</dt><dd>${npmVersionLink('@openwebclient/ui-kit', '@openwebclient/ui-kit@', uiKitVer)}</dd></div>
         <div><dt>Governance &amp; Deploy CLI</dt><dd>${npmVersionLink('@build-once-spa/governance', '@build-once-spa/governance@', govVer)} · ${npmVersionLink('@build-once-spa/deploy-cli', 'deploy-cli@', deployVer)}</dd></div>

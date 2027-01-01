@@ -6,6 +6,7 @@ import {
   OPENCLIENT_CUSTOM_ELEMENT_COUNT,
 } from './ecosystemStats.ts';
 import { BUILD_ONCE_PACKAGE_COUNT, OPENCLIENT_PACKAGE_COUNT } from './packagesData.ts';
+import { SYSTEMS_LABEL_KEY, resolveSystemsLabel } from './copy/systemsCopy.ts';
 import type { PortfolioSystemItem, ProjectCategory } from './types.ts';
 
 export type { PortfolioSystemItem, ProjectCategory };
@@ -30,7 +31,7 @@ export const PORTFOLIO_SYSTEMS: ReadonlyArray<PortfolioSystemItem> = Object.free
     id: 'media-composer',
     categories: ['streaming'],
     tag: 'Multi-Target OTT & Jellyfin App',
-    title: 'OpenClient Media Composer',
+    title: resolveSystemsLabel(SYSTEMS_LABEL_KEY.mediaComposerTitle),
     impact: 'Web, Mobile, Samsung Tizen .wgt, LG webOS .ipk & SSR from one core',
     summary: 'Complete streaming client supporting self-hosted Jellyfin (QuickConnect, ASS subtitles, intro auto-skip), commercial OTT adapters via DI, comics/manga, and SSR hydration.',
     proof: '140/140 dual-mode wire + headless Chromium E2E + 0 WCAG errors',
@@ -44,7 +45,7 @@ export const PORTFOLIO_SYSTEMS: ReadonlyArray<PortfolioSystemItem> = Object.free
     id: 'healthcare-hipaa-portals',
     categories: ['healthcare', 'security'],
     tag: 'Healthcare / HIPAA · Cloud-Agnostic Residency',
-    title: 'Healthcare / HIPAA Multi-Tenant Clinical Portal',
+    title: resolveSystemsLabel(SYSTEMS_LABEL_KEY.healthcareTitle),
     impact: '$0–$1.50/mo cloud-agnostic edge floor vs. $3K/mo PaaS + HIPAA BAA',
     summary: 'One SHA-256 bundle serves hospital subpaths and gated PR previews behind a private origin gate, hardware-backed asymmetric keys, and an interactive Sky-High Admin → Isolated Tenant row-prefix ABAC simulator.',
     proof: '7-probe ABAC proof · 13 IaC policy assertions · 0 NAT Gateways',
@@ -53,14 +54,14 @@ export const PORTFOLIO_SYSTEMS: ReadonlyArray<PortfolioSystemItem> = Object.free
     previewAlt: 'Healthcare HIPAA Multi-Tenant Clinical Portal and Row-Prefix ABAC Simulator',
     liveUrl: 'https://build-once-spa-platform.web.app/',
     secondaryUrl: 'https://github.com/openwebclient/openclient-security-plane',
-    secondaryLabel: 'Zero-Trust Security Plane ↗',
+    secondaryLabel: resolveSystemsLabel(SYSTEMS_LABEL_KEY.healthcareSecondaryCta),
     repoUrl: PORTFOLIO_UPSTREAM_DEFAULTS.buildOnceRepoUrl,
   },
   {
     id: 'defense-govcloud-fmv',
     categories: ['defense', 'edge'],
     tag: 'Defense / Sovereign Enclave · Air-Gapped FMV',
-    title: 'Defense / Sovereign Air-Gapped Enclave & Flight-Test FMV Console',
+    title: resolveSystemsLabel(SYSTEMS_LABEL_KEY.defenseTitle),
     impact: '1 SHA-256 artifact across unclassified dev, IL4/5 sovereign cloud, SCIF & offline file://',
     summary: 'Zero-rebuild low-to-high enclave promotion preserving ATO provenance alongside a 100% offline 24fps Daylight/FLIR thermal video & telemetry console with zero iframes.',
     proof: 'Sky-High 4-Enclave Matrix · Live Web Crypto SHA-256 · 0 external egress',
@@ -74,7 +75,7 @@ export const PORTFOLIO_SYSTEMS: ReadonlyArray<PortfolioSystemItem> = Object.free
     id: 'build-once-spa',
     categories: ['edge', 'defense'],
     tag: 'Cloud-Agnostic Edge Delivery, Closed-Loop AI Harness & Delivery FSM',
-    title: 'Build-Once-SPA-Platform (Core Open-Source Platform)',
+    title: resolveSystemsLabel(SYSTEMS_LABEL_KEY.buildOnceTitle),
     impact: `${BUILD_ONCE_PACKAGE_COUNT} @build-once-spa/* npm packages · Cloud-agnostic edge hosting ($0/mo static floor) & 5-State Delivery FSM`,
     summary: 'Eliminates rebuild-per-environment CI sprawl and closes the "Hallucinated Done" loop for AI agents and product teams: tickets stay in Merged · Pending Live until a real headless browser confirms live SHA parity & zero errors—auto-reopening as Verification Failed if anything drifts.',
     proof: '170+ unit, IaC, governance & live Chrome E2E tests · Provider-agnostic SpaHostingPort, ChangesetPort & TaskTrackerPort',
@@ -85,7 +86,7 @@ export const PORTFOLIO_SYSTEMS: ReadonlyArray<PortfolioSystemItem> = Object.free
     id: 'security-plane',
     categories: ['security', 'healthcare'],
     tag: 'Live Zero-Trust Auth & Capability Ports',
-    title: 'OpenClient Security Plane',
+    title: resolveSystemsLabel(SYSTEMS_LABEL_KEY.securityPlaneTitle),
     impact: 'Live endpoint · RFC 8628 activation · OAuth 2.1 replay revocation',
     summary: 'Zero-trust serverless control plane built on provider-agnostic capability ports (StoragePort, CryptographicKmsPort, SecretVaultPort, HttpIngressPort): hardware-KMS ES256 edge signing, refresh-token family revocation, concurrency leases, and row-prefix tenant isolation.',
     proof: '92.6% coverage · 0 policy-analyzer findings · 5/5 live wire tests',
@@ -96,7 +97,7 @@ export const PORTFOLIO_SYSTEMS: ReadonlyArray<PortfolioSystemItem> = Object.free
     id: 'webgl-bio-imaging',
     categories: ['healthcare', 'systems'],
     tag: 'Medical Imaging & Genomics · Raw WebGL + 2-Bit Codec',
-    title: 'WebGL Bio-Imaging & 2-Bit Genetic Codec Workbench',
+    title: resolveSystemsLabel(SYSTEMS_LABEL_KEY.bioImagingTitle),
     impact: 'Raw WebGL GLSL 16-bit Shepp-Logan shader · 3D B-DNA helix · 4.00× lossless 2-bit DNA codec',
     summary: 'Zero-dependency browser medical imaging & genomics lab pairing a raw WebGL GLSL 16-bit Shepp-Logan Hounsfield-unit CT/MRI shader, interactive 3D B-DNA double helix, and a 4.00× lossless 2-bit DNA codec & point-mutation lab — running 100% client-side with zero-egress HIPAA safety.',
     proof: 'Raw WebGL GLSL shaders · 4.00× lossless 2-bit codec · Live point-mutation diff · 0 external PHI egress',
@@ -110,7 +111,7 @@ export const PORTFOLIO_SYSTEMS: ReadonlyArray<PortfolioSystemItem> = Object.free
     id: 'finance-pnl-explorer',
     categories: ['systems', 'edge'],
     tag: 'Financial Systems · Air-Gapped PnL & Forecast',
-    title: 'Global Financial PnL & Forecast Time-Series Explorer',
+    title: resolveSystemsLabel(SYSTEMS_LABEL_KEY.financePnlTitle),
     impact: '50,000-row virtualized pivot grid · Forecast calibration · Live naive-vs-columnar benchmark',
     summary: 'Clean-room synthetic financial time-series & multi-region PnL workbench inspired by Corporate & Investment Banking trading desks: 50,000-row virtualized pivot grid, forecast calibration bands, and a live naive-vs-columnar benchmark running zero-egress in the browser.',
     proof: '50,000 synthetic rows · Columnar TypedArray aggregation · 0 external egress · Build-Once SPA',

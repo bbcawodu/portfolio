@@ -1,8 +1,6 @@
-import {
-  readPortfolioEcosystemStats,
-  type EcosystemStatsSummary,
-} from '../../ecosystem-stats/index.ts';
+import { readPortfolioEcosystemStats, type EcosystemStatsSummary } from '../../ecosystem-stats/index.ts';
 import type { RolePerspectiveEntry } from '../types.ts';
+import { PERSPECTIVES_LABEL_KEY, resolvePerspectivesLabel } from './perspectivesCopy.ts';
 
 /** Builds ordered stakeholder perspectives from live or static `EcosystemStatsSummary`. */
 export function buildRolePerspectives(
@@ -11,8 +9,8 @@ export function buildRolePerspectives(
   return Object.freeze([
   {
     id: 'default',
-    tabLabel: 'Default',
-    roleTitle: 'Full-Spectrum Overview · Multi-OEM Streaming & Platform Systems',
+    tabLabel: resolvePerspectivesLabel(PERSPECTIVES_LABEL_KEY.defaultTab),
+    roleTitle: resolvePerspectivesLabel(PERSPECTIVES_LABEL_KEY.defaultTitle),
     headline: 'Unified client platforms, cloud-agnostic edge delivery, and executable multi-agent governance.',
     bullets: Object.freeze([
       'Led Crunchyroll’s Samsung Tizen & LG webOS Smart TV apps 0-to-1 into production with high-reliability production telemetry and rapid launch-day DRM/CORS incident mitigation, then unified 14+ living-room targets serving 20M+ viewers.',
@@ -30,8 +28,8 @@ export function buildRolePerspectives(
   },
   {
     id: 'designer',
-    tabLabel: 'Product Designer',
-    roleTitle: 'Product & Design Systems Craft',
+    tabLabel: resolvePerspectivesLabel(PERSPECTIVES_LABEL_KEY.designerTab),
+    roleTitle: resolvePerspectivesLabel(PERSPECTIVES_LABEL_KEY.designerTitle),
     headline: 'Smooth responsive layouts from phone to 10-foot TV with zero clipped text or boxes.',
     bullets: Object.freeze([
       'Drag one continuous 0 -> 1 slider (320px-1920px) to verify every breakpoint smoothly without reloading the page.',
@@ -49,8 +47,8 @@ export function buildRolePerspectives(
   },
   {
     id: 'engineer',
-    tabLabel: 'Staff Engineer',
-    roleTitle: 'Staff / Principal Systems Architecture',
+    tabLabel: resolvePerspectivesLabel(PERSPECTIVES_LABEL_KEY.engineerTab),
+    roleTitle: resolvePerspectivesLabel(PERSPECTIVES_LABEL_KEY.engineerTitle),
     headline: 'Deterministic layout engine, zero-framework runtime, and polyglot executable RFC gates.',
     bullets: Object.freeze([
       'Pure (DeviceContext, ContainerDimensions) Display Matrix with toggleable strictBinding and 0 -> 1 scale overrides.',
@@ -68,8 +66,8 @@ export function buildRolePerspectives(
   },
   {
     id: 'manager',
-    tabLabel: 'EM / PM',
-    roleTitle: 'Engineering Manager & Product Delivery',
+    tabLabel: resolvePerspectivesLabel(PERSPECTIVES_LABEL_KEY.managerTab),
+    roleTitle: resolvePerspectivesLabel(PERSPECTIVES_LABEL_KEY.managerTitle),
     headline: 'Automated 5-State Delivery workflow that stops "Merged but broken in prod" surprises.',
     bullets: Object.freeze([
       'Tickets stay in Merged · Pending Live across GitHub Projects v2 or Jira Cloud (TaskTrackerPort) until a real headless browser confirms live production SHA parity.',
@@ -87,8 +85,8 @@ export function buildRolePerspectives(
   },
   {
     id: 'executive',
-    tabLabel: 'CTO',
-    roleTitle: 'VP of Engineering & CTO Executive Rollup',
+    tabLabel: resolvePerspectivesLabel(PERSPECTIVES_LABEL_KEY.executiveTab),
+    roleTitle: resolvePerspectivesLabel(PERSPECTIVES_LABEL_KEY.executiveTitle),
     headline: 'Measurable cloud & CI savings, zero vendor lock-in, and regulated enterprise portability.',
     bullets: Object.freeze([
       'Conservative ROI rollup: ~$31.8K-$70K/yr governance & UX savings plus ~$108K-$236K/yr Build-Once CI/PaaS savings.',
@@ -106,8 +104,8 @@ export function buildRolePerspectives(
   },
   {
     id: 'founder',
-    tabLabel: 'Founder / CEO',
-    roleTitle: 'Founder & CEO · Capital Efficiency & Speed',
+    tabLabel: resolvePerspectivesLabel(PERSPECTIVES_LABEL_KEY.founderTab),
+    roleTitle: resolvePerspectivesLabel(PERSPECTIVES_LABEL_KEY.founderTitle),
     headline: 'Launch regulated products fast on a $0–$1/mo cloud-agnostic floor instead of burning runway on PaaS lock-in.',
     bullets: Object.freeze([
       'Start on a $0/mo static edge CDN floor or a $0.05–$1.50/mo private cloud HIPAA residency floor instead of $2.5K–$4.5K/mo enterprise PaaS tiers before scale.',
@@ -125,8 +123,8 @@ export function buildRolePerspectives(
   },
   {
     id: 'researcher',
-    tabLabel: 'Academic / CS Researcher',
-    roleTitle: 'Academic & CS Researcher · First-Principles Rigor',
+    tabLabel: resolvePerspectivesLabel(PERSPECTIVES_LABEL_KEY.researcherTab),
+    roleTitle: resolvePerspectivesLabel(PERSPECTIVES_LABEL_KEY.researcherTitle),
     headline: 'Bit-packed genetic codecs, raw WebGL medical shaders, columnar buffers, and verifiable state machines.',
     bullets: Object.freeze([
       'Lossless 2-bit DNA codec achieves an exact 4.00x memory compression (2 bits/base vs. 8-bit ASCII) with live point-mutation diffing.',

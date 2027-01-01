@@ -1,3 +1,4 @@
+import { ENGAGEMENTS_LABEL_KEY, resolveEngagementsLabel } from './copy/engagementsCopy.ts';
 import { TOTAL_PUBLISHED_PACKAGES } from './packagesData.ts';
 import type {
   EngagementFilterOption,
@@ -15,11 +16,11 @@ export function buildEngagementMailtoHref(subject: string): string {
 
 /** Category filters for the 8 independent engineering engagement models. */
 export const ENGAGEMENT_FILTERS: ReadonlyArray<EngagementFilterOption> = [
-  { id: 'all', label: 'All Models' },
-  { id: 'delivery', label: 'Delivery & SOW' },
-  { id: 'advisory', label: 'Advisory & Retainers' },
-  { id: 'audits', label: 'Audits & Workshops' },
-  { id: 'oss', label: 'OSS & Products' },
+  { id: 'all', label: resolveEngagementsLabel(ENGAGEMENTS_LABEL_KEY.filterAll) },
+  { id: 'delivery', label: resolveEngagementsLabel(ENGAGEMENTS_LABEL_KEY.filterDelivery) },
+  { id: 'advisory', label: resolveEngagementsLabel(ENGAGEMENTS_LABEL_KEY.filterAdvisory) },
+  { id: 'audits', label: resolveEngagementsLabel(ENGAGEMENTS_LABEL_KEY.filterAudits) },
+  { id: 'oss', label: resolveEngagementsLabel(ENGAGEMENTS_LABEL_KEY.filterOss) },
 ];
 
 /** Eight structured independent engineering, advisory, and productized models (scope/cadence only). */
@@ -27,7 +28,7 @@ export const ENGAGEMENT_OFFERINGS: ReadonlyArray<EngagementOffering> = [
   {
     id: 'fixed-fee-sow',
     category: 'delivery',
-    categoryLabel: 'Delivery & SOW',
+    categoryLabel: resolveEngagementsLabel(ENGAGEMENTS_LABEL_KEY.filterDelivery),
     title: 'Fixed-Fee Deliverable Engineering (1099 / C2C)',
     cadence: '4–8 Week Fixed-Scope SOW',
     summary:
@@ -39,7 +40,7 @@ export const ENGAGEMENT_OFFERINGS: ReadonlyArray<EngagementOffering> = [
   {
     id: 'fractional-retainer',
     category: 'advisory',
-    categoryLabel: 'Advisory & Retainers',
+    categoryLabel: resolveEngagementsLabel(ENGAGEMENTS_LABEL_KEY.filterAdvisory),
     title: 'Fractional Staff / Principal Retainers',
     cadence: 'Monthly Retainer (10–15 hrs/wk)',
     summary:
@@ -51,7 +52,7 @@ export const ENGAGEMENT_OFFERINGS: ReadonlyArray<EngagementOffering> = [
   {
     id: 'productized-audit',
     category: 'audits',
-    categoryLabel: 'Audits & Workshops',
+    categoryLabel: resolveEngagementsLabel(ENGAGEMENTS_LABEL_KEY.filterAudits),
     title: 'Productized Fixed-Scope Audits',
     cadence: '1–2 Week Fixed-Scope Audit',
     summary:
@@ -63,7 +64,7 @@ export const ENGAGEMENT_OFFERINGS: ReadonlyArray<EngagementOffering> = [
   {
     id: 'commercial-oss',
     category: 'oss',
-    categoryLabel: 'OSS & Products',
+    categoryLabel: resolveEngagementsLabel(ENGAGEMENTS_LABEL_KEY.filterOss),
     title: 'Commercial OSS & Custom OEM Adapters',
     cadence: 'Enterprise SLA / Custom Adapter',
     summary:
@@ -75,7 +76,7 @@ export const ENGAGEMENT_OFFERINGS: ReadonlyArray<EngagementOffering> = [
   {
     id: 'devtooling-micro-saas',
     category: 'oss',
-    categoryLabel: 'OSS & Products',
+    categoryLabel: resolveEngagementsLabel(ENGAGEMENTS_LABEL_KEY.filterOss),
     title: 'Custom DevTooling & Micro-SaaS Architecture',
     cadence: 'MVP / Architecture Engagement',
     summary:
@@ -87,7 +88,7 @@ export const ENGAGEMENT_OFFERINGS: ReadonlyArray<EngagementOffering> = [
   {
     id: 'startup-advisory-fast',
     category: 'advisory',
-    categoryLabel: 'Advisory & Retainers',
+    categoryLabel: resolveEngagementsLabel(ENGAGEMENTS_LABEL_KEY.filterAdvisory),
     title: 'Startup Technical Advisory (FAST Equity)',
     cadence: 'FAST Equity Advisory',
     summary:
@@ -99,7 +100,7 @@ export const ENGAGEMENT_OFFERINGS: ReadonlyArray<EngagementOffering> = [
   {
     id: 'turnkey-delivery-studio',
     category: 'delivery',
-    categoryLabel: 'Delivery & SOW',
+    categoryLabel: resolveEngagementsLabel(ENGAGEMENTS_LABEL_KEY.filterDelivery),
     title: 'Turnkey 0-to-1 Regulated Delivery Studio',
     cadence: '0-to-1 Turnkey Studio Build',
     summary:
@@ -111,7 +112,7 @@ export const ENGAGEMENT_OFFERINGS: ReadonlyArray<EngagementOffering> = [
   {
     id: 'ai-workflow-workshops',
     category: 'audits',
-    categoryLabel: 'Audits & Workshops',
+    categoryLabel: resolveEngagementsLabel(ENGAGEMENTS_LABEL_KEY.filterAudits),
     title: 'Enterprise AI-Workflow & RFC Enablement Workshops',
     cadence: '1–2 Day Workshop / 4-Wk Cohort',
     summary:

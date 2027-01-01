@@ -9,6 +9,7 @@ import {
 import { bindAwsJwksProbe, type AwsJwksProbeResult } from '../../features/jwks-probe/index.ts';
 import type { DisplayMatrixController } from '../../features/layout-inspector/index.ts';
 import { bindRevealObserver } from '../../features/theme/index.ts';
+import { DEFAULT_ROUTE_PATH } from '../../shared/config/index.ts';
 import type { PortfolioPageId } from '../../shared/types.ts';
 import { PORTFOLIO_PAGES } from '../router/index.ts';
 import { bindPageTablists } from './bindPageTablists.ts';
@@ -22,7 +23,7 @@ export function bindPortfolioInteractions(
   onNavigate?: (pageId: PortfolioPageId) => void,
   verifyAwsJwks?: () => Promise<AwsJwksProbeResult>,
   _displayMatrix?: DisplayMatrixController,
-  basePath = '/',
+  basePath = DEFAULT_ROUTE_PATH,
   isFile = false,
   onJwksProbeComplete?: (result: AwsJwksProbeResult) => void,
 ): () => void {

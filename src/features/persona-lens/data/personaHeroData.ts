@@ -4,6 +4,7 @@ import {
 } from '../../ecosystem-stats/index.ts';
 import type { PersonaHeroLens, PersonaLensId } from './personaLensParsing.ts';
 import { STRUCTURAL_IMPACT_HIGHLIGHTS } from '../../../shared/data/profileData.ts';
+import { PERSONA_LABEL_KEY, resolvePersonaLabel } from './personaCopy.ts';
 
 /** Builds role-tailored hero framing cards from live or static `EcosystemStatsSummary`. */
 export function buildPersonaHeroLenses(
@@ -12,24 +13,24 @@ export function buildPersonaHeroLenses(
   return Object.freeze({
   default: {
     id: 'default',
-    tabLabel: 'Default',
+    tabLabel: resolvePersonaLabel(PERSONA_LABEL_KEY.defaultTab),
     urlSlug: 'default',
     kicker: 'Staff Software Engineer · Client Platforms & Streaming',
     headline: 'I build the client platforms behind the screen.',
     lead: 'Led Crunchyroll’s Samsung Tizen & LG webOS Smart TV apps from 0 to 1 through launch, then unified 14+ living-room platforms serving 20M+ viewers across Funimation & Crunchyroll (Sony) with build-once edge delivery and adaptive video engines.',
-    primaryCta: { pageId: 'impact', label: 'Funimation & Crunchyroll Impact →' },
-    panelLeft: 'Structural Impact & Leverage',
-    panelRight: 'Verified Record',
+    primaryCta: { pageId: 'impact', label: resolvePersonaLabel(PERSONA_LABEL_KEY.defaultCta) },
+    panelLeft: resolvePersonaLabel(PERSONA_LABEL_KEY.defaultPanelLeft),
+    panelRight: resolvePersonaLabel(PERSONA_LABEL_KEY.defaultPanelRight),
     metrics: STRUCTURAL_IMPACT_HIGHLIGHTS,
   },
   designer: {
     id: 'designer',
-    tabLabel: 'Designer',
+    tabLabel: resolvePersonaLabel(PERSONA_LABEL_KEY.designerTab),
     urlSlug: 'designer',
     kicker: 'Design Systems Craft · Cinema UI & Responsive Precision',
     headline: 'Cinema-grade UI craft from 390px phone to 10-foot Smart TV.',
     lead: 'Zero-framework Web Components engineered with a deterministic Display Matrix, continuous 0→1 layout scrubbing, >=40px touch & 48px TV hit floors, 0.00 CLS motion, and automated 0px box-containment E2E gates.',
-    primaryCta: { pageId: 'systems', label: 'Explore Live Cinema UI & Demos →' },
+    primaryCta: { pageId: 'systems', label: resolvePersonaLabel(PERSONA_LABEL_KEY.designerCta) },
     panelLeft: 'Design Systems & UX Craft',
     panelRight: 'Headless Chrome Verified',
     metrics: Object.freeze([
@@ -41,12 +42,12 @@ export function buildPersonaHeroLenses(
   },
   engineer: {
     id: 'engineer',
-    tabLabel: 'Staff Eng',
+    tabLabel: resolvePersonaLabel(PERSONA_LABEL_KEY.engineerTab),
     urlSlug: 'engineer',
     kicker: 'Staff / Principal Systems · Multi-OEM & Polyglot Governance',
     headline: 'Zero-framework client platforms backed by executable RFCs.',
     lead: `Led Crunchyroll Samsung Tizen & LG webOS 0-to-1 to launch, unified 14+ Smart TV & console targets behind capability contracts, shipped ${stats.totalPublishedPackages} acyclic npm packages, and built polyglot CI governance across Web, Python, C#/ASP.NET, and C++.`,
-    primaryCta: { pageId: 'systems', label: 'Inspect Live Systems & Architecture →' },
+    primaryCta: { pageId: 'systems', label: resolvePersonaLabel(PERSONA_LABEL_KEY.engineerCta) },
     panelLeft: 'Architecture & Technical Rigor',
     panelRight: 'Zero-Cycle DAG',
     metrics: Object.freeze([
@@ -58,12 +59,12 @@ export function buildPersonaHeroLenses(
   },
   manager: {
     id: 'manager',
-    tabLabel: 'EM / PM',
+    tabLabel: resolvePersonaLabel(PERSONA_LABEL_KEY.managerTab),
     urlSlug: 'em-pm',
     kicker: 'Engineering Delivery · Deterministic 5-State Verification FSM',
     headline: 'Eliminate "merged but broken in prod" across every release.',
     lead: 'Replaces manual post-deploy QA sweeps with a deterministic 5-state Delivery FSM (TaskTrackerPort: GitHub Projects v2, Jira Cloud): tickets stay in Merged (Pending Prod) until a live browser confirms SHA parity and auto-reopen as Verification Failed on drift.',
-    primaryCta: { pageId: 'impact', label: 'Review Delivery Record & Impact →' },
+    primaryCta: { pageId: 'impact', label: resolvePersonaLabel(PERSONA_LABEL_KEY.managerCta) },
     panelLeft: 'Delivery Predictability & Velocity',
     panelRight: 'Live FSM Enforced',
     metrics: Object.freeze([
@@ -75,12 +76,12 @@ export function buildPersonaHeroLenses(
   },
   executive: {
     id: 'executive',
-    tabLabel: 'CTO',
+    tabLabel: resolvePersonaLabel(PERSONA_LABEL_KEY.executiveTab),
     urlSlug: 'cto',
     kicker: 'VP Engineering & CTO · Cloud Portability & Governance ROI',
     headline: 'Measurable CI & cloud savings with zero vendor lock-in.',
     lead: 'One byte-identical SHA-256 artifact deploys across static edge CDNs ($0/mo floor), private origin gates, sovereign IL4/5 enclaves, or air-gapped file:// rigs — reclaiming ~$140K–$306K/yr across a 10–12 engineer org while preventing AI-agent drift mechanically.',
-    primaryCta: { pageId: 'tooling', label: 'Inspect Tooling & ROI Breakdown →' },
+    primaryCta: { pageId: 'tooling', label: resolvePersonaLabel(PERSONA_LABEL_KEY.executiveCta) },
     panelLeft: 'Enterprise Portability & ROI',
     panelRight: 'Conservative $100/hr Base',
     metrics: Object.freeze([
@@ -92,12 +93,12 @@ export function buildPersonaHeroLenses(
   },
   founder: {
     id: 'founder',
-    tabLabel: 'Founder / CEO',
+    tabLabel: resolvePersonaLabel(PERSONA_LABEL_KEY.founderTab),
     urlSlug: 'founder-ceo',
     kicker: 'Founder & CEO · Runway Efficiency & Small-Team Velocity',
     headline: 'Ship regulated multi-platform products on a $0–$1/mo cloud floor.',
     lead: 'Launch HIPAA-ready web, mobile, and Smart TV products from one shared codebase on a $0/mo static edge CDN floor or $0.05–$1.50/mo private cloud residency floor without burning runway on enterprise PaaS seats — backed by deterministic AI-agent guardrails so small teams move fast without silent debt.',
-    primaryCta: { pageId: 'tooling', label: 'See Startup Cost & Velocity ROI →' },
+    primaryCta: { pageId: 'tooling', label: resolvePersonaLabel(PERSONA_LABEL_KEY.founderCta) },
     panelLeft: 'Capital Efficiency & Speed',
     panelRight: '0-to-1 Proven',
     metrics: Object.freeze([
@@ -109,12 +110,12 @@ export function buildPersonaHeroLenses(
   },
   researcher: {
     id: 'researcher',
-    tabLabel: 'Researcher',
+    tabLabel: resolvePersonaLabel(PERSONA_LABEL_KEY.researcherTab),
     urlSlug: 'researcher',
     kicker: 'Academic & CS Researcher · Formal Invariants & Scientific Computing',
     headline: 'Executable governance invariants, GPU shaders & bit-packed codecs.',
     lead: 'Combines formal software engineering governance (RFC-004 multi-agent drift guards, monotone [0,1] typing filtration, deterministic 5-state delivery FSM) with zero-egress WebGL GLSL medical imaging, 2-bit DNA codecs, and columnar benchmarks.',
-    primaryCta: { pageId: 'systems', label: 'Run WebGL, 2-Bit DNA & PnL Labs →' },
+    primaryCta: { pageId: 'systems', label: resolvePersonaLabel(PERSONA_LABEL_KEY.researcherCta) },
     panelLeft: 'First-Principles Systems & Labs',
     panelRight: '100% Client-Side Proofs',
     metrics: Object.freeze([

@@ -1,3 +1,5 @@
+import { CAREER_LABEL_KEY, resolveCareerLabel } from './copy/careerCopy.ts';
+
 /** Detailed delivered engineering initiative with explicit before-vs-after cost & time impact. */
 export interface CareerDeliverable {
   company: 'Crunchyroll (Sony Pictures)' | 'Funimation (Sony Pictures)';
@@ -17,7 +19,7 @@ export const STREAMING_CAREER_DELIVERABLES: ReadonlyArray<CareerDeliverable> = O
     company: 'Crunchyroll (Sony Pictures)',
     period: '2022 — 2024',
     role: 'Staff & Senior Software Engineer · Smart TV Tech Lead',
-    title: '0-to-1 Samsung Tizen & LG webOS Smart TV Apps & Production Launch Leadership',
+    title: resolveCareerLabel(CAREER_LABEL_KEY.deliverableTizenWebos),
     evidenceScope: 'Smart TV Tech Lead · Tizen & webOS discovery/player apps, shared UI & release spine',
     whatIDelivered:
       'Led 0-to-1 architecture, cross-team development, OEM store certification, and Jan–Feb 2024 production launch of Crunchyroll’s flagship Samsung Tizen and LG webOS Smart TV applications (~20M subscriber footprint)—sustaining high-reliability production telemetry and rapid launch-day DRM/CORS incident mitigation.',
@@ -32,7 +34,7 @@ export const STREAMING_CAREER_DELIVERABLES: ReadonlyArray<CareerDeliverable> = O
     company: 'Crunchyroll (Sony Pictures)',
     period: '2022 — 2025',
     role: 'Staff & Senior Software Engineer',
-    title: 'Multi-OEM Smart TV Unification & Dependency Inversion (180+ Shared Packages)',
+    title: resolveCareerLabel(CAREER_LABEL_KEY.deliverableMultiOem),
     evidenceScope: 'Multi-year TV platform delivery · Unified TV shell, Samsung Tizen, LG webOS & Sky TV',
     whatIDelivered:
       'Evolved the 0-to-1 Samsung Tizen and LG webOS foundation into a unified multi-OEM platform—inverting platform coupling behind DeviceContext capability contracts across 180+ shared npm packages serving 6+ Smart TV OEMs (adding Hisense VIDAA, Vizio, Sky & TitanOS) and removing 75,000+ duplicated LOC.',
@@ -44,7 +46,7 @@ export const STREAMING_CAREER_DELIVERABLES: ReadonlyArray<CareerDeliverable> = O
     company: 'Crunchyroll (Sony Pictures)',
     period: '2022 — 2024',
     role: 'Staff & Senior Software Engineer',
-    title: 'Adaptive Video Playback (dash.js MSE/ABR/DRM) & 2018 Legacy TV Hardening',
+    title: resolveCareerLabel(CAREER_LABEL_KEY.deliverableAdaptiveVideo),
     evidenceScope: 'Multi-repo player hardening · TV & cross-platform video players',
     whatIDelivered:
       'Fixed dash.js MSE track-switching, ABR throughput, Widevine/PlayReady DRM, and 2018 TV OOM/lifecycle defects—sustaining high-reliability production playback telemetry across Smart TV and web targets.',

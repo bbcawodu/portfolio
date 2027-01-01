@@ -1,3 +1,5 @@
+import { SKILLS_LABEL_KEY, resolveSkillsLabel } from './copy/skillsCopy.ts';
+
 /** Monochrome SVG icon key for skill domain headers (RFC-001 §10.8 zero raw emojis). */
 export type SkillIconKey = 'tv' | 'video' | 'cloud' | 'terminal';
 
@@ -10,7 +12,7 @@ export interface SkillGroup {
 
 export const SKILL_GROUPS: ReadonlyArray<SkillGroup> = Object.freeze([
   {
-    title: 'Client & Living Room',
+    title: resolveSkillsLabel(SKILLS_LABEL_KEY.clientLivingRoom),
     icon: 'tv',
     items: [
       { label: 'TypeScript (Strict)', core: true },
@@ -24,7 +26,7 @@ export const SKILL_GROUPS: ReadonlyArray<SkillGroup> = Object.freeze([
     ],
   },
   {
-    title: 'Video & Streaming',
+    title: resolveSkillsLabel(SKILLS_LABEL_KEY.videoStreaming),
     icon: 'video',
     items: [
       { label: 'Shaka Player', core: true },
@@ -37,7 +39,7 @@ export const SKILL_GROUPS: ReadonlyArray<SkillGroup> = Object.freeze([
     ],
   },
   {
-    title: 'Cloud & Edge Delivery',
+    title: resolveSkillsLabel(SKILLS_LABEL_KEY.cloudEdge),
     icon: 'cloud',
     items: [
       { label: 'Cloud-Agnostic IaC Ports', core: true },
@@ -52,7 +54,7 @@ export const SKILL_GROUPS: ReadonlyArray<SkillGroup> = Object.freeze([
     ],
   },
   {
-    title: 'Backend & Tooling',
+    title: resolveSkillsLabel(SKILLS_LABEL_KEY.backendTooling),
     icon: 'terminal',
     items: [
       { label: 'Node.js', core: true },

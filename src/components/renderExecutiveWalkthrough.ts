@@ -1,5 +1,6 @@
 import { resolveStaticAssetUrl } from '@build-once-spa/runtime-base-path';
 import { escapeHtml } from '@openwebclient/ui-kit/dom-utils';
+import { DEFAULT_ROUTE_PATH } from '../shared/config/index.ts';
 import {
   OPENCLIENT_CUSTOM_ELEMENT_COUNT,
   OPENCLIENT_PACKAGE_COUNT,
@@ -91,7 +92,7 @@ function formatWalkthroughLiveHtml(raw: string): string {
 }
 
 /** Renders an interactive 90-second 4-stage executive walkthrough strip with live console previews. */
-export function renderExecutiveWalkthroughHtml(basePath = '/'): string {
+export function renderExecutiveWalkthroughHtml(basePath = DEFAULT_ROUTE_PATH): string {
   return `
     <section class="walkthrough-shell reveal" aria-label="90-Second Executive Architecture Walkthrough">
       <div class="arch-diagram-head">

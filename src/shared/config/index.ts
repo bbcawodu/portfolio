@@ -1,4 +1,5 @@
 export { PORTFOLIO_UPSTREAM_DEFAULTS } from './defaults.ts';
+export { DEFAULT_ROUTE_PATH } from './routeDefaults.ts';
 export {
   ARIA_ATTR,
   DOM_SELECTOR,
