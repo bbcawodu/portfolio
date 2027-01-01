@@ -19,6 +19,7 @@
 <!-- Required for UI / layout / theme PRs (RFC-005 §2.6). Upload PNGs to an unlisted GitHub Gist (`gh gist create` without `--public`) and verify every raw URL returns HTTP 200; NEVER commit `.png` files into Git. For non-UI governance/CI PRs, state N/A. -->
 
 ## Operational Readiness Checklist
-- [ ] **Compatibility & Rollback:** Additive/backwards-compatible change; reverting this PR restores prior behavior cleanly.
-- [ ] **Monitoring & Verification:** Required CI workflows and automated checks pass after the final edit.
-- [ ] **Safety & Privacy (`RFC-004 §3.2`):** Zero secrets, raw tokens, `.env` files, or private workstation paths committed.
+- [ ] **Rollback / Revert Path:** Rollback: revert PR or roll back deployment/version cleanly without data loss
+- [ ] **Compatibility & SemVer:** Backward compatibility: additive evolution, SemVer/changeset, or planned sunset verified
+- [ ] **Monitoring & Post-Merge Verification:** Monitoring: post-merge CI, live verification, or smoke checks green after merge
+- [ ] **Deterministic Gates & Safety:** Safety: deterministic gates, publish safety, post-edit verification, release notes, and AI-assisted review completed

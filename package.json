@@ -67,18 +67,18 @@
     "verify:ci": "npm run check:parallel && npm run build:ci && npm run test:ci"
   },
   "dependencies": {
-    "@build-once-spa/app-boot": "^0.2.0",
-    "@build-once-spa/client-router": "^0.1.0",
-    "@build-once-spa/runtime-base-path": "^0.2.0",
-    "@openwebclient/ui-chrome": "^0.1.5",
-    "@openwebclient/ui-kit": "^0.1.27",
-    "@openwebclient/ui-tokens": "^0.1.5"
+    "@build-once-spa/app-boot": "^0.3.0",
+    "@build-once-spa/client-router": "^0.3.1",
+    "@build-once-spa/runtime-base-path": "^0.3.0",
+    "@openwebclient/ui-chrome": "^0.3.0",
+    "@openwebclient/ui-kit": "^0.2.0",
+    "@openwebclient/ui-tokens": "^0.3.0"
   },
   "devDependencies": {
-    "@build-once-spa/agentic": "^0.20.7",
-    "@build-once-spa/deploy-cli": "^0.6.11",
-    "@build-once-spa/governance": "^0.39.0",
-    "@build-once-spa/vite": "^0.2.0",
+    "@build-once-spa/agentic": "^0.30.1",
+    "@build-once-spa/deploy-cli": "^0.7.7",
+    "@build-once-spa/governance": "^0.46.0",
+    "@build-once-spa/vite": "^0.2.3",
     "@types/node": "^22.10.2",
     "typescript": "^5.9.3",
     "vite": "^8.4.4"

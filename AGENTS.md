@@ -13,53 +13,101 @@ Repo-agnostic baseline (`engineering-rfcs` normative). Modules hold detail.
 ## Verification & delivery
 - **Evidence (`MUST`):** verify post-edit; clean-room tests (`RFC-004-AI-ACCOUNTABILITY-AND-VERIFICATION`).
 - **Delivery (`MUST`):** stage DAGs; post-merge audit; live origins (`RFC-001-WORKFLOW-STAGE-DAG`, `RFC-001-POST-DEPLOY-REGRESSION`).
-- **Fan-out (`SHOULD`):** trace root causes upstream; sequence consumers (`RFC-004-SHARED-DEPENDENCY-FANOUT`).
-- **Parallel (`SHOULD`):** batch independent calls/checks; serialize shared state or Zone 1 (`RFC-006-PARALLEL-INDEPENDENT-EXECUTION`).
+- **Upstream & harness first (`SHOULD`):** author shared capabilities in upstream core, verify in an isolated reference harness, then fan out to consumers (`RFC-001-SHARED-CORE-HARNESS-FIRST`, `RFC-004-SHARED-DEPENDENCY-FANOUT`).
+- **Parallel (`SHOULD`):** batch independent calls/checks; serialize shared state/Zone 1 (`RFC-006-PARALLEL-INDEPENDENT-EXECUTION`).
 
 ## Safety, gates & checkpoints
-- **Privacy (`MUST`):** no secrets, PII/legal, prior-employer code, `.env`, user paths (`RFC-004-PRIVACY-AND-NO-FABRICATION`).
-- **Plan/Zone 1 (`MUST`):** ticket + `Closes` before PR; **ALL multi-step tasks & edits (incl. non-repo/desktop)** → plan + question → END TURN (zero-tool Q&A exempt); assign at start; fresh Zone 1 consent; stop at Zone 2 (`RFC-001-TICKET-FIRST-MANDATORY`, `RFC-004-PLAN-TICKET-GATE`, `RFC-004-EXPLICIT-ZONE1-CONSENT`).
-- **Checkpoints (`MUST`, `CORE-CHECKPOINT-GATE`):** ANY tool-using turn (incl. read-only investigation, audits, ticket drafting; ONLY zero-tool answers exempt; 1 block/parallel batch) emits `**Running:**` (exact command/script path), `**Why:**` (approach/reasoning), `**Next:**` before acting; milestones emit `---`-delimited `Checkpoint #` (+`**Result/evidence:**` per-command outputs); flush-left links; merge queues (`RFC-004-PROGRESS-OBSERVABILITY-AND-PEDAGOGY`, `RFC-004-CHECKPOINT-GATE`). Pre-send: tool call? YES→emit triplet (ex: `**Running:** Read X / **Why:** Check Y / **Next:** Edit Z`); NO→exempt.
+- **Privacy (`MUST`):** no secrets, PII, credentials, `.env`, user paths (`RFC-004-PRIVACY-AND-NO-FABRICATION`).
+- **Plan/Zone 1 (`MUST`):** ticket + `Closes` before PR; **ALL multi-step tasks/edits (incl. non-repo/desktop)** → plan + question → END TURN (zero-tool Q&A exempt); assign at start; fresh Zone 1 consent; stop at Zone 2 (`RFC-001-TICKET-FIRST-MANDATORY`, `RFC-004-PLAN-TICKET-GATE`, `RFC-004-EXPLICIT-ZONE1-CONSENT`).
+- **Checkpoints (`MUST`, `CORE-CHECKPOINT-GATE`):** ANY tool-using turn (incl. read-only investigation, audits, tickets; ONLY zero-tool exempt; 1 block/batch) emits `**Running:**` (exact command/script path), `**Why:**` (approach/reasoning), `**Next:**` before acting; milestones emit `---`-delimited `Checkpoint #` (+`**Result/evidence:**` per-command outputs); flush-left links; merge queues (`RFC-004-PROGRESS-OBSERVABILITY-AND-PEDAGOGY`, `RFC-004-CHECKPOINT-GATE`).
 - **Docs/L0 (`SHOULD`/`MUST`):** bounded docs/PRs, `<=16,384` B L0, single-source adapters (`RFC-006-CONTEXT-BUDGET`, `RFC-006-SINGLE-SOURCE-ADAPTERS`).
 
-# AGENTS.md — Bradley Awodu Platform-Agnostic Multi-Page Portfolio
+# AGENTS.md — Bradley Awodu Portfolio
 
-Follow the pinned org invariants (**RFC-001** through **RFC-007**, `bbcawodu/engineering-rfcs`) across every edit:
+Host-neutral multi-page SPA (`RFC-001`..`RFC-007`). Load `portfolio-invariants` module before UI, build, or data edits.
 
-- **Thin Product Contract (`SHOULD` — `RFC-005`):** Before modifying any UI layout, keyboard navigation, drawer, or routing behavior, read `spec/product-spec.json` (`10` blocking `SPEC-*` behavioral invariants bound 1:1 to `[SPEC-*]` assertions in `tests/portfolio.test.ts` and `tests/liveBrowserE2E.test.ts`). When intentionally changing behavior, update `spec/product-spec.json` and the matching test in the same PR.
-- **100% Platform-Agnostic Build (`MUST`):** Keep `dist/` completely host-neutral (zero `.nojekyll`, zero hardcoded hostnames or base paths in `vite.config.ts`). Delegate host-specific stamping to `npx build-once-spa stamp-static --platform <target>` at deploy time.
-- **Dynamic Single-Source Ecosystem Data (`MUST`):** Never hardcode RFC counts, rule counts, manifest tags, npm package counts, or Custom Element counts in UI views or `scripts/generate-principal-brief.ts`. Synchronize from upstream sources via `npm run sync:ecosystem` and keep `public/bradley-awodu-principal-brief.pdf` generated via `npm run build:brief`.
-- **Inert Controls, Glossary Tooltips & Collapsed Role Switcher (`SHOULD` — `RFC-005`):** Keep manual layout overrides disabled (`disabled` + `aria-disabled="true"` + plain-language reason) when `Auto: ON`, preserve auto-annotated `<sbc-glossary-term>` prose tooltips, and keep the top 6-Role Stakeholder Deep Dive collapsed by default.
-- **Strict TypeScript, Size Budgets & Modularity (`MUST` / `SHOULD`):** Zero `: any` or `@ts-*` suppressions; `<= 150 LOC` soft / `<= 250 LOC` hard ceiling per non-test file; Markdown `<= 2,500` words soft; PRs `warn 300` / `max 750` lines; JSDoc on exported contracts.
-- **AI Governance & Tiered Verification (`MUST` — `RFC-004`):** Never claim build/test/deploy checks pass without running them *after* the final edit; zero fabricated metrics or URLs; capture `2×N` Before/After unlisted-Gist screenshots on UI PRs.
+Verify: `npm run verify:ci`
+Sync: edit `.ai/core.md` -> `npm run context:sync` (`context:check` fails on drift).
 
-## Required Verification Before Completing Changes
+## Rule digest (global; cue-index, resolve before acting)
 
-```bash
-npm run verify:ci
-```
+Resolve any symbol via `build-once-agentic context rule resolve <ID>` or (composed base + overlay registries). Unresolvable ID → stop and report.
 
-## Editing this file
+### ALWAYS
+- `RFC-001-ASSIGN-AT-WORK-START` (MUST) — Create tickets unassigned and assign/claim only at implementation start
+- `RFC-001-CLEAN-NPM-TARBALL` (MUST) — Enforce fail-closed package.json files allowlists, publish condition stripping, and clean npm tarballs
+- `RFC-001-COVERAGE-SCOPE-COMPLETENESS` (MUST) — Require coverage.includes to cover every active non-CLI source root
+- `RFC-001-DELIVERY-BOARD-STATUS-PARITY` (MUST) — Keep the single active delivery:* label, issue open/closed state, and every ProjectV2 Status column synced through configurable reconciliation
+- `RFC-001-DELIVERY-LIFECYCLE-FSM` (MUST) — Deterministic 5-state CI-driven ticket delivery lifecycle FSM & closed-loop AI supervision (Advisory)
+- `RFC-001-DETERMINISTIC-MODULE-PLACEMENT` (MUST) — Enforce deterministic 5-axis module and package placement across lifecycle partitions and runtime contracts
+- `RFC-001-EXHAUSTIVE-TYPED-REGISTRIES` (MUST) — Require exhaustive typed registries and as-const frozen constant maps for finite domain identifiers
+- `RFC-001-EXPLICIT-PACKAGE-BOUNDARIES` (MUST) — Mandate explicit package.json exports and forbid wildcard "./*" catch-all exports
+- `RFC-001-GRANULAR-COLOCATED-UNIT-TESTS` (MUST) — Enforce 1:1 co-located __tests__/<module>.test.ts mirroring under sourceRoots
+- `RFC-001-GRANULAR-SUBPATH-IMPORTS` (MUST) — Mandate narrowest-subpath imports, strict import type, and ban all wildcard namespace imports, wildcard re-exports, and intra-slice self-barrel imports
+- `RFC-001-MODULARITY-CEILING` (MUST) — Keep non-test source files at or below 250 LOC hard ceiling
+- `RFC-001-NO-CONTROLLER-ENV` (MUST) — Forbid direct process.env reads inside controllers/
+- `RFC-001-NO-COVERAGE-AUTOUPDATE` (MUST) — Forbid auto-mutating coverage thresholds (`autoUpdate: true`)
+- `RFC-001-NO-CYCLES` (MUST) — Enforce strictly acyclic workspace package and module dependency graphs (DAG)
+- `RFC-001-NO-DOUBLE-CAST` (MUST) — Forbid unsafe double casts (`as unknown as T`) outside boundary bridges
+- `RFC-001-NO-DUCK-TYPE-CLONES` (MUST) — Forbid hand-copied *Like duck-type interfaces that duplicate reachable workspace domain types
+- `RFC-001-NO-EMPTY-CATCH` (MUST) — Forbid silent uncommented empty catch blocks
+- `RFC-001-NO-INTERNAL-BARRELS` (MUST) — Ban internal-only index.ts barrel files not declared in package.json exports
+- `RFC-001-NO-NON-NULL` (MUST) — Forbid non-null assertion operator (!) outside tests
+- `RFC-001-NO-PURE-JS-ENGINE-UPPER-BOUND` (MUST) — Forbid hard upper Node engine bounds on pure-JS/TS packages unless wrapping native C++/ABI gypfile addons
+- `RFC-001-NO-REFLECT-ANY-ESCAPE` (MUST) — Forbid Reflect.get/set/construct and object-typed widening wrappers used to bypass DOM/WebIDL type checks
+- `RFC-001-NO-SIBLING-REPO-PATHS` (MUST) — Forbid hardcoded relative or workstation sibling-repository paths in authored scripts, configs, and workflows
+- `RFC-001-NO-SIBLING-SHIMS` (MUST) — Forbid duplicate sibling shims (foo.ts alongside foo/)
+- `RFC-001-NO-UNNECESSARY-JS-FILES` (MUST) — Forbid unnecessary untyped .js/.mjs/.cjs files in strict TypeScript repositories
+- `RFC-001-POST-DEPLOY-REGRESSION` (MUST) — Mandatory post-merge main CI gate and post-deploy live-origin regression verification (Advisory)
+- `RFC-001-PRIORITY-SCORE-DEFAULT-ORDER` (MUST) — Maintain computed Priority Score = ROI / effort-days as the default backlog ordering while encouraging recorded context-fit alternatives
+- `RFC-001-REAL-API-TEST-FIDELITY` (MUST) — Require real-browser WebIDL smoke verification whenever unit tests stub native DOM/WebIDL host objects
+- `RFC-001-RUNTIME-ENGINE-HYGIENE` (MUST) — Enforce 3-Class Build & Runtime Engine Selection Policy across engines, devEngines, .nvmrc, CI floor tests, and browser/edge target hygiene
+- `RFC-001-SELECTOR-ONLY-STATE` (MUST) — Read application state exclusively through selectors
+- `RFC-001-SPA-SRC-TOPOLOGY` (MUST) — Enforce the opt-in feature-first browser SPA src/ topology and entry barrels
+- `RFC-001-TICKET-FIRST-MANDATORY` (MUST) — Require ticket-first atomic issues and narrow human-applied exemptions before opening PRs
+- `RFC-001-TS-NO-ANY` (MUST) — Forbid explicit TypeScript any keyword
+- `RFC-001-TS-NO-SUPPRESSION` (MUST) — Forbid @ts-ignore, @ts-expect-error, and @ts-nocheck directives
+- `RFC-001-WORKFLOW-STAGE-DAG` (MUST) — Require dependency-ordered fail-closed workflow stage DAGs across providers, stages, and automation
+- `RFC-001-WORKSPACE-DEP-AND-DIR-HYGIENE` (MUST) — Forbid undeclared workspace package imports and package.json-less ghost package directories
+- `RFC-001-ZERO-PLATFORM-LEAK` (MUST) — Isolate navigator.userAgent strictly inside platform/ modules
+- `RFC-002-CONTAINER-WORKLOAD-PORT` (MUST) — Abstract L4 container workloads behind ContainerWorkloadPort and compile to L4-over-L3 Kubernetes conformance primitives
+- `RFC-003-DEVICE-LAB-MEMORY-AND-DRM` (MUST) — Device-Lab FairPlay Cert TTL/Auto-Rotation, TextTrack Cue Cleanup & Bounded QoE Ring-Buffer Cap (Advisory)
+- `RFC-003-DEVICE-LAB-STORAGE-AND-LIFECYCLE` (MUST) — Device-Lab Storage Boot Guard, Visibility Suspend/Resume, Bounded EME Teardown & Native Player Fault Isolation (Advisory)
+- `RFC-003-NO-RAW-FETCH-UI` (MUST) — Forbid raw `fetch()` calls inside UI components and views
+- `RFC-003-NO-WILDCARD-IAM` (MUST) — Forbid wildcard IAM actions or resources in AWS CDK stacks
+- `RFC-003-STATEFUL-RESOURCE-CLAIM-PORT` (MUST) — Request managed stateful dependencies via StatefulResourceClaimPort with explicit ownership, backup/PITR, and workload-identity binding
+- `RFC-004-API-FIRST-AND-OUTCOME-ONLY-WEB-GATES` (MUST) — Use API/CLI/declarative imports before manual web consoles, outcome-only human web gates, async ACME guards, and apex + www real-browser verification
+- `RFC-004-CLEAN-ROOM-INVARIANT-VERIFICATION` (MUST) — Ship automated clean-room transfer regression tests with newly promoted behavioral invariants
+- `RFC-004-CLICKABLE-REFERENCE-HYGIENE` (MUST) — Require clickable, exact references for issues, PRs, files, RFC sections, commits, and URLs across responses, handoffs, and durable docs
+- `RFC-004-COMPOSITION-ROOT-DEFAULTS` (MUST) — Keep repository-specific defaults and env/config boundaries only at the composition root and require injected values in reusable modules
+- `RFC-004-EXPLICIT-ZONE1-CONSENT` (MUST) — Require explicit per-action target-specific consent for Zone 1 actions and stop at the Zone 2 handoff boundary
+- `RFC-004-EXTERNAL-CLAIM-VALIDATION` (MUST) — Derive or validate external identity/protocol claims against provider config or live metadata instead of assuming legacy formats
+- `RFC-004-NO-PLACEHOLDER-STUBS` (MUST) — Forbid unimplemented AI placeholder stubs in production source files
+- `RFC-004-PLAN-TICKET-GATE` (MUST) — End all multi-step tasks and file creation/edits at a plan gate and require fresh explicit approval before execution
+- `RFC-004-PRIVACY-AND-NO-FABRICATION` (MUST) — Enforce AI data privacy, zero secret/IP leakage, and zero fabricated evidence (Advisory)
+- `RFC-004-PROGRESS-OBSERVABILITY-AND-PEDAGOGY` (MUST) — Require user-visible Running/Why/Result/Next progress checkpoints (MUST) and concise pedagogical narration (SHOULD)
+- `RFC-004-SHARED-DEPENDENCY-FANOUT` (MUST) — Attribute shared-dependency ownership during planning and classify cross-repo consumers into Class A (MUST), Class B (SHOULD), and Class C (EXEMPT)
+- `RFC-005-BOX-CONTAINMENT` (MUST) — Element-Level Box-Containment & Zero-FOUC First-Paint Floor (Anti-Slop Gate) across Mobile, Tablet & Desktop Breakpoints
+- `RFC-005-CONSTRUCTABLE-STYLES-AND-PATCHABLE-ELEMENTS` (MUST) — Require PatchableElement non-destructive updates, constructable stylesheets, and SBC_TOKEN_SCHEMA conformance
+- `RFC-005-DISPLAY-MATRIX` (MUST) — Deterministic Container-Aware Display Matrix, Toggleable strictBinding Flag, Continuous 0->1 Scale & 10-Foot TV Mapping
+- `RFC-005-EFFECTIVELY-UI-DEPENDENCY-BUMPS` (MUST) — Require Before & After visual evidence for effectively UI-changing dependency bumps and shared-workflow surface changes
+- `RFC-007-LEAST-PRIVILEGE-TOOL-FLOOR` (MUST) — Enforce minimum floor-level tool and MCP access per agent task class
+- **SHOULD:** `RFC-006-COLLAB-CLAIMS`, `RFC-006-CONTEXT-BUDGET`, `RFC-006-COST-LEDGER`, `RFC-006-HANDOFF-LEDGER`, `RFC-006-MULTI-TOOL-HANDOFF-ECHO`, `RFC-006-PARALLEL-INDEPENDENT-EXECUTION`, `RFC-006-SINGLE-SOURCE-ADAPTERS`
 
-This file is **generated**. Edit `.ai/core.md` and run `npm run context:sync`. `npm run context:check` fails on drift.
+### PRE-EDIT
+- **SHOULD:** `RFC-001-ATOMIC-TASK-EFFORT-CAP`, `RFC-001-BACKWARDS-COMPAT-ADDITIVE`, `RFC-001-BARREL-EXPORTS`, `RFC-001-BUG-REGRESSION-TEST`, `RFC-001-CHANGESET-HUMAN-READABILITY`, `RFC-001-COHESIVE-DIR-BOUNDARIES`, `RFC-001-COLD-START-UX`, `RFC-001-COLOCATED-UNIT-TESTS`, `RFC-001-DIRECTORY-LANDING-README`, `RFC-001-DOC-WORD-BUDGET`, `RFC-001-DOMAIN-OWNED-CO-LOCATION`, `RFC-001-DOMAIN-TYPE-MODULES`, `RFC-001-ECOSYSTEM-PROPAGATION-MATRIX`, `RFC-001-EXPLICIT-DATA-CONTRACTS`, `RFC-001-LIVING-PACKAGE-DOCS-SYNC`, `RFC-001-LOSSLESS-MODULAR-DECOMPOSITION`, `RFC-001-MODULARITY-TARGET`, `RFC-001-NO-GENERIC-BUCKETS`, `RFC-001-NO-SYNONYM-ALIASES`, `RFC-001-ONBOARDING-STACK-FRESHNESS`, `RFC-001-ONE-CLASS-PER-FILE`, `RFC-001-PEDAGOGICAL-BOUNDARY-PROOF`, `RFC-001-PLACEMENT-COHESION`, `RFC-001-PR-DIFF-BUDGET`, `RFC-001-PREFER-ARROW-FUNCTIONS`, `RFC-001-PROBLEM-FIRST-DOCS`, `RFC-001-QUANTITATIVE-ADOPTION-CASE`, `RFC-001-RUNTIME-VERSION-FLOOR-AND-LATEST`, `RFC-001-SEMANTIC-READABILITY`, `RFC-001-SHARED-CORE-HARNESS-FIRST`, `RFC-001-SPA-LAYER-BOUNDARIES`, `RFC-001-STRICT-TSCONFIG`, `RFC-001-STRONGLY-TYPED-FIRST`, `RFC-001-SUBPATH-ABSOLUTE-IMPORTS`, `RFC-001-UI-CRAFT-POLISH`, `RFC-004-AI-ACCOUNTABILITY-AND-VERIFICATION`, `RFC-004-CONSUMER-REFERENCE-HYGIENE`, `RFC-004-EXPLICIT-INSTRUCTIONS-AND-MERGE-QUEUES`, `RFC-004-GOODHART-INVARIANT-AUDIT`, `RFC-004-SKILLS-TOOLS-INVENTORY-AND-AUDIT`, `RFC-004-VERBOSITY-HIGH-DEFAULT`, `RFC-004-WORKSTATION-TEARDOWN-HYGIENE`
 
-## Rule digest (global; resolve before acting)
+### PRE-PR
+- **SHOULD:** `RFC-002-CLOUD-AGNOSTIC-BOUNDARY`, `RFC-002-NO-FILE-LINK-DEPS`, `RFC-004-AI-ACCOUNTABILITY-AND-VERIFICATION`, `RFC-004-CONSUMER-REFERENCE-HYGIENE`, `RFC-004-EXPLICIT-INSTRUCTIONS-AND-MERGE-QUEUES`, `RFC-004-GOODHART-INVARIANT-AUDIT`, `RFC-004-SKILLS-TOOLS-INVENTORY-AND-AUDIT`, `RFC-004-VERBOSITY-HIGH-DEFAULT`, `RFC-004-WORKSTATION-TEARDOWN-HYGIENE`
 
-Symbols are obligations, not summaries. Before acting on any symbol, resolve its authoritative rule text from the registry (composed base + overlay registries) and its module anchor, or run `build-once-gov context rule resolve <ID>` / `build-once-agentic context rule resolve <ID>`.
-Unresolvable ID → stop and report; never guess.
+### PRE-VERIFY
+- **SHOULD:** `RFC-001-ATOMIC-TASK-EFFORT-CAP`, `RFC-001-BACKWARDS-COMPAT-ADDITIVE`, `RFC-001-BARREL-EXPORTS`, `RFC-001-BUG-REGRESSION-TEST`, `RFC-001-CHANGESET-HUMAN-READABILITY`, `RFC-001-COHESIVE-DIR-BOUNDARIES`, `RFC-001-COLD-START-UX`, `RFC-001-COLOCATED-UNIT-TESTS`, `RFC-001-DIRECTORY-LANDING-README`, `RFC-001-DOC-WORD-BUDGET`, `RFC-001-DOMAIN-OWNED-CO-LOCATION`, `RFC-001-DOMAIN-TYPE-MODULES`, `RFC-001-ECOSYSTEM-PROPAGATION-MATRIX`, `RFC-001-EXPLICIT-DATA-CONTRACTS`, `RFC-001-LIVING-PACKAGE-DOCS-SYNC`, `RFC-001-LOSSLESS-MODULAR-DECOMPOSITION`, `RFC-001-MODULARITY-TARGET`, `RFC-001-NO-GENERIC-BUCKETS`, `RFC-001-NO-SYNONYM-ALIASES`, `RFC-001-ONBOARDING-STACK-FRESHNESS`, `RFC-001-ONE-CLASS-PER-FILE`, `RFC-001-PEDAGOGICAL-BOUNDARY-PROOF`, `RFC-001-PLACEMENT-COHESION`, `RFC-001-PR-DIFF-BUDGET`, `RFC-001-PREFER-ARROW-FUNCTIONS`, `RFC-001-PROBLEM-FIRST-DOCS`, `RFC-001-QUANTITATIVE-ADOPTION-CASE`, `RFC-001-RUNTIME-VERSION-FLOOR-AND-LATEST`, `RFC-001-SEMANTIC-READABILITY`, `RFC-001-SHARED-CORE-HARNESS-FIRST`, `RFC-001-SPA-LAYER-BOUNDARIES`, `RFC-001-STRICT-TSCONFIG`, `RFC-001-STRONGLY-TYPED-FIRST`, `RFC-001-SUBPATH-ABSOLUTE-IMPORTS`, `RFC-001-UI-CRAFT-POLISH`, `RFC-002-CLOUD-AGNOSTIC-BOUNDARY`, `RFC-002-NO-FILE-LINK-DEPS`, `RFC-003-DEVICE-LAB-MEDIA-AND-INPUT`, `RFC-003-ES2017-ERROR-CAUSE`, `RFC-003-PROVIDER-AGNOSTIC-SECURITY-PORTS`, `RFC-005-GUIDED-ACCESSIBILITY`, `RFC-005-LIVING-VISUAL-DOCS`, `RFC-005-NO-INLINE-STYLES`, `RFC-005-PLAYER-CONTROLS-INTEGRATED`, `RFC-005-PR-VISUAL-EVIDENCE`, `RFC-005-PRODUCT-SPEC-CONTRACT`, `RFC-005-SUBTITLE-DIAGNOSTICS`, `RFC-005-THEME-TOKENS`, `RFC-007-AUTOMATED-ROLLBACK-AND-REVERT`, `RFC-007-COMPACT-MCP-TOOL-FLOOR`, `RFC-007-FOCUSED-CONTEXT-PROFILES`, `RFC-007-SESSION-OBSERVABILITY-LEDGER`
 
-- `BASE-DATA-CONTRACTS-03` (MUST; cues: ALWAYS, DOCS, PRE-EDIT, PRE-PR) — Explicit Data Contracts and Additive Evolution
-- `BASE-EVIDENCE-FIRST-05` (MUST; cues: ALWAYS, PRE-PR, PRE-VERIFY) — Evidence-First Verification After Final Edit
-- `BASE-FAIL-CLOSED-DELIVERY-06` (MUST; cues: ALWAYS, PRE-PR, PRE-VERIFY) — Fail-Closed Stage DAGs and Live Origin Verification
-- `BASE-HUMAN-GATES-TICKETS-09` (MUST; cues: ALWAYS, PRE-EDIT, PRE-PR) — Ticket-First Flow, Plan Gate, and Explicit Zone 1 Consent
-- `BASE-NO-SILENT-STUBS-04` (MUST; cues: ALWAYS, PRE-EDIT, PRE-VERIFY) — Fail-Fast Hygiene With Zero Silent Catches or Stubs
-- `BASE-PRIVACY-SECURITY-08` (MUST; cues: ALWAYS, DOCS, PRE-VERIFY, SECRET) — Secrets, Privacy, and Non-Fabrication Boundary
-- `BASE-STRICT-TS-01` (MUST; cues: ALWAYS, PRE-EDIT, PRE-VERIFY) — Strict Typed-First Code and Automation
-- `BASE-WORKLOG-DOCS-10` (MUST; cues: ALWAYS, DOCS, PRE-PR) — Visible Running/Why/Result/Next Checkpoints, Clickable References, and Merge Queues
-- `CORE-CHECKPOINT-GATE` (MUST; cues: ALWAYS, PRE-EDIT, PRE-VERIFY) — Pre-Tool Running/Why/Next Checkpoint Gate for All Tool-Using Turns
-- `BASE-MODULARITY-02` (SHOULD; cues: ALWAYS, PRE-EDIT, PRE-VERIFY) — Cohesive Bounded Modules and Lossless Splits
-- `BASE-PARALLEL-EXECUTION-11` (SHOULD; cues: ALWAYS, PRE-VERIFY) — Run Independent Tool Calls and Verification Tasks in Parallel With Safety Guards
-- `BASE-UPSTREAM-FANOUT-07` (SHOULD; cues: ALWAYS, PRE-EDIT, PRE-PR) — Trace Root Causes Upstream and Sequence Consumers Topologically
+### DOCS
+- **SHOULD:** `RFC-005-GUIDED-ACCESSIBILITY`, `RFC-005-LIVING-VISUAL-DOCS`, `RFC-005-NO-INLINE-STYLES`, `RFC-005-PLAYER-CONTROLS-INTEGRATED`, `RFC-005-PR-VISUAL-EVIDENCE`, `RFC-005-PRODUCT-SPEC-CONTRACT`, `RFC-005-SUBTITLE-DIAGNOSTICS`, `RFC-005-THEME-TOKENS`
+
+### SECRET
+- **SHOULD:** `RFC-003-DEVICE-LAB-MEDIA-AND-INPUT`, `RFC-003-ES2017-ERROR-CAUSE`, `RFC-003-PROVIDER-AGNOSTIC-SECURITY-PORTS`
 
 ## On-demand modules
 
@@ -68,6 +116,7 @@ Load only when the task needs them (files under `.ai/modules/`):
 - `collaboration-worklog` — Ticket-first flow, human gates, visible work logs, merge queues, handoffs, and workstation hygiene
 - `docs-tooling` — Problem-first plain docs, quantitative framing, doc/PR budgets, context budgets, and tooling inventory
 - `engineering-contracts` — Strict typing, modularity, explicit data contracts, and fail-fast hygiene baseline
+- `portfolio-invariants` — no description
 - `security-privacy-hygiene` — Privacy boundary, secrets hygiene, verified walkthroughs, and safety terminology baseline
 - `verification-delivery` — Evidence-first verification, behavioral tests, fail-closed workflow DAGs, and live delivery checks
 

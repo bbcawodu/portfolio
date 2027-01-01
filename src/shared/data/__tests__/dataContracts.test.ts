@@ -47,7 +47,8 @@ describe('portfolio data contracts & RFC ecosystem invariants', () => {
     assert.equal(ACTIVE_RFC_COUNT, ECOSYSTEM_RFC_STATS.activeRfcCount);
     assert.equal(ACTIVE_RFC_COUNT, 7);
     assert.ok(EXECUTABLE_RFC_RULE_COUNT >= 98);
-    assert.equal(LATEST_RFC_MANIFEST_VERSION, 'v2.62');
+    assert.equal(LATEST_RFC_MANIFEST_VERSION, ECOSYSTEM_RFC_STATS.latestManifestVersion);
+    assert.match(LATEST_RFC_MANIFEST_VERSION, /^v\d+\.\d+/);
     assert.ok(OPENCLIENT_CUSTOM_ELEMENT_COUNT >= 66);
     assert.ok(POST_MORTEM_COUNT >= 5);
 
