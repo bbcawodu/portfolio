@@ -1,5 +1,9 @@
 import { resolveStaticAssetUrl } from '@build-once-spa/runtime-base-path';
 import { escapeHtml } from '@openwebclient/ui-kit/dom-utils';
+import {
+  OPENCLIENT_CUSTOM_ELEMENT_COUNT,
+  OPENCLIENT_PACKAGE_COUNT,
+} from '../shared/data/index.ts';
 
 interface ExecutiveWalkthroughStep {
   readonly id: string;
@@ -16,10 +20,40 @@ interface ExecutiveWalkthroughStep {
 
 const WALKTHROUGH_STEPS: ReadonlyArray<ExecutiveWalkthroughStep> = Object.freeze([
   {
-    id: 'abac',
+    id: 'workbench',
     indexLabel: '01',
-    tabLabel: 'HIPAA Row-Prefix ABAC',
+    tabLabel: 'Smart TV LRUD & Reader',
     duration: '0:00–0:22',
+    title: `${OPENCLIENT_CUSTOM_ELEMENT_COUNT} Zero-Framework Web Components Under a 240 KB TV Cap`,
+    summary:
+      'Navigate a 108-title cinema hero catalog, virtualized recycler rails, and a 132-page RTL/LTR manga & comics reader with spatial D-pad LRUD navigation and 0.00 CLS memory reclamation — zero React or Vue.',
+    proofPoints: [
+      '<= 240 KB Smart TV gzip cap',
+      '625+ test files · ES2017 legacy bundle',
+      `${OPENCLIENT_PACKAGE_COUNT} published @openwebclient/* packages`,
+    ],
+    image: 'previews/openwebclient-workbench.jpg',
+    liveUrl: 'https://openwebclient-workbench.web.app/',
+    ctaLabel: 'Open Component Workbench ↗',
+  },
+  {
+    id: 'composer',
+    indexLabel: '02',
+    tabLabel: 'Multi-Target Media App',
+    duration: '0:22–0:45',
+    title: 'One Core Composed Across Web, Mobile, Tizen .wgt & webOS .ipk',
+    summary:
+      'Switch live between commercial OTT and self-hosted Jellyfin backends via Dependency Injection without changing a single UI view—backed by 3-viewport headless Chromium visual baselines.',
+    proofPoints: ['7 target builds including Tizen & webOS', '140 dual-mode wire + headless Chromium tests', '12 studio key-art assets · 0 JS bloat'],
+    image: 'previews/media-composer.jpg',
+    liveUrl: 'https://openwebclient-media.web.app/',
+    ctaLabel: 'Open Media Composer ↗',
+  },
+  {
+    id: 'abac',
+    indexLabel: '03',
+    tabLabel: 'HIPAA Row-Prefix ABAC',
+    duration: '0:45–1:08',
     title: 'Cross-Tenant PHI Read Blocked at Infrastructure Policy Layer (HTTP 403)',
     summary:
       'Start in Sky-High Super-Admin seeing all hospitals in one partitioned KV table, drop into an isolated hospital coordinator role, and click Attempt Cross-Tenant Read to watch row-prefix ABAC deny neighboring partitions even if app code had a bug.',
@@ -30,9 +64,9 @@ const WALKTHROUGH_STEPS: ReadonlyArray<ExecutiveWalkthroughStep> = Object.freeze
   },
   {
     id: 'enclave',
-    indexLabel: '02',
+    indexLabel: '04',
     tabLabel: 'Sovereign 4-Enclave SHA',
-    duration: '0:22–0:45',
+    duration: '1:08–1:30',
     title: 'Zero-Rebuild Low-to-High Enclave Promotion & Offline FMV',
     summary:
       'Watch one byte-identical SHA-256 artifact promote across NIPR Dev, Sovereign IL4/5 previews (HTTP 403 gated), air-gapped SCIF, and offline file:// alongside a zero-iframe 24fps Daylight/FLIR telemetry console.',
@@ -40,32 +74,6 @@ const WALKTHROUGH_STEPS: ReadonlyArray<ExecutiveWalkthroughStep> = Object.freeze
     image: 'previews/defense-fmv.jpg',
     liveUrl: 'https://build-once-spa-platform.web.app/defense/',
     ctaLabel: 'Open Defense FMV Console ↗',
-  },
-  {
-    id: 'workbench',
-    indexLabel: '03',
-    tabLabel: 'Smart TV LRUD & Reader',
-    duration: '0:45–1:08',
-    title: '72 Zero-Framework Web Components Under a 240 KB TV Cap',
-    summary:
-      'Navigate a 108-title cinema hero catalog, virtualized recycler rails, and a 132-page RTL/LTR manga & comics reader with spatial D-pad LRUD navigation and 0.00 CLS memory reclamation — zero React or Vue.',
-    proofPoints: ['<= 240 KB Smart TV gzip cap', '62+ test suites · ES2017 legacy bundle', '15 published @openwebclient/* packages'],
-    image: 'previews/openwebclient-workbench.jpg',
-    liveUrl: 'https://openwebclient-workbench.web.app/',
-    ctaLabel: 'Open Component Workbench ↗',
-  },
-  {
-    id: 'composer',
-    indexLabel: '04',
-    tabLabel: 'Multi-Target Media App',
-    duration: '1:08–1:30',
-    title: 'One Core Composed Across Web, Mobile, Tizen .wgt & webOS .ipk',
-    summary:
-      'Switch live between commercial OTT and self-hosted Jellyfin backends via Dependency Injection without changing a single UI view—backed by 3-viewport headless Chromium visual baselines.',
-    proofPoints: ['7 target builds including Tizen & webOS', '140 dual-mode wire + headless Chromium tests', '12 studio key-art assets · 0 JS bloat'],
-    image: 'previews/media-composer.jpg',
-    liveUrl: 'https://openwebclient-media.web.app/',
-    ctaLabel: 'Open Media Composer ↗',
   },
 ]);
 

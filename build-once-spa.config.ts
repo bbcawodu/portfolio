@@ -121,6 +121,7 @@ export default defineGovernanceConfig({
     rfc: { ref: 'v2.55' },
     rules: {
       extends: [resolveAgenticBaseRulesRegistryPath()],
+      digest: { format: 'cue-index' },
     },
   },
   delivery: {
