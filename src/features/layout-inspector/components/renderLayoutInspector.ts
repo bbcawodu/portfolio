@@ -1,9 +1,16 @@
 import { escapeHtml } from '@openwebclient/ui-kit/dom-utils';
 import { LAYOUT_DEVICE_PRESETS, SCALE_BREAKPOINT_TICKS } from '../data/index.ts';
 import { PORTFOLIO_ICONS } from '../../../components/icons.ts';
+import {
+  INSPECTOR_LABEL_KEY,
+  resolveInspectorLabel,
+  type InspectorLabelTranslator,
+} from './inspectorCopy.ts';
 
 /** Renders the progressive-disclosure Shift+D / Inspect Layout 4-control dogfooding drawer. */
-export function renderLayoutInspectorHtml(): string {
+export function renderLayoutInspectorHtml(t?: InspectorLabelTranslator): string {
+  const label = (key: (typeof INSPECTOR_LABEL_KEY)[keyof typeof INSPECTOR_LABEL_KEY]) =>
+    escapeHtml(resolveInspectorLabel(key, t));
   const presetsHtml = LAYOUT_DEVICE_PRESETS.map(
     (preset) =>
       `<button type="button" class="inspector-chip" data-layout-preset="${escapeHtml(preset.id)}" disabled aria-disabled="true">${escapeHtml(preset.label)}</button>`,
@@ -12,33 +19,33 @@ export function renderLayoutInspectorHtml(): string {
   const ticksHtml = SCALE_BREAKPOINT_TICKS.map((px) => `<span>${px}</span>`).join('');
 
   return `
-    <aside id="layout-inspector-drawer" class="inspector-drawer" role="dialog" aria-modal="false" aria-label="Layout &amp; Device Dogfooding Inspector" hidden>
+    <aside id="layout-inspector-drawer" class="inspector-drawer" role="dialog" aria-modal="false" aria-label="${label(INSPECTOR_LABEL_KEY.dialogAria)}" hidden>
       <div class="inspector-head">
         <div>
-          <span class="sys-tag">RFC-005 Live Dogfooding · Shift+D</span>
-          <h2 class="inspector-title">Layout &amp; Device Inspector</h2>
+          <span class="sys-tag">${label(INSPECTOR_LABEL_KEY.eyebrow)}</span>
+          <h2 class="inspector-title">${label(INSPECTOR_LABEL_KEY.title)}</h2>
         </div>
-        <button id="inspector-close-btn" class="icon-btn" type="button" aria-label="Close layout inspector">${PORTFOLIO_ICONS.close}</button>
+        <button id="inspector-close-btn" class="icon-btn" type="button" aria-label="${label(INSPECTOR_LABEL_KEY.closeAria)}">${PORTFOLIO_ICONS.close}</button>
       </div>
 
       <div class="inspector-section">
         <div class="inspector-row">
           <div>
-            <span class="inspector-label">1. Strict Binding (Auto)</span>
-            <p class="inspector-hint">Locks to live container geometry; unlock to dogfood presets &amp; scale.</p>
+            <span class="inspector-label">${label(INSPECTOR_LABEL_KEY.strictLabel)}</span>
+            <p class="inspector-hint">${label(INSPECTOR_LABEL_KEY.strictHint)}</p>
           </div>
-          <button id="inspector-strict-toggle" class="inspector-switch active" type="button" role="switch" aria-checked="true">Auto: ON</button>
+          <button id="inspector-strict-toggle" class="inspector-switch active" type="button" role="switch" aria-checked="true">${label(INSPECTOR_LABEL_KEY.strictToggleOn)}</button>
         </div>
-        <p id="inspector-strict-reason" class="inspector-strict-reason" role="status">Viewport controls are locked to live browser size while Auto: ON. Switch to Auto: OFF to test device presets, custom dimensions, or the 0 → 1 scale scrubber.</p>
+        <p id="inspector-strict-reason" class="inspector-strict-reason" role="status">${label(INSPECTOR_LABEL_KEY.strictReasonLocked)}</p>
       </div>
 
       <div class="inspector-section">
-        <span class="inspector-label">2. DeviceContext Presets</span>
+        <span class="inspector-label">${label(INSPECTOR_LABEL_KEY.presetsLabel)}</span>
         <div class="inspector-presets">${presetsHtml}</div>
       </div>
 
       <div class="inspector-section">
-        <span class="inspector-label">3. Exact W × H, Rotate &amp; 0 → 1 Continuous Scrub</span>
+        <span class="inspector-label">${label(INSPECTOR_LABEL_KEY.dimsLabel)}</span>
         <div class="inspector-dims-row">
           <label class="inspector-field">
             <span>W (px)</span>
@@ -48,22 +55,22 @@ export function renderLayoutInspectorHtml(): string {
             <span>H (px)</span>
             <input id="inspector-height" type="number" min="320" max="2160" step="10" value="720" disabled aria-disabled="true" />
           </label>
-          <button id="inspector-rotate-btn" class="btn inspector-rotate-btn" type="button" aria-label="Swap simulated width and height" disabled aria-disabled="true">⇄ Rotate</button>
+          <button id="inspector-rotate-btn" class="btn inspector-rotate-btn" type="button" aria-label="${label(INSPECTOR_LABEL_KEY.rotateAria)}" disabled aria-disabled="true">${label(INSPECTOR_LABEL_KEY.rotateCta)}</button>
         </div>
         <div class="inspector-scale-wrap">
           <div class="inspector-scale-head">
-            <label for="inspector-scale-range">0 → 1 Scale Scrubber</label>
+            <label for="inspector-scale-range">${label(INSPECTOR_LABEL_KEY.scaleLabel)}</label>
             <span id="inspector-scale-value">0.6000 · 1280px</span>
           </div>
-          <input id="inspector-scale-range" class="inspector-range" type="range" min="0" max="1" step="0.01" value="0.6" aria-label="Continuous 0 to 1 layout scale scrubber" disabled aria-disabled="true" />
+          <input id="inspector-scale-range" class="inspector-range" type="range" min="0" max="1" step="0.01" value="0.6" aria-label="${label(INSPECTOR_LABEL_KEY.scaleAria)}" disabled aria-disabled="true" />
           <div class="inspector-ticks" aria-hidden="true">${ticksHtml}</div>
         </div>
       </div>
 
       <div class="inspector-section">
         <div class="inspector-row">
-          <span class="inspector-label">4. Live Matrix Readout</span>
-          <button id="inspector-sweep-btn" class="btn primary inspector-sweep-btn" type="button">Run 0→1 Sweep</button>
+          <span class="inspector-label">${label(INSPECTOR_LABEL_KEY.readoutLabel)}</span>
+          <button id="inspector-sweep-btn" class="btn primary inspector-sweep-btn" type="button">${label(INSPECTOR_LABEL_KEY.sweepCta)}</button>
         </div>
         <dl class="inspector-readout">
           <div><dt>mode</dt><dd id="inspector-readout-mode">desktop-standard</dd></div>
@@ -73,7 +80,7 @@ export function renderLayoutInspectorHtml(): string {
           <div><dt>strictBinding</dt><dd id="inspector-readout-strict">true</dd></div>
           <div><dt>Box Leaks</dt><dd id="inspector-readout-leaks" class="inspector-leaks-ok">0</dd></div>
         </dl>
-        <div id="inspector-sweep-status" class="inspector-sweep-status" role="status" aria-live="polite">Ready — click Run 0→1 Sweep to audit 9 continuous scale samples live.</div>
+        <div id="inspector-sweep-status" class="inspector-sweep-status" role="status" aria-live="polite">${label(INSPECTOR_LABEL_KEY.sweepReady)}</div>
       </div>
     </aside>
   `;

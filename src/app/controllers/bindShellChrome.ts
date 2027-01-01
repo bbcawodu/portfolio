@@ -13,7 +13,7 @@ import {
   type EcosystemState,
 } from '../../features/ecosystem-stats/index.ts';
 import type { DisplayMatrixController } from '../../features/layout-inspector/index.ts';
-import { THEME_ATTR, THEME_POLARITY, type ThemePolarity } from '../../shared/config/index.ts';
+import { DEFAULT_ROUTE_PATH, THEME_ATTR, THEME_POLARITY, type ThemePolarity } from '../../shared/config/index.ts';
 import type { PortfolioPageId } from '../../shared/types.ts';
 import { selectNavPages, selectPageMeta } from '../router/index.ts';
 import { syncPersonaLensEntries } from './bindPersonaLens.ts';
@@ -40,7 +40,7 @@ export function bindShellChrome(
   rootEl: HTMLElement,
   displayMatrix: DisplayMatrixController,
   onNavigate: (pageId: PortfolioPageId) => void,
-  basePath = '/',
+  basePath = DEFAULT_ROUTE_PATH,
   isFile = false,
 ): ShellChromeHandle {
   const shellEl = rootEl.querySelector<HTMLElement>('#portfolio-shell') ?? rootEl;

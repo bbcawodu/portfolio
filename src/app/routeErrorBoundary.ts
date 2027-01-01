@@ -1,4 +1,5 @@
 import type { RouteState } from '@build-once-spa/client-router';
+import { DEFAULT_ROUTE_PATH } from '../shared/config/index.ts';
 import { UserSafeError, toUserSafeError } from '../shared/errors/index.ts';
 import type { PortfolioPageId } from '../shared/types.ts';
 
@@ -13,7 +14,7 @@ export function createRouteNotFoundError(routePath: string): UserSafeError {
   return new UserSafeError({
     code: 'ERR-ROUTE-404',
     category: 'route',
-    userMessage: `Route not found: ${routePath || '/'}`,
+    userMessage: `Route not found: ${routePath || DEFAULT_ROUTE_PATH}`,
     retryable: false,
   });
 }

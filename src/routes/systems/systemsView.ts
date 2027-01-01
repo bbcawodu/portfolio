@@ -1,6 +1,9 @@
 import { resolveStaticAssetUrl } from '@build-once-spa/runtime-base-path';
 import { escapeHtml } from '@openwebclient/ui-kit/dom-utils';
-import { PORTFOLIO_UPSTREAM_DEFAULTS } from '../../shared/config/index.ts';
+import {
+  DEFAULT_ROUTE_PATH,
+  PORTFOLIO_UPSTREAM_DEFAULTS,
+} from '../../shared/config/index.ts';
 import {
   PORTFOLIO_SYSTEMS,
   type PortfolioSystemItem,
@@ -62,7 +65,7 @@ function renderSystemFieldsHtml(
 }
 
 /** Renders filterable open-source architecture & live demo cards with optional 16:9 previews. */
-export function renderSystemsCardsHtml(basePath = '/'): string {
+export function renderSystemsCardsHtml(basePath = DEFAULT_ROUTE_PATH): string {
   const ecoState = readPortfolioEcosystemState();
   const ecoStats = selectEcosystemStats(ecoState);
   const bosPkgCount = selectPublishedPackages(ecoState, 'build-once').length;

@@ -17,7 +17,7 @@ import { readPortfolioEcosystemState } from '../../features/ecosystem-stats/inde
 import { PORTFOLIO_GLOSSARY_DICTIONARY } from '../../features/glossary/index.ts';
 import { GUIDED_TOUR_STEPS } from '../../features/guided-tour/index.ts';
 import { resolveInitialPersonaLens } from '../../features/persona-lens/index.ts';
-import { DOM_SELECTOR } from '../../shared/config/index.ts';
+import { DEFAULT_ROUTE_PATH, DOM_SELECTOR } from '../../shared/config/index.ts';
 import type { PortfolioPageId } from '../../shared/types.ts';
 import { selectNavPages } from '../router/index.ts';
 import { syncPersonaLensEntries } from './bindPersonaLens.ts';
@@ -84,7 +84,7 @@ export function hydrateShellElements(
   const ecoState = readPortfolioEcosystemState();
   if (navEl) {
     navEl.items = selectNavPages(ecoState).map(({ path, label }) => ({ path, label }));
-    navEl.profile = { label: 'Bradley Awodu', initials: 'BA', path: '/' };
+    navEl.profile = { label: 'Bradley Awodu', initials: 'BA', path: DEFAULT_ROUTE_PATH };
   }
 
   if (personaEl) {
