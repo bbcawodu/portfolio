@@ -1,13 +1,15 @@
 /** Styles for the Hero Role-Framing Pill Strip (`button[data-hero-lens]`) in dark & light themes. */
 export const PORTFOLIO_PERSONA_LENS_STYLES = `
+  .hero-lens-bar {
+    margin-bottom: clamp(0.85rem, 1.8vw, 1.25rem);
+  }
   .persona-lens-wrap {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 0.5rem 0.65rem;
-    margin-top: 1.15rem;
-    padding-top: 1rem;
-    border-top: 1px solid var(--line-subtle);
+    gap: 0.45rem 0.7rem;
+    padding-bottom: 0.85rem;
+    border-bottom: 1px solid var(--line-subtle);
   }
   .persona-lens-label {
     font: 600 0.7rem/1.2 var(--font-mono);
@@ -64,6 +66,36 @@ export const PORTFOLIO_PERSONA_LENS_STYLES = `
       background: Highlight;
       color: HighlightText;
       border-color: Highlight;
+    }
+  }
+  @media (max-width: 639px) {
+    .hero-lens-bar {
+      margin-bottom: 0.75rem;
+    }
+    .persona-lens-wrap {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 0.35rem;
+      padding-bottom: 0.65rem;
+    }
+    .persona-lens-strip {
+      flex-wrap: wrap;
+      gap: 0.3rem;
+      width: 100%;
+      max-width: 100%;
+    }
+    .persona-lens-pill {
+      padding: 0.28rem 0.58rem;
+      font-size: 0.72rem;
+    }
+  }
+  @keyframes persona-lens-flash {
+    0% { opacity: 0.72; transform: translateY(3px); }
+    100% { opacity: 1; transform: translateY(0); }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .lens-updated {
+      animation: persona-lens-flash 260ms var(--ease-spring) both;
     }
   }
 `;
