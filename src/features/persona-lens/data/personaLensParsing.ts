@@ -1,4 +1,5 @@
 import type { PortfolioPageId } from '../../../shared/types.ts';
+import { ROLE_PERSPECTIVE_ID, ROLE_PERSPECTIVE_IDS } from '../state/rolePerspectiveId.ts';
 import type { RolePerspectiveId } from '../types.ts';
 import type { STRUCTURAL_IMPACT_HIGHLIGHTS } from '../../../shared/data/profileData.ts';
 
@@ -23,38 +24,30 @@ export interface PersonaHeroLens {
 }
 
 const ALIAS_MAP: Readonly<Record<string, PersonaLensId>> = Object.freeze({
-  default: 'default',
-  all: 'default',
-  designer: 'designer',
-  'product-designer': 'designer',
-  engineer: 'engineer',
-  staff: 'engineer',
-  'staff-engineer': 'engineer',
-  manager: 'manager',
-  pm: 'manager',
-  em: 'manager',
-  'em-pm': 'manager',
-  executive: 'executive',
-  cto: 'executive',
-  vp: 'executive',
-  founder: 'founder',
-  ceo: 'founder',
-  'founder-ceo': 'founder',
-  researcher: 'researcher',
-  academic: 'researcher',
-  'academic-researcher': 'researcher',
+  default: ROLE_PERSPECTIVE_ID.default,
+  all: ROLE_PERSPECTIVE_ID.default,
+  designer: ROLE_PERSPECTIVE_ID.designer,
+  'product-designer': ROLE_PERSPECTIVE_ID.designer,
+  engineer: ROLE_PERSPECTIVE_ID.engineer,
+  staff: ROLE_PERSPECTIVE_ID.engineer,
+  'staff-engineer': ROLE_PERSPECTIVE_ID.engineer,
+  manager: ROLE_PERSPECTIVE_ID.manager,
+  pm: ROLE_PERSPECTIVE_ID.manager,
+  em: ROLE_PERSPECTIVE_ID.manager,
+  'em-pm': ROLE_PERSPECTIVE_ID.manager,
+  executive: ROLE_PERSPECTIVE_ID.executive,
+  cto: ROLE_PERSPECTIVE_ID.executive,
+  vp: ROLE_PERSPECTIVE_ID.executive,
+  founder: ROLE_PERSPECTIVE_ID.founder,
+  ceo: ROLE_PERSPECTIVE_ID.founder,
+  'founder-ceo': ROLE_PERSPECTIVE_ID.founder,
+  researcher: ROLE_PERSPECTIVE_ID.researcher,
+  academic: ROLE_PERSPECTIVE_ID.researcher,
+  'academic-researcher': ROLE_PERSPECTIVE_ID.researcher,
 });
 
 /** Ordered list of above-the-fold persona lens options rendered in the hero switcher strip. */
-export const PERSONA_LENS_ORDER: ReadonlyArray<PersonaLensId> = Object.freeze([
-  'default',
-  'designer',
-  'engineer',
-  'manager',
-  'executive',
-  'founder',
-  'researcher',
-]);
+export const PERSONA_LENS_ORDER: ReadonlyArray<PersonaLensId> = ROLE_PERSPECTIVE_IDS;
 
 /** Normalizes canonical lens IDs and friendly outreach URL aliases (`?lens=cto`, `?lens=founder-ceo`, etc.). */
 export function parsePersonaLens(raw: string | null | undefined): PersonaLensId | null {

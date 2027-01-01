@@ -13,12 +13,11 @@ import {
 } from '@openwebclient/ui-chrome/glossary';
 import { SbcAppVersion, SbcNotificationCenter, SbcSideNav } from '@openwebclient/ui-kit';
 import { SBC_UI_CONSTANTS } from '@openwebclient/ui-tokens/styles';
-import {
-  readPortfolioEcosystemState,
-} from '../../features/ecosystem-stats/index.ts';
+import { readPortfolioEcosystemState } from '../../features/ecosystem-stats/index.ts';
 import { PORTFOLIO_GLOSSARY_DICTIONARY } from '../../features/glossary/index.ts';
 import { GUIDED_TOUR_STEPS } from '../../features/guided-tour/index.ts';
 import { resolveInitialPersonaLens } from '../../features/persona-lens/index.ts';
+import { DOM_SELECTOR } from '../../shared/config/index.ts';
 import type { PortfolioPageId } from '../../shared/types.ts';
 import { selectNavPages } from '../router/index.ts';
 import { syncPersonaLensEntries } from './bindPersonaLens.ts';
@@ -53,7 +52,7 @@ function isClickableControl(
 
 function triggerJwksVerifyButton(rootEl: HTMLElement | null, attemptsLeft = 10): void {
   const scope = rootEl ?? (typeof document !== 'undefined' ? document : null);
-  const rawBtn = scope?.querySelector('#btn-verify-aws-jwks');
+  const rawBtn = scope?.querySelector(DOM_SELECTOR.verifyAwsJwksBtn);
   if (isClickableControl(rawBtn)) {
     rawBtn.scrollIntoView?.({ behavior: 'smooth', block: 'center' });
     rawBtn.focus?.();

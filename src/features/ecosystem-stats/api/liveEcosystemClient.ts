@@ -9,9 +9,11 @@ import {
   collectDiscoveredPackages,
   collectPackageVersions,
   type LiveDiscoveredPackage,
+  type PackageVersionMap,
+  type TrackedPackageName,
 } from './npmSearchParser.ts';
 
-export type { LiveDiscoveredPackage };
+export type { LiveDiscoveredPackage, PackageVersionMap, TrackedPackageName };
 
 /** Live upstream RFC manifest and npm scope counts hydrated after initial paint (RFC-003 §2.6). */
 export interface LiveEcosystemSnapshot {
@@ -21,7 +23,7 @@ export interface LiveEcosystemSnapshot {
   readonly buildOncePackageCount?: number;
   readonly openclientPackageCount?: number;
   readonly totalPublishedPackages?: number;
-  readonly packageVersions?: Readonly<Record<string, string>>;
+  readonly packageVersions?: PackageVersionMap;
   readonly discoveredPackages?: ReadonlyArray<LiveDiscoveredPackage>;
 }
 

@@ -10,6 +10,7 @@ import type {
   LayoutQueryFlags, ResolvedDisplayLayout, ResolveDisplayLayoutOptions,
 } from '../types.ts';
 import { DISPLAY_LAYOUT_MODE, isDisplayLayoutMode } from './displayLayoutMode.ts';
+import { LAYOUT_OVERRIDE_SOURCE } from './layoutOverrideSource.ts';
 export { DISPLAY_LAYOUT_MODE, DISPLAY_LAYOUT_MODES, isDisplayLayoutMode } from './displayLayoutMode.ts';
 
 /** Minimum container width (px) corresponding to continuous dogfood scale `t = 0.0`. */
@@ -92,14 +93,14 @@ function pickActiveOverride(
   opts: ResolveDisplayLayoutOptions,
   query: LayoutQueryFlags,
 ): { mode: DisplayLayoutMode | null; scale: number | null; dims: ContainerDimensions | null; source: LayoutOverrideSource } {
-  if (strictBinding) return { mode: null, scale: null, dims: null, source: 'none' };
-  if (opts.overrideMode != null) return { mode: opts.overrideMode, scale: null, dims: null, source: 'api' };
-  if (opts.overrideDimensions != null) return { mode: null, scale: null, dims: opts.overrideDimensions, source: 'api' };
-  if (opts.overrideScale != null) return { mode: null, scale: clampScale01(opts.overrideScale), dims: null, source: 'api' };
-  if (!query.hasAutoReset && query.overrideMode != null) return { mode: query.overrideMode, scale: null, dims: null, source: 'query' };
-  if (!query.hasAutoReset && query.overrideScale != null) return { mode: null, scale: clampScale01(query.overrideScale), dims: null, source: 'query' };
+  if (strictBinding) return { mode: null, scale: null, dims: null, source: LAYOUT_OVERRIDE_SOURCE.none };
+  if (opts.overrideMode != null) return { mode: opts.overrideMode, scale: null, dims: null, source: LAYOUT_OVERRIDE_SOURCE.api };
+  if (opts.overrideDimensions != null) return { mode: null, scale: null, dims: opts.overrideDimensions, source: LAYOUT_OVERRIDE_SOURCE.api };
+  if (opts.overrideScale != null) return { mode: null, scale: clampScale01(opts.overrideScale), dims: null, source: LAYOUT_OVERRIDE_SOURCE.api };
+  if (!query.hasAutoReset && query.overrideMode != null) return { mode: query.overrideMode, scale: null, dims: null, source: LAYOUT_OVERRIDE_SOURCE.query };
+  if (!query.hasAutoReset && query.overrideScale != null) return { mode: null, scale: clampScale01(query.overrideScale), dims: null, source: LAYOUT_OVERRIDE_SOURCE.query };
 
-  return { mode: null, scale: null, dims: null, source: 'none' };
+  return { mode: null, scale: null, dims: null, source: LAYOUT_OVERRIDE_SOURCE.none };
 }
 
 /** Deterministically resolves layout mode, chrome, grid columns, density, and diagram mode from `(DeviceContext, ContainerDimensions)`. */
@@ -129,7 +130,7 @@ export function resolveDisplayLayout(
     height: effectiveHeight,
     scale01: picked.scale !== null ? picked.scale : containerWidthToScale(effectiveWidth),
     strictBinding,
-    isOverridden: picked.source !== 'none',
+    isOverridden: picked.source !== LAYOUT_OVERRIDE_SOURCE.none,
     overrideSource: picked.source,
   };
 }

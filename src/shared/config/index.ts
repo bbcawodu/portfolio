@@ -1,10 +1,13 @@
 export { PORTFOLIO_UPSTREAM_DEFAULTS } from './defaults.ts';
 export {
   ARIA_ATTR,
+  DOM_SELECTOR,
   KEYBOARD_KEY,
   isAriaAttr,
+  isDomSelector,
   isKeyboardKey,
   type AriaAttr,
+  type DomSelector,
   type KeyboardKey,
 } from './domConstants.ts';
 export {

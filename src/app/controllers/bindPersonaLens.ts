@@ -7,6 +7,7 @@ import {
   type EcosystemState,
 } from '../../features/ecosystem-stats/index.ts';
 import {
+  ROLE_PERSPECTIVE_ID,
   buildPersonaHeroLenses,
   buildRolePerspectives,
   parsePersonaLens,
@@ -15,7 +16,7 @@ import {
   resolveInitialPersonaLens,
   type PersonaLensId,
 } from '../../features/persona-lens/index.ts';
-import { ARIA_ATTR } from '../../shared/config/index.ts';
+import { ARIA_ATTR, DOM_SELECTOR } from '../../shared/config/index.ts';
 import { bindRovingTablist } from '../../shared/utils/index.ts';
 import { resolvePortfolioHref, selectPageMeta } from '../router/index.ts';
 
@@ -81,7 +82,7 @@ export function applyPersonaLensToDom(
       b.setAttribute(ARIA_ATTR.selected, active ? 'true' : 'false');
       b.tabIndex = active ? 0 : -1;
     });
-    rootEl.querySelectorAll<HTMLElement>('[data-perspective-panel]').forEach((p) => {
+    rootEl.querySelectorAll<HTMLElement>(DOM_SELECTOR.perspectivePanel).forEach((p) => {
       p.hidden = p.dataset['perspectivePanel'] !== lens;
     });
   }
@@ -119,7 +120,7 @@ export function bindHeroPersonaLens(rootEl: HTMLElement, basePath: string, isFil
 
   const heroLensBtns = Array.from(rootEl.querySelectorAll<HTMLButtonElement>('button[data-hero-lens]'));
   return bindRovingTablist(heroLensBtns, (btn) => {
-    const next = parsePersonaLens(btn.dataset['heroLens']) ?? 'default';
+    const next = parsePersonaLens(btn.dataset['heroLens']) ?? ROLE_PERSPECTIVE_ID.default;
     applyPersonaLensToDom(rootEl, next, basePath, isFile);
     persistPersonaLens(next);
   });

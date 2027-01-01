@@ -15,9 +15,18 @@ export interface NpmSearchResponse {
   }>;
 }
 
+/** Canonical npm package name tracked by the portfolio ecosystem discovery pipeline. */
+export type TrackedPackageName =
+  | `@build-once-spa/${string}`
+  | `@openwebclient/${string}`
+  | 'shared-browser-client-components';
+
+/** Narrowed read-only map of tracked npm package names to resolved SemVer strings. */
+export type PackageVersionMap = Readonly<Partial<Record<TrackedPackageName, string>>>;
+
 /** Package record extracted from live npm search results for dynamic store discovery. */
 export interface LiveDiscoveredPackage {
-  readonly name: string;
+  readonly name: TrackedPackageName;
   readonly version: string;
   readonly description: string;
   readonly npmUrl: string;
@@ -27,7 +36,8 @@ export interface LiveDiscoveredPackage {
 const BUILD_ONCE_REPO = PORTFOLIO_UPSTREAM_DEFAULTS.buildOnceRepoUrl;
 const OPENCLIENT_REPO = PORTFOLIO_UPSTREAM_DEFAULTS.openClientRepoUrl;
 
-function isTrackedScopePackage(name: string): boolean {
+/** Runtime guard verifying whether a package name belongs to the tracked portfolio npm scopes. */
+export function isTrackedPackageName(name: string): name is TrackedPackageName {
   return (
     name.startsWith('@build-once-spa/') ||
     name.startsWith('@openwebclient/') ||
@@ -47,8 +57,8 @@ function resolveRepositoryUrl(name: string, repoLink?: string): string {
 export function collectPackageVersions(
   bosSearch: NpmSearchResponse | null,
   owcSearch: NpmSearchResponse | null,
-): Readonly<Record<string, string>> | undefined {
-  const versions: Record<string, string> = {};
+): PackageVersionMap | undefined {
+  const versions: Partial<Record<TrackedPackageName, string>> = {};
 
   for (const response of [bosSearch, owcSearch]) {
     for (const entry of response?.objects ?? []) {
@@ -56,7 +66,7 @@ export function collectPackageVersions(
       const version = entry.package?.version;
       if (
         typeof name === 'string' &&
-        isTrackedScopePackage(name) &&
+        isTrackedPackageName(name) &&
         typeof version === 'string' &&
         version.length > 0
       ) {
@@ -73,7 +83,7 @@ export function collectDiscoveredPackages(
   bosSearch: NpmSearchResponse | null,
   owcSearch: NpmSearchResponse | null,
 ): ReadonlyArray<LiveDiscoveredPackage> | undefined {
-  const seen = new Map<string, LiveDiscoveredPackage>();
+  const seen = new Map<TrackedPackageName, LiveDiscoveredPackage>();
 
   for (const response of [bosSearch, owcSearch]) {
     for (const entry of response?.objects ?? []) {
@@ -83,7 +93,7 @@ export function collectDiscoveredPackages(
 
       if (
         typeof name !== 'string' ||
-        !isTrackedScopePackage(name) ||
+        !isTrackedPackageName(name) ||
         typeof version !== 'string' ||
         version.length === 0 ||
         seen.has(name)

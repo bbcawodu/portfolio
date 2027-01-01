@@ -77,7 +77,7 @@
   "devDependencies": {
     "@build-once-spa/agentic": "^0.30.2",
     "@build-once-spa/deploy-cli": "^0.7.7",
-    "@build-once-spa/governance": "^0.48.0",
+    "@build-once-spa/governance": "^0.50.0",
     "@build-once-spa/vite": "^0.2.3",
     "@types/node": "^22.10.2",
     "typescript": "^5.9.3",
