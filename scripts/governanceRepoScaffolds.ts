@@ -43,7 +43,7 @@ export const PORTFOLIO_REPO_SCAFFOLDS: RepoScaffoldsConfig = {
     rfcCompliance: {
       enabled: true,
       configPath: 'build-once-spa.config.ts',
-      rfcRef: 'v2.55',
+      rfcRef: 'v2.86',
       allFiles: true,
       govCli: 'npm exec --no -- build-once-gov',
     },
