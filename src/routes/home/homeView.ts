@@ -27,6 +27,17 @@ export function renderHomePage(basePath: string, isFile: boolean): string {
 
   return `
     <section class="hero">
+      <div class="wrap hero-lens-bar">
+        <div class="persona-lens-wrap" aria-label="Role framing selector">
+          <span class="persona-lens-label">Viewing as:</span>
+          <div class="persona-lens-strip" role="tablist" aria-label="Tailor portfolio highlights by role">
+            ${PERSONA_LENS_ORDER.map((id, idx) => {
+              const entry = PERSONA_HERO_LENSES[id];
+              return `<button type="button" role="tab" tabindex="${idx === 0 ? '0' : '-1'}" aria-selected="${idx === 0 ? 'true' : 'false'}" class="persona-lens-pill${idx === 0 ? ' active' : ''}" data-hero-lens="${id}">${escapeHtml(entry.tabLabel)}</button>`;
+            }).join('')}
+          </div>
+        </div>
+      </div>
       <div class="wrap hero-grid">
         <div>
           <div id="hero-lens-kicker" class="kicker"><span class="kicker-dot" aria-hidden="true"></span>Staff Software Engineer · Client Platforms &amp; Streaming</div>
@@ -38,15 +49,6 @@ export function renderHomePage(basePath: string, isFile: boolean): string {
             <a class="btn" href="${href('/systems')}" data-route-id="systems">Live Systems &amp; Demos →</a>
             <a class="btn" href="${briefPdfUrl}" target="_blank" rel="noopener">1-Page Principal Brief (PDF) ↗</a>
             <a class="btn" href="${href('/packages')}" data-route-id="packages"><span><span data-live-stat="npm-total">${totalPackages}</span> npm Packages →</span></a>
-          </div>
-          <div class="persona-lens-wrap" aria-label="Role framing selector">
-            <span class="persona-lens-label">Viewing as:</span>
-            <div class="persona-lens-strip" role="tablist" aria-label="Tailor portfolio highlights by role">
-              ${PERSONA_LENS_ORDER.map((id, idx) => {
-                const entry = PERSONA_HERO_LENSES[id];
-                return `<button type="button" role="tab" tabindex="${idx === 0 ? '0' : '-1'}" aria-selected="${idx === 0 ? 'true' : 'false'}" class="persona-lens-pill${idx === 0 ? ' active' : ''}" data-hero-lens="${id}">${escapeHtml(entry.tabLabel)}</button>`;
-              }).join('')}
-            </div>
           </div>
         </div>
 

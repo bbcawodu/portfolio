@@ -27,14 +27,23 @@ export function applyPersonaLensToDom(
 ): void {
   const ecoStats = readPortfolioEcosystemStats();
   const config = buildPersonaHeroLenses(ecoStats)[lens];
+
   const kickerEl = rootEl.querySelector<HTMLElement>('#hero-lens-kicker');
   const titleEl = rootEl.querySelector<HTMLElement>('#hero-lens-headline');
   const leadEl = rootEl.querySelector<HTMLElement>('#hero-lens-lead');
   const ctaEl = rootEl.querySelector<HTMLAnchorElement>('#hero-primary-cta');
+  const impactPanelEl = rootEl.querySelector<HTMLElement>('.impact-panel');
 
   if (kickerEl) kickerEl.innerHTML = `<span class="kicker-dot" aria-hidden="true"></span>${escapeHtml(config.kicker)}`;
   if (titleEl) titleEl.textContent = config.headline;
   if (leadEl) leadEl.textContent = config.lead;
+
+  for (const el of [titleEl, leadEl, impactPanelEl]) {
+    if (!el) continue;
+    el.classList.remove('lens-updated');
+    void el.offsetWidth;
+    el.classList.add('lens-updated');
+  }
 
   if (ctaEl) {
     const targetPage = selectPageMeta(config.primaryCta.pageId).id;
