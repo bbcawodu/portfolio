@@ -11,5 +11,11 @@ describe('renderToolingAndRoi', () => {
       assert.ok(toolingHtml.includes(tool.pkg) && toolingHtml.includes(`href="${tool.repoUrl}"`));
     }
     assert.ok(toolingHtml.includes('@build-once-spa/<wbr>governance'));
+    assert.ok(SELF_TOOLING_STACK.some((t) => t.pkg === '@build-once-spa/app-boot'));
+    assert.ok(SELF_TOOLING_STACK.some((t) => t.pkg === '@build-once-spa/client-router'));
+    assert.ok(SELF_TOOLING_STACK.some((t) => t.pkg === '@openwebclient/ui-chrome'));
+    assert.ok(!toolingHtml.includes('PM-0016'));
+    assert.ok(toolingHtml.includes('https://github.com/bbcawodu/engineering-rfcs/tree/main/docs/post-mortems'));
+    assert.ok(toolingHtml.includes('PM-010') && toolingHtml.includes('PM-014') && toolingHtml.includes('PM-016'));
   });
 });

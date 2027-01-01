@@ -126,9 +126,11 @@ export const PORTFOLIO_SYSTEMS: ReadonlyArray<PortfolioSystemItem> = Object.free
     tag: 'Executable Architecture & AI-Agent Governance',
     title: `Engineering RFCs (RFC-001 – RFC-00${ACTIVE_RFC_COUNT})`,
     impact: `${EXECUTABLE_RFC_RULE_COUNT} deterministic AST, AI-stub, coverage, PR/ticket-sync & DAG rules`,
-    summary: 'Versioned engineering and multi-agent AI governance standards (RFC-004) compiled into a JSON manifest consumed by CI gates—preventing parallel-agent drift, placeholder stubs, and circular imports without flaky LLM judges.',
+    summary: 'Evidence-tiered governance (invariant vs org-recommended vs personal-preference) compiled into a JSON manifest with transitive surface-impact regression gates—preventing parallel-agent drift, placeholder stubs, and circular imports without flaky LLM judges.',
     proof: `Pinned ${LATEST_RFC_MANIFEST_VERSION} manifest · Deterministic CI hard gates · 0 circular deps`,
     stack: ['AI Governance (RFC-004)', 'AST Linting', 'DAG Cycles', 'SARIF'],
+    secondaryUrl: `${PORTFOLIO_UPSTREAM_DEFAULTS.engineeringRfcsRepoUrl}/tree/main/docs/post-mortems`,
+    secondaryLabel: 'Post-Mortem Hub ↗',
     repoUrl: PORTFOLIO_UPSTREAM_DEFAULTS.engineeringRfcsRepoUrl,
   },
   {

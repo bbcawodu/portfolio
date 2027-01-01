@@ -86,7 +86,7 @@ export function renderPrincipalBriefHtml(): string {
     </div>
     <div class="card">
       <h3>Executable Engineering RFCs (RFC-001 – RFC-00${ACTIVE_RFC_COUNT} · ${LATEST_RFC_MANIFEST_VERSION})</h3>
-      <p>${EXECUTABLE_RFC_RULE_COUNT} machine-enforced AST, DAG cycle, coverage, onboarding, and AI-governance (<code>RFC-004</code>) rules scoring PRs 0–100 with deterministic hard gates (<code>FM-1..FM-5</code>) and zero AI placeholder stubs.</p>
+      <p>${EXECUTABLE_RFC_RULE_COUNT} evidence-tiered rules (<code>invariant</code> vs <code>org-recommended</code> vs <code>personal-preference</code>) with transitive surface-impact regression gates, AST/DAG checks, and zero AI placeholder stubs.</p>
     </div>
   </div>
 

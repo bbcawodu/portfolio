@@ -16,6 +16,10 @@ describe('renderHomePage', () => {
     assert.ok(!homeHtml.includes('id="guided-tour-bar"') && homeHtml.includes('data-hero-lens="researcher"'));
     assert.ok(homeHtml.includes('bradley-awodu-principal-brief.pdf'));
     assert.ok(homeHtml.includes('<span><span data-live-stat="npm-total">'));
+    const workbenchIdx = homeHtml.indexOf('OpenClient Component Workbench &amp; Media Composer');
+    const hipaaIdx = homeHtml.indexOf('ABAC</abbr> Simulator');
+    const fmvIdx = homeHtml.indexOf('Sovereign 4-Enclave');
+    assert.ok(workbenchIdx > 0 && hipaaIdx > workbenchIdx && fmvIdx > hipaaIdx);
 
     const ecoStats = readPortfolioEcosystemStats();
     const rowHtml = STRUCTURAL_IMPACT_HIGHLIGHTS.map((item) => renderHeroImpactMetricRowHtml(item, ecoStats)).join('');
