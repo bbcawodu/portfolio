@@ -45,7 +45,7 @@ export const LIVE_BOX_AUDIT_EXPR = `(() => {
   return {
     len: (document.body?.innerText || '').trim().length,
     overflow: Math.max(0, document.documentElement.scrollWidth - vw),
-    navLinks: document.querySelectorAll('nav a, header a').length,
+    navLinks: document.querySelectorAll('nav a, header a').length + Array.from(document.querySelectorAll('sbc-side-nav')).reduce((sum, el) => sum + (el.shadowRoot ? el.shadowRoot.querySelectorAll('button[data-path], a[href]').length : 0), 0),
     svgLeaks, htmlEscapes, stuckOpacity,
   };
 })()`;

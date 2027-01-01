@@ -7,6 +7,7 @@ import path from 'node:path';
 import { describe, it } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { scaleToContainerWidth } from '../dist-lib/index.js';
+import { LIVE_BOX_AUDIT_EXPR } from '../scripts/live-origin/liveOriginBoxAuditExpr.ts';
 import {
   BOX_CONTAINMENT_AUDIT_EXPR,
   launchCdpSession,
@@ -1561,6 +1562,61 @@ describe('Portfolio Live Headless Browser Multi-Page & Subpath E2E (RFC-001 §10
       assert.equal(systems.tourSlotHidden, false, '#portfolio-tour-slot must remain visible on /systems');
       assert.ok(systems.overflow <= 0, `Expected 0 horizontal overflow on /systems, got ${systems.overflow}px`);
       assert.deepEqual(cdp.consumeErrors(), [], 'Above-the-fold & role-strip E2E must emit 0 console/page errors');
+    } finally {
+      await cdp.close();
+      server.closeAllConnections();
+      await new Promise<void>((resolve) => { server.close(() => resolve()); });
+    }
+  });
+
+  it('[SPEC-LIVE-AUDIT-001] evaluates LIVE_BOX_AUDIT_EXPR in live headless Chrome with Shadow DOM <sbc-side-nav> links', async (t) => {
+    const chrome = findChromeBinary();
+    if (!chrome) {
+      t.skip('No local headless Chrome binary found on PATH or standard macOS/Linux locations');
+      return;
+    }
+
+    const server = http.createServer(async (req, res) => {
+      const reqUrl = new URL(req.url || '/', 'http://127.0.0.1');
+      const rel = reqUrl.pathname === '/' ? 'index.html' : reqUrl.pathname.replace(/^\/+/, '');
+      const candidate = path.join(DIST_DIR, rel);
+      try {
+        const stat = await fsp.stat(candidate);
+        if (stat.isFile()) {
+          res.writeHead(200, { 'Content-Type': MIME_TYPES[path.extname(candidate)] || 'application/octet-stream' });
+          res.end(await fsp.readFile(candidate));
+          return;
+        }
+      } catch {
+        /* SPA fallback */
+      }
+      res.writeHead(200, { 'Content-Type': MIME_TYPES['.html'] });
+      res.end(await fsp.readFile(path.join(DIST_DIR, 'index.html')));
+    });
+
+    await new Promise<void>((resolve) => { server.listen(0, '127.0.0.1', () => resolve()); });
+    const { port } = server.address() as AddressInfo;
+    const cdp = await launchCdpSession(chrome);
+
+    try {
+      await cdp.setViewport(1440, 900, false);
+      await cdp.navigate(`http://127.0.0.1:${port}/`, 320);
+
+      const audit = await cdp.evalJson<{
+        len: number;
+        overflow: number;
+        navLinks: number;
+        svgLeaks: string[];
+        htmlEscapes: string[];
+        stuckOpacity: string[];
+      }>(LIVE_BOX_AUDIT_EXPR);
+
+      assert.ok(audit.navLinks >= 3, `Expected navLinks >= 3 (including <sbc-side-nav> Shadow DOM), got ${audit.navLinks}`);
+      assert.equal(audit.overflow, 0, `Expected overflow === 0, got ${audit.overflow}`);
+      assert.equal(audit.svgLeaks.length, 0, `Expected svgLeaks.length === 0, got ${audit.svgLeaks.join('; ')}`);
+      assert.equal(audit.htmlEscapes.length, 0, `Expected htmlEscapes.length === 0, got ${audit.htmlEscapes.join('; ')}`);
+      assert.equal(audit.stuckOpacity.length, 0, `Expected stuckOpacity.length === 0, got ${audit.stuckOpacity.join('; ')}`);
+      assert.deepEqual(cdp.consumeErrors(), [], 'LIVE_BOX_AUDIT_EXPR E2E must emit 0 console/page errors');
     } finally {
       await cdp.close();
       server.closeAllConnections();
