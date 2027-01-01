@@ -430,21 +430,35 @@ describe('Portfolio Live Headless Browser Multi-Page & Subpath E2E (RFC-001 §10
       await cdp.setViewport(1440, 900, false);
       await cdp.navigate(`http://127.0.0.1:${port}/systems`, 400);
 
+      const waitForSelectedAttr = async (selector: string, attr: string, expected: string): Promise<void> => {
+        for (let elapsed = 0; elapsed < 1000; elapsed += 25) {
+          const current = await cdp.evalJson<string | null>(
+            `document.querySelector(${JSON.stringify(selector)})?.getAttribute(${JSON.stringify(attr)}) ?? null`,
+          );
+          if (current === expected) return;
+          await new Promise((r) => setTimeout(r, 25));
+        }
+      };
+
       await cdp.evalJson(`(() => {
-        const d = document;
-        const filterBtns = Array.from(d.querySelectorAll('button[data-filter]'));
+        const filterBtns = Array.from(document.querySelectorAll('button[data-filter]'));
         if (filterBtns.length >= 2) {
           filterBtns[0].focus();
           filterBtns[0].dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
         }
-        const wtBtns = Array.from(d.querySelectorAll('button[data-walkthrough-step]'));
+        return true;
+      })()`);
+      await waitForSelectedAttr('button[data-filter][aria-selected="true"]', 'data-filter', 'streaming');
+
+      await cdp.evalJson(`(() => {
+        const wtBtns = Array.from(document.querySelectorAll('button[data-walkthrough-step]'));
         if (wtBtns.length >= 2) {
           wtBtns[0].focus();
           wtBtns[0].dispatchEvent(new KeyboardEvent('keydown', { key: 'End', bubbles: true }));
         }
         return true;
       })()`);
-      await new Promise((r) => setTimeout(r, 80));
+      await waitForSelectedAttr('button[data-walkthrough-step][aria-selected="true"]', 'data-walkthrough-step', 'enclave');
 
       const metrics = await cdp.evalJson<{
         skipHref: string | null;
