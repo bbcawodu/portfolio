@@ -102,6 +102,7 @@ export function renderSystemsPage(basePath: string): string {
         <div class="section-kicker">Selected Open-Source Systems &amp; Live Production Demos</div>
         <h1>Architecture you can run right now.</h1>
         <p class="section-intro">Every system below is MIT open source, governed by executable RFCs, and verified with unit, wire-protocol, IaC policy, and headless Chromium suites. Authored in maximum-strict TypeScript; configurably governs repositories across a continuous [0, 1] typing topology from dynamic/legacy to maximum-strict across Web, Python, C#/ASP.NET, and C++.</p>
+        <p class="footer-note clean-room-notice"><strong>Clean-Room Independence Notice:</strong> All open-source systems and npm packages showcased here are independent personal clean-room works authored on personal time and equipment using public specifications, unaffiliated with any current or former employer. <a href="https://github.com/bbcawodu/portfolio/blob/main/PROVENANCE.md" target="_blank" rel="noopener">PROVENANCE.md ↗</a></p>
         ${renderExecutiveWalkthroughHtml(basePath)}
         ${renderEcosystemTopologyDiagramHtml()}
         <div class="filter-bar systems-filter-bar" role="tablist" aria-label="Filter systems by domain">

@@ -10,8 +10,9 @@ describe('renderHomePage', () => {
   it('renders hero overview, SMART TV claims, guided tour bar, lens pills, and metric rows', () => {
     const homeHtml = renderHomePage('/', false);
     assert.ok(homeHtml.includes('0-to-1') && homeHtml.includes('Samsung Tizen') && homeHtml.includes('LG webOS'));
-    assert.ok(homeHtml.includes('&gt;99% Crash-Free') && homeHtml.includes('&gt;=95% Clean RUM'));
+    assert.ok(homeHtml.includes('High-Reliability Telemetry') && homeHtml.includes('launch-day DRM/CORS incident mitigation'));
     assert.ok(!/95%\s+(?:crash-free|error-free)/i.test(homeHtml));
+    assert.ok(!/4,224\s+production\s+commits/i.test(homeHtml));
     assert.ok(!homeHtml.includes('id="guided-tour-bar"') && homeHtml.includes('data-hero-lens="researcher"'));
     assert.ok(homeHtml.includes('bradley-awodu-principal-brief.pdf'));
     assert.ok(homeHtml.includes('<span><span data-live-stat="npm-total">'));

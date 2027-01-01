@@ -6,7 +6,10 @@ import {
   OPENCLIENT_PACKAGE_COUNT,
   PORTFOLIO_SYSTEMS,
 } from '#dist/index.js';
-import { renderSystemsCardsHtml } from '#dist/routes/systems/index.js';
+import {
+  renderSystemsCardsHtml,
+  renderSystemsPage,
+} from '#dist/routes/systems/index.js';
 import { renderLiveAwsJwksBarHtml } from '#dist/features/jwks-probe/index.js';
 
 describe('renderSections', () => {
@@ -31,5 +34,9 @@ describe('renderSections', () => {
     const jwksBar = renderLiveAwsJwksBarHtml();
     assert.ok(jwksBar.includes('id="btn-verify-aws-jwks"'));
     assert.ok(jwksBar.includes('id="aws-jwks-status"'));
+
+    const systemsPageHtml = renderSystemsPage('/');
+    assert.ok(systemsPageHtml.includes('Clean-Room Independence Notice:'));
+    assert.ok(systemsPageHtml.includes('https://github.com/bbcawodu/portfolio/blob/main/PROVENANCE.md'));
   });
 });

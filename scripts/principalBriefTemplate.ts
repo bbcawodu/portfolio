@@ -65,9 +65,9 @@ export function renderPrincipalBriefHtml(): string {
 
   <h2>Production Systems Impact — Funimation &amp; Crunchyroll (Sony, 2021–Present)</h2>
   <ul>
-    <li><strong>0-to-1 Flagship Smart TV Launches &amp; Multi-OEM Unification:</strong> Led 0-to-1 architecture, certification, and Jan–Feb 2024 launch of Crunchyroll&rsquo;s Samsung Tizen &amp; LG webOS apps (<strong>&gt;99%</strong> crash-free, <strong>&gt;=95%</strong> Datadog RUM console-error-free sessions, &lt;1-hr launch MTTR), then collapsed forked Smart TV &amp; console codebases into 180+ capability-contract packages (75K+ LOC deleted)—cutting new OEM launch cycles <strong>60–70%</strong> across 20M+ subscribers.</li>
+    <li><strong>0-to-1 Flagship Smart TV Launches &amp; Multi-OEM Unification:</strong> Led 0-to-1 architecture, certification, and Jan–Feb 2024 launch of Crunchyroll&rsquo;s Samsung Tizen &amp; LG webOS apps (high-reliability production telemetry and rapid launch-day DRM/CORS incident mitigation), then collapsed forked Smart TV &amp; console codebases into 180+ capability-contract packages (75K+ LOC deleted)—cutting new OEM launch cycles <strong>60–70%</strong> across 20M+ subscribers.</li>
     <li><strong>Adaptive Video &amp; Legacy Smart TV Hardening:</strong> Resolved production <code>dash.js</code> MSE/ABR/EME DRM edge cases and 2018-era Smart TV OOM crashes with bounded viewport memory reclamation and spatial LRUD focus pinning.</li>
-    <li><strong>Build-Once CI/CD &amp; Release Provenance:</strong> Eliminated rebuild-per-environment drift with runtime base-path resolution and SHA-verified ephemeral preview promotion. <em>(Audit footnote: corroborated by 4,224 production commits across 35 Sony streaming repositories.)</em></li>
+    <li><strong>Build-Once CI/CD &amp; Release Provenance:</strong> Eliminated rebuild-per-environment drift with runtime base-path resolution and SHA-verified ephemeral preview promotion. <em>(Scope: multi-year multi-repo production delivery across Smart TV, web, and platform systems.)</em></li>
   </ul>
 
   <h2>Live Open-Source 4-Layer Architecture Ecosystem (MIT · Strict TypeScript · 0 Cycles)</h2>

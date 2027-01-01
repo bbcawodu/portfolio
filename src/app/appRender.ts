@@ -49,6 +49,7 @@ export function renderPortfolioFooterHtml(
             <a class="btn" href="https://www.npmjs.com/~bbcawodu" target="_blank" rel="noopener">npm Packages ↗</a>
           </div>
         </div>
+        <p class="footer-note clean-room-notice"><strong>Clean-Room Independence Notice:</strong> All open-source systems and npm packages showcased on this site are independent personal clean-room works authored on personal time and equipment using public specifications, unaffiliated with any current or former employer. <a href="https://github.com/bbcawodu/portfolio/blob/main/PROVENANCE.md" target="_blank" rel="noopener">PROVENANCE.md ↗</a></p>
       </div>
   `;
 }
