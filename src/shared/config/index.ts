@@ -2,12 +2,15 @@ export { PORTFOLIO_UPSTREAM_DEFAULTS } from './defaults.ts';
 export { DEFAULT_ROUTE_PATH } from './routeDefaults.ts';
 export {
   ARIA_ATTR,
+  DOM_EVENT,
   DOM_SELECTOR,
   KEYBOARD_KEY,
   isAriaAttr,
+  isDomEvent,
   isDomSelector,
   isKeyboardKey,
   type AriaAttr,
+  type DomEvent,
   type DomSelector,
   type KeyboardKey,
 } from './domConstants.ts';

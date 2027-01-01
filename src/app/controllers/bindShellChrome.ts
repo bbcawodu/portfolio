@@ -16,6 +16,7 @@ import type { DisplayMatrixController } from '../../features/layout-inspector/in
 import { DEFAULT_ROUTE_PATH, THEME_ATTR, THEME_POLARITY, type ThemePolarity } from '../../shared/config/index.ts';
 import type { PortfolioPageId } from '../../shared/types.ts';
 import { selectNavPages, selectPageMeta } from '../router/index.ts';
+import { SHELL_LABEL_KEY, resolveShellLabel } from '../shellCopy.ts';
 import { syncPersonaLensEntries } from './bindPersonaLens.ts';
 import { attachShellChromeEvents } from './shellChromeEvents.ts';
 import { hydrateShellElements, syncShellGlossary } from './shellChromeHydrate.ts';
@@ -88,7 +89,7 @@ export function bindShellChrome(
 
   const completeTourStep = (stepId: string): void => {
     if (!tourEl?.completeStep?.(stepId)) return;
-    if (tourEl.getState?.().allDone) pushToast('All 4 live proofs verified!');
+    if (tourEl.getState?.().allDone) pushToast(resolveShellLabel(SHELL_LABEL_KEY.tourAllDoneToast));
   };
 
   hydrateShellElements(

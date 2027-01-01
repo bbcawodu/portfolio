@@ -1,17 +1,15 @@
 import {
-  handleShellNavUtilityAction,
-  type ContainerDisplayMatrixController,
-  type LayoutSweepAuditReport,
-  type SbcDevToolsOverlay,
-  type SbcLayoutInspector,
-  type SbcPersonaLens,
+  handleShellNavUtilityAction, type ContainerDisplayMatrixController, type LayoutSweepAuditReport,
+  type SbcDevToolsOverlay, type SbcLayoutInspector, type SbcPersonaLens,
 } from '@openwebclient/ui-chrome';
 import type { SbcSideNav } from '@openwebclient/ui-kit';
+import { GUIDED_TOUR_STEP_ID } from '../../features/guided-tour/index.ts';
 import { parsePersonaLens, persistPersonaLens } from '../../features/persona-lens/index.ts';
 import { applyPortfolioThemePreset, togglePortfolioThemePolarity } from '../../features/theme/index.ts';
 import { KEYBOARD_KEY } from '../../shared/config/index.ts';
 import type { PortfolioPageId } from '../../shared/types.ts';
 import { PORTFOLIO_PAGES } from '../router/index.ts';
+import { formatSweepToast, formatThemeToast } from '../shellCopy.ts';
 import { applyPersonaLensToDom } from './bindPersonaLens.ts';
 import { parseShellLayoutMode, readEventDetailField } from './shellMatrixAdapter.ts';
 
@@ -53,7 +51,7 @@ export function attachShellChromeEvents(deps: ShellChromeEventDeps): () => void 
         void togglePortfolioThemePolarity().then((preset) => {
           syncUtilityState();
           syncDevTools();
-          pushToast(`Theme: ${preset.label ?? preset.id ?? 'Updated'}`);
+          pushToast(formatThemeToast(preset.label ?? preset.id));
         });
       },
       layoutInspectorEl: inspectorEl,
@@ -62,7 +60,7 @@ export function attachShellChromeEvents(deps: ShellChromeEventDeps): () => void 
         close: () => { if (devToolsEl) devToolsEl.open = false; },
         toggle: () => { if (devToolsEl) devToolsEl.open = !devToolsEl.open; syncDevTools(); },
       },
-      onInspectorOpen: () => completeTourStep('inspector'),
+      onInspectorOpen: () => completeTourStep(GUIDED_TOUR_STEP_ID.inspector),
       renderView: () => { syncUtilityState(); syncDevTools(); },
     });
   };
@@ -72,13 +70,13 @@ export function attachShellChromeEvents(deps: ShellChromeEventDeps): () => void 
     if (!roleId) return;
     persistPersonaLens(roleId);
     applyPersonaLensToDom(rootEl, roleId, basePath, isFile);
-    completeTourStep('role');
+    completeTourStep(GUIDED_TOUR_STEP_ID.role);
   };
 
   const onInspectorSweep = (ev: Event): void => {
     const report = readEventDetailField<LayoutSweepAuditReport>(ev, 'report');
-    if (report) pushToast(`0→1 Sweep: ${report.totalLeaks} leak(s) across ${report.totalSteps} sizes`);
-    completeTourStep('sweep');
+    if (report) pushToast(formatSweepToast(report.totalLeaks, report.totalSteps));
+    completeTourStep(GUIDED_TOUR_STEP_ID.sweep);
   };
 
   const onDevToolsTheme = (ev: Event): void => {
@@ -87,7 +85,7 @@ export function attachShellChromeEvents(deps: ShellChromeEventDeps): () => void 
     void applyPortfolioThemePreset(themeId, true).then((preset) => {
       syncUtilityState();
       syncDevTools();
-      pushToast(`Theme: ${preset.label ?? themeId}`);
+      pushToast(formatThemeToast(preset.label ?? themeId));
     });
   };
 
@@ -123,7 +121,7 @@ export function attachShellChromeEvents(deps: ShellChromeEventDeps): () => void 
       ev.preventDefault();
       if (devToolsEl?.open) devToolsEl.open = false;
       inspectorEl.open = !inspectorEl.open;
-      if (inspectorEl.open) completeTourStep('inspector');
+      if (inspectorEl.open) completeTourStep(GUIDED_TOUR_STEP_ID.inspector);
       syncUtilityState();
     } else if (ev.key === KEYBOARD_KEY.escape) {
       if (inspectorEl?.open) { inspectorEl.open = false; syncUtilityState(); }

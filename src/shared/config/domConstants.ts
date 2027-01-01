@@ -64,3 +64,16 @@ export function isDomSelector(value: unknown): value is DomSelector {
     value === DOM_SELECTOR.verifyAwsJwksBtn
   );
 }
+
+/** Frozen enum of custom DOM event names dispatched by `@openwebclient/*` components. */
+export const DOM_EVENT = Object.freeze({
+  errorRecovery: 'sbc-error-recovery',
+} as const);
+
+/** Custom DOM event name. */
+export type DomEvent = (typeof DOM_EVENT)[keyof typeof DOM_EVENT];
+
+/** Runtime guard verifying whether an unknown value is a valid `DomEvent`. */
+export function isDomEvent(value: unknown): value is DomEvent {
+  return value === DOM_EVENT.errorRecovery;
+}

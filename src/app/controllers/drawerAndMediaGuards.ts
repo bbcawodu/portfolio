@@ -1,4 +1,5 @@
 import { ARIA_ATTR, KEYBOARD_KEY } from '../../shared/config/index.ts';
+import { SHELL_LABEL_KEY, resolveShellLabel } from '../shellCopy.ts';
 
 /** Configuration for the accessible mobile navigation drawer dialog with Escape & focus restoration. */
 export interface DrawerDialogOptions {
@@ -112,7 +113,7 @@ export function bindMediaFallbackGuards(rootEl: HTMLElement): () => void {
       if (!container.querySelector('.media-fallback-label')) {
         const label = document.createElement('span');
         label.className = 'media-fallback-label';
-        label.textContent = img.alt || 'Live preview unavailable';
+        label.textContent = img.alt || resolveShellLabel(SHELL_LABEL_KEY.mediaFallbackLabel);
         container.appendChild(label);
       }
     };

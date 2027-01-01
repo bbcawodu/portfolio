@@ -2,6 +2,11 @@ import { TOTAL_PUBLISHED_PACKAGES } from '../../shared/data/index.ts';
 import type { EcosystemState } from '../../features/ecosystem-stats/index.ts';
 import type { PortfolioPageId } from '../../shared/types.ts';
 import { PORTFOLIO_PAGES, type PortfolioPageMeta } from './portfolioRouter.ts';
+import {
+  formatPackagesNavLabel,
+  formatPackagesTitle,
+  formatUnknownViewError,
+} from './routerCopy.ts';
 
 function withPackageCount(
   page: PortfolioPageMeta,
@@ -11,8 +16,8 @@ function withPackageCount(
 
   return {
     ...page,
-    navLabel: `${totalPackages} Packages`,
-    title: `${totalPackages} Published npm Packages — Bradley Awodu`,
+    navLabel: formatPackagesNavLabel(totalPackages),
+    title: formatPackagesTitle(totalPackages),
   };
 }
 
@@ -23,7 +28,7 @@ export function selectPageMeta(
 ): PortfolioPageMeta {
   const total = typeof stateOrTotal === 'number' ? stateOrTotal : stateOrTotal.totalPublishedPackages;
   const base = PORTFOLIO_PAGES.find((p) => p.id === pageId);
-  if (!base) throw new Error(`Unknown portfolio view ID: "${String(pageId)}"`);
+  if (!base) throw new Error(formatUnknownViewError(pageId));
 
   return withPackageCount(base, total);
 }
@@ -54,7 +59,7 @@ export function getAdjacentPages(
   const total = typeof stateOrTotal === 'number' ? stateOrTotal : stateOrTotal.totalPublishedPackages;
   const index = PORTFOLIO_PAGES.findIndex((p) => p.id === pageId);
   const currentBase = index >= 0 ? PORTFOLIO_PAGES[index] : undefined;
-  if (!currentBase) throw new Error(`Unknown portfolio view ID: "${String(pageId)}"`);
+  if (!currentBase) throw new Error(formatUnknownViewError(pageId));
 
   const prevBase = index > 0 ? (PORTFOLIO_PAGES[index - 1] ?? null) : null;
   const nextBase = index < PORTFOLIO_PAGES.length - 1 ? (PORTFOLIO_PAGES[index + 1] ?? null) : null;

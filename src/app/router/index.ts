@@ -12,3 +12,10 @@ export {
   selectNavPages,
   selectPageMeta,
 } from './routeSelectors.ts';
+export {
+  PORTFOLIO_ROUTE_COPY,
+  formatPackagesNavLabel,
+  formatPackagesTitle,
+  formatUnknownViewError,
+  type PortfolioRouteCopyEntry,
+} from './routerCopy.ts';
