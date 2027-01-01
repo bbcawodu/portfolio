@@ -1,5 +1,6 @@
 import { resolveStaticAssetUrl } from '@build-once-spa/runtime-base-path';
 import { escapeHtml } from '@openwebclient/ui-kit/dom-utils';
+import { PORTFOLIO_UPSTREAM_DEFAULTS } from '../../shared/config/index.ts';
 import {
   PORTFOLIO_SYSTEMS,
   type PortfolioSystemItem,
@@ -36,10 +37,12 @@ function renderSystemFieldsHtml(
   }
 
   if (item.id === 'engineering-rfcs') {
+    const latestPmId = `PM-${String(ecoStats.postMortemCount).padStart(3, '0')}`;
+    const postMortemsHubUrl = `${PORTFOLIO_UPSTREAM_DEFAULTS.engineeringRfcsRepoUrl}/tree/main/docs/post-mortems`;
     return {
       titleHtml: `Engineering RFCs (RFC-001 – RFC-00<span data-live-stat="rfc-count">${ecoStats.activeRfcCount}</span>)`,
       impactHtml: `<span data-live-stat="rfc-rules">${ecoStats.executableRuleCount}</span> deterministic AST, AI-stub, coverage, PR/ticket-sync &amp; DAG rules`,
-      proofHtml: `Pinned <span data-live-stat="rfc-version">${escapeHtml(ecoStats.latestManifestVersion)}</span> manifest · Deterministic CI hard gates · 0 circular deps`,
+      proofHtml: `Pinned <span data-live-stat="rfc-version">${escapeHtml(ecoStats.latestManifestVersion)}</span> manifest · <a href="${escapeHtml(postMortemsHubUrl)}" target="_blank" rel="noopener">PM-001–${escapeHtml(latestPmId)} Hub ↗</a> (<a href="${escapeHtml(postMortemsHubUrl)}/PM-010.md" target="_blank" rel="noopener">PM-010</a>, <a href="${escapeHtml(postMortemsHubUrl)}/PM-014.md" target="_blank" rel="noopener">PM-014</a>, <a href="${escapeHtml(postMortemsHubUrl)}/PM-016.md" target="_blank" rel="noopener">PM-016</a>/<a href="${escapeHtml(postMortemsHubUrl)}/PM-017.md" target="_blank" rel="noopener">PM-017</a>) · 0 circular deps`,
     };
   }
 

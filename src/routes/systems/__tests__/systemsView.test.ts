@@ -29,6 +29,10 @@ describe('renderSections', () => {
     assert.ok(cardsHtml.includes(`OpenClient Component Workbench (<span data-live-stat="owc-wc-count">${OPENCLIENT_CUSTOM_ELEMENT_COUNT}</span> Web Components)`));
     assert.ok(cardsHtml.includes(`625+ test files · <span data-live-stat="owc-pkg-count">${OPENCLIENT_PACKAGE_COUNT}</span> published @openwebclient/* npm packages`));
     assert.ok(cardsHtml.includes('140/140 dual-mode wire'));
+    assert.ok(!cardsHtml.includes('PM-0016'));
+    assert.ok(cardsHtml.includes('https://github.com/bbcawodu/engineering-rfcs/tree/main/docs/post-mortems'));
+    assert.ok(cardsHtml.includes('invariant vs org-recommended vs personal-preference'));
+    assert.ok(cardsHtml.includes('transitive surface-impact regression gates'));
     assert.ok(!/<a class="sys-preview"[\s\S]*?loading="lazy"/.test(cardsHtml));
 
     const jwksBar = renderLiveAwsJwksBarHtml();

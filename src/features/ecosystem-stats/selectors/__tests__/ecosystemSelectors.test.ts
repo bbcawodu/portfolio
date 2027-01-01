@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { TOTAL_PUBLISHED_PACKAGES } from '#dist/index.js';
+import { SELF_TOOLING_STACK, TOTAL_PUBLISHED_PACKAGES } from '#dist/index.js';
 import {
   readPortfolioEcosystemState,
   readPortfolioEcosystemStats,
@@ -30,7 +30,8 @@ describe('portfolio ecosystem selectors', () => {
     assert.equal(selectReleaseProvenanceLabel(base), 'loading version.json...');
     assert.ok(selectPackageVersion(base, '@build-once-spa/governance').startsWith('0.'));
     assert.equal(selectPackageVersion(base, '@openwebclient/nonexistent'), 'latest');
-    assert.equal(selectSelfToolingStack(base).length, 4);
+    assert.equal(selectSelfToolingStack(base).length, SELF_TOOLING_STACK.length);
+    assert.equal(SELF_TOOLING_STACK.length, 7);
 
     const hydrated = {
       ...base,
