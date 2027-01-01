@@ -3,6 +3,7 @@ import {
   ACTIVE_RFC_COUNT,
   EXECUTABLE_RFC_RULE_COUNT,
   LATEST_RFC_MANIFEST_VERSION,
+  OPENCLIENT_CUSTOM_ELEMENT_COUNT,
   TOTAL_PUBLISHED_PACKAGES,
 } from '../../../shared/data/index.ts';
 import { ROLE_PERSPECTIVES } from '../data/index.ts';
@@ -11,12 +12,8 @@ import { readPortfolioEcosystemStats, type EcosystemStatsSummary } from '../../e
 function formatLivePerspectiveHtml(
   raw: string,
   ecoStats: EcosystemStatsSummary,
-  enableLiveStats: boolean,
 ): string {
-  const escaped = escapeHtml(raw);
-  if (!enableLiveStats) return escaped;
-
-  return escaped
+  return escapeHtml(raw)
     .replace(
       `${TOTAL_PUBLISHED_PACKAGES} Packages`,
       `<span data-live-stat="npm-total">${ecoStats.totalPublishedPackages}</span> Packages`,
@@ -24,6 +21,18 @@ function formatLivePerspectiveHtml(
     .replace(
       `${TOTAL_PUBLISHED_PACKAGES} published`,
       `<span data-live-stat="npm-total">${ecoStats.totalPublishedPackages}</span> published`,
+    )
+    .replace(
+      `${OPENCLIENT_CUSTOM_ELEMENT_COUNT} zero-framework Web Components`,
+      `<span data-live-stat="owc-wc-count">${ecoStats.openclientCustomElementCount}</span> zero-framework Web Components`,
+    )
+    .replace(
+      `${OPENCLIENT_CUSTOM_ELEMENT_COUNT} Web Components`,
+      `<span data-live-stat="owc-wc-count">${ecoStats.openclientCustomElementCount}</span> Web Components`,
+    )
+    .replace(
+      `${OPENCLIENT_CUSTOM_ELEMENT_COUNT} WCs`,
+      `<span data-live-stat="owc-wc-count">${ecoStats.openclientCustomElementCount}</span> WCs`,
     )
     .replace(
       `${EXECUTABLE_RFC_RULE_COUNT} Rules`,
@@ -63,15 +72,14 @@ export function renderRolePerspectivesHtml(): string {
   const panelsHtml = ROLE_PERSPECTIVES.map((entry, idx) => {
     const active = idx === 0;
     const id = escapeHtml(entry.id);
-    const livePanel = entry.id === 'default' || entry.id === 'engineer';
     const bulletsHtml = entry.bullets
-      .map((b) => `<li>${formatLivePerspectiveHtml(b, ecoStats, livePanel)}</li>`)
+      .map((b) => `<li>${formatLivePerspectiveHtml(b, ecoStats)}</li>`)
       .join('');
 
     const metricsHtml = entry.metrics
       .map(
         (m) =>
-          `<div class="perspective-metric"><span class="perspective-metric-val">${formatLivePerspectiveHtml(m.value, ecoStats, livePanel)}</span><span class="perspective-metric-label">${formatLivePerspectiveHtml(m.label, ecoStats, livePanel)}</span></div>`,
+          `<div class="perspective-metric"><span class="perspective-metric-val">${formatLivePerspectiveHtml(m.value, ecoStats)}</span><span class="perspective-metric-label">${formatLivePerspectiveHtml(m.label, ecoStats)}</span></div>`,
       )
       .join('');
 

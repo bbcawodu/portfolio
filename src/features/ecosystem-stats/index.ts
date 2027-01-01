@@ -7,7 +7,7 @@ export {
   renderEcosystemTopologyDiagramHtml, renderStreamingUnificationDiagramHtml,
   formatPackageNameHtml, renderPackageCardHtml, renderBuildProvenanceDrawer,
 } from './components/index.ts';
-export { applyEcosystemStateToDom } from './controllers/index.ts';
+export { applyEcosystemStateToDom, PORTFOLIO_ECOSYSTEM_SYNC_EVENT } from './controllers/index.ts';
 export {
   readPortfolioEcosystemState, readPortfolioEcosystemStats, readReleaseManifestLoaded,
   readTotalPublishedPackages, selectEcosystemStats, selectLatestManifestVersion,

@@ -29,11 +29,11 @@ describe('upstreamEcosystemSources', () => {
       assert.equal(metrics?.latestManifestVersion, 'v2.49');
 
       const owcDir = path.join(tmp, 'owc');
-      await fs.mkdir(path.join(owcDir, 'packages', 'all', 'src'), { recursive: true });
+      await fs.mkdir(path.join(owcDir, 'packages', 'ui-tokens', 'src'), { recursive: true });
       await fs.mkdir(path.join(owcDir, 'packages', 'core'), { recursive: true });
       await fs.writeFile(
-        path.join(owcDir, 'packages', 'all', 'src', 'registry.ts'),
-        "export const TAGS = { 'sbc-video-player': 1, 'sbc-side-nav': 2 };\n",
+        path.join(owcDir, 'packages', 'ui-tokens', 'src', 'sbcTags.ts'),
+        "export const SBC_TAGS = Object.freeze({ VIDEO_PLAYER: 'sbc-video-player', SIDE_NAV: 'sbc-side-nav', PERSONA_LENS: 'sbc-persona-lens' } as const);\n",
         'utf8',
       );
       await fs.writeFile(
@@ -47,6 +47,14 @@ describe('upstreamEcosystemSources', () => {
         'utf8',
       );
 
+      assert.equal(await pullOpenClientCustomElementCount(owcDir), 3);
+
+      // Also verify object-key style inside SBC_TAGS is supported.
+      await fs.writeFile(
+        path.join(owcDir, 'packages', 'ui-tokens', 'src', 'sbcTags.ts'),
+        "export const SBC_TAGS = Object.freeze({ 'sbc-video-player': 1, 'sbc-side-nav': 2 });\n",
+        'utf8',
+      );
       assert.equal(await pullOpenClientCustomElementCount(owcDir), 2);
       const pkgs = await discoverWorkspacePackages(owcDir, true);
       assert.equal(pkgs.length, 2);

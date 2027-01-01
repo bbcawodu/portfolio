@@ -23,8 +23,8 @@ describe('renderSections', () => {
       assert.ok(cardsText.includes(sys.title.replace(/&/g, '&amp;')));
     }
 
-    assert.ok(cardsHtml.includes(`OpenClient Component Workbench (${OPENCLIENT_CUSTOM_ELEMENT_COUNT} Web Components)`));
-    assert.ok(cardsHtml.includes(`625+ test files · ${OPENCLIENT_PACKAGE_COUNT} published @openwebclient/* npm packages`));
+    assert.ok(cardsHtml.includes(`OpenClient Component Workbench (<span data-live-stat="owc-wc-count">${OPENCLIENT_CUSTOM_ELEMENT_COUNT}</span> Web Components)`));
+    assert.ok(cardsHtml.includes(`625+ test files · <span data-live-stat="owc-pkg-count">${OPENCLIENT_PACKAGE_COUNT}</span> published @openwebclient/* npm packages`));
     assert.ok(cardsHtml.includes('140/140 dual-mode wire'));
     assert.ok(!/<a class="sys-preview"[\s\S]*?loading="lazy"/.test(cardsHtml));
 

@@ -25,8 +25,8 @@ describe('renderExecutiveWalkthrough', () => {
     assert.ok(html.includes('02 · Multi-Target Media App'));
     assert.ok(html.includes('03 · HIPAA Row-Prefix ABAC'));
     assert.ok(html.includes('04 · Sovereign 4-Enclave SHA'));
-    assert.ok(html.includes(`${OPENCLIENT_CUSTOM_ELEMENT_COUNT} Zero-Framework Web Components`));
-    assert.ok(html.includes(`${OPENCLIENT_PACKAGE_COUNT} published @openwebclient/* packages`));
+    assert.ok(html.includes(`<span data-live-stat="owc-wc-count">${OPENCLIENT_CUSTOM_ELEMENT_COUNT}</span> Zero-Framework Web Components`));
+    assert.ok(html.includes(`<span data-live-stat="owc-pkg-count">${OPENCLIENT_PACKAGE_COUNT}</span> published @openwebclient/* packages`));
     assert.ok(html.includes('625+ test files'));
   });
 });

@@ -3,7 +3,7 @@ export const PORTFOLIO_UPSTREAM_DEFAULTS = Object.freeze({
   rfcManifestUrl:
     'https://raw.githubusercontent.com/bbcawodu/engineering-rfcs/main/rules/rfc-manifest.json',
   openClientRegistryUrl:
-    'https://raw.githubusercontent.com/openwebclient/openwebclient/main/packages/all/src/registry.ts',
+    'https://raw.githubusercontent.com/openwebclient/openwebclient/main/packages/ui-tokens/src/sbcTags.ts',
   postMortemsApiUrl:
     'https://api.github.com/repos/bbcawodu/engineering-rfcs/contents/docs/post-mortems',
   npmSearchApiUrl: 'https://registry.npmjs.org/-/v1/search',
