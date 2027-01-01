@@ -1,3 +1,5 @@
+import { ARIA_ATTR, KEYBOARD_KEY } from '../config/index.ts';
+
 /** Resolves the true originating event target safely across Shadow DOM boundaries. */
 export function resolveEventOrigin(event: Event): EventTarget | null {
   if (typeof event.composedPath === 'function') {
@@ -21,10 +23,10 @@ export function isEditableEventTarget(target: EventTarget | null): boolean {
 function resolveNextRovingIndex(key: string, currentIndex: number, total: number): number | null {
   if (total <= 0) return null;
 
-  if (key === 'ArrowRight' || key === 'ArrowDown') return (currentIndex + 1) % total;
-  if (key === 'ArrowLeft' || key === 'ArrowUp') return (currentIndex - 1 + total) % total;
-  if (key === 'Home') return 0;
-  if (key === 'End') return total - 1;
+  if (key === KEYBOARD_KEY.arrowRight || key === KEYBOARD_KEY.arrowDown) return (currentIndex + 1) % total;
+  if (key === KEYBOARD_KEY.arrowLeft || key === KEYBOARD_KEY.arrowUp) return (currentIndex - 1 + total) % total;
+  if (key === KEYBOARD_KEY.home) return 0;
+  if (key === KEYBOARD_KEY.end) return total - 1;
 
   return null;
 }
@@ -42,7 +44,7 @@ export function bindRovingTablist(
     });
   };
 
-  const initial = buttons.find((b) => b.getAttribute('aria-selected') === 'true') ?? buttons[0];
+  const initial = buttons.find((b) => b.getAttribute(ARIA_ATTR.selected) === 'true') ?? buttons[0];
   if (initial) syncTabindex(initial);
 
   const cleanups: Array<() => void> = [];

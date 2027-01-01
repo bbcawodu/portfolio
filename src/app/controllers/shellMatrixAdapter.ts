@@ -8,28 +8,31 @@ import {
 } from '@openwebclient/ui-chrome';
 import { DEVICE_TARGET_OPTIONS, THEME_CATALOG, getActiveTheme } from '@openwebclient/ui-tokens/theme';
 import { readTotalPublishedPackages } from '../../features/ecosystem-stats/index.ts';
-import type { DisplayMatrixController } from '../../features/layout-inspector/index.ts';
-import type { DeviceContext } from '../../shared/platform/index.ts';
+import {
+  isDisplayLayoutMode,
+  type DisplayMatrixController,
+} from '../../features/layout-inspector/index.ts';
+import { CLIENT_CLASS, INPUT_MODE, type DeviceContext } from '../../shared/platform/index.ts';
 import type { PortfolioPageId } from '../../shared/types.ts';
 import { PORTFOLIO_PAGES } from '../router/index.ts';
 
 function toPortfolioDevice(device: DisplayDeviceInput): DeviceContext {
   const clientClass = device.clientClass === 'smart-tv'
-    ? 'tv'
-    : device.clientClass === 'mobile'
-      ? 'mobile'
-      : 'desktop';
-  const inputMode = device.inputMode === 'dpad' || device.inputMode === 'touch' ? device.inputMode : 'pointer';
+    ? CLIENT_CLASS.tv
+    : device.clientClass === CLIENT_CLASS.mobile
+      ? CLIENT_CLASS.mobile
+      : CLIENT_CLASS.desktop;
+  const inputMode =
+    device.inputMode === INPUT_MODE.dpad || device.inputMode === INPUT_MODE.touch
+      ? device.inputMode
+      : INPUT_MODE.pointer;
 
   return { clientClass, inputMode };
 }
 
 /** Parses a layout mode string into a valid `DisplayLayoutMode` or `null`. */
 export function parseShellLayoutMode(raw: string): DisplayLayoutMode | null {
-  if (
-    raw === 'mobile-compact' || raw === 'mobile-landscape' || raw === 'tablet-split' ||
-    raw === 'desktop-standard' || raw === 'desktop-wide' || raw === 'tv-compact' || raw === 'tv-10ft'
-  ) {
+  if (isDisplayLayoutMode(raw) || raw === 'mobile-landscape') {
     return raw;
   }
 

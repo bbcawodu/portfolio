@@ -1,5 +1,9 @@
 export {
+  CLIENT_CLASS,
+  INPUT_MODE,
   detectDeviceContext,
+  isClientClass,
+  isInputMode,
   prefersReducedMotion,
   type ClientClass,
   type DeviceContext,

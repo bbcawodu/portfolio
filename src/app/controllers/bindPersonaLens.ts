@@ -15,6 +15,7 @@ import {
   resolveInitialPersonaLens,
   type PersonaLensId,
 } from '../../features/persona-lens/index.ts';
+import { ARIA_ATTR } from '../../shared/config/index.ts';
 import { bindRovingTablist } from '../../shared/utils/index.ts';
 import { resolvePortfolioHref, selectPageMeta } from '../router/index.ts';
 
@@ -68,16 +69,16 @@ export function applyPersonaLensToDom(
   rootEl.querySelectorAll<HTMLButtonElement>('button[data-hero-lens]').forEach((btn) => {
     const active = btn.dataset['heroLens'] === lens;
     btn.classList.toggle('active', active);
-    btn.setAttribute('aria-selected', active ? 'true' : 'false');
+    btn.setAttribute(ARIA_ATTR.selected, active ? 'true' : 'false');
     btn.tabIndex = active ? 0 : -1;
   });
 
   const matchingTab = rootEl.querySelector<HTMLButtonElement>(`button[data-perspective-tab="${lens}"]`);
-  if (matchingTab && matchingTab.getAttribute('aria-selected') !== 'true') {
+  if (matchingTab && matchingTab.getAttribute(ARIA_ATTR.selected) !== 'true') {
     rootEl.querySelectorAll<HTMLButtonElement>('button[data-perspective-tab]').forEach((b) => {
       const active = b === matchingTab;
       b.classList.toggle('active', active);
-      b.setAttribute('aria-selected', active ? 'true' : 'false');
+      b.setAttribute(ARIA_ATTR.selected, active ? 'true' : 'false');
       b.tabIndex = active ? 0 : -1;
     });
     rootEl.querySelectorAll<HTMLElement>('[data-perspective-panel]').forEach((p) => {

@@ -4,11 +4,13 @@ import {
   sampleContinuousScaleSteps as chromeSampleContinuousScaleSteps,
   scaleToContainerWidth as chromeScaleToContainerWidth,
 } from '@openwebclient/ui-chrome/layout';
-import type { DeviceContext } from '../../../shared/platform/index.ts';
+import { CLIENT_CLASS, INPUT_MODE, type DeviceContext } from '../../../shared/platform/index.ts';
 import type {
   ContainerDimensions, DisplayLayoutMode, DisplayLayoutPreset, LayoutOverrideSource,
   LayoutQueryFlags, ResolvedDisplayLayout, ResolveDisplayLayoutOptions,
 } from '../types.ts';
+import { DISPLAY_LAYOUT_MODE, isDisplayLayoutMode } from './displayLayoutMode.ts';
+export { DISPLAY_LAYOUT_MODE, DISPLAY_LAYOUT_MODES, isDisplayLayoutMode } from './displayLayoutMode.ts';
 
 /** Minimum container width (px) corresponding to continuous dogfood scale `t = 0.0`. */
 export const DEFAULT_SCALE_MIN_WIDTH = DEFAULT_SCALE_RANGE.minWidth;
@@ -16,25 +18,15 @@ export const DEFAULT_SCALE_MIN_WIDTH = DEFAULT_SCALE_RANGE.minWidth;
 /** Maximum container width (px) corresponding to continuous dogfood scale `t = 1.0`. */
 export const DEFAULT_SCALE_MAX_WIDTH = DEFAULT_SCALE_RANGE.maxWidth;
 
-/** Ordered tuple of valid Display Matrix mode identifiers. */
-export const DISPLAY_LAYOUT_MODES: ReadonlyArray<DisplayLayoutMode> = Object.freeze([
-  'tv-10ft', 'tv-compact', 'mobile-compact', 'tablet-split', 'desktop-standard', 'desktop-wide',
-]);
-
 /** Deterministic Display Matrix mapping every mode to chrome, grid, density, diagram, and hit-target budgets. */
 export const DISPLAY_LAYOUT_MATRIX: Readonly<Record<DisplayLayoutMode, DisplayLayoutPreset>> = Object.freeze({
-  'tv-10ft': Object.freeze({ mode: 'tv-10ft', navChrome: 'collapsed-rail', gridColumns: 4, density: 'spacious', diagramMode: 'horizontal', minHitTargetPx: 48 }),
-  'tv-compact': Object.freeze({ mode: 'tv-compact', navChrome: 'collapsed-rail', gridColumns: 3, density: 'comfortable', diagramMode: 'horizontal', minHitTargetPx: 48 }),
-  'mobile-compact': Object.freeze({ mode: 'mobile-compact', navChrome: 'bottom-bar', gridColumns: 1, density: 'compact', diagramMode: 'stacked', minHitTargetPx: 44 }),
-  'tablet-split': Object.freeze({ mode: 'tablet-split', navChrome: 'top-bar-drawer', gridColumns: 2, density: 'comfortable', diagramMode: 'horizontal', minHitTargetPx: 40 }),
-  'desktop-standard': Object.freeze({ mode: 'desktop-standard', navChrome: 'top-bar', gridColumns: 3, density: 'comfortable', diagramMode: 'horizontal', minHitTargetPx: 40 }),
-  'desktop-wide': Object.freeze({ mode: 'desktop-wide', navChrome: 'top-bar', gridColumns: 4, density: 'spacious', diagramMode: 'horizontal', minHitTargetPx: 40 }),
+  'tv-10ft': Object.freeze({ mode: DISPLAY_LAYOUT_MODE['tv-10ft'], navChrome: 'collapsed-rail', gridColumns: 4, density: 'spacious', diagramMode: 'horizontal', minHitTargetPx: 48 }),
+  'tv-compact': Object.freeze({ mode: DISPLAY_LAYOUT_MODE['tv-compact'], navChrome: 'collapsed-rail', gridColumns: 3, density: 'comfortable', diagramMode: 'horizontal', minHitTargetPx: 48 }),
+  'mobile-compact': Object.freeze({ mode: DISPLAY_LAYOUT_MODE['mobile-compact'], navChrome: 'bottom-bar', gridColumns: 1, density: 'compact', diagramMode: 'stacked', minHitTargetPx: 44 }),
+  'tablet-split': Object.freeze({ mode: DISPLAY_LAYOUT_MODE['tablet-split'], navChrome: 'top-bar-drawer', gridColumns: 2, density: 'comfortable', diagramMode: 'horizontal', minHitTargetPx: 40 }),
+  'desktop-standard': Object.freeze({ mode: DISPLAY_LAYOUT_MODE['desktop-standard'], navChrome: 'top-bar', gridColumns: 3, density: 'comfortable', diagramMode: 'horizontal', minHitTargetPx: 40 }),
+  'desktop-wide': Object.freeze({ mode: DISPLAY_LAYOUT_MODE['desktop-wide'], navChrome: 'top-bar', gridColumns: 4, density: 'spacious', diagramMode: 'horizontal', minHitTargetPx: 40 }),
 });
-
-/** Type guard checking whether an unknown string is a valid `DisplayLayoutMode`. */
-export function isDisplayLayoutMode(value: string | null | undefined): value is DisplayLayoutMode {
-  return typeof value === 'string' && DISPLAY_LAYOUT_MODES.some((mode) => mode === value);
-}
 
 /** Clamps any numeric input into the normalized continuous `[0, 1]` scale range. */
 export function clampScale01(value: number): number {
@@ -81,13 +73,18 @@ export function parseLayoutQueryFlags(search: string): LayoutQueryFlags {
 }
 
 function resolveAutomaticMode(deviceContext: DeviceContext, width: number): DisplayLayoutMode {
-  const isLivingRoom = deviceContext.clientClass === 'tv' || deviceContext.clientClass === 'console' || deviceContext.inputMode === 'dpad';
-  if (isLivingRoom) return width >= 1280 ? 'tv-10ft' : 'tv-compact';
-  if (width < 640) return 'mobile-compact';
-  if (width < 1024) return 'tablet-split';
-  if (width < 1440) return 'desktop-standard';
+  const isLivingRoom =
+    deviceContext.clientClass === CLIENT_CLASS.tv ||
+    deviceContext.clientClass === CLIENT_CLASS.console ||
+    deviceContext.inputMode === INPUT_MODE.dpad;
+  if (isLivingRoom) {
+    return width >= 1280 ? DISPLAY_LAYOUT_MODE['tv-10ft'] : DISPLAY_LAYOUT_MODE['tv-compact'];
+  }
+  if (width < 640) return DISPLAY_LAYOUT_MODE['mobile-compact'];
+  if (width < 1024) return DISPLAY_LAYOUT_MODE['tablet-split'];
+  if (width < 1440) return DISPLAY_LAYOUT_MODE['desktop-standard'];
 
-  return 'desktop-wide';
+  return DISPLAY_LAYOUT_MODE['desktop-wide'];
 }
 
 function pickActiveOverride(

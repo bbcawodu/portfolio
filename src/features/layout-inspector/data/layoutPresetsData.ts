@@ -3,7 +3,8 @@ import {
   LAYOUT_INSPECTOR_PRESETS,
   type LayoutInspectorDevicePreset,
 } from '@openwebclient/ui-chrome/inspector';
-import type { DeviceContext } from '../../../shared/platform/index.ts';
+import { CLIENT_CLASS, INPUT_MODE, type DeviceContext } from '../../../shared/platform/index.ts';
+import { DISPLAY_LAYOUT_MODE } from '../state/displayLayoutMode.ts';
 
 /** Device preset used by the progressive-disclosure Layout & Device Dogfooding Inspector. */
 export interface LayoutDevicePreset {
@@ -24,15 +25,16 @@ const PRESET_ID_MAP: Readonly<Record<string, string>> = Object.freeze({
 function toPortfolioDeviceContext(preset: LayoutInspectorDevicePreset): DeviceContext {
   const clientClass =
     preset.device.clientClass === 'smart-tv'
-      ? 'tv'
+      ? CLIENT_CLASS.tv
       : preset.device.targetId === 'mobile-web'
-        ? preset.id === 'tablet-split'
-          ? 'tablet'
-          : 'mobile'
-        : 'desktop';
-  const inputMode = preset.device.inputMode === 'dpad' || preset.device.inputMode === 'touch'
-    ? preset.device.inputMode
-    : 'pointer';
+        ? preset.id === DISPLAY_LAYOUT_MODE['tablet-split']
+          ? CLIENT_CLASS.tablet
+          : CLIENT_CLASS.mobile
+        : CLIENT_CLASS.desktop;
+  const inputMode =
+    preset.device.inputMode === INPUT_MODE.dpad || preset.device.inputMode === INPUT_MODE.touch
+      ? preset.device.inputMode
+      : INPUT_MODE.pointer;
 
   return Object.freeze({ clientClass, inputMode });
 }

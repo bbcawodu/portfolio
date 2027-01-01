@@ -8,8 +8,8 @@ export { LAYOUT_DEVICE_PRESETS, SCALE_BREAKPOINT_TICKS } from './data/index.ts';
 export type { LayoutDevicePreset } from './data/index.ts';
 export {
   clampScale01, containerWidthToScale, DEFAULT_SCALE_MAX_WIDTH, DEFAULT_SCALE_MIN_WIDTH,
-  DISPLAY_LAYOUT_MATRIX, DISPLAY_LAYOUT_MODES, isDisplayLayoutMode, parseLayoutQueryFlags,
-  resolveDisplayLayout, sampleContinuousScaleSteps, scaleToContainerWidth,
+  DISPLAY_LAYOUT_MATRIX, DISPLAY_LAYOUT_MODE, DISPLAY_LAYOUT_MODES, isDisplayLayoutMode,
+  parseLayoutQueryFlags, resolveDisplayLayout, sampleContinuousScaleSteps, scaleToContainerWidth,
   auditLiveBoxContainment,
 } from './state/index.ts';
 export type { LiveBoxAuditSummary } from './state/index.ts';

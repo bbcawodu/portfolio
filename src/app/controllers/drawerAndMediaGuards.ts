@@ -1,3 +1,5 @@
+import { ARIA_ATTR, KEYBOARD_KEY } from '../../shared/config/index.ts';
+
 /** Configuration for the accessible mobile navigation drawer dialog with Escape & focus restoration. */
 export interface DrawerDialogOptions {
   menuBtn: HTMLButtonElement | null;
@@ -22,9 +24,9 @@ export function bindDrawerDialog(opts: DrawerDialogOptions): () => void {
 
     isOpen = open;
     drawer.classList.toggle('open', open);
-    drawer.setAttribute('aria-hidden', open ? 'false' : 'true');
+    drawer.setAttribute(ARIA_ATTR.hidden, open ? 'false' : 'true');
     backdrop?.classList.toggle('open', open);
-    menuBtn?.setAttribute('aria-expanded', open ? 'true' : 'false');
+    menuBtn?.setAttribute(ARIA_ATTR.expanded, open ? 'true' : 'false');
 
     if (open) {
       lastTrigger = (document.activeElement instanceof HTMLElement ? document.activeElement : null) ?? menuBtn;
@@ -46,13 +48,13 @@ export function bindDrawerDialog(opts: DrawerDialogOptions): () => void {
   const onWindowKeyDown = (event: KeyboardEvent): void => {
     if (!isOpen) return;
 
-    if (event.key === 'Escape') {
+    if (event.key === KEYBOARD_KEY.escape) {
       event.preventDefault();
       setOpen(false, true);
       return;
     }
 
-    if (event.key !== 'Tab') return;
+    if (event.key !== KEYBOARD_KEY.tab) return;
 
     const focusables = Array.from(drawer.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR));
     if (focusables.length === 0) return;

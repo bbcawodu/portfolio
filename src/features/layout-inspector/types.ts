@@ -1,11 +1,6 @@
-/** Canonical display layout modes produced by the deterministic Display Matrix. */
-export type DisplayLayoutMode =
-  | 'tv-10ft'
-  | 'tv-compact'
-  | 'mobile-compact'
-  | 'tablet-split'
-  | 'desktop-standard'
-  | 'desktop-wide';
+import type { DisplayLayoutMode } from './state/displayLayoutMode.ts';
+
+export type { DisplayLayoutMode };
 
 /** Navigation chrome pattern mapped to each display layout mode. */
 export type NavChromeMode = 'collapsed-rail' | 'bottom-bar' | 'top-bar-drawer' | 'top-bar';
