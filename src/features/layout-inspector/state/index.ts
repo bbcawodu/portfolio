@@ -14,5 +14,9 @@ export {
   sampleContinuousScaleSteps,
   scaleToContainerWidth,
 } from './displayMatrix.ts';
+export {
+  LAYOUT_OVERRIDE_SOURCE,
+  isLayoutOverrideSource,
+} from './layoutOverrideSource.ts';
 export { auditLiveBoxContainment } from './liveBoxAudit.ts';
 export type { LiveBoxAuditSummary } from './liveBoxAudit.ts';

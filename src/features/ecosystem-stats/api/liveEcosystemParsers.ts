@@ -1,5 +1,10 @@
 import type { LiveDiscoveredPackage, LiveEcosystemSnapshot } from './liveEcosystemClient.ts';
-import type { NpmSearchResponse } from './npmSearchParser.ts';
+import {
+  isTrackedPackageName,
+  type NpmSearchResponse,
+  type PackageVersionMap,
+  type TrackedPackageName,
+} from './npmSearchParser.ts';
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -56,6 +61,7 @@ function parseDiscoveredList(raw: unknown): ReadonlyArray<LiveDiscoveredPackage>
     if (
       isRecord(item) &&
       typeof item['name'] === 'string' &&
+      isTrackedPackageName(item['name']) &&
       typeof item['version'] === 'string' &&
       typeof item['description'] === 'string' &&
       typeof item['npmUrl'] === 'string' &&
@@ -97,12 +103,17 @@ export function parseCachedEcosystemSnapshot(
     }
 
     const pkgVersionsRaw = data['packageVersions'];
-    let packageVersions: Record<string, string> | undefined;
+    let packageVersions: PackageVersionMap | undefined;
 
     if (isRecord(pkgVersionsRaw)) {
-      packageVersions = {};
+      const collected: Partial<Record<TrackedPackageName, string>> = {};
       for (const [k, v] of Object.entries(pkgVersionsRaw)) {
-        if (typeof v === 'string') packageVersions[k] = v;
+        if (isTrackedPackageName(k) && typeof v === 'string' && v.length > 0) {
+          collected[k] = v;
+        }
+      }
+      if (Object.keys(collected).length > 0) {
+        packageVersions = Object.freeze(collected);
       }
     }
 

@@ -3,7 +3,7 @@ import {
   persistPersonaLens,
   ROLE_PERSPECTIVES,
 } from '../../features/persona-lens/index.ts';
-import { ARIA_ATTR } from '../../shared/config/index.ts';
+import { ARIA_ATTR, DOM_SELECTOR } from '../../shared/config/index.ts';
 import { bindRovingTablist, runViewTransition } from '../../shared/utils/index.ts';
 import { bindFilterGroup } from './bindFilterGroup.ts';
 import { applyPersonaLensToDom } from './bindPersonaLens.ts';
@@ -74,7 +74,7 @@ export function bindPageTablists(
   );
 
   const perspectiveTabs = Array.from(rootEl.querySelectorAll<HTMLButtonElement>('button[data-perspective-tab]'));
-  const perspectivePanels = Array.from(rootEl.querySelectorAll<HTMLElement>('[data-perspective-panel]'));
+  const perspectivePanels = Array.from(rootEl.querySelectorAll<HTMLElement>(DOM_SELECTOR.perspectivePanel));
   teardowns.push(
     bindRovingTablist(perspectiveTabs, (btn) => {
       const target = btn.dataset['perspectiveTab'] || '';

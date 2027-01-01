@@ -1,6 +1,7 @@
 import type { DisplayLayoutMode } from './state/displayLayoutMode.ts';
+import type { LayoutOverrideSource } from './state/layoutOverrideSource.ts';
 
-export type { DisplayLayoutMode };
+export type { DisplayLayoutMode, LayoutOverrideSource };
 
 /** Navigation chrome pattern mapped to each display layout mode. */
 export type NavChromeMode = 'collapsed-rail' | 'bottom-bar' | 'top-bar-drawer' | 'top-bar';
@@ -13,9 +14,6 @@ export type HeroDensity = 'compact' | 'standard';
 
 /** Architecture diagram presentation mode adapted to container width. */
 export type DiagramMode = 'stacked' | 'horizontal';
-
-/** Source of an active layout override when strict automatic binding is unlocked. */
-export type LayoutOverrideSource = 'api' | 'query' | 'none';
 
 /** Observed container dimensions in CSS pixels. */
 export interface ContainerDimensions {

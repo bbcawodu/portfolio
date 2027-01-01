@@ -4,6 +4,7 @@ import { describe, it } from 'node:test';
 import {
   collectDiscoveredPackages,
   collectPackageVersions,
+  isTrackedPackageName,
 } from '#dist/features/ecosystem-stats/api/npmSearchParser.js';
 
 describe('npmSearchParser', () => {
@@ -48,5 +49,13 @@ describe('npmSearchParser', () => {
     assert.equal(discovered?.[0]?.name, '@build-once-spa/vite');
     assert.equal(discovered?.[1]?.npmUrl, 'https://www.npmjs.com/package/@openwebclient/ui-kit');
     assert.match(discovered?.[1]?.githubUrl ?? '', /^https:\/\/github\.com\//);
+  });
+
+  it('validates tracked npm package names via isTrackedPackageName', () => {
+    assert.equal(isTrackedPackageName('@build-once-spa/governance'), true);
+    assert.equal(isTrackedPackageName('@openwebclient/ui-chrome'), true);
+    assert.equal(isTrackedPackageName('shared-browser-client-components'), true);
+    assert.equal(isTrackedPackageName('lodash'), false);
+    assert.equal(isTrackedPackageName(''), false);
   });
 });

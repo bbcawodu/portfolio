@@ -1,3 +1,4 @@
+import { DOM_SELECTOR } from '../../../shared/config/index.ts';
 import { toUserSafeError } from '../../../shared/errors/index.ts';
 import type { AwsJwksProbeResult } from '../api/index.ts';
 
@@ -35,7 +36,7 @@ export function bindAwsJwksProbe(
   verifyAwsJwks?: () => Promise<AwsJwksProbeResult>,
   onProbeComplete?: (result: AwsJwksProbeResult) => void,
 ): void {
-  const rawBtn = rootEl.querySelector('#btn-verify-aws-jwks');
+  const rawBtn = rootEl.querySelector(DOM_SELECTOR.verifyAwsJwksBtn);
   const btn = rawBtn instanceof HTMLButtonElement ? rawBtn : null;
   const statusEl = rootEl.querySelector('#aws-jwks-status');
   if (!btn || !statusEl || !verifyAwsJwks) return;

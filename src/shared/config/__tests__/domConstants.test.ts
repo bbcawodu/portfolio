@@ -2,8 +2,10 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import {
   ARIA_ATTR,
+  DOM_SELECTOR,
   KEYBOARD_KEY,
   isAriaAttr,
+  isDomSelector,
   isKeyboardKey,
 } from '../domConstants.ts';
 
@@ -29,5 +31,15 @@ describe('domConstants', () => {
     assert.equal(isKeyboardKey('Home'), true);
     assert.equal(isKeyboardKey('Enter'), false);
     assert.equal(isKeyboardKey(null), false);
+  });
+
+  it('freezes DOM_SELECTOR and validates shared selector discriminants', () => {
+    assert.equal(Object.isFrozen(DOM_SELECTOR), true);
+    assert.equal(DOM_SELECTOR.perspectivePanel, '[data-perspective-panel]');
+    assert.equal(DOM_SELECTOR.verifyAwsJwksBtn, '#btn-verify-aws-jwks');
+    assert.equal(isDomSelector('[data-perspective-panel]'), true);
+    assert.equal(isDomSelector('#btn-verify-aws-jwks'), true);
+    assert.equal(isDomSelector('#unknown'), false);
+    assert.equal(isDomSelector(null), false);
   });
 });

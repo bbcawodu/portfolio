@@ -47,3 +47,20 @@ export function isKeyboardKey(value: unknown): value is KeyboardKey {
     value === KEYBOARD_KEY.end
   );
 }
+
+/** Frozen enum of repeated DOM query selectors shared across interactive controllers. */
+export const DOM_SELECTOR = Object.freeze({
+  perspectivePanel: '[data-perspective-panel]',
+  verifyAwsJwksBtn: '#btn-verify-aws-jwks',
+} as const);
+
+/** Shared DOM query selector string. */
+export type DomSelector = (typeof DOM_SELECTOR)[keyof typeof DOM_SELECTOR];
+
+/** Runtime guard verifying whether an unknown value is a valid `DomSelector`. */
+export function isDomSelector(value: unknown): value is DomSelector {
+  return (
+    value === DOM_SELECTOR.perspectivePanel ||
+    value === DOM_SELECTOR.verifyAwsJwksBtn
+  );
+}
