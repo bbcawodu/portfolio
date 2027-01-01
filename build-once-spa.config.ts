@@ -5,6 +5,10 @@ import {
 import { defineGovernanceConfig } from '@build-once-spa/governance/config';
 import { PORTFOLIO_REPO_SCAFFOLDS } from './scripts/governanceRepoScaffolds.ts';
 
+const GOV_CLI_PIN = 'npx --yes @build-once-spa/governance@0.53.1';
+const wf = PORTFOLIO_REPO_SCAFFOLDS.workflows;
+const delivery = wf?.buildOnceDelivery;
+
 export default defineGovernanceConfig({
   presets: ['rfc-001', 'spa-app'],
   lint: {
@@ -46,10 +50,7 @@ export default defineGovernanceConfig({
       'scripts/upstreamEcosystemSources.ts',
     ],
     excludes: ['**/__tests__/**'],
-    tests: [
-      'src/**/__tests__/*.test.ts',
-      'scripts/**/__tests__/*.test.ts',
-    ],
+    tests: ['src/**/__tests__/*.test.ts', 'scripts/**/__tests__/*.test.ts'],
   },
   docBudget: {
     maxWords: 2500,
@@ -57,7 +58,7 @@ export default defineGovernanceConfig({
   },
   rfcScore: {
     rfcRepo: 'bbcawodu/engineering-rfcs',
-    rfcRef: 'v2.87',
+    rfcRef: 'v2.88',
     baseRef: 'origin/main',
     allFiles: true,
     failUnder: 85,
@@ -118,7 +119,7 @@ export default defineGovernanceConfig({
       { kind: 'claude-md', path: 'CLAUDE.md' },
       { kind: 'gemini-md', path: 'GEMINI.md' },
     ],
-    rfc: { ref: 'v2.87' },
+    rfc: { ref: 'v2.88' },
     rules: {
       extends: [resolveAgenticBaseRulesRegistryPath()],
       digest: { format: 'cue-index' },
@@ -131,5 +132,18 @@ export default defineGovernanceConfig({
       postProdFloor: 'agentic',
     },
   },
-  repoScaffolds: PORTFOLIO_REPO_SCAFFOLDS,
+  repoScaffolds: {
+    ...PORTFOLIO_REPO_SCAFFOLDS,
+    workflows: {
+      ...wf,
+      ...(delivery ? {
+        buildOnceDelivery: {
+          ...delivery,
+          ...(delivery.firebase ? { firebase: { ...delivery.firebase, govCli: GOV_CLI_PIN } } : {}),
+          ...(delivery.pages ? { pages: { ...delivery.pages, govCli: GOV_CLI_PIN } } : {}),
+        },
+      } : {}),
+      ...(wf?.rfcCompliance ? { rfcCompliance: { ...wf.rfcCompliance, rfcRef: 'v2.88' } } : {}),
+    },
+  },
 });
