@@ -39,9 +39,9 @@ export const STRUCTURAL_IMPACT_HIGHLIGHTS: ReadonlyArray<StructuralImpactHighlig
     detail: 'Collapsed 4–6 forked TV codebases into inverted shared packages, cutting OEM launch cycles 60–70%.',
   },
   {
-    metric: '>99% Crash-Free · >=95% Clean RUM',
+    metric: 'High-Reliability Telemetry · <1-Hr MTTR',
     label: 'Reliability & Runtime Hygiene',
-    detail: 'Sustained >99% crash-free playback, >=95% console-error-free sessions & <1-hr launch MTTR across Tizen/webOS.',
+    detail: 'High-reliability production telemetry and rapid launch-day DRM/CORS incident mitigation across Tizen/webOS.',
   },
   {
     metric: `${TOTAL_PUBLISHED_PACKAGES} Live npm Packages · 0 Cycles`,

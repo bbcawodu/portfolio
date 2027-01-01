@@ -18,6 +18,8 @@ describe('renderPortfolio', () => {
     for (const page of PORTFOLIO_PAGES) {
       const html = await renderPortfolioHtmlAsync('/', page.id);
       assert.ok(html.includes('Direct Contact Information'));
+      assert.ok(html.includes('Clean-Room Independence Notice:'));
+      assert.ok(html.includes('https://github.com/bbcawodu/portfolio/blob/main/PROVENANCE.md'));
       assert.ok(html.includes('sbc-glossary-panel id="portfolio-glossary"'));
       assert.ok(html.includes('sbc-persona-lens id="portfolio-persona-lens"'));
       assert.ok(html.includes('sbc-guided-tour id="portfolio-guided-tour"'));

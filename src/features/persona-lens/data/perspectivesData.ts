@@ -15,7 +15,7 @@ export function buildRolePerspectives(
     roleTitle: 'Full-Spectrum Overview · Multi-OEM Streaming & Platform Systems',
     headline: 'Unified client platforms, cloud-agnostic edge delivery, and executable multi-agent governance.',
     bullets: Object.freeze([
-      'Led Crunchyroll’s Samsung Tizen & LG webOS Smart TV apps 0-to-1 into production (>99% crash-free, >=95% console-error-free sessions), then unified 14+ living-room targets serving 20M+ viewers.',
+      'Led Crunchyroll’s Samsung Tizen & LG webOS Smart TV apps 0-to-1 into production with high-reliability production telemetry and rapid launch-day DRM/CORS incident mitigation, then unified 14+ living-room targets serving 20M+ viewers.',
       'One byte-identical SHA-256 web bundle promotes unchanged across root domains, subpaths, sovereign enclaves, and offline file:// with zero rebuilds.',
       'Provider-agnostic capability ports (SpaHostingPort, StoragePort, CryptographicKmsPort, ChangesetPort, TaskTrackerPort) eliminate single-vendor lock-in.',
       `${stats.totalPublishedPackages} published acyclic npm packages and ${stats.executableRuleCount} executable RFC rules (${stats.latestManifestVersion}) enforced deterministically in CI.`,

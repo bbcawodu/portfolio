@@ -58,7 +58,7 @@ export function renderHomePage(basePath: string, isFile: boolean): string {
           <div id="hero-impact-metrics">
             ${STRUCTURAL_IMPACT_HIGHLIGHTS.map((item) => renderHeroImpactMetricRowHtml(item, ecoStats)).join('')}
           </div>
-          <div class="impact-footnote">Audit footnote: corroborated by 4,224 production commits across 35 Sony streaming repos (Funimation &amp; Crunchyroll).</div>
+          <div class="impact-footnote">Audit footnote: corroborated by multi-year multi-repo production delivery across Smart TV, web, and platform systems (Funimation &amp; Crunchyroll).</div>
         </aside>
       </div>
     </section>

@@ -68,7 +68,7 @@ export function buildPersonaHeroLenses(
     panelRight: 'Live FSM Enforced',
     metrics: Object.freeze([
       { label: 'False-"Done" Rate', metric: '0% · 5-State FSM', detail: 'Tickets auto-reopen on post-merge CI, publish, or live-origin browser regression failure.' },
-      { label: 'OEM Launch Acceleration', metric: '0-to-1 + 60–70% Faster', detail: 'Led 0-to-1 Samsung & LG launches (>99% crash-free, >=95% clean RUM), then unified 6+ TV OEMs on one core.' },
+      { label: 'OEM Launch Acceleration', metric: '0-to-1 + 60–70% Faster', detail: 'Led 0-to-1 Samsung & LG launches with high-reliability production telemetry, then unified 6+ TV OEMs on one core.' },
       { label: 'Team Hours Reclaimed', metric: '85–210 eng-hrs/yr', detail: 'Per 10-engineer team via automated 60–180s version.json & live-origin smoke probes.' },
       { label: 'Cross-Role Clarity', metric: '6-Role Guided Proofs', detail: 'Every demo ships with plain-English guided tours and assumption-stated before/after ROI.' },
     ]),
