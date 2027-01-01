@@ -2,7 +2,11 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
 import {
+  CLIENT_CLASS,
+  INPUT_MODE,
   detectDeviceContext,
+  isClientClass,
+  isInputMode,
   prefersReducedMotion,
 } from '#dist/shared/platform/deviceContext.js';
 import { installFakeBrowserGlobals } from '#src/__tests__/domTestHarness.js';
@@ -56,5 +60,18 @@ describe('deviceContext platform detection', () => {
     } finally {
       restore();
     }
+  });
+
+  it('freezes CLIENT_CLASS and INPUT_MODE and validates values with runtime guards', () => {
+    assert.equal(Object.isFrozen(CLIENT_CLASS), true);
+    assert.equal(Object.isFrozen(INPUT_MODE), true);
+    assert.equal(isClientClass('tv'), true);
+    assert.equal(isClientClass('desktop'), true);
+    assert.equal(isClientClass('smartwatch'), false);
+    assert.equal(isClientClass(null), false);
+    assert.equal(isInputMode('dpad'), true);
+    assert.equal(isInputMode('touch'), true);
+    assert.equal(isInputMode('voice'), false);
+    assert.equal(isInputMode(undefined), false);
   });
 });

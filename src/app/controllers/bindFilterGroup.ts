@@ -1,4 +1,5 @@
 import { revealAllElements } from '../../features/theme/index.ts';
+import { ARIA_ATTR } from '../../shared/config/index.ts';
 import { bindRovingTablist, runViewTransition } from '../../shared/utils/index.ts';
 
 /** Configuration for binding a roving filter tablist to cards, live status, and empty state. */
@@ -35,7 +36,7 @@ export function bindFilterGroup(rootEl: HTMLElement, options: FilterGroupOptions
       buttons.forEach((b) => {
         const active = b === btn;
         b.classList.toggle('active', active);
-        b.setAttribute('aria-selected', active ? 'true' : 'false');
+        b.setAttribute(ARIA_ATTR.selected, active ? 'true' : 'false');
       });
 
       let visibleCount = 0;
@@ -45,7 +46,7 @@ export function bindFilterGroup(rootEl: HTMLElement, options: FilterGroupOptions
         if (!hidden) visibleCount += 1;
       });
 
-      if (panelEl && btn.id) panelEl.setAttribute('aria-labelledby', btn.id);
+      if (panelEl && btn.id) panelEl.setAttribute(ARIA_ATTR.labelledby, btn.id);
       if (statusEl) {
         const nextStatus = `Showing ${visibleCount} of ${cards.length} ${options.noun} · ${formatFilterLabel(btn, target)}`;
         if (statusEl.textContent !== nextStatus) statusEl.textContent = nextStatus;

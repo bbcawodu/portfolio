@@ -13,6 +13,7 @@ import {
   type EcosystemState,
 } from '../../features/ecosystem-stats/index.ts';
 import type { DisplayMatrixController } from '../../features/layout-inspector/index.ts';
+import { THEME_ATTR, THEME_POLARITY, type ThemePolarity } from '../../shared/config/index.ts';
 import type { PortfolioPageId } from '../../shared/types.ts';
 import { selectNavPages, selectPageMeta } from '../router/index.ts';
 import { syncPersonaLensEntries } from './bindPersonaLens.ts';
@@ -28,10 +29,11 @@ export interface ShellChromeHandle {
   teardown(): void;
 }
 
-const readThemePolarity = (): 'dark' | 'light' =>
-  typeof document !== 'undefined' && document.documentElement?.getAttribute('data-theme') === 'light'
-    ? 'light'
-    : 'dark';
+const readThemePolarity = (): ThemePolarity =>
+  typeof document !== 'undefined' &&
+  document.documentElement?.getAttribute(THEME_ATTR.polarity) === THEME_POLARITY.light
+    ? THEME_POLARITY.light
+    : THEME_POLARITY.dark;
 
 /** Hydrates `<sbc-side-nav>`, `<sbc-persona-lens>`, `<sbc-guided-tour>`, `<sbc-glossary-panel>`, `<sbc-layout-inspector>`, and `<sbc-devtools-overlay>`. */
 export function bindShellChrome(

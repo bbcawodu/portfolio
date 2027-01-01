@@ -8,6 +8,7 @@ import {
   type ThemeDefinition,
 } from '@openwebclient/ui-tokens/theme';
 import { prefersReducedMotion, readStorageItem, writeStorageItem } from '../../../shared/platform/index.ts';
+import { THEME_ATTR, THEME_POLARITY } from '../../../shared/config/index.ts';
 import { PORTFOLIO_ICONS } from '../../../components/icons.ts';
 import { syncPresetFavicon, syncThemeFavicon } from '../utils/index.ts';
 
@@ -27,14 +28,14 @@ export async function applyPortfolioThemePreset(
 ): Promise<ThemeDefinition> {
   const preset = await loadThemePreset(presetId);
   const resolvedId = preset.id ?? presetId;
-  const polarity = preset.polarity ?? 'dark';
+  const polarity = preset.polarity ?? THEME_POLARITY.dark;
   const docEl = typeof document !== 'undefined' ? document.documentElement : null;
 
   applyTheme(preset, undefined, docEl);
 
   if (docEl) {
-    docEl.setAttribute('data-theme', polarity);
-    docEl.setAttribute('data-theme-preset', resolvedId);
+    docEl.setAttribute(THEME_ATTR.polarity, polarity);
+    docEl.setAttribute(THEME_ATTR.preset, resolvedId);
     if (docEl.style) docEl.style.colorScheme = polarity;
   }
 
@@ -53,11 +54,11 @@ export async function togglePortfolioThemePolarity(): Promise<ThemeDefinition> {
   const active = getActiveTheme();
   const entry = getThemeCatalogEntry(active.id);
   const currentPolarity = typeof document !== 'undefined'
-    ? document.documentElement?.getAttribute('data-theme')
+    ? document.documentElement?.getAttribute(THEME_ATTR.polarity)
     : active.polarity;
   const targetId = entry && entry.polarity === currentPolarity
     ? entry.pairedId
-    : currentPolarity === 'light'
+    : currentPolarity === THEME_POLARITY.light
       ? 'midnight-cinema'
       : 'daylight-cinema';
   return applyPortfolioThemePreset(targetId, true);
@@ -73,7 +74,7 @@ export function applyPortfolioTheme(mode: SbcThemeMode): SbcThemeMode {
     },
   });
   syncThemeFavicon(
-    applied === 'light'
+    applied === THEME_POLARITY.light
       ? { id: 'editorial-gold-light', accent: '#b45309', accentStrong: '#92400e' }
       : { id: 'editorial-gold-dark', accent: '#e5a93c', accentStrong: '#f2be5c' },
   );
@@ -83,11 +84,14 @@ export function applyPortfolioTheme(mode: SbcThemeMode): SbcThemeMode {
 /** Switches light/dark theme with reduced-motion-safe View Transitions radial reveal. */
 export function toggleThemeWithTransition(btn: HTMLButtonElement): void {
   const root = document.documentElement;
-  const next: SbcThemeMode = root.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+  const next: SbcThemeMode =
+    root.getAttribute(THEME_ATTR.polarity) === THEME_POLARITY.light
+      ? THEME_POLARITY.dark
+      : THEME_POLARITY.light;
 
   const apply = (): void => {
     applyPortfolioTheme(next);
-    btn.innerHTML = next === 'light' ? PORTFOLIO_ICONS.moon : PORTFOLIO_ICONS.sun;
+    btn.innerHTML = next === THEME_POLARITY.light ? PORTFOLIO_ICONS.moon : PORTFOLIO_ICONS.sun;
   };
 
   const vtDoc: {

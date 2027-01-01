@@ -1,4 +1,5 @@
 import { LAYOUT_DEVICE_PRESETS } from '../data/index.ts';
+import { ARIA_ATTR, KEYBOARD_KEY } from '../../../shared/config/index.ts';
 import { isEditableEventTarget, resolveEventOrigin } from '../../../shared/utils/index.ts';
 import type { DisplayMatrixController } from './bindDisplayMatrix.ts';
 import { runContinuousContainmentSweep, syncInspectorLeaksReadout, syncInspectorUi } from './layoutInspectorSync.ts';
@@ -21,7 +22,7 @@ export function bindLayoutInspector(rootEl: HTMLElement, controller?: DisplayMat
 
     isOpen = open;
     drawer.hidden = !open;
-    toggleBtn?.setAttribute('aria-expanded', String(open));
+    toggleBtn?.setAttribute(ARIA_ATTR.expanded, String(open));
     toggleBtn?.classList.toggle('active', open);
 
     if (open) {
@@ -38,12 +39,7 @@ export function bindLayoutInspector(rootEl: HTMLElement, controller?: DisplayMat
   const onClose = (): void => setOpen(false, true);
 
   const onKeyDown = (event: KeyboardEvent): void => {
-    if (isOpen && event.key === 'Escape') {
-      event.preventDefault();
-      setOpen(false, true);
-      return;
-    }
-
+    if (isOpen && event.key === KEYBOARD_KEY.escape) { event.preventDefault(); setOpen(false, true); return; }
     if (!event.shiftKey || event.ctrlKey || event.metaKey || event.altKey) return;
     if (event.key.toLowerCase() !== 'd') return;
     if (isEditableEventTarget(resolveEventOrigin(event))) return;

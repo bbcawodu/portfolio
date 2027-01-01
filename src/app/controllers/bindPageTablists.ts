@@ -3,6 +3,7 @@ import {
   persistPersonaLens,
   ROLE_PERSPECTIVES,
 } from '../../features/persona-lens/index.ts';
+import { ARIA_ATTR } from '../../shared/config/index.ts';
 import { bindRovingTablist, runViewTransition } from '../../shared/utils/index.ts';
 import { bindFilterGroup } from './bindFilterGroup.ts';
 import { applyPersonaLensToDom } from './bindPersonaLens.ts';
@@ -63,7 +64,7 @@ export function bindPageTablists(
         wtButtons.forEach((b) => {
           const active = b === btn;
           b.classList.toggle('active', active);
-          b.setAttribute('aria-selected', active ? 'true' : 'false');
+          b.setAttribute(ARIA_ATTR.selected, active ? 'true' : 'false');
         });
         wtPanels.forEach((p) => {
           p.hidden = p.dataset['walkthroughPanel'] !== target;
@@ -81,7 +82,7 @@ export function bindPageTablists(
         perspectiveTabs.forEach((b) => {
           const active = b === btn;
           b.classList.toggle('active', active);
-          b.setAttribute('aria-selected', active ? 'true' : 'false');
+          b.setAttribute(ARIA_ATTR.selected, active ? 'true' : 'false');
         });
         perspectivePanels.forEach((p) => {
           p.hidden = p.dataset['perspectivePanel'] !== target;

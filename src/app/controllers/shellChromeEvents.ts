@@ -9,6 +9,7 @@ import {
 import type { SbcSideNav } from '@openwebclient/ui-kit';
 import { parsePersonaLens, persistPersonaLens } from '../../features/persona-lens/index.ts';
 import { applyPortfolioThemePreset, togglePortfolioThemePolarity } from '../../features/theme/index.ts';
+import { KEYBOARD_KEY } from '../../shared/config/index.ts';
 import type { PortfolioPageId } from '../../shared/types.ts';
 import { PORTFOLIO_PAGES } from '../router/index.ts';
 import { applyPersonaLensToDom } from './bindPersonaLens.ts';
@@ -124,7 +125,7 @@ export function attachShellChromeEvents(deps: ShellChromeEventDeps): () => void 
       inspectorEl.open = !inspectorEl.open;
       if (inspectorEl.open) completeTourStep('inspector');
       syncUtilityState();
-    } else if (ev.key === 'Escape') {
+    } else if (ev.key === KEYBOARD_KEY.escape) {
       if (inspectorEl?.open) { inspectorEl.open = false; syncUtilityState(); }
       if (devToolsEl?.open) { devToolsEl.open = false; syncUtilityState(); }
     }
