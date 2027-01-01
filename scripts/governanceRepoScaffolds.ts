@@ -18,6 +18,7 @@ export const PORTFOLIO_REPO_SCAFFOLDS: RepoScaffoldsConfig = {
       extraCommand: 'npm run test:e2e',
       runQualityCheck: false,
       requireTicket: true,
+      docsFastPath: false,
       firebase: {
         gcpProjectId: 'openweb-static-hosting',
         firebaseSiteId: 'bbcawodu-portfolio',
