@@ -57,17 +57,17 @@ export function renderPrincipalBriefHtml(): string {
   </header>
 
   <section class="kpi-row">
-    <div class="kpi"><div class="kpi-val">20M+ Viewers · 14+ OEMs</div><div class="kpi-lbl">Multi-OEM Fan-Out (Sony)</div></div>
+    <div class="kpi"><div class="kpi-val">20M+ Viewers · 14+ OEMs</div><div class="kpi-lbl">Multi-OEM Streaming Fan-Out</div></div>
     <div class="kpi"><div class="kpi-val">180+ Pkgs · 75K+ LOC Cut</div><div class="kpi-lbl">Complexity Reduction</div></div>
     <div class="kpi"><div class="kpi-val">&gt;99th-Pct Reliability</div><div class="kpi-lbl">dash.js / MSE / DRM MTTR</div></div>
     <div class="kpi"><div class="kpi-val">${TOTAL_PUBLISHED_PACKAGES} npm Pkgs · ${EXECUTABLE_RFC_RULE_COUNT} Rules</div><div class="kpi-lbl">Open-Source &amp; RFC-001..00${ACTIVE_RFC_COUNT}</div></div>
   </section>
 
-  <h2>Production Systems Impact — Funimation &amp; Crunchyroll (Sony, 2021–Present)</h2>
+  <h2>Production Systems Impact — Leading Anime Streaming Platforms (2021–Present)</h2>
   <ul>
-    <li><strong>0-to-1 Flagship Smart TV Launches &amp; Multi-OEM Unification:</strong> Led 0-to-1 architecture, certification, and Jan–Feb 2024 launch of Crunchyroll&rsquo;s Samsung Tizen &amp; LG webOS apps (<strong>&gt;99%</strong> crash-free, <strong>&gt;=95%</strong> Datadog RUM console-error-free sessions, &lt;1-hr launch MTTR), then collapsed forked Smart TV &amp; console codebases into 180+ capability-contract packages (75K+ LOC deleted)—cutting new OEM launch cycles <strong>60–70%</strong> across 20M+ subscribers.</li>
+    <li><strong>0-to-1 Flagship Smart TV Launches &amp; Multi-OEM Unification:</strong> Led 0-to-1 architecture, certification, and Jan–Feb 2024 launch of Leading Anime Streaming Platforms&rsquo; Samsung Tizen &amp; LG webOS apps (<strong>&gt;99%</strong> crash-free, <strong>&gt;=95%</strong> Datadog RUM console-error-free sessions, &lt;1-hr launch MTTR), then collapsed forked Smart TV &amp; console codebases into 180+ capability-contract packages (75K+ LOC deleted)—cutting new OEM launch cycles <strong>60–70%</strong> across 20M+ subscribers.</li>
     <li><strong>Adaptive Video &amp; Legacy Smart TV Hardening:</strong> Resolved production <code>dash.js</code> MSE/ABR/EME DRM edge cases and 2018-era Smart TV OOM crashes with bounded viewport memory reclamation and spatial LRUD focus pinning.</li>
-    <li><strong>Build-Once CI/CD &amp; Release Provenance:</strong> Eliminated rebuild-per-environment drift with runtime base-path resolution and SHA-verified ephemeral preview promotion. <em>(Audit footnote: corroborated by 4,224 production commits across 35 Sony streaming repositories.)</em></li>
+    <li><strong>Build-Once CI/CD &amp; Release Provenance:</strong> Eliminated rebuild-per-environment drift with runtime base-path resolution and SHA-verified ephemeral preview promotion. <em>(Audit footnote: corroborated by 4,224 production commits across 35 production streaming repositories.)</em></li>
   </ul>
 
   <h2>Live Open-Source 4-Layer Architecture Ecosystem (MIT · Strict TypeScript · 0 Cycles)</h2>
@@ -92,7 +92,7 @@ export function renderPrincipalBriefHtml(): string {
 
   <h2>Career Timeline</h2>
   <div class="timeline">
-    <div class="job"><div class="job-co">Crunchyroll &amp; Funimation</div><div class="job-dt">Mar 2021 – Present</div><div class="job-tx">SWE → Sr SWE → Staff SWE &amp; Smart TV Tech Lead. 0-to-1 Samsung/LG TV launch, 180-pkg core &amp; DRM/CI.</div></div>
+    <div class="job"><div class="job-co">Leading Anime Streaming Platforms</div><div class="job-dt">Mar 2021 – Present</div><div class="job-tx">SWE → Sr SWE → Staff SWE &amp; Smart TV Tech Lead. 0-to-1 Samsung/LG TV launch, 180-pkg core &amp; DRM/CI.</div></div>
     <div class="job"><div class="job-co">JPMorgan Chase</div><div class="job-dt">Sep 2020 – Mar 2021</div><div class="job-tx">Software Engineer. Enterprise regulated banking web services &amp; UI engineering.</div></div>
     <div class="job"><div class="job-co">The Home Depot / Blinds.com</div><div class="job-dt">Oct 2018 – Sep 2020</div><div class="job-tx">Software Engineer. High-traffic e-commerce client architecture &amp; checkout reliability.</div></div>
     <div class="job"><div class="job-co">Care Advisors</div><div class="job-dt">Nov 2015 – Aug 2018</div><div class="job-tx">Lead Backend Software Engineer. Healthcare benefits &amp; care-navigation platform services.</div></div>

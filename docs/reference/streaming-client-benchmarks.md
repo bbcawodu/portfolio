@@ -49,7 +49,7 @@ Measured from compiled `packages/*/dist/` and `dist-lib/` ES modules via `zlib.g
 
 The table below compares **publicly documented architectural strategies** across major streaming web clients. Unauthenticated landing shells differ from authenticated player apps; no private internal telemetry is claimed or extrapolated.
 
-| Dimension | Netflix Web Client | Hulu Web Client | Crunchyroll Web Client | OpenClient (`openwebclient`) |
+| Dimension | Netflix Web Client | Hulu Web Client | Leading Anime Streaming Platforms Web Client | OpenClient (`openwebclient`) |
 | :--- | :--- | :--- | :--- | :--- |
 | **Framework Strategy** | React on authenticated web; vanilla JS experiments on public signup shells | React SPA with server-driven navigation/shelf composition | React SPA web client | Zero-framework W3C Custom Elements (`sbc-*`, `0` React/Vue) |
 | **Playback Engine Coupling** | Custom MSE/EME player (`Cadmium`) | Shaka / MSE / EME multi-DRM player | Shaka / dash.js MSE/EME adaptive player | Engine-agnostic `playback-core` + Wave-3 drivers (`html`, `tizen`, `shaka`) |
@@ -57,7 +57,7 @@ The table below compares **publicly documented architectural strategies** across
 | **ASS/SSA Anime Subtitles** | Server-side/timed-text rendering | Timed-text WebVTT/TTML | Client-side libass/WASM worker | Lazy `subtitle-ass` JASSUB WASM Worker (`Worker.terminate()` on unmount) |
 | **OSS Governance & Auditability** | Proprietary | Proprietary | Proprietary | MIT OSS; `98+` executable RFC gates (`rfc-score: 100`) |
 
-> **Scope Caveat:** Netflix, Hulu, and Crunchyroll rows reflect publicly documented engineering architecture (public tech blogs and unauthenticated web client behavior) as of `2026-12`. Because authenticated playback bundles sit behind subscriber sessions, exact authenticated JS transfer weights for commercial services are intentionally omitted rather than estimated.
+> **Scope Caveat:** Netflix, Hulu, and Leading Anime Streaming Platforms rows reflect publicly documented engineering architecture (public tech blogs and unauthenticated web client behavior) as of `2026-12`. Because authenticated playback bundles sit behind subscriber sessions, exact authenticated JS transfer weights for commercial services are intentionally omitted rather than estimated.
 
 ---
 

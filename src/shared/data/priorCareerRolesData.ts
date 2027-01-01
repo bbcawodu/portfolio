@@ -1,4 +1,4 @@
-/** High-level prior engineering milestone outside Sony streaming organizations. */
+/** High-level prior engineering milestone outside Leading Anime Streaming Platforms. */
 export interface PriorRoleEntry {
   period: string;
   org: string;
@@ -8,7 +8,7 @@ export interface PriorRoleEntry {
   stack?: ReadonlyArray<string>;
 }
 
-/** Verified prior enterprise engineering roles outside Sony streaming organizations. */
+/** Verified prior enterprise engineering roles outside Leading Anime Streaming Platforms. */
 export const PRIOR_CAREER_ROLES: ReadonlyArray<PriorRoleEntry> = Object.freeze([
   {
     period: 'Sept 2020 — Mar 2021',

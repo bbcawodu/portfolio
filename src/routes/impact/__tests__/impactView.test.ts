@@ -11,10 +11,10 @@ import {
 } from '#dist/routes/impact/index.js';
 
 describe('renderImpact', () => {
-  it('renders Funimation & Crunchyroll deliverables and prior roles cleanly', () => {
+  it('renders Leading Anime Streaming Platforms deliverables and prior roles cleanly', () => {
     const impactHtml = renderImpactPage('/');
-    assert.ok(impactHtml.includes('All Sony Streaming (9)'));
-    assert.ok(impactHtml.includes('Crunchyroll (5)') && impactHtml.includes('Funimation (4)'));
+    assert.ok(impactHtml.includes('All Streaming (9)'));
+    assert.ok(impactHtml.includes('Flagship Smart TV &amp; Multi-OEM (5)') && impactHtml.includes('Web &amp; Platform Core (4)'));
     assert.ok(!/95%\s+(?:crash-free|error-free)/i.test(impactHtml));
 
     const deliverablesHtml = renderCareerDeliverablesHtml();

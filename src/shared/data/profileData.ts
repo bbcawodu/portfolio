@@ -31,7 +31,7 @@ export const STRUCTURAL_IMPACT_HIGHLIGHTS: ReadonlyArray<StructuralImpactHighlig
   {
     metric: '20M+ Viewers · 14+ Targets',
     label: '0-to-1 TV Launch Lead & Multi-OEM Fan-Out',
-    detail: 'Led Crunchyroll Samsung Tizen & LG webOS 0-to-1 to launch, then unified 14+ living-room targets on one core.',
+    detail: 'Led Leading Anime Streaming Platforms Samsung Tizen & LG webOS 0-to-1 to launch, then unified 14+ living-room targets on one core.',
   },
   {
     metric: '180+ Packages · 75K+ LOC Deleted',
@@ -51,7 +51,7 @@ export const STRUCTURAL_IMPACT_HIGHLIGHTS: ReadonlyArray<StructuralImpactHighlig
 ]);
 
 export const ORGANIZATIONS_AND_PLATFORMS: ReadonlyArray<string> = Object.freeze([
-  'Crunchyroll · Sony',
+  'Leading Anime Streaming Platforms',
   'JPMorgan Chase',
   'The Home Depot',
   'Care Advisors',

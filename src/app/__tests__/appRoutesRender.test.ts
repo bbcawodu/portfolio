@@ -36,12 +36,12 @@ describe('renderActivePage', () => {
 
   it('renders dedicated body HTML for every portfolio route', async () => {
     const impactBody = await renderActivePageBody('impact', '/', false);
-    assert.ok(impactBody.includes('All Sony Streaming (9)'));
+    assert.ok(impactBody.includes('All Streaming (9)'));
     assert.ok(impactBody.includes('id="impact-filter-panel" role="tabpanel" aria-labelledby="impact-filter-tab-all"'));
     assert.ok(impactBody.includes('id="impact-filter-tab-all" aria-controls="impact-filter-panel"'));
-    assert.ok(impactBody.includes('id="impact-filter-tab-crunchyroll" aria-controls="impact-filter-panel"'));
-    assert.ok(impactBody.includes('id="impact-filter-status" class="filter-status" role="status" aria-live="polite">Showing 9 of 9 deliverables · All Sony Streaming'));
-    assert.ok(impactBody.includes('id="impact-filter-empty" class="filter-empty" hidden>No deliverables match this company filter.'));
+    assert.ok(impactBody.includes('id="impact-filter-tab-flagship" aria-controls="impact-filter-panel"'));
+    assert.ok(impactBody.includes('id="impact-filter-status" class="filter-status" role="status" aria-live="polite">Showing 9 of 9 deliverables · All Streaming'));
+    assert.ok(impactBody.includes('id="impact-filter-empty" class="filter-empty" hidden>No deliverables match this track filter.'));
 
     const systemsBody = await renderActivePageBody('systems', '/', false);
     assert.ok(systemsBody.includes('id="systems-filter-panel" role="tabpanel" aria-labelledby="systems-filter-tab-all"'));

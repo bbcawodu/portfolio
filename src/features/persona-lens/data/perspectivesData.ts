@@ -15,7 +15,7 @@ export function buildRolePerspectives(
     roleTitle: 'Full-Spectrum Overview · Multi-OEM Streaming & Platform Systems',
     headline: 'Unified client platforms, cloud-agnostic edge delivery, and executable multi-agent governance.',
     bullets: Object.freeze([
-      'Led Crunchyroll’s Samsung Tizen & LG webOS Smart TV apps 0-to-1 into production (>99% crash-free, >=95% console-error-free sessions), then unified 14+ living-room targets serving 20M+ viewers.',
+      'Led Leading Anime Streaming Platforms’ Samsung Tizen & LG webOS Smart TV apps 0-to-1 into production (>99% crash-free, >=95% console-error-free sessions), then unified 14+ living-room targets serving 20M+ viewers.',
       'One byte-identical SHA-256 web bundle promotes unchanged across root domains, subpaths, sovereign enclaves, and offline file:// with zero rebuilds.',
       'Provider-agnostic capability ports (SpaHostingPort, StoragePort, CryptographicKmsPort, ChangesetPort, TaskTrackerPort) eliminate single-vendor lock-in.',
       `${stats.totalPublishedPackages} published acyclic npm packages and ${stats.executableRuleCount} executable RFC rules (${stats.latestManifestVersion}) enforced deterministically in CI.`,
@@ -94,13 +94,13 @@ export function buildRolePerspectives(
       'Conservative ROI rollup: ~$31.8K-$70K/yr governance & UX savings plus ~$108K-$236K/yr Build-Once CI/PaaS savings.',
       'One byte-identical SHA-256 bundle deploys unchanged across static edge CDNs ($0/mo floor), private origin gates, sovereign enclaves, or offline file://.',
       'Regulated compliance proven across HIPAA Multi-Tenant Row-Prefix ABAC and Sovereign IL4/5 air-gapped SCIF deployments.',
-      'Enterprise track record: Sony 20M-viewer 0-to-1 Samsung/LG TV launches & multi-OEM unification, J.P. Morgan CIB global PnL engine, and Home Depot / Blinds.com.',
+      'Enterprise track record: Leading Anime Streaming Platforms 20M-viewer 0-to-1 Samsung/LG TV launches & multi-OEM unification, J.P. Morgan CIB global PnL engine, and Home Depot / Blinds.com.',
     ]),
     metrics: Object.freeze([
       { value: '~$31.8K-$70K/yr', label: 'Governance & UX Savings' },
       { value: '~$108K-$236K/yr', label: 'Build-Once CI/PaaS ROI' },
       { value: '0 Lock-In', label: 'HIPAA / Sovereign / Air-Gap' },
-      { value: '20M+ Viewers', label: 'Sony, JPM & Home Depot' },
+      { value: '20M+ Viewers', label: 'Streaming, JPM & Home Depot' },
     ]),
     assumptionNote: 'Baseline: 10-12 engineer org at $100/hr blended rate vs. managed PaaS seats and per-env CI rebuilds.',
   },
@@ -113,7 +113,7 @@ export function buildRolePerspectives(
       'Start on a $0/mo static edge CDN floor or a $0.05–$1.50/mo private cloud HIPAA residency floor instead of $2.5K–$4.5K/mo enterprise PaaS tiers before scale.',
       'Ship Web, Mobile, and Smart TVs from one shared core without hiring separate platform squads or rewriting later.',
       'Deterministic AI guardrails (RFC-004) let small teams multiply output with coding agents without silent tech debt.',
-      'Proven 0-to-1 technical leader: Crunchyroll Samsung Tizen & LG webOS Smart TV apps, Funimation Discord Rich Presence, Care Advisors, and Blinds.com pricing tools.',
+      'Proven 0-to-1 technical leader: Leading Anime Streaming Platforms Samsung Tizen & LG webOS Smart TV apps, Discord Rich Presence, Care Advisors, and Blinds.com pricing tools.',
     ]),
     metrics: Object.freeze([
       { value: '$0 – $1/mo', label: 'Static Edge / Private Cloud Floor' },

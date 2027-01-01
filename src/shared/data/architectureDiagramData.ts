@@ -15,7 +15,7 @@ export interface ArchitectureDiagramStage {
   readonly tone: 'rose' | 'gold' | 'emerald' | 'cyan' | 'neutral';
 }
 
-/** Canonical stages for the Sony Streaming multi-OEM unification diagram on `/impact`. */
+/** Canonical stages for the Leading Anime Streaming Platforms multi-OEM unification diagram on `/impact`. */
 export const STREAMING_UNIFICATION_STAGES: ReadonlyArray<ArchitectureDiagramStage> = Object.freeze([
   {
     kicker: 'BEFORE · FRAGMENTED REPOS',

@@ -111,7 +111,7 @@ describe('Portfolio Live Headless Browser Multi-Page & Subpath E2E (RFC-001 §10
       assert.ok(homeDom.includes('Page 1 of 6'), 'Overview must render Where-to-Go-Next footer');
 
       const impactDom = await dump('/impact');
-      assert.ok(impactDom.includes('Funimation &amp; Crunchyroll Contributions'), 'Direct /impact route must hydrate Impact page');
+      assert.ok(impactDom.includes('Leading Anime Streaming Platforms Contributions'), 'Direct /impact route must hydrate Impact page');
       assert.ok(impactDom.includes('Page 2 of 6'), 'Impact page must render linear progress footer');
 
       const systemsDom = await dump('/systems');
@@ -1196,7 +1196,7 @@ describe('Portfolio Live Headless Browser Multi-Page & Subpath E2E (RFC-001 §10
       const impactInitialStatus = await cdp.evalJson<string>(`(() => {
         const status = document.querySelector('#impact-filter-status');
         const initial = status?.textContent || '';
-        const companyTab = document.querySelector('button[data-company-filter="crunchyroll"]');
+        const companyTab = document.querySelector('button[data-company-filter="flagship"]');
         companyTab?.focus();
         if (companyTab instanceof HTMLElement) companyTab.click();
         return initial;
@@ -1244,25 +1244,25 @@ describe('Portfolio Live Headless Browser Multi-Page & Subpath E2E (RFC-001 §10
         };
       })()`);
 
-      assert.equal(impactInitialStatus, 'Showing 9 of 9 deliverables · All Sony Streaming');
+      assert.equal(impactInitialStatus, 'Showing 9 of 9 deliverables · All Streaming');
       assert.equal(impact.tabCount, 3);
       assert.equal(impact.allControlsLinked, true, 'All company filter tabs must reference the results tabpanel via aria-controls');
       assert.equal(impact.statusRole, 'status');
       assert.equal(impact.statusLive, 'polite');
       assert.equal(impact.panelRole, 'tabpanel');
-      assert.equal(impact.panelLabelledBy, 'impact-filter-tab-crunchyroll');
-      assert.equal(impact.selectedId, 'impact-filter-tab-crunchyroll');
+      assert.equal(impact.panelLabelledBy, 'impact-filter-tab-flagship');
+      assert.equal(impact.selectedId, 'impact-filter-tab-flagship');
       assert.equal(impact.visibleCards, 5);
       assert.equal(impact.totalCards, 9);
-      assert.equal(impact.focusId, 'impact-filter-tab-crunchyroll');
+      assert.equal(impact.focusId, 'impact-filter-tab-flagship');
       assert.equal(impact.selectedButtonFocused, true);
-      assert.equal(impact.statusText, 'Showing 5 of 9 deliverables · Crunchyroll');
+      assert.equal(impact.statusText, 'Showing 5 of 9 deliverables · Flagship Smart TV & Multi-OEM');
       assert.equal(impact.statusNodeStableOnRepeat, true);
       assert.equal(impact.emptyHidden, true);
 
       await cdp.evalJson(`(() => {
         Array.from(document.querySelectorAll('.deliv-card')).forEach((card) => card.setAttribute('data-company', 'none'));
-        const tab = document.querySelector('button[data-company-filter="funimation"]');
+        const tab = document.querySelector('button[data-company-filter="legacy"]');
         if (tab instanceof HTMLElement) tab.click();
         return true;
       })()`);
@@ -1285,11 +1285,11 @@ describe('Portfolio Live Headless Browser Multi-Page & Subpath E2E (RFC-001 §10
         };
       })()`);
 
-      assert.equal(impactEmpty.statusText, 'Showing 0 of 9 deliverables · Funimation');
+      assert.equal(impactEmpty.statusText, 'Showing 0 of 9 deliverables · Web & Platform Core');
       assert.equal(impactEmpty.visibleCards, 0);
       assert.equal(impactEmpty.emptyHidden, false, 'Zero matching deliverables must reveal the explicit empty state');
-      assert.match(impactEmpty.emptyText, /No deliverables match this company filter/);
-      assert.equal(impactEmpty.panelLabelledBy, 'impact-filter-tab-funimation');
+      assert.match(impactEmpty.emptyText, /No deliverables match this track filter/);
+      assert.equal(impactEmpty.panelLabelledBy, 'impact-filter-tab-legacy');
       assert.deepEqual(cdp.consumeErrors(), [], 'Filter result-announcement probe must emit 0 console/page errors');
     } finally {
       await cdp.close();

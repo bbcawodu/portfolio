@@ -20,7 +20,7 @@
 Most static portfolio sites hardcode host paths, skip automated layout verification, and drift from production engineering standards. This repository dogfoods (runs in production) our own open-source platform and **UI** (User Interface) packages as a 6-route **SPA** (Single-Page Application — a client-rendered web app that transitions views without full-page reloads) using `history.pushState()` with automatic subpath resolution via `@build-once-spa/runtime-base-path` and `#/` fallback on offline `file://`:
 
 - `/` — **Overview:** 30-second walk-in guide, stakeholder role-lens switcher, and live runtime proof.
-- `/impact` — **Funimation & Crunchyroll Impact:** 9 production initiatives (corroborated by 4,224 commits across 35 production repos) with quantified before-vs-after **ROI** (Return on Investment).
+- `/impact` — **Leading Anime Streaming Platforms Impact:** 9 production initiatives (corroborated by 4,224 commits across 35 production repos) with quantified before-vs-after **ROI** (Return on Investment).
 - `/systems` — **Systems & Live Demos:** Interactive consoles across Streaming/Smart TV, Healthcare/**HIPAA** (Health Insurance Portability and Accountability Act), Defense/Sovereign Enclave, and Security.
 - `/tooling` — **Built With My Tooling:** Live stack breakdown and 7 before-vs-after ROI comparisons.
 - `/packages` — **24 Published npm Packages:** Direct links to all live `@build-once-spa/*` and `@openwebclient/*` releases (including the root `shared-browser-client-components` package published from the `openwebclient/` workspace repo).

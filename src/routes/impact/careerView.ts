@@ -4,10 +4,10 @@ import {
   STREAMING_CAREER_DELIVERABLES,
 } from '../../shared/data/index.ts';
 
-/** Renders Funimation & Crunchyroll deliverables with explicit before-vs-after cost & time impact. */
+/** Renders Leading Anime Streaming Platforms deliverables with explicit before-vs-after cost & time impact. */
 export function renderCareerDeliverablesHtml(): string {
   const deliverables = STREAMING_CAREER_DELIVERABLES.map((d) => {
-    const coKey = d.company.startsWith('Crunchyroll') ? 'crunchyroll' : 'funimation';
+    const coKey = d.track;
     return `
       <article class="deliv-card reveal" data-company="${coKey}">
         <div class="deliv-top">

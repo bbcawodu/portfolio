@@ -13,7 +13,7 @@
 Hand-copied route lists, metric badges, and preview screenshots go stale whenever upstream repositories evolve. These reference contracts document the single-source schemas that keep all 6 portfolio routes, `v2.49` RFC counts (`98` executable rules: `43` static mechanical + `55` semantic), and preview images synchronized automatically:
 
 - [Routes, Role Lens & Upstream Sync Contract](./routes-role-lens-and-upstream-sync-contract.md) — Full 6-route sitemap, persistent `Default` + 6 stakeholder role lenses, host-stamping commands, and `scripts/upstreamEcosystemSources.ts`.
-- [Streaming Web Client Benchmarks](./streaming-client-benchmarks.md) — Clean-room OpenClient `bench:tv` / `bench:container` measurements, Jellyfin Web OSS parity, and public Netflix/Hulu/Crunchyroll architectural comparison.
+- [Streaming Web Client Benchmarks](./streaming-client-benchmarks.md) — Clean-room OpenClient `bench:tv` / `bench:container` measurements, Jellyfin Web OSS parity, and public Netflix/Hulu/Leading Anime Streaming Platforms architectural comparison.
 - [Living Visual Provenance Manifest (`public/previews/visual-manifest.json`)](../../public/previews/visual-manifest.json) — Machine-checked **OG** (OpenGraph social preview) and system screenshot inventory verified against actual JPEG bytes and dimensions on disk.
 - [Machine Index (`llms.txt`)](../../llms.txt) — Concise plain-text entry index for automated coding agents.
 

@@ -30,8 +30,8 @@ const PORTFOLIO_PAGE_DETAILS: Readonly<Record<PortfolioViewId, Omit<PortfolioPag
   },
   impact: {
     navLabel: 'Impact',
-    title: 'Funimation & Crunchyroll Impact — Bradley Awodu',
-    summary: 'Multi-OEM Smart TV unification, playback reliability & quantified ROI across Funimation & Crunchyroll.',
+    title: 'Leading Anime Streaming Platforms Impact — Bradley Awodu',
+    summary: 'Multi-OEM Smart TV unification, playback reliability & quantified ROI across Leading Anime Streaming Platforms.',
   },
   systems: {
     navLabel: 'Systems',

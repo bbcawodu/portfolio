@@ -31,10 +31,10 @@ export function renderHomePage(basePath: string, isFile: boolean): string {
         <div>
           <div id="hero-lens-kicker" class="kicker"><span class="kicker-dot" aria-hidden="true"></span>Staff Software Engineer · Client Platforms &amp; Streaming</div>
           <h1 id="hero-lens-headline">I build the client platforms behind the screen.</h1>
-          <p id="hero-lens-lead" class="hero-lead">Led Crunchyroll’s Samsung Tizen &amp; LG webOS Smart TV apps from 0 to 1 through launch, then unified 14+ living-room platforms serving 20M+ viewers across Funimation &amp; Crunchyroll (Sony) with build-once edge delivery and adaptive video engines.</p>
+          <p id="hero-lens-lead" class="hero-lead">Led Leading Anime Streaming Platforms’ Samsung Tizen &amp; LG webOS Smart TV apps from 0 to 1 through launch, then unified 14+ living-room platforms serving 20M+ viewers across Leading Anime Streaming Platforms with build-once edge delivery and adaptive video engines.</p>
           <ul class="facts">${PORTFOLIO_FACTS.map((f) => `<li>${escapeHtml(f)}</li>`).join('')}</ul>
           <div class="cta-row">
-            <a id="hero-primary-cta" class="btn primary" href="${href('/impact')}" data-route-id="impact">Funimation &amp; Crunchyroll Impact →</a>
+            <a id="hero-primary-cta" class="btn primary" href="${href('/impact')}" data-route-id="impact">Leading Anime Streaming Platforms Impact →</a>
             <a class="btn" href="${href('/systems')}" data-route-id="systems">Live Systems &amp; Demos →</a>
             <a class="btn" href="${briefPdfUrl}" target="_blank" rel="noopener">1-Page Principal Brief (PDF) ↗</a>
             <a class="btn" href="${href('/packages')}" data-route-id="packages"><span><span data-live-stat="npm-total">${totalPackages}</span> npm Packages →</span></a>
@@ -58,7 +58,7 @@ export function renderHomePage(basePath: string, isFile: boolean): string {
           <div id="hero-impact-metrics">
             ${STRUCTURAL_IMPACT_HIGHLIGHTS.map((item) => renderHeroImpactMetricRowHtml(item, ecoStats)).join('')}
           </div>
-          <div class="impact-footnote">Audit footnote: corroborated by 4,224 production commits across 35 Sony streaming repos (Funimation &amp; Crunchyroll).</div>
+          <div class="impact-footnote">Audit footnote: corroborated by 4,224 production commits across 35 production streaming repos (Leading Anime Streaming Platforms).</div>
         </aside>
       </div>
     </section>
@@ -77,7 +77,7 @@ export function renderHomePage(basePath: string, isFile: boolean): string {
         <div class="guide-grid">
           <a class="guide-card" href="${href('/impact')}" data-route-id="impact">
             <span class="sys-tag">For Hiring Managers &amp; Engineering Leaders</span>
-            <h3>Funimation &amp; Crunchyroll Impact →</h3>
+            <h3>Leading Anime Streaming Platforms Impact →</h3>
             <p>9 verified production initiatives covering 0-to-1 Samsung &amp; LG Smart TV launch leadership, multi-OEM unification, and before-vs-after ROI.</p>
           </a>
           <a class="guide-card" href="${href('/systems')}" data-route-id="systems">

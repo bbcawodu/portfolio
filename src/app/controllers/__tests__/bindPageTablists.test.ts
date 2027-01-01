@@ -57,26 +57,26 @@ describe('bindPageTablists', () => {
         role: 'status',
         'aria-live': 'polite',
       }));
-      impactStatus.textContent = 'Showing 2 of 2 deliverables · All Sony Streaming';
+      impactStatus.textContent = 'Showing 2 of 2 deliverables · All Streaming';
       const impactEmpty = rootEl.appendChild(new FakeElement('p', 'impact-filter-empty'));
       impactEmpty.hidden = true;
 
       const cmpBtnAll = rootEl.appendChild(
         new FakeElement('button', 'impact-filter-tab-all', { 'data-company-filter': 'all' }),
       );
-      cmpBtnAll.textContent = 'All Sony Streaming (2)';
-      const cmpBtnCr = rootEl.appendChild(
-        new FakeElement('button', 'impact-filter-tab-crunchyroll', { 'data-company-filter': 'crunchyroll' }),
+      cmpBtnAll.textContent = 'All Streaming (2)';
+      const cmpBtnFlagship = rootEl.appendChild(
+        new FakeElement('button', 'impact-filter-tab-flagship', { 'data-company-filter': 'flagship' }),
       );
-      cmpBtnCr.textContent = 'Crunchyroll (1)';
+      cmpBtnFlagship.textContent = 'Flagship Smart TV & Multi-OEM (1)';
       const cmpBtnFallback = rootEl.appendChild(
-        new FakeElement('button', '', { 'data-company-filter': 'funimation' }),
+        new FakeElement('button', '', { 'data-company-filter': 'legacy' }),
       );
-      const delivCr = rootEl.appendChild(
-        new FakeElement('article', 'dc1', { class: 'deliv-card', 'data-company': 'crunchyroll' }),
+      const delivFlagship = rootEl.appendChild(
+        new FakeElement('article', 'dc1', { class: 'deliv-card', 'data-company': 'flagship' }),
       );
       const delivOther = rootEl.appendChild(
-        new FakeElement('article', 'dc2', { class: 'deliv-card', 'data-company': 'funimation' }),
+        new FakeElement('article', 'dc2', { class: 'deliv-card', 'data-company': 'legacy' }),
       );
 
       const engPanel = rootEl.appendChild(
@@ -153,21 +153,21 @@ describe('bindPageTablists', () => {
       assert.equal(sysCardOther.hidden, false);
       assert.equal(sysCardThird.hidden, false);
 
-      cmpBtnCr.click();
-      assert.equal(delivCr.hidden, false);
+      cmpBtnFlagship.click();
+      assert.equal(delivFlagship.hidden, false);
       assert.equal(delivOther.hidden, true);
-      assert.equal(impactStatus.textContent, 'Showing 1 of 2 deliverables · Crunchyroll');
-      assert.equal(impactPanel.getAttribute('aria-labelledby'), 'impact-filter-tab-crunchyroll');
+      assert.equal(impactStatus.textContent, 'Showing 1 of 2 deliverables · Flagship Smart TV & Multi-OEM');
+      assert.equal(impactPanel.getAttribute('aria-labelledby'), 'impact-filter-tab-flagship');
       assert.equal(impactEmpty.hidden, true);
 
       cmpBtnFallback.click();
       assert.equal(delivOther.hidden, false);
-      assert.equal(delivCr.hidden, true);
-      assert.equal(impactStatus.textContent, 'Showing 1 of 2 deliverables · funimation');
-      assert.equal(impactPanel.getAttribute('aria-labelledby'), 'impact-filter-tab-crunchyroll');
+      assert.equal(delivFlagship.hidden, true);
+      assert.equal(impactStatus.textContent, 'Showing 1 of 2 deliverables · legacy');
+      assert.equal(impactPanel.getAttribute('aria-labelledby'), 'impact-filter-tab-flagship');
 
       cmpBtnAll.click();
-      assert.equal(impactStatus.textContent, 'Showing 2 of 2 deliverables · All Sony Streaming');
+      assert.equal(impactStatus.textContent, 'Showing 2 of 2 deliverables · All Streaming');
       assert.equal(impactPanel.getAttribute('aria-labelledby'), 'impact-filter-tab-all');
 
       engBtnDelivery.click();

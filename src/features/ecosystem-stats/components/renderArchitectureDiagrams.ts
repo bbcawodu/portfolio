@@ -13,13 +13,13 @@ import {
 } from '../selectors/index.ts';
 import { renderStackedFlowHtml } from '../../../components/renderDiagramFlow.ts';
 
-/** Inline SVG and mobile-stacked diagram illustrating Funimation & Crunchyroll multi-OEM unification. */
+/** Inline SVG and mobile-stacked diagram illustrating Leading Anime Streaming Platforms multi-OEM unification. */
 export function renderStreamingUnificationDiagramHtml(): string {
   return `
     <figure class="arch-diagram-card reveal" aria-label="Multi-OEM Streaming Unification Architecture Diagram">
       <div class="arch-diagram-head">
         <div>
-          <span class="sys-tag">Architecture Blueprint · Sony Streaming (Funimation &amp; Crunchyroll)</span>
+          <span class="sys-tag">Architecture Blueprint · Leading Anime Streaming Platforms</span>
           <h3>Multi-OEM Platform Unification: From 0-to-1 Samsung &amp; LG Launches to 1 Capability-Contract Core</h3>
         </div>
         <span class="arch-badge">14+ Living-Room Targets · 20M+ Viewers</span>
