@@ -16,6 +16,32 @@ describe('renderToolingAndRoi', () => {
     assert.ok(SELF_TOOLING_STACK.some((t) => t.pkg === '@openwebclient/ui-chrome'));
     assert.ok(!toolingHtml.includes('PM-0016'));
     assert.ok(toolingHtml.includes('https://github.com/bbcawodu/engineering-rfcs/tree/main/docs/post-mortems'));
+    assert.ok(
+      toolingHtml.includes(
+        'https://github.com/bbcawodu/engineering-rfcs/blob/main/docs/case-studies/CS-001-parallel-agentic-dag-velocity-quality-inflection.pdf',
+      ),
+    );
+    assert.ok(!toolingHtml.includes('/tree/main/docs/post-mortems/PM-010.md'));
+    assert.ok(
+      toolingHtml.includes(
+        'https://github.com/bbcawodu/engineering-rfcs/blob/main/docs/post-mortems/PM-010-recurring-missing-visual-evidence-dependency-bumps.md',
+      ),
+    );
+    assert.ok(
+      toolingHtml.includes(
+        'https://github.com/bbcawodu/engineering-rfcs/blob/main/docs/post-mortems/PM-014-intuition-to-mechanical-enforcement-loop.md',
+      ),
+    );
+    assert.ok(
+      toolingHtml.includes(
+        'https://github.com/bbcawodu/engineering-rfcs/blob/main/docs/post-mortems/PM-016-abstraction-tangling-and-zombie-deprecations.md',
+      ),
+    );
+    assert.ok(
+      toolingHtml.includes(
+        'https://github.com/bbcawodu/engineering-rfcs/blob/main/docs/post-mortems/PM-017-transitive-surface-impact-and-precommit-parity.md',
+      ),
+    );
     assert.ok(toolingHtml.includes('PM-010') && toolingHtml.includes('PM-014') && toolingHtml.includes('PM-016'));
   });
 });

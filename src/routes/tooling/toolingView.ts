@@ -56,14 +56,19 @@ export function renderToolingAndRoiHtml(): string {
   }).join('');
 
   const latestPmId = `PM-${String(ecoStats.postMortemCount).padStart(3, '0')}`;
-  const postMortemsHubUrl = `${PORTFOLIO_UPSTREAM_DEFAULTS.engineeringRfcsRepoUrl}/tree/main/docs/post-mortems`;
+  const rfcsRepoUrl = PORTFOLIO_UPSTREAM_DEFAULTS.engineeringRfcsRepoUrl;
+  const postMortemsHubUrl = `${rfcsRepoUrl}/tree/main/docs/post-mortems`;
+  const postMortemsBlobBaseUrl = `${rfcsRepoUrl}/blob/main/docs/post-mortems`;
+  const caseStudyPdfUrl = `${rfcsRepoUrl}/blob/main/docs/case-studies/CS-001-parallel-agentic-dag-velocity-quality-inflection.pdf`;
+  const pmHighlightLink = (label: string, file: string): string =>
+    `<a href="${escapeHtml(`${postMortemsBlobBaseUrl}/${file}`)}" target="_blank" rel="noopener">${label}</a>`;
 
   const telemetryBanner = `
     <div class="jwks-bar" aria-label="Verified Ecosystem Dogfooding Telemetry">
       <div class="jwks-copy">
         <span class="sys-tag">Measured Multi-Repo Proof · Dogfooded Across 7 Public Repositories &amp; 9 Live Origins</span>
         <div class="jwks-title"><span data-live-stat="npm-total">${ecoStats.totalPublishedPackages}</span> Acyclic npm Packages · <span data-live-stat="owc-wc-count">${ecoStats.openclientCustomElementCount}</span> Web Components · <span data-live-stat="rfc-rules">${ecoStats.executableRuleCount}</span> Executable Rules (<span data-live-stat="rfc-version">${escapeHtml(ecoStats.latestManifestVersion)}</span>)</div>
-        <div class="jwks-status">Every post-mortem (<a href="${escapeHtml(postMortemsHubUrl)}" target="_blank" rel="noopener">PM-001–${escapeHtml(latestPmId)} Hub ↗</a>; highlights: <a href="${escapeHtml(postMortemsHubUrl)}/PM-010.md" target="_blank" rel="noopener">PM-010</a>, <a href="${escapeHtml(postMortemsHubUrl)}/PM-014.md" target="_blank" rel="noopener">PM-014</a>, <a href="${escapeHtml(postMortemsHubUrl)}/PM-016.md" target="_blank" rel="noopener">PM-016</a>/<a href="${escapeHtml(postMortemsHubUrl)}/PM-017.md" target="_blank" rel="noopener">PM-017</a>) ratchets into deterministic RFC-001..00${ecoStats.activeRfcCount} CI gates, enforcing 0 circular imports, a $0/mo cloud-agnostic static hosting floor, and a $0.05–$1.50/mo zero-trust serverless security floor.</div>
+        <div class="jwks-status">Every post-mortem (<a href="${escapeHtml(postMortemsHubUrl)}" target="_blank" rel="noopener">PM-001–${escapeHtml(latestPmId)} Hub ↗</a>; <a href="${escapeHtml(caseStudyPdfUrl)}" target="_blank" rel="noopener">CS-001 Case Study PDF ↗</a>; highlights: ${pmHighlightLink('PM-010', 'PM-010-recurring-missing-visual-evidence-dependency-bumps.md')}, ${pmHighlightLink('PM-014', 'PM-014-intuition-to-mechanical-enforcement-loop.md')}, ${pmHighlightLink('PM-016', 'PM-016-abstraction-tangling-and-zombie-deprecations.md')}/${pmHighlightLink('PM-017', 'PM-017-transitive-surface-impact-and-precommit-parity.md')}) ratchets into deterministic RFC-001..00${ecoStats.activeRfcCount} CI gates, enforcing 0 circular imports, a $0/mo cloud-agnostic static hosting floor, and a $0.05–$1.50/mo zero-trust serverless security floor.</div>
       </div>
     </div>
   `;
