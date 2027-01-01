@@ -40,7 +40,7 @@ export const BUILD_ONCE_PACKAGES: ReadonlyArray<PublishedNpmPackage> = Object.fr
   makePkg('@build-once-spa/client-router', '0.3.1',
     'Zero-dependency client-side history/subpath router for build-once SPAs.',
     'Published Platform Package', `${BUILD_ONCE_REPO}/tree/main/packages/client-router`),
-  makePkg('@build-once-spa/app-boot', '0.3.0', 'Zero-dependency, SSR-safe deterministic 7-phase SPA boot pipeline with typed context passing, LIFO disposal, and structured boot tracing.',
+  makePkg('@build-once-spa/app-boot', '0.4.0', 'Zero-dependency, SSR-safe deterministic 7-phase SPA boot pipeline with typed context passing, LIFO disposal, and structured boot tracing.',
     'Published Platform Package', `${BUILD_ONCE_REPO}/tree/main/packages/app-boot`),
   makePkg('@build-once-spa/contracts', '0.5.0', 'Zero-runtime-dependency pure TypeScript structural contracts for environment tiers, logging, event buses, reactive state, plugins, and telemetry.',
     'Published Platform Package', `${BUILD_ONCE_REPO}/tree/main/packages/contracts`),

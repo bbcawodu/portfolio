@@ -59,7 +59,7 @@ export function renderToolingAndRoiHtml(): string {
     <div class="jwks-bar" aria-label="Verified Ecosystem Dogfooding Telemetry">
       <div class="jwks-copy">
         <span class="sys-tag">Measured Multi-Repo Proof · Dogfooded Across 7 Public Repositories &amp; 9 Live Origins</span>
-        <div class="jwks-title"><span data-live-stat="npm-total">${ecoStats.totalPublishedPackages}</span> Acyclic npm Packages · ${ecoStats.openclientCustomElementCount} Web Components · <span data-live-stat="rfc-rules">${ecoStats.executableRuleCount}</span> Executable Rules (<span data-live-stat="rfc-version">${escapeHtml(ecoStats.latestManifestVersion)}</span>)</div>
+        <div class="jwks-title"><span data-live-stat="npm-total">${ecoStats.totalPublishedPackages}</span> Acyclic npm Packages · <span data-live-stat="owc-wc-count">${ecoStats.openclientCustomElementCount}</span> Web Components · <span data-live-stat="rfc-rules">${ecoStats.executableRuleCount}</span> Executable Rules (<span data-live-stat="rfc-version">${escapeHtml(ecoStats.latestManifestVersion)}</span>)</div>
         <div class="jwks-status">Every post-mortem (PM-001–PM-00${ecoStats.postMortemCount}) ratchets into deterministic RFC-001..00${ecoStats.activeRfcCount} CI gates, enforcing 0 circular imports, a $0/mo cloud-agnostic static hosting floor, and a $0.05–$1.50/mo zero-trust serverless security floor.</div>
       </div>
     </div>

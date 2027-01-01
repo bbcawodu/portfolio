@@ -10,6 +10,9 @@ import {
 import type { EcosystemState } from '../types.ts';
 import { renderPackageCardHtml } from '../components/renderPackageCard.ts';
 
+/** Custom event dispatched on `#portfolio-persona-lens` when `EcosystemState` syncs to the DOM. */
+export const PORTFOLIO_ECOSYSTEM_SYNC_EVENT = 'portfolio:ecosystem-sync';
+
 function syncStatNodes(rootEl: HTMLElement, key: string, value: string): void {
   rootEl.querySelectorAll(`[data-live-stat="${key}"]`).forEach((el) => {
     el.textContent = value;
@@ -48,8 +51,15 @@ export function applyEcosystemStateToDom(rootEl: HTMLElement, state: EcosystemSt
   syncStatNodes(rootEl, 'rfc-rules', String(selectRfcRuleCount(state)));
   syncStatNodes(rootEl, 'rfc-version', selectLatestManifestVersion(state));
   syncStatNodes(rootEl, 'npm-total', String(selectTotalPublishedPackages(state)));
+
   syncStatNodes(rootEl, 'bos-pkg-count', String(bosPkgs.length));
   syncStatNodes(rootEl, 'owc-pkg-count', String(owcPkgs.length));
+  syncStatNodes(rootEl, 'owc-wc-count', String(ecoStats.openclientCustomElementCount));
+
+  const personaEl = rootEl.querySelector('#portfolio-persona-lens');
+  if (personaEl && typeof CustomEvent === 'function' && typeof personaEl.dispatchEvent === 'function') {
+    personaEl.dispatchEvent(new CustomEvent(PORTFOLIO_ECOSYSTEM_SYNC_EVENT, { detail: state }));
+  }
 
   syncDynamicPackageGrids(rootEl, state);
 

@@ -77,6 +77,19 @@ const WALKTHROUGH_STEPS: ReadonlyArray<ExecutiveWalkthroughStep> = Object.freeze
   },
 ]);
 
+/** Wraps dynamic OpenClient component & package counts in live-stat spans for runtime DOM sync. */
+function formatWalkthroughLiveHtml(raw: string): string {
+  return escapeHtml(raw)
+    .replace(
+      `${OPENCLIENT_CUSTOM_ELEMENT_COUNT} Zero-Framework Web Components`,
+      `<span data-live-stat="owc-wc-count">${OPENCLIENT_CUSTOM_ELEMENT_COUNT}</span> Zero-Framework Web Components`,
+    )
+    .replace(
+      `${OPENCLIENT_PACKAGE_COUNT} published @openwebclient/* packages`,
+      `<span data-live-stat="owc-pkg-count">${OPENCLIENT_PACKAGE_COUNT}</span> published @openwebclient/* packages`,
+    );
+}
+
 /** Renders an interactive 90-second 4-stage executive walkthrough strip with live console previews. */
 export function renderExecutiveWalkthroughHtml(basePath = '/'): string {
   return `
@@ -102,9 +115,9 @@ export function renderExecutiveWalkthroughHtml(basePath = '/'): string {
             </a>
             <div class="wt-copy">
               <span class="wt-time">${escapeHtml(s.duration)} · Step ${escapeHtml(s.indexLabel)} of 04</span>
-              <h4>${escapeHtml(s.title)}</h4>
+              <h4>${formatWalkthroughLiveHtml(s.title)}</h4>
               <p>${escapeHtml(s.summary)}</p>
-              <ul class="wt-points">${s.proofPoints.map((pt) => `<li>${escapeHtml(pt)}</li>`).join('')}</ul>
+              <ul class="wt-points">${s.proofPoints.map((pt) => `<li>${formatWalkthroughLiveHtml(pt)}</li>`).join('')}</ul>
               <div class="cta-row">
                 <a class="btn primary" href="${escapeHtml(s.liveUrl)}" target="_blank" rel="noopener">${escapeHtml(s.ctaLabel)}</a>
               </div>

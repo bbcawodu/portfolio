@@ -1,8 +1,9 @@
+import { OPENCLIENT_CUSTOM_ELEMENT_COUNT } from './ecosystemStats.ts';
 import { OPENCLIENT_REPO, makePkg, type PublishedNpmPackage } from './packageRecord.ts';
 
 /** All published packages in the `@openwebclient/*` living-room & zero-framework UI suite. */
 export const OPENCLIENT_PACKAGES: ReadonlyArray<PublishedNpmPackage> = Object.freeze([
-  makePkg('shared-browser-client-components', '0.2.0', 'Root convenience entry exporting all 72 Web Components, media engines & legacy ES2017 builds.',
+  makePkg('shared-browser-client-components', '0.2.0', `Root convenience entry exporting all ${OPENCLIENT_CUSTOM_ELEMENT_COUNT} Web Components, media engines & legacy ES2017 builds.`,
     'All-In-One Living-Room Bundle', OPENCLIENT_REPO),
   makePkg('@openwebclient/core', '0.1.17', 'EventBus, reactive signals/store, router, i18n, viewport memory reclaimer, PWA SW & WCAG audit.',
     'Zero-Framework App Kernel & TV RAM Guard', `${OPENCLIENT_REPO}/tree/main/packages/core`),

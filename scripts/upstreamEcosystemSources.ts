@@ -92,9 +92,9 @@ export async function pullOpenClientCustomElementCount(
   let source: string | null = null;
   if (localDir) {
     try {
-      source = await fs.readFile(path.join(localDir, 'packages', 'all', 'src', 'registry.ts'), 'utf8');
+      source = await fs.readFile(path.join(localDir, 'packages', 'ui-tokens', 'src', 'sbcTags.ts'), 'utf8');
     } catch (err: unknown) {
-      console.warn('[upstreamEcosystem] local registry unreadable:', err instanceof Error ? err.message : String(err));
+      console.warn('[upstreamEcosystem] local sbcTags unreadable:', err instanceof Error ? err.message : String(err));
       source = null;
     }
   }
@@ -102,7 +102,8 @@ export async function pullOpenClientCustomElementCount(
   source ??= await fetchTextWithTimeout(OPENCLIENT_REGISTRY_URL);
   if (!source) return null;
 
-  const tags = new Set([...source.matchAll(/['"](sbc-[a-z0-9-]+)['"]\s*:/g)].map((m) => m[1]));
+  const sbcTagsBlock = /SBC_TAGS\b[\s\S]*?\}\s*(?:as\s+const\s*)?\)/.exec(source)?.[0] ?? source;
+  const tags = new Set([...sbcTagsBlock.matchAll(/['"](sbc-[a-z0-9-]+)['"]/g)].map((m) => m[1]));
   return tags.size > 0 ? tags.size : null;
 }
 

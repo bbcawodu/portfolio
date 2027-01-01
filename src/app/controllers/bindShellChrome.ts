@@ -7,8 +7,10 @@ import {
 } from '@openwebclient/ui-chrome';
 import type { NotificationItem, SbcNotificationCenter, SbcSideNav } from '@openwebclient/ui-kit';
 import {
+  PORTFOLIO_ECOSYSTEM_SYNC_EVENT,
   portfolioEcosystemStore,
   readPortfolioEcosystemState,
+  type EcosystemState,
 } from '../../features/ecosystem-stats/index.ts';
 import type { DisplayMatrixController } from '../../features/layout-inspector/index.ts';
 import type { PortfolioPageId } from '../../shared/types.ts';
@@ -99,6 +101,15 @@ export function bindShellChrome(
 
   const unsubMatrix = displayMatrix.subscribe(() => { syncLayout(); syncDevTools(); });
 
+  const isEcosystemState = (val: unknown): val is EcosystemState =>
+    typeof val === 'object' && val !== null && 'stats' in val && 'packages' in val;
+
+  const onPersonaEcoSync = (ev: Event): void => {
+    const detailState = ev instanceof CustomEvent && isEcosystemState(ev.detail) ? ev.detail : readPortfolioEcosystemState();
+    syncPersonaLensEntries(personaEl, detailState);
+  };
+  personaEl?.addEventListener(PORTFOLIO_ECOSYSTEM_SYNC_EVENT, onPersonaEcoSync);
+
   const unsubEco = portfolioEcosystemStore.subscribe((state) => {
     if (navEl) navEl.items = selectNavPages(state).map(({ path, label }) => ({ path, label }));
     syncPersonaLensEntries(personaEl, state);
@@ -127,6 +138,7 @@ export function bindShellChrome(
     teardown(): void {
       unsubMatrix();
       unsubEco();
+      personaEl?.removeEventListener(PORTFOLIO_ECOSYSTEM_SYNC_EVENT, onPersonaEcoSync);
       sbcMatrix.disconnect();
       detachEvents();
     },

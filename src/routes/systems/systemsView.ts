@@ -25,7 +25,16 @@ function renderSystemFieldsHtml(
   item: PortfolioSystemItem,
   ecoStats: EcosystemStatsSummary,
   bosPkgCount: number,
+  owcPkgCount: number,
 ): { titleHtml: string; impactHtml: string; proofHtml: string } {
+  if (item.id === 'openwebclient') {
+    return {
+      titleHtml: `OpenClient Component Workbench (<span data-live-stat="owc-wc-count">${ecoStats.openclientCustomElementCount}</span> Web Components)`,
+      impactHtml: escapeHtml(item.impact),
+      proofHtml: `625+ test files · <span data-live-stat="owc-pkg-count">${owcPkgCount}</span> published @openwebclient/* npm packages · &lt;= 240 KB TV Cap`,
+    };
+  }
+
   if (item.id === 'engineering-rfcs') {
     return {
       titleHtml: `Engineering RFCs (RFC-001 – RFC-00<span data-live-stat="rfc-count">${ecoStats.activeRfcCount}</span>)`,
@@ -54,6 +63,7 @@ export function renderSystemsCardsHtml(basePath = '/'): string {
   const ecoState = readPortfolioEcosystemState();
   const ecoStats = selectEcosystemStats(ecoState);
   const bosPkgCount = selectPublishedPackages(ecoState, 'build-once').length;
+  const owcPkgCount = selectPublishedPackages(ecoState, 'openclient').length;
 
   return PORTFOLIO_SYSTEMS.map((item) => {
     const imgSrc = item.previewImage
@@ -64,7 +74,7 @@ export function renderSystemsCardsHtml(basePath = '/'): string {
           <img src="${escapeHtml(imgSrc)}" alt="${escapeHtml(item.previewAlt || item.title)}" decoding="async" loading="eager" width="960" height="540" />
         </a>`
       : '';
-    const fields = renderSystemFieldsHtml(item, ecoStats, bosPkgCount);
+    const fields = renderSystemFieldsHtml(item, ecoStats, bosPkgCount, owcPkgCount);
 
     return `
       <article class="sys-card reveal" data-categories="${escapeHtml(item.categories.join(','))}">
