@@ -1,4 +1,4 @@
-import { DOM_SELECTOR } from '../../../shared/config/index.ts';
+import { DOM_EVENT, DOM_SELECTOR } from '../../../shared/config/index.ts';
 import { toUserSafeError } from '../../../shared/errors/index.ts';
 import type { AwsJwksProbeResult } from '../api/index.ts';
 
@@ -21,7 +21,7 @@ function renderProbeErrorScreen(
   const screen = document.createElement('sbc-error-screen');
   Object.assign(screen, { errorInfo: safeErr.toErrorScreenInfo() });
 
-  screen.addEventListener('sbc-error-recovery', (ev: Event) => {
+  screen.addEventListener(DOM_EVENT.errorRecovery, (ev: Event) => {
     const detail = Reflect.get(ev, 'detail');
     const action = detail && typeof detail === 'object' ? Reflect.get(detail, 'action') : null;
     if (action === 'retry') onRetry();

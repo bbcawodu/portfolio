@@ -16,6 +16,11 @@ import { PORTFOLIO_ALL_STYLES } from '../shared/styles/index.ts';
 import type { PortfolioPageId } from '../shared/types.ts';
 import {
   SHELL_LABEL_KEY,
+  formatNextPageLabel,
+  formatNextUpSummary,
+  formatPageCounter,
+  formatPrevPageLabel,
+  formatRouteStatus,
   resolveShellLabel,
   type ShellLabelTranslator,
 } from './shellCopy.ts';
@@ -36,19 +41,19 @@ export function renderPortfolioFooterHtml(
       <div class="wrap page-footer-stack">
         <div class="page-footer-row">
           <div>
-            <div class="section-kicker page-footer-kicker">Page ${nav.index + 1} of ${nav.total} · ${escapeHtml(nav.current.navLabel)}</div>
-            <div class="footer-note page-footer-summary">${nav.next ? `Next up: ${escapeHtml(nav.next.summary)}` : label(SHELL_LABEL_KEY.footerEndNote)}</div>
+            <div class="section-kicker page-footer-kicker">${escapeHtml(formatPageCounter(nav.index, nav.total, nav.current.navLabel))}</div>
+            <div class="footer-note page-footer-summary">${nav.next ? escapeHtml(formatNextUpSummary(nav.next.summary)) : label(SHELL_LABEL_KEY.footerEndNote)}</div>
           </div>
           <div class="cta-row">
-            ${nav.prev ? `<a class="btn" href="${href(nav.prev.id)}" data-route-id="${nav.prev.id}">← ${escapeHtml(nav.prev.navLabel)}</a>` : ''}
-            ${nav.next ? `<a class="btn primary" href="${href(nav.next.id)}" data-route-id="${nav.next.id}">Next: ${escapeHtml(nav.next.navLabel)} →</a>` : `<a class="btn primary" href="${href('home')}" data-route-id="home">${label(SHELL_LABEL_KEY.backToOverview)}</a>`}
+            ${nav.prev ? `<a class="btn" href="${href(nav.prev.id)}" data-route-id="${nav.prev.id}">${escapeHtml(formatPrevPageLabel(nav.prev.navLabel))}</a>` : ''}
+            ${nav.next ? `<a class="btn primary" href="${href(nav.next.id)}" data-route-id="${nav.next.id}">${escapeHtml(formatNextPageLabel(nav.next.navLabel))}</a>` : `<a class="btn primary" href="${href('home')}" data-route-id="home">${label(SHELL_LABEL_KEY.backToOverview)}</a>`}
           </div>
         </div>
         <sbc-glossary-panel id="portfolio-glossary" heading="${label(SHELL_LABEL_KEY.glossaryHeading)}"></sbc-glossary-panel>
         ${renderBuildProvenanceDrawer(basePath)}
         <div class="contact-strip" aria-label="${label(SHELL_LABEL_KEY.contactAria)}">
           <div>
-            <strong>Bradley Awodu</strong> · Staff / Principal Client Platform, Streaming &amp; Systems Engineer · <span>Remote US / Chicago / Global</span>
+            <strong>${label(SHELL_LABEL_KEY.profileName)}</strong> · ${label(SHELL_LABEL_KEY.contactRole)} · <span>${label(SHELL_LABEL_KEY.contactLocation)}</span>
           </div>
           <div class="cta-row">
             <a class="btn primary" href="https://www.linkedin.com/in/bradley-awodu/" target="_blank" rel="noopener">${label(SHELL_LABEL_KEY.contactLinkedIn)}</a>
@@ -57,7 +62,7 @@ export function renderPortfolioFooterHtml(
             <a class="btn" href="https://www.npmjs.com/~bbcawodu" target="_blank" rel="noopener">${label(SHELL_LABEL_KEY.contactNpm)}</a>
           </div>
         </div>
-        <p class="footer-note clean-room-notice"><strong>${label(SHELL_LABEL_KEY.cleanRoomLabel)}</strong> All open-source systems and npm packages showcased on this site are independent personal clean-room works authored on personal time and equipment using public specifications, unaffiliated with any current or former employer. <a href="https://github.com/bbcawodu/portfolio/blob/main/PROVENANCE.md" target="_blank" rel="noopener">PROVENANCE.md ↗</a></p>
+        <p class="footer-note clean-room-notice"><strong>${label(SHELL_LABEL_KEY.cleanRoomLabel)}</strong> ${label(SHELL_LABEL_KEY.cleanRoomBody)} <a href="https://github.com/bbcawodu/portfolio/blob/main/PROVENANCE.md" target="_blank" rel="noopener">${label(SHELL_LABEL_KEY.provenanceLink)}</a></p>
       </div>
   `;
 }
@@ -78,7 +83,7 @@ function assemblePortfolioHtml(
   return `
     ${styleBlock}
     <a class="skip-link" href="#main">${label(SHELL_LABEL_KEY.skipToMain)}</a>
-    <div id="portfolio-route-status" role="status" aria-live="polite" class="portfolio-sr-only">Viewing ${escapeHtml(pageMeta.navLabel)} — ${escapeHtml(pageMeta.title)}</div>
+    <div id="portfolio-route-status" role="status" aria-live="polite" class="portfolio-sr-only">${escapeHtml(formatRouteStatus(pageMeta.navLabel, pageMeta.title))}</div>
     <div class="portfolio-shell" id="portfolio-shell">
       <sbc-side-nav id="portfolio-nav" layout="top-bar"></sbc-side-nav>
       <main id="main" class="portfolio-main" tabindex="-1" data-active-page="${activePageId}">

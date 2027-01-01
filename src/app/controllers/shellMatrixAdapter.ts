@@ -15,6 +15,7 @@ import {
 import { CLIENT_CLASS, INPUT_MODE, type DeviceContext } from '../../shared/platform/index.ts';
 import type { PortfolioPageId } from '../../shared/types.ts';
 import { PORTFOLIO_PAGES } from '../router/index.ts';
+import { SHELL_LABEL_KEY, resolveShellLabel } from '../shellCopy.ts';
 
 function toPortfolioDevice(device: DisplayDeviceInput): DeviceContext {
   const clientClass = device.clientClass === 'smart-tv'
@@ -90,7 +91,7 @@ export function buildPortfolioDevToolsSnapshot(
     targetOptions: DEVICE_TARGET_OPTIONS.map(({ id, label }) => ({ id, label })),
     themeId,
     themeOptions: THEME_CATALOG.map(({ id, label }) => ({ id, label })),
-    capabilitySummary: 'Build-Once Multi-Cloud · 12 WCAG AA Themes',
+    capabilitySummary: resolveShellLabel(SHELL_LABEL_KEY.devtoolsCapabilitySummary),
     route: pageMeta.path,
     basePath,
     flags: { 'displayMatrix.strictBinding': layout.strictBinding },

@@ -1,6 +1,7 @@
 import { ensureHeadStylesheet } from '@build-once-spa/app-boot/styles';
 import { selectPageMeta, type createPortfolioRouter } from './router/index.ts';
 import { renderPortfolioFooterHtml, renderPortfolioHtml } from './appRender.ts';
+import { formatRouteStatus } from './shellCopy.ts';
 import {
   isRouteCached,
   renderActivePageBody,
@@ -12,6 +13,7 @@ import {
   readPortfolioEcosystemState,
   type PortfolioVersionManifest,
 } from '../features/ecosystem-stats/index.ts';
+import { GUIDED_TOUR_STEP_ID } from '../features/guided-tour/index.ts';
 import { probeAwsJwksEndpoint } from '../features/jwks-probe/index.ts';
 import type { DisplayMatrixController } from '../features/layout-inspector/index.ts';
 import { PORTFOLIO_ALL_STYLES } from '../shared/styles/index.ts';
@@ -52,7 +54,7 @@ export function createRoutePageRenderer(deps: RoutePageRendererDeps): {
 
     const swapView = (): void => {
       const routeStatus = rootEl.querySelector<HTMLElement>('#portfolio-route-status');
-      if (routeStatus) routeStatus.textContent = `Viewing ${pageMeta.navLabel} — ${pageMeta.title}`;
+      if (routeStatus) routeStatus.textContent = formatRouteStatus(pageMeta.navLabel, pageMeta.title);
       const viewHost = rootEl.querySelector<HTMLElement>('#portfolio-view');
       const footerHost = rootEl.querySelector<HTMLElement>('#portfolio-footer');
       const renderTarget = () => {
@@ -70,7 +72,7 @@ export function createRoutePageRenderer(deps: RoutePageRendererDeps): {
 
       shellChrome.syncRoute(pageId);
       displayMatrix.refresh();
-      activeRouteCleanup = bindPortfolioInteractions(rootEl, loadVersion, navigateToPage, () => probeAwsJwksEndpoint(), displayMatrix, basePath, isHashRouting, () => shellChrome.completeTourStep('jwks'));
+      activeRouteCleanup = bindPortfolioInteractions(rootEl, loadVersion, navigateToPage, () => probeAwsJwksEndpoint(), displayMatrix, basePath, isHashRouting, () => shellChrome.completeTourStep(GUIDED_TOUR_STEP_ID.jwks));
     };
 
     if (hasRenderedInitial) runViewTransition(swapView);

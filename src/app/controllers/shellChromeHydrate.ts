@@ -15,11 +15,12 @@ import { SbcAppVersion, SbcNotificationCenter, SbcSideNav } from '@openwebclient
 import { SBC_UI_CONSTANTS } from '@openwebclient/ui-tokens/styles';
 import { readPortfolioEcosystemState } from '../../features/ecosystem-stats/index.ts';
 import { PORTFOLIO_GLOSSARY_DICTIONARY } from '../../features/glossary/index.ts';
-import { GUIDED_TOUR_STEPS } from '../../features/guided-tour/index.ts';
+import { GUIDED_TOUR_STEP_ID, GUIDED_TOUR_STEPS } from '../../features/guided-tour/index.ts';
 import { resolveInitialPersonaLens } from '../../features/persona-lens/index.ts';
 import { DEFAULT_ROUTE_PATH, DOM_SELECTOR } from '../../shared/config/index.ts';
 import type { PortfolioPageId } from '../../shared/types.ts';
 import { selectNavPages } from '../router/index.ts';
+import { SHELL_LABEL_KEY, resolveShellLabel } from '../shellCopy.ts';
 import { syncPersonaLensEntries } from './bindPersonaLens.ts';
 
 /** Registers all `@openwebclient/*` Custom Elements used by the portfolio shell. */
@@ -27,16 +28,11 @@ export function registerPortfolioCustomElements(): void {
   if (typeof customElements === 'undefined') return;
 
   const defs: ReadonlyArray<readonly [string, CustomElementConstructor]> = [
-    ['sbc-app-version', SbcAppVersion],
-    ['sbc-side-nav', SbcSideNav],
-    ['sbc-notification-center', SbcNotificationCenter],
-    ['sbc-glossary-term', SbcGlossaryTerm],
-    ['sbc-glossary-panel', SbcGlossaryPanel],
-    ['sbc-persona-lens', SbcPersonaLens],
-    ['sbc-guided-tour', SbcGuidedTour],
-    ['sbc-layout-inspector', SbcLayoutInspector],
-    ['sbc-devtools-overlay', SbcDevToolsOverlay],
-    ['sbc-error-screen', SbcErrorScreen],
+    ['sbc-app-version', SbcAppVersion], ['sbc-side-nav', SbcSideNav],
+    ['sbc-notification-center', SbcNotificationCenter], ['sbc-glossary-term', SbcGlossaryTerm],
+    ['sbc-glossary-panel', SbcGlossaryPanel], ['sbc-persona-lens', SbcPersonaLens],
+    ['sbc-guided-tour', SbcGuidedTour], ['sbc-layout-inspector', SbcLayoutInspector],
+    ['sbc-devtools-overlay', SbcDevToolsOverlay], ['sbc-error-screen', SbcErrorScreen],
   ];
 
   for (const [tag, ctor] of defs) {
@@ -84,12 +80,16 @@ export function hydrateShellElements(
   const ecoState = readPortfolioEcosystemState();
   if (navEl) {
     navEl.items = selectNavPages(ecoState).map(({ path, label }) => ({ path, label }));
-    navEl.profile = { label: 'Bradley Awodu', initials: 'BA', path: DEFAULT_ROUTE_PATH };
+    navEl.profile = {
+      label: resolveShellLabel(SHELL_LABEL_KEY.profileName),
+      initials: resolveShellLabel(SHELL_LABEL_KEY.profileInitials),
+      path: DEFAULT_ROUTE_PATH,
+    };
   }
 
   if (personaEl) {
-    personaEl.eyebrow = '6-Role Stakeholder Deep Dive';
-    personaEl.heading = 'Evaluate Bradley Awodu By Role';
+    personaEl.eyebrow = resolveShellLabel(SHELL_LABEL_KEY.personaAria);
+    personaEl.heading = resolveShellLabel(SHELL_LABEL_KEY.personaHeading);
     syncPersonaLensEntries(personaEl, ecoState);
     personaEl.activeRole = resolveInitialPersonaLens();
   }
@@ -98,34 +98,34 @@ export function hydrateShellElements(
 
   tourEl.storage = typeof window !== 'undefined' ? window.sessionStorage : null;
   tourEl.storageKey = 'ba-portfolio-tour-v1';
-  tourEl.eyebrow = 'Interactive Guided Walkthrough';
-  tourEl.heading = 'Try 4 Live Engineering Proofs';
+  tourEl.eyebrow = resolveShellLabel(SHELL_LABEL_KEY.tourAria);
+  tourEl.heading = resolveShellLabel(SHELL_LABEL_KEY.tourHeading);
   tourEl.steps = GUIDED_TOUR_STEPS.map((s, idx) => ({
     id: s.id,
     stepNumber: idx + 1,
     title: s.label,
     why: s.why,
-    ctaLabel: 'Try Step',
+    ctaLabel: resolveShellLabel(SHELL_LABEL_KEY.tourStepCta),
   }));
 
   const markComplete = completeTourStep ?? ((stepId: string) => { tourEl.completeStep(stepId); });
 
   tourEl.onStepAction = (id: string) => {
-    if (id === 'role' && personaEl) {
+    if (id === GUIDED_TOUR_STEP_ID.role && personaEl) {
       personaEl.expanded = true;
       personaEl.scrollIntoView?.({ behavior: 'smooth', block: 'center' });
-      markComplete('role');
-    } else if (id === 'inspector' && inspectorEl) {
+      markComplete(GUIDED_TOUR_STEP_ID.role);
+    } else if (id === GUIDED_TOUR_STEP_ID.inspector && inspectorEl) {
       if (devToolsEl) devToolsEl.open = false;
       inspectorEl.open = true;
       syncUtilityState();
-      markComplete('inspector');
-    } else if (id === 'sweep' && inspectorEl) {
+      markComplete(GUIDED_TOUR_STEP_ID.inspector);
+    } else if (id === GUIDED_TOUR_STEP_ID.sweep && inspectorEl) {
       if (devToolsEl) devToolsEl.open = false;
       inspectorEl.open = true;
       syncUtilityState();
       inspectorEl.runSweep?.();
-    } else if (id === 'jwks') {
+    } else if (id === GUIDED_TOUR_STEP_ID.jwks) {
       onNavigate('systems');
       triggerJwksVerifyButton(rootEl);
     }

@@ -1,6 +1,7 @@
 import { revealAllElements } from '../../features/theme/index.ts';
 import { ARIA_ATTR } from '../../shared/config/index.ts';
 import { bindRovingTablist, runViewTransition } from '../../shared/utils/index.ts';
+import { formatFilterStatus } from '../shellCopy.ts';
 
 /** Configuration for binding a roving filter tablist to cards, live status, and empty state. */
 export interface FilterGroupOptions {
@@ -48,7 +49,7 @@ export function bindFilterGroup(rootEl: HTMLElement, options: FilterGroupOptions
 
       if (panelEl && btn.id) panelEl.setAttribute(ARIA_ATTR.labelledby, btn.id);
       if (statusEl) {
-        const nextStatus = `Showing ${visibleCount} of ${cards.length} ${options.noun} · ${formatFilterLabel(btn, target)}`;
+        const nextStatus = formatFilterStatus(visibleCount, cards.length, options.noun, formatFilterLabel(btn, target));
         if (statusEl.textContent !== nextStatus) statusEl.textContent = nextStatus;
       }
       if (emptyEl) emptyEl.hidden = visibleCount > 0;

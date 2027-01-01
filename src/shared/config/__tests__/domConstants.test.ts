@@ -2,9 +2,11 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import {
   ARIA_ATTR,
+  DOM_EVENT,
   DOM_SELECTOR,
   KEYBOARD_KEY,
   isAriaAttr,
+  isDomEvent,
   isDomSelector,
   isKeyboardKey,
 } from '../domConstants.ts';
@@ -41,5 +43,13 @@ describe('domConstants', () => {
     assert.equal(isDomSelector('#btn-verify-aws-jwks'), true);
     assert.equal(isDomSelector('#unknown'), false);
     assert.equal(isDomSelector(null), false);
+  });
+
+  it('freezes DOM_EVENT and validates shared custom event names', () => {
+    assert.equal(Object.isFrozen(DOM_EVENT), true);
+    assert.equal(DOM_EVENT.errorRecovery, 'sbc-error-recovery');
+    assert.equal(isDomEvent(DOM_EVENT.errorRecovery), true);
+    assert.equal(isDomEvent('sbc-unknown-event'), false);
+    assert.equal(isDomEvent(undefined), false);
   });
 });

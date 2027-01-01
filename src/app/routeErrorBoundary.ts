@@ -1,5 +1,5 @@
 import type { RouteState } from '@build-once-spa/client-router';
-import { DEFAULT_ROUTE_PATH } from '../shared/config/index.ts';
+import { DEFAULT_ROUTE_PATH, DOM_EVENT } from '../shared/config/index.ts';
 import { UserSafeError, toUserSafeError } from '../shared/errors/index.ts';
 import type { PortfolioPageId } from '../shared/types.ts';
 
@@ -41,7 +41,7 @@ export function renderRouteErrorScreen(
   const screen = document.createElement('sbc-error-screen');
   Object.assign(screen, { errorInfo: safeErr.toErrorScreenInfo() });
 
-  screen.addEventListener('sbc-error-recovery', (ev: Event) => {
+  screen.addEventListener(DOM_EVENT.errorRecovery, (ev: Event) => {
     const detail = Reflect.get(ev, 'detail');
     const action = detail && typeof detail === 'object' ? Reflect.get(detail, 'action') : null;
     if (action === 'retry') handlers.onRetry();
