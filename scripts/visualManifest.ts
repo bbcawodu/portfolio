@@ -1,42 +1,33 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
+import {
+  VISUAL_ASSET_STATUS,
+  VISUAL_MANIFEST_FIELD,
+  VISUAL_MANIFEST_SCHEMA_VERSION,
+  isVisualAssetStatus,
+  type VisualManifest,
+  type VisualManifestEntry,
+} from './visualManifestSchema.ts';
 
-/** Frozen enum of provenance statuses for tracked portfolio visual assets. */
-export const VISUAL_ASSET_STATUS = Object.freeze({
-  capturedLocalPreview: 'captured-local-preview',
-  verifiedExternalBaseline: 'verified-external-baseline',
-} as const);
+export {
+  VISUAL_ASSET_STATUS,
+  VISUAL_MANIFEST_FIELD,
+  VISUAL_MANIFEST_SCHEMA_VERSION,
+  isVisualAssetStatus,
+  type VisualAssetStatus,
+  type VisualManifest,
+  type VisualManifestEntry,
+} from './visualManifestSchema.ts';
 
-/** Provenance status for a tracked portfolio visual asset. */
-export type VisualAssetStatus = (typeof VISUAL_ASSET_STATUS)[keyof typeof VISUAL_ASSET_STATUS];
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  Boolean(value) && typeof value === 'object' && !Array.isArray(value);
 
-/** Provenance record describing one image asset under `public/`. */
-export interface VisualManifestEntry {
-  readonly asset: string;
-  readonly surface: string;
-  readonly route: string;
-  readonly liveOrigin: string;
-  readonly viewport: string;
-  readonly dimensions: string;
-  readonly owner: string;
-  readonly capturedAt: string;
-  readonly sourceCommit: string;
-  readonly status: VisualAssetStatus;
-  readonly sizeBytes: number;
-}
+const strOrEmpty = (rec: Record<string, unknown>, key: string): string => String(rec[key] ?? '');
 
-/** Root schema for `public/previews/visual-manifest.json`. */
-export interface VisualManifest {
-  readonly schemaVersion: string;
-  readonly generatedBy: string;
-  readonly entries: ReadonlyArray<VisualManifestEntry>;
-}
-
-const VALID_STATUSES: ReadonlySet<string> = new Set(Object.values(VISUAL_ASSET_STATUS));
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return Boolean(value) && typeof value === 'object' && !Array.isArray(value);
-}
+const REQUIRED_PROVENANCE_FIELDS = Object.freeze([
+  VISUAL_MANIFEST_FIELD.capturedAt, VISUAL_MANIFEST_FIELD.sourceCommit,
+  VISUAL_MANIFEST_FIELD.owner, VISUAL_MANIFEST_FIELD.route,
+] as const);
 
 /** Extracts `{ width, height }` from JPEG SOF0..SOF11 frame headers. */
 export function parseJpegDimensions(buf: Buffer): { width: number; height: number } {
@@ -57,7 +48,6 @@ export function parseJpegDimensions(buf: Buffer): { width: number; height: numbe
       const width = buf.readUInt16BE(offset + 7);
       if (width > 0 && height > 0) return { width, height };
     }
-
     if (segLen < 2) break;
     offset += 2 + segLen;
   }
@@ -72,47 +62,58 @@ export function upsertVisualManifestEntry(manifest: VisualManifest, entry: Visua
   return { ...manifest, entries: nextEntries };
 }
 
+function parseManifestEntry(item: unknown): VisualManifestEntry {
+  if (!isRecord(item)) throw new Error('Invalid entry in visual-manifest.json');
+  const rawStatus = item[VISUAL_MANIFEST_FIELD.status];
+  const rawSize = item[VISUAL_MANIFEST_FIELD.sizeBytes];
+  const status = rawStatus === VISUAL_ASSET_STATUS.capturedLocalPreview
+    ? VISUAL_ASSET_STATUS.capturedLocalPreview
+    : VISUAL_ASSET_STATUS.verifiedExternalBaseline;
+
+  return {
+    asset: strOrEmpty(item, VISUAL_MANIFEST_FIELD.asset),
+    surface: strOrEmpty(item, VISUAL_MANIFEST_FIELD.surface),
+    route: strOrEmpty(item, VISUAL_MANIFEST_FIELD.route),
+    liveOrigin: strOrEmpty(item, VISUAL_MANIFEST_FIELD.liveOrigin),
+    viewport: strOrEmpty(item, VISUAL_MANIFEST_FIELD.viewport),
+    dimensions: strOrEmpty(item, VISUAL_MANIFEST_FIELD.dimensions),
+    owner: strOrEmpty(item, VISUAL_MANIFEST_FIELD.owner),
+    capturedAt: strOrEmpty(item, VISUAL_MANIFEST_FIELD.capturedAt),
+    sourceCommit: strOrEmpty(item, VISUAL_MANIFEST_FIELD.sourceCommit),
+    status,
+    sizeBytes: typeof rawSize === 'number' ? rawSize : 0,
+  };
+}
+
 /** Parses raw JSON text into a typed `VisualManifest`. */
 export function parseVisualManifestJson(raw: string): VisualManifest {
   const parsed: unknown = JSON.parse(raw);
-  if (!isRecord(parsed) || typeof parsed['schemaVersion'] !== 'string' || !Array.isArray(parsed['entries'])) {
+  const schemaVersion = isRecord(parsed) ? parsed[VISUAL_MANIFEST_FIELD.schemaVersion] : undefined;
+  const rawEntries = isRecord(parsed) ? parsed[VISUAL_MANIFEST_FIELD.entries] : undefined;
+  if (!isRecord(parsed) || typeof schemaVersion !== 'string' || !Array.isArray(rawEntries)) {
     throw new Error('Invalid visual-manifest.json structure');
   }
 
-  const entries: VisualManifestEntry[] = parsed['entries'].map((item) => {
-    if (!isRecord(item)) throw new Error('Invalid entry in visual-manifest.json');
-    const status: VisualAssetStatus = item['status'] === VISUAL_ASSET_STATUS.capturedLocalPreview
-      ? VISUAL_ASSET_STATUS.capturedLocalPreview
-      : VISUAL_ASSET_STATUS.verifiedExternalBaseline;
-    return {
-      asset: String(item['asset'] ?? ''),
-      surface: String(item['surface'] ?? ''),
-      route: String(item['route'] ?? ''),
-      liveOrigin: String(item['liveOrigin'] ?? ''),
-      viewport: String(item['viewport'] ?? ''),
-      dimensions: String(item['dimensions'] ?? ''),
-      owner: String(item['owner'] ?? ''),
-      capturedAt: String(item['capturedAt'] ?? ''),
-      sourceCommit: String(item['sourceCommit'] ?? ''),
-      status,
-      sizeBytes: typeof item['sizeBytes'] === 'number' ? item['sizeBytes'] : 0,
-    };
-  });
-
+  const generatedBy = parsed[VISUAL_MANIFEST_FIELD.generatedBy];
   return {
-    schemaVersion: parsed['schemaVersion'],
-    generatedBy: typeof parsed['generatedBy'] === 'string' ? parsed['generatedBy'] : '',
-    entries,
+    schemaVersion,
+    generatedBy: typeof generatedBy === 'string' ? generatedBy : '',
+    entries: rawEntries.map(parseManifestEntry),
   };
 }
 
 async function verifyEntryAsset(entry: Record<string, unknown>, publicDir: string): Promise<string | null> {
-  const asset = typeof entry['asset'] === 'string' ? entry['asset'] : '';
-  const status = typeof entry['status'] === 'string' ? entry['status'] : '';
-  const sizeBytes = typeof entry['sizeBytes'] === 'number' ? entry['sizeBytes'] : -1;
-  const dimensions = typeof entry['dimensions'] === 'string' ? entry['dimensions'] : '';
-  if (!VALID_STATUSES.has(status)) return `Invalid status "${status}" for ${asset}`;
-  if (!entry['capturedAt'] || !entry['sourceCommit'] || !entry['owner'] || !entry['route']) return `Missing provenance fields on ${asset}`;
+  const rawAsset = entry[VISUAL_MANIFEST_FIELD.asset];
+  const asset = typeof rawAsset === 'string' ? rawAsset : '';
+  const status = entry[VISUAL_MANIFEST_FIELD.status];
+
+  const rawSize = entry[VISUAL_MANIFEST_FIELD.sizeBytes];
+  const sizeBytes = typeof rawSize === 'number' ? rawSize : -1;
+  const rawDims = entry[VISUAL_MANIFEST_FIELD.dimensions];
+  const dimensions = typeof rawDims === 'string' ? rawDims : '';
+
+  if (!isVisualAssetStatus(status)) return `Invalid status "${String(status)}" for ${asset}`;
+  if (REQUIRED_PROVENANCE_FIELDS.some((field) => !entry[field])) return `Missing provenance fields on ${asset}`;
 
   try {
     const buf = await fs.readFile(path.resolve(publicDir, asset));
@@ -130,18 +131,17 @@ async function verifyEntryAsset(entry: Record<string, unknown>, publicDir: strin
 export async function validateVisualManifest(manifest: unknown, publicDir: string): Promise<string[]> {
   if (!isRecord(manifest)) return ['Manifest root must be a JSON object'];
   const errors: string[] = [];
-  if (manifest['schemaVersion'] !== '1.0') errors.push(`Expected schemaVersion "1.0", got ${String(manifest['schemaVersion'])}`);
-  const entries = manifest['entries'];
+  const version = manifest[VISUAL_MANIFEST_FIELD.schemaVersion];
+  if (version !== VISUAL_MANIFEST_SCHEMA_VERSION) errors.push(`Expected schemaVersion "${VISUAL_MANIFEST_SCHEMA_VERSION}", got ${String(version)}`);
+  const entries = manifest[VISUAL_MANIFEST_FIELD.entries];
   if (!Array.isArray(entries) || entries.length === 0) return [...errors, 'Manifest entries must be a non-empty array'];
 
   const seen = new Set<string>();
   for (const entry of entries) {
-    if (!isRecord(entry) || typeof entry['asset'] !== 'string' || !entry['asset']) {
-      errors.push('Manifest entry must include a non-empty asset string');
-      continue;
-    }
-    if (seen.has(entry['asset'])) { errors.push(`Duplicate asset key: ${entry['asset']}`); continue; }
-    seen.add(entry['asset']);
+    const asset = isRecord(entry) ? entry[VISUAL_MANIFEST_FIELD.asset] : undefined;
+    if (!isRecord(entry) || typeof asset !== 'string' || !asset) { errors.push('Manifest entry must include a non-empty asset string'); continue; }
+    if (seen.has(asset)) { errors.push(`Duplicate asset key: ${asset}`); continue; }
+    seen.add(asset);
     const err = await verifyEntryAsset(entry, publicDir);
     if (err) errors.push(err);
   }
