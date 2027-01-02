@@ -1,34 +1,16 @@
-/** Live site build provenance manifest returned by `/version.json`. */
-export interface LiveVersionManifest {
-  releaseId?: string;
-  commitSha?: string;
-}
+import {
+  LIVE_ORIGIN_JSON_FIELD,
+  type LiveVersionManifest,
+  type ParsedCdpMessage,
+  type RouteAuditResult,
+} from './verifyLiveOriginSchema.ts';
 
-/** DOM layout & containment audit summary for a single rendered route. */
-export interface RouteAuditResult {
-  len: number;
-  overflow: number;
-  navLinks: number;
-  svgLeaks: string[];
-  htmlEscapes: string[];
-  stuckOpacity: string[];
-}
-
-/** Subset of a Chrome DevTools Protocol WebSocket payload handled during verification. */
-export interface ParsedCdpMessage {
-  id?: number;
-  method?: string;
-  errorMessage?: string;
-  resultValue?: unknown;
-  consoleType?: string;
-  consoleText?: string;
-  exceptionText?: string;
-  requestId?: string;
-  requestMethod?: string;
-  responseStatus?: number;
-  responseUrl?: string;
-  responseType?: string;
-}
+export {
+  LIVE_ORIGIN_JSON_FIELD,
+  type LiveVersionManifest,
+  type ParsedCdpMessage,
+  type RouteAuditResult,
+} from './verifyLiveOriginSchema.ts';
 
 /** Reads a CLI `--flag value` argument with a deterministic fallback. */
 export function argValue(flag: string, fallback = ''): string {
@@ -48,37 +30,48 @@ export function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
-/** Parses the remote `/version.json` payload without unsafe type assertions. */
-export function parseVersionManifest(raw: unknown): LiveVersionManifest {
-  if (!isRecord(raw)) return {};
-  const manifest: LiveVersionManifest = {};
-  if (typeof raw['releaseId'] === 'string') manifest.releaseId = raw['releaseId'];
-  if (typeof raw['commitSha'] === 'string') manifest.commitSha = raw['commitSha'];
-  return manifest;
+function strField(rec: Record<string, unknown>, key: string): string | undefined {
+  const val = rec[key];
+  return typeof val === 'string' ? val : undefined;
 }
 
-/** Parses the CDP `/json/new` response descriptor for its WebSocket debugger URL. */
-export function parseTargetWsUrl(raw: unknown): string {
-  if (isRecord(raw) && typeof raw['webSocketDebuggerUrl'] === 'string') {
-    return raw['webSocketDebuggerUrl'];
-  }
-  throw new Error('CDP /json/new did not return a valid webSocketDebuggerUrl');
+function numField(rec: Record<string, unknown>, key: string): number | undefined {
+  const val = rec[key];
+  return typeof val === 'number' ? val : undefined;
 }
 
 function toStringArray(value: unknown): string[] {
   return Array.isArray(value) ? value.map((item) => String(item)) : [];
 }
 
+/** Parses the remote `/version.json` payload without unsafe type assertions. */
+export function parseVersionManifest(raw: unknown): LiveVersionManifest {
+  if (!isRecord(raw)) return {};
+  const releaseId = strField(raw, LIVE_ORIGIN_JSON_FIELD.releaseId);
+  const commitSha = strField(raw, LIVE_ORIGIN_JSON_FIELD.commitSha);
+  return {
+    ...(releaseId !== undefined ? { releaseId } : {}),
+    ...(commitSha !== undefined ? { commitSha } : {}),
+  };
+}
+
+/** Parses the CDP `/json/new` response descriptor for its WebSocket debugger URL. */
+export function parseTargetWsUrl(raw: unknown): string {
+  const url = isRecord(raw) ? strField(raw, LIVE_ORIGIN_JSON_FIELD.webSocketDebuggerUrl) : undefined;
+  if (url !== undefined) return url;
+  throw new Error(`CDP /json/new did not return a valid ${LIVE_ORIGIN_JSON_FIELD.webSocketDebuggerUrl}`);
+}
+
 /** Parses an evaluated `LIVE_BOX_AUDIT_EXPR` result using explicit runtime type checks. */
 export function parseRouteAuditResult(raw: unknown): RouteAuditResult | undefined {
   if (!isRecord(raw)) return undefined;
   return {
-    len: typeof raw['len'] === 'number' ? raw['len'] : 0,
-    overflow: typeof raw['overflow'] === 'number' ? raw['overflow'] : 0,
-    navLinks: typeof raw['navLinks'] === 'number' ? raw['navLinks'] : 0,
-    svgLeaks: toStringArray(raw['svgLeaks']),
-    htmlEscapes: toStringArray(raw['htmlEscapes']),
-    stuckOpacity: toStringArray(raw['stuckOpacity']),
+    len: numField(raw, LIVE_ORIGIN_JSON_FIELD.len) ?? 0,
+    overflow: numField(raw, LIVE_ORIGIN_JSON_FIELD.overflow) ?? 0,
+    navLinks: numField(raw, LIVE_ORIGIN_JSON_FIELD.navLinks) ?? 0,
+    svgLeaks: toStringArray(raw[LIVE_ORIGIN_JSON_FIELD.svgLeaks]),
+    htmlEscapes: toStringArray(raw[LIVE_ORIGIN_JSON_FIELD.htmlEscapes]),
+    stuckOpacity: toStringArray(raw[LIVE_ORIGIN_JSON_FIELD.stuckOpacity]),
   };
 }
 
@@ -88,42 +81,51 @@ export function parseCdpMessage(rawText: string): ParsedCdpMessage {
   if (!isRecord(parsed)) return {};
 
   const msg: ParsedCdpMessage = {};
-  if (typeof parsed['id'] === 'number') msg.id = parsed['id'];
-  if (typeof parsed['method'] === 'string') msg.method = parsed['method'];
+  const id = numField(parsed, LIVE_ORIGIN_JSON_FIELD.id);
+  const method = strField(parsed, LIVE_ORIGIN_JSON_FIELD.method);
+  if (id !== undefined) msg.id = id;
+  if (method !== undefined) msg.method = method;
 
-  const errObj = parsed['error'];
-  if (isRecord(errObj) && typeof errObj['message'] === 'string') msg.errorMessage = errObj['message'];
+  const errObj = parsed[LIVE_ORIGIN_JSON_FIELD.error];
+  const errMsg = isRecord(errObj) ? strField(errObj, LIVE_ORIGIN_JSON_FIELD.message) : undefined;
+  if (errMsg !== undefined) msg.errorMessage = errMsg;
 
-  const resultObj = parsed['result'];
-  if (isRecord(resultObj) && isRecord(resultObj['result'])) msg.resultValue = resultObj['result']['value'];
+  const resultObj = parsed[LIVE_ORIGIN_JSON_FIELD.result];
+  const innerResult = isRecord(resultObj) ? resultObj[LIVE_ORIGIN_JSON_FIELD.result] : undefined;
+  if (isRecord(innerResult)) msg.resultValue = innerResult[LIVE_ORIGIN_JSON_FIELD.value];
 
-  const params = parsed['params'];
+  const params = parsed[LIVE_ORIGIN_JSON_FIELD.params];
   if (!isRecord(params)) return msg;
 
-  if (typeof params['type'] === 'string') {
-    msg.consoleType = params['type'];
-    msg.responseType = params['type'];
+  const paramType = strField(params, LIVE_ORIGIN_JSON_FIELD.type);
+  if (paramType !== undefined) {
+    msg.consoleType = paramType;
+    msg.responseType = paramType;
   }
-  if (typeof params['requestId'] === 'string') msg.requestId = params['requestId'];
+  const requestId = strField(params, LIVE_ORIGIN_JSON_FIELD.requestId);
+  if (requestId !== undefined) msg.requestId = requestId;
 
-  if (Array.isArray(params['args'])) {
-    msg.consoleText = params['args']
-      .map((a) => (isRecord(a) ? String(a['value'] ?? a['description'] ?? '') : ''))
+  const rawArgs = params[LIVE_ORIGIN_JSON_FIELD.args];
+  if (Array.isArray(rawArgs)) {
+    msg.consoleText = rawArgs
+      .map((a) => (isRecord(a) ? String(a[LIVE_ORIGIN_JSON_FIELD.value] ?? a[LIVE_ORIGIN_JSON_FIELD.description] ?? '') : ''))
       .join(' ');
   }
 
-  if (isRecord(params['exceptionDetails']) && typeof params['exceptionDetails']['text'] === 'string') {
-    msg.exceptionText = params['exceptionDetails']['text'];
-  }
+  const ex = params[LIVE_ORIGIN_JSON_FIELD.exceptionDetails];
+  const exText = isRecord(ex) ? strField(ex, LIVE_ORIGIN_JSON_FIELD.text) : undefined;
+  if (exText !== undefined) msg.exceptionText = exText;
 
-  if (isRecord(params['request']) && typeof params['request']['method'] === 'string') {
-    msg.requestMethod = params['request']['method'];
-  }
+  const req = params[LIVE_ORIGIN_JSON_FIELD.request];
+  const reqMethod = isRecord(req) ? strField(req, LIVE_ORIGIN_JSON_FIELD.method) : undefined;
+  if (reqMethod !== undefined) msg.requestMethod = reqMethod;
 
-  if (isRecord(params['response'])) {
-    if (typeof params['response']['status'] === 'number') msg.responseStatus = params['response']['status'];
-    if (typeof params['response']['url'] === 'string') msg.responseUrl = params['response']['url'];
+  const res = params[LIVE_ORIGIN_JSON_FIELD.response];
+  if (isRecord(res)) {
+    const status = numField(res, LIVE_ORIGIN_JSON_FIELD.status);
+    const url = strField(res, LIVE_ORIGIN_JSON_FIELD.url);
+    if (status !== undefined) msg.responseStatus = status;
+    if (url !== undefined) msg.responseUrl = url;
   }
-
   return msg;
 }
