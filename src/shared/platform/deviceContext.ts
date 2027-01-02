@@ -1,3 +1,5 @@
+import { DEFAULT_VIEWPORT_WIDTH } from '../config/index.ts';
+
 /** Frozen enum of device classes driving adaptive layout and 10-foot living-room ergonomics. */
 export const CLIENT_CLASS = Object.freeze({
   tv: 'tv',
@@ -53,7 +55,7 @@ export function detectDeviceContext(): DeviceContext {
   }
 
   const isCoarse = Boolean(window.matchMedia?.('(pointer: coarse)').matches);
-  const width = window.innerWidth || 1280;
+  const width = window.innerWidth || DEFAULT_VIEWPORT_WIDTH;
   return isCoarse
     ? {
         clientClass: width < 640 ? CLIENT_CLASS.mobile : CLIENT_CLASS.tablet,

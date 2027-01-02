@@ -2,8 +2,10 @@ export { PORTFOLIO_UPSTREAM_DEFAULTS } from './defaults.ts';
 export { DEFAULT_ROUTE_PATH } from './routeDefaults.ts';
 export {
   ARIA_ATTR,
+  DEFAULT_VIEWPORT_WIDTH,
   DOM_EVENT,
   DOM_SELECTOR,
+  EDITABLE_HTML_TAGS,
   KEYBOARD_KEY,
   isAriaAttr,
   isDomEvent,

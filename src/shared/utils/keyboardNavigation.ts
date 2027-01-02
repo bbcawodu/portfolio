@@ -1,4 +1,4 @@
-import { ARIA_ATTR, KEYBOARD_KEY } from '../config/index.ts';
+import { ARIA_ATTR, EDITABLE_HTML_TAGS, KEYBOARD_KEY } from '../config/index.ts';
 
 /** Resolves the true originating event target safely across Shadow DOM boundaries. */
 export function resolveEventOrigin(event: Event): EventTarget | null {
@@ -14,8 +14,7 @@ export function resolveEventOrigin(event: Event): EventTarget | null {
 export function isEditableEventTarget(target: EventTarget | null): boolean {
   if (typeof HTMLElement === 'undefined' || !(target instanceof HTMLElement)) return false;
 
-  const tag = target.tagName;
-  if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return true;
+  if (EDITABLE_HTML_TAGS.has(target.tagName)) return true;
 
   return target.isContentEditable;
 }

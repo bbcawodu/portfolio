@@ -1,3 +1,12 @@
+/** Frozen enum of `/skills` engagement filter tab IDs. */
+export const ENGAGEMENT_FILTER_ID = Object.freeze({
+  all: 'all',
+  delivery: 'delivery',
+  advisory: 'advisory',
+  audits: 'audits',
+  oss: 'oss',
+} as const);
+
 /** Typed i18n key catalog for independent engineering engagement filters & category labels. */
 export const ENGAGEMENTS_LABEL_KEY = Object.freeze({
   filterAll: 'engagements.filter.all',

@@ -7,6 +7,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
 import { launchCdpSession } from '../__tests__/cdpProbeHelper.ts';
+import { DEFAULT_ROUTE_PATH } from '#src/shared/config/index.js';
 import { resolveChromeExecutablePath } from './config/defaults.ts';
 import {
   parseJpegDimensions,
@@ -39,7 +40,7 @@ function findChromeBinary(): string {
 export function startDistServer(distDir: string = DIST_DIR): Promise<{ server: http.Server; baseUrl: string }> {
   const resolvedDist = path.resolve(distDir);
   const server = http.createServer(async (req, res) => {
-    const reqPath = new URL(req.url ?? '/', 'http://127.0.0.1').pathname.replace(/^\/+/, '');
+    const reqPath = new URL(req.url ?? DEFAULT_ROUTE_PATH, 'http://127.0.0.1').pathname.replace(/^\/+/, '');
     const candidate = path.resolve(resolvedDist, reqPath || 'index.html');
     const safePath = candidate.startsWith(resolvedDist) ? candidate : path.join(resolvedDist, 'index.html');
 

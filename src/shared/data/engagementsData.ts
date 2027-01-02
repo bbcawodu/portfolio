@@ -1,10 +1,6 @@
-import { ENGAGEMENTS_LABEL_KEY, resolveEngagementsLabel } from './copy/engagementsCopy.ts';
+import { ENGAGEMENTS_LABEL_KEY, ENGAGEMENT_FILTER_ID, resolveEngagementsLabel } from './copy/engagementsCopy.ts';
 import { TOTAL_PUBLISHED_PACKAGES } from './packagesData.ts';
-import type {
-  EngagementFilterOption,
-  EngagementGovernancePillar,
-  EngagementOffering,
-} from './types.ts';
+import type { EngagementFilterOption, EngagementGovernancePillar, EngagementOffering } from './types.ts';
 
 /** Primary direct contact email for Staff/Principal roles and independent engagements. */
 export const ENGAGEMENT_CONTACT_EMAIL = 'awodubradley@gmail.com';
@@ -16,18 +12,18 @@ export function buildEngagementMailtoHref(subject: string): string {
 
 /** Category filters for the 8 independent engineering engagement models. */
 export const ENGAGEMENT_FILTERS: ReadonlyArray<EngagementFilterOption> = [
-  { id: 'all', label: resolveEngagementsLabel(ENGAGEMENTS_LABEL_KEY.filterAll) },
-  { id: 'delivery', label: resolveEngagementsLabel(ENGAGEMENTS_LABEL_KEY.filterDelivery) },
-  { id: 'advisory', label: resolveEngagementsLabel(ENGAGEMENTS_LABEL_KEY.filterAdvisory) },
-  { id: 'audits', label: resolveEngagementsLabel(ENGAGEMENTS_LABEL_KEY.filterAudits) },
-  { id: 'oss', label: resolveEngagementsLabel(ENGAGEMENTS_LABEL_KEY.filterOss) },
+  { id: ENGAGEMENT_FILTER_ID.all, label: resolveEngagementsLabel(ENGAGEMENTS_LABEL_KEY.filterAll) },
+  { id: ENGAGEMENT_FILTER_ID.delivery, label: resolveEngagementsLabel(ENGAGEMENTS_LABEL_KEY.filterDelivery) },
+  { id: ENGAGEMENT_FILTER_ID.advisory, label: resolveEngagementsLabel(ENGAGEMENTS_LABEL_KEY.filterAdvisory) },
+  { id: ENGAGEMENT_FILTER_ID.audits, label: resolveEngagementsLabel(ENGAGEMENTS_LABEL_KEY.filterAudits) },
+  { id: ENGAGEMENT_FILTER_ID.oss, label: resolveEngagementsLabel(ENGAGEMENTS_LABEL_KEY.filterOss) },
 ];
 
 /** Eight structured independent engineering, advisory, and productized models (scope/cadence only). */
 export const ENGAGEMENT_OFFERINGS: ReadonlyArray<EngagementOffering> = [
   {
     id: 'fixed-fee-sow',
-    category: 'delivery',
+    category: ENGAGEMENT_FILTER_ID.delivery,
     categoryLabel: resolveEngagementsLabel(ENGAGEMENTS_LABEL_KEY.filterDelivery),
     title: 'Fixed-Fee Deliverable Engineering (1099 / C2C)',
     cadence: '4–8 Week Fixed-Scope SOW',
@@ -39,7 +35,7 @@ export const ENGAGEMENT_OFFERINGS: ReadonlyArray<EngagementOffering> = [
   },
   {
     id: 'fractional-retainer',
-    category: 'advisory',
+    category: ENGAGEMENT_FILTER_ID.advisory,
     categoryLabel: resolveEngagementsLabel(ENGAGEMENTS_LABEL_KEY.filterAdvisory),
     title: 'Fractional Staff / Principal Retainers',
     cadence: 'Monthly Retainer (10–15 hrs/wk)',
@@ -51,7 +47,7 @@ export const ENGAGEMENT_OFFERINGS: ReadonlyArray<EngagementOffering> = [
   },
   {
     id: 'productized-audit',
-    category: 'audits',
+    category: ENGAGEMENT_FILTER_ID.audits,
     categoryLabel: resolveEngagementsLabel(ENGAGEMENTS_LABEL_KEY.filterAudits),
     title: 'Productized Fixed-Scope Audits',
     cadence: '1–2 Week Fixed-Scope Audit',
@@ -63,7 +59,7 @@ export const ENGAGEMENT_OFFERINGS: ReadonlyArray<EngagementOffering> = [
   },
   {
     id: 'commercial-oss',
-    category: 'oss',
+    category: ENGAGEMENT_FILTER_ID.oss,
     categoryLabel: resolveEngagementsLabel(ENGAGEMENTS_LABEL_KEY.filterOss),
     title: 'Commercial OSS & Custom OEM Adapters',
     cadence: 'Enterprise SLA / Custom Adapter',
@@ -75,7 +71,7 @@ export const ENGAGEMENT_OFFERINGS: ReadonlyArray<EngagementOffering> = [
   },
   {
     id: 'devtooling-micro-saas',
-    category: 'oss',
+    category: ENGAGEMENT_FILTER_ID.oss,
     categoryLabel: resolveEngagementsLabel(ENGAGEMENTS_LABEL_KEY.filterOss),
     title: 'Custom DevTooling & Micro-SaaS Architecture',
     cadence: 'MVP / Architecture Engagement',
@@ -87,7 +83,7 @@ export const ENGAGEMENT_OFFERINGS: ReadonlyArray<EngagementOffering> = [
   },
   {
     id: 'startup-advisory-fast',
-    category: 'advisory',
+    category: ENGAGEMENT_FILTER_ID.advisory,
     categoryLabel: resolveEngagementsLabel(ENGAGEMENTS_LABEL_KEY.filterAdvisory),
     title: 'Startup Technical Advisory (FAST Equity)',
     cadence: 'FAST Equity Advisory',
@@ -99,7 +95,7 @@ export const ENGAGEMENT_OFFERINGS: ReadonlyArray<EngagementOffering> = [
   },
   {
     id: 'turnkey-delivery-studio',
-    category: 'delivery',
+    category: ENGAGEMENT_FILTER_ID.delivery,
     categoryLabel: resolveEngagementsLabel(ENGAGEMENTS_LABEL_KEY.filterDelivery),
     title: 'Turnkey 0-to-1 Regulated Delivery Studio',
     cadence: '0-to-1 Turnkey Studio Build',
@@ -111,7 +107,7 @@ export const ENGAGEMENT_OFFERINGS: ReadonlyArray<EngagementOffering> = [
   },
   {
     id: 'ai-workflow-workshops',
-    category: 'audits',
+    category: ENGAGEMENT_FILTER_ID.audits,
     categoryLabel: resolveEngagementsLabel(ENGAGEMENTS_LABEL_KEY.filterAudits),
     title: 'Enterprise AI-Workflow & RFC Enablement Workshops',
     cadence: '1–2 Day Workshop / 4-Wk Cohort',

@@ -4,6 +4,7 @@ import fsp from 'node:fs/promises';
 import http from 'node:http';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { DEFAULT_ROUTE_PATH } from '#src/shared/config/index.js';
 
 const MIME_TYPES: Readonly<Record<string, string>> = {
   '.html': 'text/html; charset=utf-8',
@@ -62,7 +63,7 @@ function isStaticAssetRequest(relPath: string): boolean {
 export async function startSpaFallbackServer(distDir: string): Promise<{ url: string; close: () => Promise<void> }> {
   const resolvedDist = path.resolve(distDir);
   const server = http.createServer(async (req, res) => {
-    const relPath = ((req.url || '/').split('?')[0] ?? '/').replace(/^\/+/, '');
+    const relPath = ((req.url || DEFAULT_ROUTE_PATH).split('?')[0] ?? DEFAULT_ROUTE_PATH).replace(/^\/+/, '');
     const candidate = path.resolve(resolvedDist, relPath || 'index.html');
 
     if (!candidate.startsWith(resolvedDist)) {
