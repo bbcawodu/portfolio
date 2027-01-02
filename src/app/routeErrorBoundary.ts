@@ -1,6 +1,6 @@
 import type { RouteState } from '@build-once-spa/client-router';
 import { DEFAULT_ROUTE_PATH, DOM_EVENT } from '../shared/config/index.ts';
-import { UserSafeError, toUserSafeError } from '../shared/errors/index.ts';
+import { USER_SAFE_ERROR_CODE, UserSafeError, toUserSafeError } from '../shared/errors/index.ts';
 import type { PortfolioPageId } from '../shared/types.ts';
 
 /** Recovery actions wired to `<sbc-error-screen>` inside the portfolio route boundary. */
@@ -12,10 +12,8 @@ export interface RouteErrorBoundaryHandlers {
 /** Builds a `ERR-ROUTE-404` `UserSafeError` for unmatched portfolio paths. */
 export function createRouteNotFoundError(routePath: string): UserSafeError {
   return new UserSafeError({
-    code: 'ERR-ROUTE-404',
-    category: 'route',
+    code: USER_SAFE_ERROR_CODE.routeNotFound,
     userMessage: `Route not found: ${routePath || DEFAULT_ROUTE_PATH}`,
-    retryable: false,
   });
 }
 
@@ -30,7 +28,7 @@ export function renderRouteErrorScreen(
   err: unknown,
   handlers: RouteErrorBoundaryHandlers,
 ): UserSafeError {
-  const safeErr = toUserSafeError(err, { code: 'ERR-GENERIC', category: 'unknown' });
+  const safeErr = toUserSafeError(err, { code: USER_SAFE_ERROR_CODE.generic });
   viewHost.innerHTML = '';
 
   const wrap = document.createElement('section');

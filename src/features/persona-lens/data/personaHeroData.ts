@@ -3,6 +3,7 @@ import {
   type EcosystemStatsSummary,
 } from '../../ecosystem-stats/index.ts';
 import type { PersonaHeroLens, PersonaLensId } from './personaLensParsing.ts';
+import { ROLE_PERSPECTIVE_ID } from '../state/rolePerspectiveId.ts';
 import { STRUCTURAL_IMPACT_HIGHLIGHTS } from '../../../shared/data/profileData.ts';
 import { PERSONA_LABEL_KEY, resolvePersonaLabel } from './personaCopy.ts';
 
@@ -11,7 +12,7 @@ export function buildPersonaHeroLenses(
   stats: EcosystemStatsSummary = readPortfolioEcosystemStats(),
 ): Readonly<Record<PersonaLensId, PersonaHeroLens>> {
   return Object.freeze({
-  default: {
+  [ROLE_PERSPECTIVE_ID.default]: {
     id: 'default',
     tabLabel: resolvePersonaLabel(PERSONA_LABEL_KEY.defaultTab),
     urlSlug: 'default',
@@ -23,7 +24,7 @@ export function buildPersonaHeroLenses(
     panelRight: resolvePersonaLabel(PERSONA_LABEL_KEY.defaultPanelRight),
     metrics: STRUCTURAL_IMPACT_HIGHLIGHTS,
   },
-  designer: {
+  [ROLE_PERSPECTIVE_ID.designer]: {
     id: 'designer',
     tabLabel: resolvePersonaLabel(PERSONA_LABEL_KEY.designerTab),
     urlSlug: 'designer',
@@ -40,7 +41,7 @@ export function buildPersonaHeroLenses(
       { label: 'First-Paint Stability', metric: '0.00 CLS · Zero FOUC', detail: 'Render-blocking critical CSS, reduced-motion respect, forced-colors, and zero chrome emojis.' },
     ]),
   },
-  engineer: {
+  [ROLE_PERSPECTIVE_ID.engineer]: {
     id: 'engineer',
     tabLabel: resolvePersonaLabel(PERSONA_LABEL_KEY.engineerTab),
     urlSlug: 'engineer',
@@ -57,7 +58,7 @@ export function buildPersonaHeroLenses(
       { label: 'Cross-Stack Breadth', metric: 'Sony · JPM CIB · Home Depot', detail: 'End-to-end ownership from browser frame buffers to Python/kdb+, C#/RabbitMQ & Hardware KMS.' },
     ]),
   },
-  manager: {
+  [ROLE_PERSPECTIVE_ID.manager]: {
     id: 'manager',
     tabLabel: resolvePersonaLabel(PERSONA_LABEL_KEY.managerTab),
     urlSlug: 'em-pm',
@@ -74,7 +75,7 @@ export function buildPersonaHeroLenses(
       { label: 'Cross-Role Clarity', metric: '6-Role Guided Proofs', detail: 'Every demo ships with plain-English guided tours and assumption-stated before/after ROI.' },
     ]),
   },
-  executive: {
+  [ROLE_PERSPECTIVE_ID.executive]: {
     id: 'executive',
     tabLabel: resolvePersonaLabel(PERSONA_LABEL_KEY.executiveTab),
     urlSlug: 'cto',
@@ -91,7 +92,7 @@ export function buildPersonaHeroLenses(
       { label: 'Enterprise Track Record', metric: '20M+ Viewers · 3 Fortune 100s', detail: 'Shipped mission-critical platforms across Sony Streaming, J.P. Morgan CIB & Home Depot.' },
     ]),
   },
-  founder: {
+  [ROLE_PERSPECTIVE_ID.founder]: {
     id: 'founder',
     tabLabel: resolvePersonaLabel(PERSONA_LABEL_KEY.founderTab),
     urlSlug: 'founder-ceo',
@@ -108,7 +109,7 @@ export function buildPersonaHeroLenses(
       { label: 'Single-Core Reach', metric: 'Web · Mobile · Smart TV', detail: 'Led 0-to-1 Samsung & LG TV launches for 20M+ Sony viewers; zero-framework core ships everywhere without rewrites.' },
     ]),
   },
-  researcher: {
+  [ROLE_PERSPECTIVE_ID.researcher]: {
     id: 'researcher',
     tabLabel: resolvePersonaLabel(PERSONA_LABEL_KEY.researcherTab),
     urlSlug: 'researcher',

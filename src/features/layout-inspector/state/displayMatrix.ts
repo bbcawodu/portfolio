@@ -21,12 +21,12 @@ export const DEFAULT_SCALE_MAX_WIDTH = DEFAULT_SCALE_RANGE.maxWidth;
 
 /** Deterministic Display Matrix mapping every mode to chrome, grid, density, diagram, and hit-target budgets. */
 export const DISPLAY_LAYOUT_MATRIX: Readonly<Record<DisplayLayoutMode, DisplayLayoutPreset>> = Object.freeze({
-  'tv-10ft': Object.freeze({ mode: DISPLAY_LAYOUT_MODE['tv-10ft'], navChrome: 'collapsed-rail', gridColumns: 4, density: 'spacious', diagramMode: 'horizontal', minHitTargetPx: 48 }),
-  'tv-compact': Object.freeze({ mode: DISPLAY_LAYOUT_MODE['tv-compact'], navChrome: 'collapsed-rail', gridColumns: 3, density: 'comfortable', diagramMode: 'horizontal', minHitTargetPx: 48 }),
-  'mobile-compact': Object.freeze({ mode: DISPLAY_LAYOUT_MODE['mobile-compact'], navChrome: 'bottom-bar', gridColumns: 1, density: 'compact', diagramMode: 'stacked', minHitTargetPx: 44 }),
-  'tablet-split': Object.freeze({ mode: DISPLAY_LAYOUT_MODE['tablet-split'], navChrome: 'top-bar-drawer', gridColumns: 2, density: 'comfortable', diagramMode: 'horizontal', minHitTargetPx: 40 }),
-  'desktop-standard': Object.freeze({ mode: DISPLAY_LAYOUT_MODE['desktop-standard'], navChrome: 'top-bar', gridColumns: 3, density: 'comfortable', diagramMode: 'horizontal', minHitTargetPx: 40 }),
-  'desktop-wide': Object.freeze({ mode: DISPLAY_LAYOUT_MODE['desktop-wide'], navChrome: 'top-bar', gridColumns: 4, density: 'spacious', diagramMode: 'horizontal', minHitTargetPx: 40 }),
+  [DISPLAY_LAYOUT_MODE['tv-10ft']]: Object.freeze({ mode: DISPLAY_LAYOUT_MODE['tv-10ft'], navChrome: 'collapsed-rail', gridColumns: 4, density: 'spacious', diagramMode: 'horizontal', minHitTargetPx: 48 }),
+  [DISPLAY_LAYOUT_MODE['tv-compact']]: Object.freeze({ mode: DISPLAY_LAYOUT_MODE['tv-compact'], navChrome: 'collapsed-rail', gridColumns: 3, density: 'comfortable', diagramMode: 'horizontal', minHitTargetPx: 48 }),
+  [DISPLAY_LAYOUT_MODE['mobile-compact']]: Object.freeze({ mode: DISPLAY_LAYOUT_MODE['mobile-compact'], navChrome: 'bottom-bar', gridColumns: 1, density: 'compact', diagramMode: 'stacked', minHitTargetPx: 44 }),
+  [DISPLAY_LAYOUT_MODE['tablet-split']]: Object.freeze({ mode: DISPLAY_LAYOUT_MODE['tablet-split'], navChrome: 'top-bar-drawer', gridColumns: 2, density: 'comfortable', diagramMode: 'horizontal', minHitTargetPx: 40 }),
+  [DISPLAY_LAYOUT_MODE['desktop-standard']]: Object.freeze({ mode: DISPLAY_LAYOUT_MODE['desktop-standard'], navChrome: 'top-bar', gridColumns: 3, density: 'comfortable', diagramMode: 'horizontal', minHitTargetPx: 40 }),
+  [DISPLAY_LAYOUT_MODE['desktop-wide']]: Object.freeze({ mode: DISPLAY_LAYOUT_MODE['desktop-wide'], navChrome: 'top-bar', gridColumns: 4, density: 'spacious', diagramMode: 'horizontal', minHitTargetPx: 40 }),
 });
 
 /** Clamps any numeric input into the normalized continuous `[0, 1]` scale range. */

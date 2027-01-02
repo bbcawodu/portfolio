@@ -1,4 +1,9 @@
-import { createCorrelationId, toUserSafeError, UserSafeError } from '../../../shared/errors/index.ts';
+import {
+  USER_SAFE_ERROR_CODE,
+  UserSafeError,
+  createCorrelationId,
+  toUserSafeError,
+} from '../../../shared/errors/index.ts';
 
 /** Live verification snapshot returned by the deployed AWS Security Plane JWKS endpoint. */
 export interface AwsJwksProbeResult {
@@ -105,11 +110,9 @@ export async function probeAwsJwksEndpoint(
     const latencyMs = elapsed();
     if (!res.ok) {
       return jwksFail(endpoint, latencyMs, 0, new UserSafeError({
-        code: 'ERR-NET-HTTP',
-        category: 'network',
+        code: USER_SAFE_ERROR_CODE.netHttp,
         userMessage: `HTTP ${res.status}`,
         correlationId: createCorrelationId(),
-        retryable: true,
       }));
     }
 
@@ -117,11 +120,9 @@ export async function probeAwsJwksEndpoint(
     const first = keys[0];
     if (!first?.kid) {
       return jwksFail(endpoint, latencyMs, keys.length, new UserSafeError({
-        code: 'ERR-NET-001',
-        category: 'network',
+        code: USER_SAFE_ERROR_CODE.netUnreachable,
         userMessage: 'No active JWK returned',
         correlationId: createCorrelationId(),
-        retryable: true,
       }));
     }
 
