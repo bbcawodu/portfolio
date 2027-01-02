@@ -5,7 +5,7 @@ import {
 import { defineGovernanceConfig } from '@build-once-spa/governance/config';
 import { PORTFOLIO_REPO_SCAFFOLDS } from './scripts/governanceRepoScaffolds.ts';
 
-const GOV_CLI_PIN = 'npx --yes @build-once-spa/governance@0.53.1';
+const GOV_CLI_PIN = 'npx --yes @build-once-spa/governance@0.57.1';
 const wf = PORTFOLIO_REPO_SCAFFOLDS.workflows;
 const delivery = wf?.buildOnceDelivery;
 
@@ -13,8 +13,7 @@ export default defineGovernanceConfig({
   presets: ['rfc-001', 'spa-app'],
   lint: {
     noFrameworks: true,
-    emptyDirs: { enabled: true },
-    siblingPaths: { enabled: true },
+    emptyDirs: { enabled: true }, siblingPaths: { enabled: true },
     strictHygiene: { mode: 'enforce' },
     structure: {
       mode: 'enforce',
@@ -52,13 +51,10 @@ export default defineGovernanceConfig({
     excludes: ['**/__tests__/**'],
     tests: ['src/**/__tests__/*.test.ts', 'scripts/**/__tests__/*.test.ts'],
   },
-  docBudget: {
-    maxWords: 2500,
-    includeGlobs: ['README.md', 'CODEBASE_TOUR.md', 'docs/**/*.md'],
-  },
+  docBudget: { maxWords: 2500, includeGlobs: ['README.md', 'CODEBASE_TOUR.md', 'docs/**/*.md'] },
   rfcScore: {
     rfcRepo: 'bbcawodu/engineering-rfcs',
-    rfcRef: 'v2.88',
+    rfcRef: 'v2.91',
     baseRef: 'origin/main',
     allFiles: true,
     failUnder: 85,
@@ -95,31 +91,21 @@ export default defineGovernanceConfig({
         'public/bradley-awodu-principal-brief.pdf',
       ],
     },
-    operationalChecklist: {
-      enabled: true,
-      mode: 'warn',
-    },
-    previewTesting: {
-      enabled: true,
-    },
-    visualEvidence: {
-      enabled: true,
-    },
-    publishSafety: {
-      enabled: true,
-    },
-    ticketPolicy: {
-      required: true,
-    },
+    operationalChecklist: { enabled: true, mode: 'warn' },
+    previewTesting: { enabled: true },
+    visualEvidence: { enabled: true },
+    publishSafety: { enabled: true },
+    ticketPolicy: { required: true },
   },
   aiContext: {
     extends: [resolveAgenticBaseContextDir()],
+    dedupeInheritedCore: true,
     targets: [
       { kind: 'agents-md', path: 'AGENTS.md' },
       { kind: 'claude-md', path: 'CLAUDE.md' },
       { kind: 'gemini-md', path: 'GEMINI.md' },
     ],
-    rfc: { ref: 'v2.88' },
+    rfc: { ref: 'v2.91' },
     rules: {
       extends: [resolveAgenticBaseRulesRegistryPath()],
       digest: { format: 'cue-index' },
@@ -143,7 +129,7 @@ export default defineGovernanceConfig({
           ...(delivery.pages ? { pages: { ...delivery.pages, govCli: GOV_CLI_PIN } } : {}),
         },
       } : {}),
-      ...(wf?.rfcCompliance ? { rfcCompliance: { ...wf.rfcCompliance, rfcRef: 'v2.88' } } : {}),
+      ...(wf?.rfcCompliance ? { rfcCompliance: { ...wf.rfcCompliance, rfcRef: 'v2.91' } } : {}),
     },
   },
 });

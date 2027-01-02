@@ -38,7 +38,7 @@
     "typecheck": "tsc && tsc -p tsconfig.test.json --noEmit",
     "lint": "npx build-once-gov lint --no-frameworks --root .",
     "quality:check": "npx build-once-gov check-quality --root .",
-    "rfc:score": "npx build-once-gov rfc-score --root . --ref v2.88 --base origin/main --format markdown",
+    "rfc:score": "npx build-once-gov rfc-score --root . --ref v2.91 --base origin/main --format markdown",
     "context:sync": "npx build-once-agentic context sync --root .",
     "context:check": "npx build-once-agentic context check --root .",
     "repo:sync": "npx build-once-gov repo sync --root .",
@@ -67,18 +67,18 @@
     "verify:ci": "npm run check:parallel && npm run build:ci && npm run test:ci"
   },
   "dependencies": {
-    "@build-once-spa/app-boot": "^0.3.0",
-    "@build-once-spa/client-router": "^0.3.1",
-    "@build-once-spa/runtime-base-path": "^0.3.0",
+    "@build-once-spa/app-boot": "^0.4.0",
+    "@build-once-spa/client-router": "^0.3.2",
+    "@build-once-spa/runtime-base-path": "^0.3.1",
     "@openwebclient/ui-chrome": "^0.3.0",
     "@openwebclient/ui-kit": "^0.2.0",
     "@openwebclient/ui-tokens": "^0.3.0"
   },
   "devDependencies": {
-    "@build-once-spa/agentic": "^0.30.2",
-    "@build-once-spa/deploy-cli": "^0.7.7",
-    "@build-once-spa/governance": "^0.53.1",
-    "@build-once-spa/vite": "^0.2.3",
+    "@build-once-spa/agentic": "^0.32.3",
+    "@build-once-spa/deploy-cli": "^0.7.19",
+    "@build-once-spa/governance": "^0.57.1",
+    "@build-once-spa/vite": "^0.2.5",
     "@types/node": "^22.10.2",
     "typescript": "^5.9.3",
     "vite": "^8.4.4"
