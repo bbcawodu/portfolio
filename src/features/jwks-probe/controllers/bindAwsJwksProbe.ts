@@ -1,5 +1,5 @@
 import { DOM_EVENT, DOM_SELECTOR } from '../../../shared/config/index.ts';
-import { toUserSafeError } from '../../../shared/errors/index.ts';
+import { USER_SAFE_ERROR_CODE, toUserSafeError } from '../../../shared/errors/index.ts';
 import type { AwsJwksProbeResult } from '../api/index.ts';
 
 function renderProbeErrorScreen(
@@ -13,7 +13,7 @@ function renderProbeErrorScreen(
   const safeErr =
     res.error ??
     toUserSafeError(new Error(res.errorMessage ?? 'Endpoint unreachable'), {
-      code: 'ERR-NET-001',
+      code: USER_SAFE_ERROR_CODE.netUnreachable,
       ...(res.correlationId ? { correlationId: res.correlationId } : {}),
     });
 
@@ -58,7 +58,7 @@ export function bindAwsJwksProbe(
         statusEl.className = 'jwks-status ok';
         statusEl.textContent = `✓ Live JWKS HTTP 200 · ${res.latencyMs}ms · ${res.keyCount} active key(s) · kid=${res.kid ?? 'n/a'} · ${res.kty ?? 'EC'} ${res.crv ?? 'P-256'} (${res.alg ?? 'ES256'})`;
       } else {
-        const code = res.error?.code ?? 'ERR-NET-001';
+        const code = res.error?.code ?? USER_SAFE_ERROR_CODE.netUnreachable;
         const ref = res.correlationId ?? res.error?.correlationId;
         statusEl.className = 'jwks-status fail';
         statusEl.textContent = `[${code}] Offline / fallback (${res.latencyMs}ms): ${res.errorMessage ?? 'endpoint unreachable'}${ref ? ` · Ref: ${ref}` : ''}`;

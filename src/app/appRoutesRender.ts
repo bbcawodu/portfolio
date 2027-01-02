@@ -10,12 +10,12 @@ export type LazyPageLoader = () => Promise<PageBodyRenderer>;
 
 /** Exhaustive compile-time map of every registered `PortfolioViewId` to its page loader (`home` stays eager). */
 export const ROUTE_LOADERS = {
-  home: () => Promise.resolve(renderHomePage),
-  impact: async () => (await import('../routes/impact/index.ts')).renderImpactPage,
-  systems: async () => (await import('../routes/systems/index.ts')).renderSystemsPage,
-  tooling: async () => (await import('../routes/tooling/index.ts')).renderToolingPage,
-  packages: async () => (await import('../routes/packages/index.ts')).renderPackagesPage,
-  skills: async () => (await import('../routes/skills/index.ts')).renderSkillsPage,
+  [PORTFOLIO_VIEW_ID.home]: () => Promise.resolve(renderHomePage),
+  [PORTFOLIO_VIEW_ID.impact]: async () => (await import('../routes/impact/index.ts')).renderImpactPage,
+  [PORTFOLIO_VIEW_ID.systems]: async () => (await import('../routes/systems/index.ts')).renderSystemsPage,
+  [PORTFOLIO_VIEW_ID.tooling]: async () => (await import('../routes/tooling/index.ts')).renderToolingPage,
+  [PORTFOLIO_VIEW_ID.packages]: async () => (await import('../routes/packages/index.ts')).renderPackagesPage,
+  [PORTFOLIO_VIEW_ID.skills]: async () => (await import('../routes/skills/index.ts')).renderSkillsPage,
 } as const satisfies Readonly<Record<PortfolioViewId, LazyPageLoader>>;
 
 const routeRendererCache = new Map<PortfolioViewId, PageBodyRenderer>();

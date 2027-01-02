@@ -4,7 +4,7 @@ import fsp from 'node:fs/promises';
 import http from 'node:http';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { DEFAULT_ROUTE_PATH } from '#src/shared/config/index.js';
+import { DEFAULT_ROUTE_PATH, LEADING_SLASHES_RE, STATIC_ASSET_EXT_RE } from '#src/shared/config/index.js';
 
 const MIME_TYPES: Readonly<Record<string, string>> = {
   '.html': 'text/html; charset=utf-8',
@@ -56,14 +56,14 @@ export function buildQualifyArgs(url: string, distDir: string, extraArgs: Readon
 }
 
 function isStaticAssetRequest(relPath: string): boolean {
-  return relPath.startsWith('assets/') || relPath.startsWith('previews/') || /\.(js|mjs|json|css|svg|png|jpe?g|webp|pdf|txt|woff2|ico|map)$/i.test(relPath);
+  return relPath.startsWith('assets/') || relPath.startsWith('previews/') || STATIC_ASSET_EXT_RE.test(relPath);
 }
 
 /** Serves a built `dist/` directory over HTTP with SPA `index.html` fallback for non-asset routes. */
 export async function startSpaFallbackServer(distDir: string): Promise<{ url: string; close: () => Promise<void> }> {
   const resolvedDist = path.resolve(distDir);
   const server = http.createServer(async (req, res) => {
-    const relPath = ((req.url || DEFAULT_ROUTE_PATH).split('?')[0] ?? DEFAULT_ROUTE_PATH).replace(/^\/+/, '');
+    const relPath = ((req.url || DEFAULT_ROUTE_PATH).split('?')[0] ?? DEFAULT_ROUTE_PATH).replace(LEADING_SLASHES_RE, '');
     const candidate = path.resolve(resolvedDist, relPath || 'index.html');
 
     if (!candidate.startsWith(resolvedDist)) {

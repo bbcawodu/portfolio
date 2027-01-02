@@ -3,6 +3,12 @@
  * Same-origin product failures stay hard failures; external metadata is handled separately.
  */
 
+import {
+  FAVICON_404_URL_RE,
+  FILE_EXTENSION_SUFFIX_RE,
+  HTTP_PROTOCOL_RE,
+} from '#src/shared/config/index.js';
+
 /** Classification of a live-origin HTTP response observed via CDP. */
 export type LiveResponseDisposition =
   | 'ok'
@@ -30,7 +36,7 @@ export function isSameOriginUrl(url: string, targetUrl: string): boolean {
   try {
     const target = new URL(targetUrl);
     const candidate = new URL(url);
-    if (!/^https?:$/.test(target.protocol)) return true;
+    if (!HTTP_PROTOCOL_RE.test(target.protocol)) return true;
     return candidate.origin === target.origin;
   } catch {
     return true;
@@ -48,7 +54,7 @@ function isGitHubPagesSpaFallbackDoc(
   const cleanUrl = url.split('?')[0]?.split('#')[0] ?? '';
   if (!cleanUrl || cleanUrl === targetUrl || `${cleanUrl}/` === targetUrl) return false;
 
-  return !/\.[a-z0-9]{2,5}$/i.test(cleanUrl);
+  return !FILE_EXTENSION_SUFFIX_RE.test(cleanUrl);
 }
 
 /** Classifies HTTP responses so only external metadata may enter bounded retry handling. */
@@ -58,7 +64,7 @@ export function classifyLiveResponse(
   const sameOrigin = isSameOriginUrl(input.url, input.targetUrl);
   if (input.status < 400) return { disposition: 'ok', sameOrigin };
 
-  const isFavicon404 = input.status === 404 && /\/favicon\.ico(?:$|\?)/i.test(input.url);
+  const isFavicon404 = input.status === 404 && FAVICON_404_URL_RE.test(input.url);
   if (isFavicon404) return { disposition: 'ignore-favicon', sameOrigin };
 
   if (isGitHubPagesSpaFallbackDoc(input.status, input.resourceType, input.url, input.targetUrl)) {

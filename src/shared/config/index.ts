@@ -1,4 +1,12 @@
 export { PORTFOLIO_UPSTREAM_DEFAULTS } from './defaults.ts';
+export {
+  FAVICON_404_URL_RE,
+  FILE_EXTENSION_SUFFIX_RE,
+  HTTP_PROTOCOL_RE,
+  LEADING_SLASHES_RE,
+  STATIC_ASSET_EXT_RE,
+  TIMEOUT_OR_ABORT_RE,
+} from './patterns.ts';
 export { DEFAULT_ROUTE_PATH } from './routeDefaults.ts';
 export {
   ARIA_ATTR,

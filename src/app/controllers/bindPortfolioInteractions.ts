@@ -9,7 +9,7 @@ import {
 import { bindAwsJwksProbe, type AwsJwksProbeResult } from '../../features/jwks-probe/index.ts';
 import type { DisplayMatrixController } from '../../features/layout-inspector/index.ts';
 import { bindRevealObserver } from '../../features/theme/index.ts';
-import { DEFAULT_ROUTE_PATH } from '../../shared/config/index.ts';
+import { DEFAULT_ROUTE_PATH, HTTP_PROTOCOL_RE } from '../../shared/config/index.ts';
 import type { PortfolioPageId } from '../../shared/types.ts';
 import { PORTFOLIO_PAGES } from '../router/index.ts';
 import { bindPageTablists } from './bindPageTablists.ts';
@@ -69,7 +69,7 @@ export function bindPortfolioInteractions(
   const isLiveRemoteOrigin =
     !isFile &&
     typeof location !== 'undefined' &&
-    /^https?:$/.test(location.protocol) &&
+    HTTP_PROTOCOL_RE.test(location.protocol) &&
     location.hostname !== '127.0.0.1' &&
     location.hostname !== 'localhost';
 

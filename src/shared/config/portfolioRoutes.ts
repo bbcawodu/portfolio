@@ -15,14 +15,14 @@ export type PortfolioViewId = keyof typeof PORTFOLIO_ROUTE_MAP;
 export type PortfolioRoutePath = (typeof PORTFOLIO_ROUTE_MAP)[PortfolioViewId];
 
 /** Compile-time constant map of all registered portfolio view IDs. */
-export const PORTFOLIO_VIEW_ID: Readonly<Record<PortfolioViewId, PortfolioViewId>> = Object.freeze({
+export const PORTFOLIO_VIEW_ID = Object.freeze({
   home: 'home',
   impact: 'impact',
   systems: 'systems',
   tooling: 'tooling',
   packages: 'packages',
   skills: 'skills',
-} satisfies Record<PortfolioViewId, PortfolioViewId>);
+} as const satisfies Record<PortfolioViewId, PortfolioViewId>);
 
 /** Ordered canonical portfolio route table derived from `PORTFOLIO_ROUTE_MAP`. */
 export const PORTFOLIO_ROUTE_SPECS: ReadonlyArray<{
