@@ -139,10 +139,10 @@ export function attachShellChromeEvents(deps: ShellChromeEventDeps): () => void 
   ];
 
   for (const [el, name, fn] of listeners) el?.addEventListener(name, fn);
-  if (typeof window !== 'undefined') window.addEventListener(SHELL_CHROME_EVENT.keydown, onKeyDown);
+  if (typeof window !== 'undefined') window.addEventListener('keydown', onKeyDown);
 
   return () => {
     for (const [el, name, fn] of listeners) el?.removeEventListener(name, fn);
-    if (typeof window !== 'undefined') window.removeEventListener(SHELL_CHROME_EVENT.keydown, onKeyDown);
+    if (typeof window !== 'undefined') window.removeEventListener('keydown', onKeyDown);
   };
 }
