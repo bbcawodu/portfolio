@@ -1,5 +1,5 @@
 import { LAYOUT_DEVICE_PRESETS } from '../data/index.ts';
-import { ARIA_ATTR, KEYBOARD_KEY } from '../../../shared/config/index.ts';
+import { ARIA_ATTR, DEFAULT_VIEWPORT_WIDTH, KEYBOARD_KEY } from '../../../shared/config/index.ts';
 import { isEditableEventTarget, resolveEventOrigin } from '../../../shared/utils/index.ts';
 import type { DisplayMatrixController } from './bindDisplayMatrix.ts';
 import { runContinuousContainmentSweep, syncInspectorLeaksReadout, syncInspectorUi } from './layoutInspectorSync.ts';
@@ -66,7 +66,7 @@ export function bindLayoutInspector(rootEl: HTMLElement, controller?: DisplayMat
   const applyDims = (): void => {
     if (controller.getLayout().strictBinding) return;
 
-    const w = Math.max(320, Math.min(2560, Number(widthInput?.value) || 1280));
+    const w = Math.max(320, Math.min(2560, Number(widthInput?.value) || DEFAULT_VIEWPORT_WIDTH));
     const h = Math.max(320, Math.min(2160, Number(heightInput?.value) || 720));
     activePresetId = null;
     controller.setSimulatedViewport({ width: w, height: h }, controller.getDeviceContext());

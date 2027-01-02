@@ -1,8 +1,14 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 
+/** Frozen enum of provenance statuses for tracked portfolio visual assets. */
+export const VISUAL_ASSET_STATUS = Object.freeze({
+  capturedLocalPreview: 'captured-local-preview',
+  verifiedExternalBaseline: 'verified-external-baseline',
+} as const);
+
 /** Provenance status for a tracked portfolio visual asset. */
-export type VisualAssetStatus = 'captured-local-preview' | 'verified-external-baseline';
+export type VisualAssetStatus = (typeof VISUAL_ASSET_STATUS)[keyof typeof VISUAL_ASSET_STATUS];
 
 /** Provenance record describing one image asset under `public/`. */
 export interface VisualManifestEntry {
@@ -26,7 +32,7 @@ export interface VisualManifest {
   readonly entries: ReadonlyArray<VisualManifestEntry>;
 }
 
-const VALID_STATUSES: ReadonlySet<string> = new Set(['captured-local-preview', 'verified-external-baseline']);
+const VALID_STATUSES: ReadonlySet<string> = new Set(Object.values(VISUAL_ASSET_STATUS));
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return Boolean(value) && typeof value === 'object' && !Array.isArray(value);
@@ -75,7 +81,9 @@ export function parseVisualManifestJson(raw: string): VisualManifest {
 
   const entries: VisualManifestEntry[] = parsed['entries'].map((item) => {
     if (!isRecord(item)) throw new Error('Invalid entry in visual-manifest.json');
-    const status: VisualAssetStatus = item['status'] === 'captured-local-preview' ? 'captured-local-preview' : 'verified-external-baseline';
+    const status: VisualAssetStatus = item['status'] === VISUAL_ASSET_STATUS.capturedLocalPreview
+      ? VISUAL_ASSET_STATUS.capturedLocalPreview
+      : VISUAL_ASSET_STATUS.verifiedExternalBaseline;
     return {
       asset: String(item['asset'] ?? ''),
       surface: String(item['surface'] ?? ''),

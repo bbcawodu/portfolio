@@ -30,6 +30,7 @@ export {
   ENGAGEMENT_OFFERINGS, ENGAGEMENT_GOVERNANCE_PILLARS,
 } from './engagementsData.ts';
 export { PORTFOLIO_SYSTEMS } from './systemsData.ts';
+export { ENGAGEMENT_FILTER_ID } from './copy/engagementsCopy.ts';
 export type {
   ProjectCategory, PortfolioSystemItem, EngagementCategoryId, EngagementFilterOption,
   EngagementOffering, EngagementGovernancePillar,

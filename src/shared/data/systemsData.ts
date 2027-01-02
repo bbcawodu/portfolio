@@ -25,7 +25,7 @@ export const PORTFOLIO_SYSTEMS: ReadonlyArray<PortfolioSystemItem> = Object.free
     previewImage: 'previews/openwebclient-workbench.jpg',
     previewAlt: `OpenClient Component Workbench showcasing ${OPENCLIENT_CUSTOM_ELEMENT_COUNT} zero-framework Web Components`,
     liveUrl: 'https://openwebclient-workbench.web.app/',
-    repoUrl: 'https://github.com/openwebclient/openwebclient',
+    repoUrl: PORTFOLIO_UPSTREAM_DEFAULTS.openClientRepoUrl,
   },
   {
     id: 'media-composer',

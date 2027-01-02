@@ -1,6 +1,7 @@
 import { escapeHtml } from '@openwebclient/ui-kit/dom-utils';
 import {
   ENGAGEMENT_FILTERS,
+  ENGAGEMENT_FILTER_ID,
   ENGAGEMENT_GOVERNANCE_PILLARS,
   ENGAGEMENT_OFFERINGS,
   buildEngagementMailtoHref,
@@ -9,7 +10,7 @@ import {
 } from '../../shared/data/index.ts';
 
 function countOfferingsForFilter(filterId: EngagementFilterOption['id']): number {
-  if (filterId === 'all') return ENGAGEMENT_OFFERINGS.length;
+  if (filterId === ENGAGEMENT_FILTER_ID.all) return ENGAGEMENT_OFFERINGS.length;
 
   return ENGAGEMENT_OFFERINGS.filter((item) => item.category === filterId).length;
 }

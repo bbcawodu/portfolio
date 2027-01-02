@@ -77,3 +77,9 @@ export type DomEvent = (typeof DOM_EVENT)[keyof typeof DOM_EVENT];
 export function isDomEvent(value: unknown): value is DomEvent {
   return value === DOM_EVENT.errorRecovery;
 }
+
+/** Default desktop viewport width fallback (px) used by device detection and layout inspector. */
+export const DEFAULT_VIEWPORT_WIDTH = 1280;
+
+/** Frozen set of uppercase HTML tag names that own native text-editing keyboard input. */
+export const EDITABLE_HTML_TAGS: ReadonlySet<string> = new Set(['INPUT', 'TEXTAREA', 'SELECT']);
