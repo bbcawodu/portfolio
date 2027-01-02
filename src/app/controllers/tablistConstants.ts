@@ -1,0 +1,23 @@
+/** Frozen DOM selectors for page-level tablists, filter groups, and walkthrough panels. */
+export const TABLIST_SELECTOR = Object.freeze({
+  systemsTab: 'button[data-filter]',
+  systemsCard: '.sys-card[data-categories]',
+  systemsStatus: '#systems-filter-status',
+  systemsEmpty: '#systems-filter-empty',
+  systemsPanel: '#systems-filter-panel',
+  impactTab: 'button[data-company-filter]',
+  impactCard: '.deliv-card[data-company]',
+  impactStatus: '#impact-filter-status',
+  impactEmpty: '#impact-filter-empty',
+  impactPanel: '#impact-filter-panel',
+  engagementsTab: 'button[data-engagement-filter]',
+  engagementsCard: '.sys-card[data-engagement-category]',
+  engagementsStatus: '#engagements-filter-status',
+  engagementsEmpty: '#engagements-filter-empty',
+  engagementsPanel: '#engagements-filter-panel',
+  walkthroughTab: 'button[data-walkthrough-step]',
+  walkthroughPanel: '[data-walkthrough-panel]',
+  perspectiveTab: 'button[data-perspective-tab]',
+  perspectiveActiveRole: '#perspective-active-role',
+  perspectiveSummaryHeadline: '#perspective-summary-headline',
+} as const);

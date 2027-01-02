@@ -18,8 +18,12 @@ describe('domConstants', () => {
     assert.equal(ARIA_ATTR.expanded, 'aria-expanded');
     assert.equal(ARIA_ATTR.hidden, 'aria-hidden');
     assert.equal(ARIA_ATTR.labelledby, 'aria-labelledby');
+    assert.equal(ARIA_ATTR.disabled, 'aria-disabled');
+    assert.equal(ARIA_ATTR.checked, 'aria-checked');
     assert.equal(isAriaAttr('aria-selected'), true);
     assert.equal(isAriaAttr('aria-expanded'), true);
+    assert.equal(isAriaAttr('aria-disabled'), true);
+    assert.equal(isAriaAttr('aria-checked'), true);
     assert.equal(isAriaAttr('aria-label'), false);
     assert.equal(isAriaAttr(42), false);
   });

@@ -6,12 +6,13 @@ import type { SbcSideNav } from '@openwebclient/ui-kit';
 import { GUIDED_TOUR_STEP_ID } from '../../features/guided-tour/index.ts';
 import { parsePersonaLens, persistPersonaLens } from '../../features/persona-lens/index.ts';
 import { applyPortfolioThemePreset, togglePortfolioThemePolarity } from '../../features/theme/index.ts';
-import { KEYBOARD_KEY } from '../../shared/config/index.ts';
+import { EDITABLE_HTML_TAGS, KEYBOARD_KEY } from '../../shared/config/index.ts';
 import type { PortfolioPageId } from '../../shared/types.ts';
 import { PORTFOLIO_PAGES } from '../router/index.ts';
 import { formatSweepToast, formatThemeToast } from '../shellCopy.ts';
 import { applyPersonaLensToDom } from './bindPersonaLens.ts';
 import { parseShellLayoutMode, readEventDetailField } from './shellMatrixAdapter.ts';
+import { SHELL_CHROME_EVENT, SHELL_CHROME_KEY } from './shellChromeConstants.ts';
 
 /** Dependencies injected into `attachShellChromeEvents`. */
 export interface ShellChromeEventDeps {
@@ -115,9 +116,9 @@ export function attachShellChromeEvents(deps: ShellChromeEventDeps): () => void 
 
   const onKeyDown = (ev: KeyboardEvent): void => {
     const tag = ev.target instanceof Element ? ev.target.tagName : '';
-    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+    if (EDITABLE_HTML_TAGS.has(tag)) return;
 
-    if (ev.shiftKey && (ev.key === 'D' || ev.key === 'd') && inspectorEl) {
+    if (ev.shiftKey && (ev.key === SHELL_CHROME_KEY.inspectorUpper || ev.key === SHELL_CHROME_KEY.inspectorLower) && inspectorEl) {
       ev.preventDefault();
       if (devToolsEl?.open) devToolsEl.open = false;
       inspectorEl.open = !inspectorEl.open;
@@ -130,18 +131,18 @@ export function attachShellChromeEvents(deps: ShellChromeEventDeps): () => void 
   };
 
   const listeners: ReadonlyArray<readonly [EventTarget | null, string, EventListener]> = [
-    [navEl, 'sbc-navigate', onNavSelect], [navEl, 'sbc-nav-utility', onNavUtility],
-    [personaEl, 'sbc-persona-change', onPersonaChange], [inspectorEl, 'sbc-layout-inspector-sweep', onInspectorSweep],
-    [rootEl, 'sbc-devtools-theme-change', onDevToolsTheme], [rootEl, 'sbc-devtools-layout-strict', onDevToolsLayoutStrict],
-    [rootEl, 'sbc-devtools-layout-mode', onDevToolsLayoutMode], [rootEl, 'sbc-devtools-layout-scale', onDevToolsLayoutScale],
-    [rootEl, 'sbc-devtools-toggle', onDevToolsToggle],
+    [navEl, SHELL_CHROME_EVENT.navigate, onNavSelect], [navEl, SHELL_CHROME_EVENT.navUtility, onNavUtility],
+    [personaEl, SHELL_CHROME_EVENT.personaChange, onPersonaChange], [inspectorEl, SHELL_CHROME_EVENT.layoutInspectorSweep, onInspectorSweep],
+    [rootEl, SHELL_CHROME_EVENT.devToolsThemeChange, onDevToolsTheme], [rootEl, SHELL_CHROME_EVENT.devToolsLayoutStrict, onDevToolsLayoutStrict],
+    [rootEl, SHELL_CHROME_EVENT.devToolsLayoutMode, onDevToolsLayoutMode], [rootEl, SHELL_CHROME_EVENT.devToolsLayoutScale, onDevToolsLayoutScale],
+    [rootEl, SHELL_CHROME_EVENT.devToolsToggle, onDevToolsToggle],
   ];
 
   for (const [el, name, fn] of listeners) el?.addEventListener(name, fn);
-  if (typeof window !== 'undefined') window.addEventListener('keydown', onKeyDown);
+  if (typeof window !== 'undefined') window.addEventListener(SHELL_CHROME_EVENT.keydown, onKeyDown);
 
   return () => {
     for (const [el, name, fn] of listeners) el?.removeEventListener(name, fn);
-    if (typeof window !== 'undefined') window.removeEventListener('keydown', onKeyDown);
+    if (typeof window !== 'undefined') window.removeEventListener(SHELL_CHROME_EVENT.keydown, onKeyDown);
   };
 }

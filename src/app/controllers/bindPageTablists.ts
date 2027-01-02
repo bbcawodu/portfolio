@@ -7,6 +7,7 @@ import { ARIA_ATTR, DOM_SELECTOR } from '../../shared/config/index.ts';
 import { bindRovingTablist, runViewTransition } from '../../shared/utils/index.ts';
 import { bindFilterGroup } from './bindFilterGroup.ts';
 import { applyPersonaLensToDom } from './bindPersonaLens.ts';
+import { TABLIST_SELECTOR } from './tablistConstants.ts';
 
 /** Binds roving keyboard navigation and click filters for systems, deliverables, engagements, walkthrough steps, and role tabs. */
 export function bindPageTablists(
@@ -18,11 +19,11 @@ export function bindPageTablists(
 
   teardowns.push(
     bindFilterGroup(rootEl, {
-      tabSelector: 'button[data-filter]',
-      cardSelector: '.sys-card[data-categories]',
-      statusSelector: '#systems-filter-status',
-      emptySelector: '#systems-filter-empty',
-      panelSelector: '#systems-filter-panel',
+      tabSelector: TABLIST_SELECTOR.systemsTab,
+      cardSelector: TABLIST_SELECTOR.systemsCard,
+      statusSelector: TABLIST_SELECTOR.systemsStatus,
+      emptySelector: TABLIST_SELECTOR.systemsEmpty,
+      panelSelector: TABLIST_SELECTOR.systemsPanel,
       noun: 'systems',
       targetKey: 'filter',
       matches: (card, target) => (card.dataset['categories'] || '').split(',').includes(target),
@@ -31,11 +32,11 @@ export function bindPageTablists(
 
   teardowns.push(
     bindFilterGroup(rootEl, {
-      tabSelector: 'button[data-company-filter]',
-      cardSelector: '.deliv-card[data-company]',
-      statusSelector: '#impact-filter-status',
-      emptySelector: '#impact-filter-empty',
-      panelSelector: '#impact-filter-panel',
+      tabSelector: TABLIST_SELECTOR.impactTab,
+      cardSelector: TABLIST_SELECTOR.impactCard,
+      statusSelector: TABLIST_SELECTOR.impactStatus,
+      emptySelector: TABLIST_SELECTOR.impactEmpty,
+      panelSelector: TABLIST_SELECTOR.impactPanel,
       noun: 'deliverables',
       targetKey: 'companyFilter',
       matches: (card, target) => (card.dataset['company'] || '') === target,
@@ -44,19 +45,19 @@ export function bindPageTablists(
 
   teardowns.push(
     bindFilterGroup(rootEl, {
-      tabSelector: 'button[data-engagement-filter]',
-      cardSelector: '.sys-card[data-engagement-category]',
-      statusSelector: '#engagements-filter-status',
-      emptySelector: '#engagements-filter-empty',
-      panelSelector: '#engagements-filter-panel',
+      tabSelector: TABLIST_SELECTOR.engagementsTab,
+      cardSelector: TABLIST_SELECTOR.engagementsCard,
+      statusSelector: TABLIST_SELECTOR.engagementsStatus,
+      emptySelector: TABLIST_SELECTOR.engagementsEmpty,
+      panelSelector: TABLIST_SELECTOR.engagementsPanel,
       noun: 'engagements',
       targetKey: 'engagementFilter',
       matches: (card, target) => (card.dataset['engagementCategory'] || '') === target,
     }),
   );
 
-  const wtButtons = Array.from(rootEl.querySelectorAll<HTMLButtonElement>('button[data-walkthrough-step]'));
-  const wtPanels = Array.from(rootEl.querySelectorAll<HTMLElement>('[data-walkthrough-panel]'));
+  const wtButtons = Array.from(rootEl.querySelectorAll<HTMLButtonElement>(TABLIST_SELECTOR.walkthroughTab));
+  const wtPanels = Array.from(rootEl.querySelectorAll<HTMLElement>(TABLIST_SELECTOR.walkthroughPanel));
   teardowns.push(
     bindRovingTablist(wtButtons, (btn) => {
       const target = btn.dataset['walkthroughStep'] || '';
@@ -73,7 +74,7 @@ export function bindPageTablists(
     }),
   );
 
-  const perspectiveTabs = Array.from(rootEl.querySelectorAll<HTMLButtonElement>('button[data-perspective-tab]'));
+  const perspectiveTabs = Array.from(rootEl.querySelectorAll<HTMLButtonElement>(TABLIST_SELECTOR.perspectiveTab));
   const perspectivePanels = Array.from(rootEl.querySelectorAll<HTMLElement>(DOM_SELECTOR.perspectivePanel));
   teardowns.push(
     bindRovingTablist(perspectiveTabs, (btn) => {
@@ -90,8 +91,8 @@ export function bindPageTablists(
 
         const entry = ROLE_PERSPECTIVES.find((item) => item.id === target);
         if (entry) {
-          const roleBadge = rootEl.querySelector<HTMLElement>('#perspective-active-role');
-          const summaryHeadline = rootEl.querySelector<HTMLElement>('#perspective-summary-headline');
+          const roleBadge = rootEl.querySelector<HTMLElement>(TABLIST_SELECTOR.perspectiveActiveRole);
+          const summaryHeadline = rootEl.querySelector<HTMLElement>(TABLIST_SELECTOR.perspectiveSummaryHeadline);
           if (roleBadge) roleBadge.textContent = entry.tabLabel;
           if (summaryHeadline) summaryHeadline.textContent = entry.headline;
         }

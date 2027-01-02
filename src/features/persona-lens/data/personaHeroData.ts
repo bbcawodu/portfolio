@@ -5,13 +5,14 @@ import {
 import type { PersonaHeroLens, PersonaLensId } from './personaLensParsing.ts';
 import { ROLE_PERSPECTIVE_ID } from '../state/rolePerspectiveId.ts';
 import { STRUCTURAL_IMPACT_HIGHLIGHTS } from '../../../shared/data/profileData.ts';
+import { deepFreeze } from '../../../shared/utils/index.ts';
 import { PERSONA_LABEL_KEY, resolvePersonaLabel } from './personaCopy.ts';
 
 /** Builds role-tailored hero framing cards from live or static `EcosystemStatsSummary`. */
 export function buildPersonaHeroLenses(
   stats: EcosystemStatsSummary = readPortfolioEcosystemStats(),
 ): Readonly<Record<PersonaLensId, PersonaHeroLens>> {
-  return Object.freeze({
+  return deepFreeze({
   [ROLE_PERSPECTIVE_ID.default]: {
     id: 'default',
     tabLabel: resolvePersonaLabel(PERSONA_LABEL_KEY.defaultTab),

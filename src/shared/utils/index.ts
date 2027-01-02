@@ -1,3 +1,4 @@
+export { deepFreeze } from './deepFreeze.ts';
 export {
   bindRovingNav,
   bindRovingTablist,
