@@ -5,7 +5,7 @@ export const PORTFOLIO_REPO_SCAFFOLDS: RepoScaffoldsConfig = {
   workflows: {
     buildOnceDelivery: {
       enabled: true,
-      name: 'CI',
+      name: 'CI & Deploy',
       artifactNamePrefix: 'portfolio-dist',
       distDir: 'dist',
       configPath: 'build-once-spa.config.ts',
@@ -25,7 +25,7 @@ export const PORTFOLIO_REPO_SCAFFOLDS: RepoScaffoldsConfig = {
         distDir: 'dist',
         verifyExpectSelector: 'main',
         deployCli: 'npx --yes @build-once-spa/deploy-cli@0.6.1',
-        govCli: 'npx --yes @build-once-spa/governance@0.34.0',
+        govCli: 'npx --yes @build-once-spa/governance@0.57.1',
       },
       pages: {
         basePath: '/portfolio',
@@ -33,7 +33,7 @@ export const PORTFOLIO_REPO_SCAFFOLDS: RepoScaffoldsConfig = {
         verifyLiveUrl: 'https://bbcawodu.github.io/portfolio/',
         verifyExpectSelector: 'main',
         deployCli: 'npx --yes @build-once-spa/deploy-cli@0.6.1',
-        govCli: 'npx --yes @build-once-spa/governance@0.34.0',
+        govCli: 'npx --yes @build-once-spa/governance@0.57.1',
         postDeployJobName: 'sync-root-domain',
         postDeployCommand: 'node scripts/dispatch-root-deploy.ts',
         postDeployVerifyCommand:
@@ -43,7 +43,7 @@ export const PORTFOLIO_REPO_SCAFFOLDS: RepoScaffoldsConfig = {
     rfcCompliance: {
       enabled: true,
       configPath: 'build-once-spa.config.ts',
-      rfcRef: 'v2.86',
+      rfcRef: 'v2.91',
       allFiles: true,
       govCli: 'npm exec --no -- build-once-gov',
     },
