@@ -1,16 +1,26 @@
+import { ARIA_ATTR } from '../../../shared/config/index.ts';
 import type { DisplayMatrixController } from './bindDisplayMatrix.ts';
+import {
+  INSPECTOR_DATA_TARGET,
+  INSPECTOR_ELEMENT_ID,
+  type InspectorElementId,
+} from './layoutInspectorConstants.ts';
 import { sampleContinuousScaleSteps } from '../state/displayMatrix.ts';
 import type { ResolvedDisplayLayout } from '../types.ts';
 import { auditLiveBoxContainment } from '../state/liveBoxAudit.ts';
 
-function setElText(rootEl: HTMLElement, selector: string, value: string): void {
-  const el = rootEl.querySelector<HTMLElement>(selector);
+function queryByInspectorId<T extends HTMLElement>(rootEl: HTMLElement, id: InspectorElementId): T | null {
+  return rootEl.querySelector<T>(`#${id}`);
+}
+
+function setElText(rootEl: HTMLElement, id: InspectorElementId, value: string): void {
+  const el = queryByInspectorId<HTMLElement>(rootEl, id);
   if (el) el.textContent = value;
 }
 
 /** Updates the live Box Leaks readout inside the Layout Inspector without mutating slider state. */
 export function syncInspectorLeaksReadout(rootEl: HTMLElement): number {
-  const leaksEl = rootEl.querySelector<HTMLElement>('#inspector-readout-leaks');
+  const leaksEl = queryByInspectorId<HTMLElement>(rootEl, INSPECTOR_ELEMENT_ID.readoutLeaks);
   const audit = auditLiveBoxContainment();
   if (leaksEl) {
     leaksEl.textContent = String(audit.totalLeaks);
@@ -26,7 +36,7 @@ function setControlInert(
 ): void {
   if (!el) return;
   el.disabled = inert;
-  el.setAttribute('aria-disabled', String(inert));
+  el.setAttribute(ARIA_ATTR.disabled, String(inert));
 }
 
 /** Synchronizes all 4 Layout Inspector controls and live Box Leaks readout with the active Display Matrix state. */
@@ -37,19 +47,19 @@ export function syncInspectorUi(
   skipLiveAudit = false,
 ): void {
   const locked = layout.strictBinding;
-  const strictBtn = rootEl.querySelector<HTMLButtonElement>('#inspector-strict-toggle');
+  const strictBtn = queryByInspectorId<HTMLButtonElement>(rootEl, INSPECTOR_ELEMENT_ID.strictToggle);
   if (strictBtn) {
-    strictBtn.setAttribute('aria-checked', String(locked));
+    strictBtn.setAttribute(ARIA_ATTR.checked, String(locked));
     strictBtn.classList.toggle('active', locked);
     strictBtn.textContent = locked ? 'Auto: ON' : 'Auto: OFF';
   }
 
-  const reasonEl = rootEl.querySelector<HTMLElement>('#inspector-strict-reason');
+  const reasonEl = queryByInspectorId<HTMLElement>(rootEl, INSPECTOR_ELEMENT_ID.strictReason);
   if (reasonEl) reasonEl.hidden = !locked;
 
-  const widthInput = rootEl.querySelector<HTMLInputElement>('#inspector-width');
-  const heightInput = rootEl.querySelector<HTMLInputElement>('#inspector-height');
-  const rotateBtn = rootEl.querySelector<HTMLButtonElement>('#inspector-rotate-btn');
+  const widthInput = queryByInspectorId<HTMLInputElement>(rootEl, INSPECTOR_ELEMENT_ID.widthInput);
+  const heightInput = queryByInspectorId<HTMLInputElement>(rootEl, INSPECTOR_ELEMENT_ID.heightInput);
+  const rotateBtn = queryByInspectorId<HTMLButtonElement>(rootEl, INSPECTOR_ELEMENT_ID.rotateButton);
   if (widthInput && document.activeElement !== widthInput) widthInput.value = String(layout.width);
   if (heightInput && document.activeElement !== heightInput) heightInput.value = String(layout.height);
 
@@ -57,22 +67,23 @@ export function syncInspectorUi(
   setControlInert(heightInput, locked);
   setControlInert(rotateBtn, locked);
 
-  const range = rootEl.querySelector<HTMLInputElement>('#inspector-scale-range');
+  const range = queryByInspectorId<HTMLInputElement>(rootEl, INSPECTOR_ELEMENT_ID.scaleRange);
   if (range && document.activeElement !== range) range.value = layout.scale01.toFixed(2);
   setControlInert(range, locked);
-  setElText(rootEl, '#inspector-scale-value', `${layout.scale01.toFixed(2)} · ${layout.width}px`);
+  setElText(rootEl, INSPECTOR_ELEMENT_ID.scaleValue, `${layout.scale01.toFixed(2)} · ${layout.width}px`);
 
-  setElText(rootEl, '#inspector-readout-mode', layout.mode);
-  setElText(rootEl, '#inspector-readout-chrome', layout.navChrome);
-  setElText(rootEl, '#inspector-readout-cols', String(layout.gridColumns));
-  setElText(rootEl, '#inspector-readout-hero', layout.heroDensity);
-  setElText(rootEl, '#inspector-readout-strict', String(locked));
+  setElText(rootEl, INSPECTOR_ELEMENT_ID.readoutMode, layout.mode);
+  setElText(rootEl, INSPECTOR_ELEMENT_ID.readoutChrome, layout.navChrome);
+  setElText(rootEl, INSPECTOR_ELEMENT_ID.readoutCols, String(layout.gridColumns));
+  setElText(rootEl, INSPECTOR_ELEMENT_ID.readoutHero, layout.heroDensity);
+  setElText(rootEl, INSPECTOR_ELEMENT_ID.readoutStrict, String(locked));
 
   if (!skipLiveAudit) syncInspectorLeaksReadout(rootEl);
 
-  rootEl.querySelectorAll<HTMLButtonElement>('button[data-layout-preset]').forEach((btn) => {
+  const { selector, datasetKey } = INSPECTOR_DATA_TARGET.layoutPreset;
+  rootEl.querySelectorAll<HTMLButtonElement>(selector).forEach((btn) => {
     setControlInert(btn, locked);
-    btn.classList.toggle('active', !locked && btn.dataset['layoutPreset'] === activePresetId);
+    btn.classList.toggle('active', !locked && btn.dataset[datasetKey] === activePresetId);
   });
 }
 

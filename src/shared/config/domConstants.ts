@@ -4,6 +4,8 @@ export const ARIA_ATTR = Object.freeze({
   expanded: 'aria-expanded',
   hidden: 'aria-hidden',
   labelledby: 'aria-labelledby',
+  disabled: 'aria-disabled',
+  checked: 'aria-checked',
 } as const);
 
 /** WAI-ARIA state attribute name. */
@@ -15,7 +17,9 @@ export function isAriaAttr(value: unknown): value is AriaAttr {
     value === ARIA_ATTR.selected ||
     value === ARIA_ATTR.expanded ||
     value === ARIA_ATTR.hidden ||
-    value === ARIA_ATTR.labelledby
+    value === ARIA_ATTR.labelledby ||
+    value === ARIA_ATTR.disabled ||
+    value === ARIA_ATTR.checked
   );
 }
 

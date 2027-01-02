@@ -1,4 +1,5 @@
 import { readPortfolioEcosystemStats, type EcosystemStatsSummary } from '../../ecosystem-stats/index.ts';
+import { deepFreeze } from '../../../shared/utils/index.ts';
 import type { RolePerspectiveEntry } from '../types.ts';
 import { PERSPECTIVES_LABEL_KEY, resolvePerspectivesLabel } from './perspectivesCopy.ts';
 
@@ -6,7 +7,7 @@ import { PERSPECTIVES_LABEL_KEY, resolvePerspectivesLabel } from './perspectives
 export function buildRolePerspectives(
   stats: EcosystemStatsSummary = readPortfolioEcosystemStats(),
 ): ReadonlyArray<RolePerspectiveEntry> {
-  return Object.freeze([
+  return deepFreeze([
   {
     id: 'default',
     tabLabel: resolvePerspectivesLabel(PERSPECTIVES_LABEL_KEY.defaultTab),
